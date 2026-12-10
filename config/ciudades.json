@@ -1,0 +1,36 @@
+{
+  "activo": true,
+  "_ayuda": "Edita 'respuesta' de cada pais. Puedes usar {pais} y {ciudad}. Aqui NO inventes precios: ponlos solo cuando los tengas confirmados. Los alias y ciudades sirven para reconocer lo que escribe el cliente.",
+  "paises": {
+    "peru": {
+      "nombre": "Perú", "bandera": "🇵🇪", "moneda": "PEN",
+      "alias": ["peru", "peruano", "peruana"],
+      "ciudades": ["lima", "callao", "arequipa", "trujillo", "chiclayo", "piura", "cusco", "cuzco", "iquitos", "huancayo", "tacna", "pucallpa", "chimbote", "ica", "cajamarca", "puno", "ayacucho", "huaraz", "tarapoto", "juliaca", "sullana", "tumbes", "huanuco"],
+      "respuesta": "¡Perfecto, {ciudad}! {bandera} Te atendemos en Perú con pago contra entrega: pagas cuando recibes tu pedido 🏠 ¿Qué producto te interesa? 😊"
+    },
+    "ecuador": {
+      "nombre": "Ecuador", "bandera": "🇪🇨", "moneda": "USD",
+      "alias": ["ecuador", "ecuatoriano", "ecuatoriana"],
+      "ciudades": ["quito", "guayaquil", "cuenca", "ambato", "manta", "machala", "loja", "portoviejo", "esmeraldas", "riobamba", "ibarra", "santo domingo", "quevedo", "babahoyo", "latacunga", "tulcan", "salinas", "duran", "daule", "samborondon"],
+      "respuesta": "¡Perfecto, {ciudad}! {bandera} Te atendemos en Ecuador con pago contra entrega: pagas cuando recibes tu pedido 🏠 ¿Qué producto te interesa? 😊"
+    },
+    "guatemala": {
+      "nombre": "Guatemala", "bandera": "🇬🇹", "moneda": "GTQ",
+      "alias": ["guatemala", "guatemalteco", "guatemalteca", "chapin", "chapina"],
+      "ciudades": ["mixco", "villa nueva", "quetzaltenango", "xela", "escuintla", "antigua guatemala", "coban", "huehuetenango", "chimaltenango", "retalhuleu", "peten", "zacapa", "jutiapa", "puerto barrios", "chiquimula", "jalapa", "mazatenango", "san marcos", "amatitlan", "villa canales", "santa catarina pinula", "solola"],
+      "respuesta": "¡Perfecto, {ciudad}! {bandera} Te atendemos en Guatemala con pago contra entrega: pagas cuando recibes tu pedido 🏠 ¿Qué producto te interesa? 😊"
+    },
+    "panama": {
+      "nombre": "Panamá", "bandera": "🇵🇦", "moneda": "USD",
+      "alias": ["panama", "panameno", "panamena"],
+      "ciudades": ["ciudad de panama", "san miguelito", "colon", "david", "chitre", "penonome", "la chorrera", "arraijan", "bocas del toro", "aguadulce", "santiago de veraguas", "las tablas", "chepo", "pacora", "tocumen", "panama oeste"],
+      "respuesta": "¡Perfecto, {ciudad}! {bandera} Te atendemos en Panamá con pago contra entrega: pagas cuando recibes tu pedido 🏠 ¿Qué producto te interesa? 😊"
+    },
+    "mexico": {
+      "nombre": "México", "bandera": "🇲🇽", "moneda": "MXN",
+      "alias": ["mexico", "mexicano", "mexicana", "mx"],
+      "ciudades": ["cdmx", "ciudad de mexico", "guadalajara", "monterrey", "puebla", "tijuana", "juarez", "cancun", "merida", "queretaro", "toluca", "chihuahua", "saltillo", "hermosillo", "aguascalientes", "culiacan", "veracruz", "oaxaca", "morelia", "acapulco", "mazatlan", "durango", "tampico", "zacatecas", "jalisco", "nuevo leon", "edomex", "estado de mexico", "san luis potosi", "villahermosa", "tuxtla", "xalapa", "cuernavaca", "pachuca", "tlaxcala", "campeche", "chetumal", "la paz", "leon guanajuato", "irapuato", "celaya", "reynosa", "matamoros", "nezahualcoyotl", "ecatepec", "naucalpan"],
+      "respuesta": "¡Perfecto, {ciudad}! {bandera} Te atendemos en México con pago contra entrega: pagas cuando recibes tu pedido 🏠 ¿Qué producto te interesa? 😊"
+    }
+  }
+}
