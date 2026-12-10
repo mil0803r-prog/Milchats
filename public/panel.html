@@ -211,6 +211,107 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   .out span{display:none}.out{padding:8px;border:0}
   .content{padding:18px 14px 100px}.layout{grid-template-columns:1fr}.ph .r{margin-left:0}
 }
+
+/* =====================================================================
+   DISENO TIPO "CHATEA PRO": riel de iconos, barra superior y bandeja
+   ===================================================================== */
+#app{--bg:#f3f5f9;--card:#fff;--bd:#e4e8f0;--soft:#eaf2ff;grid-template-columns:84px 1fr;background:var(--bg)}
+#app .rail{width:84px;padding:10px 0;align-items:center;gap:6px;background:#fff;border-right:1px solid var(--bd);overflow:visible}
+#app .rlogo{padding:4px 0 10px}
+#app .rail .logo{width:42px;height:42px;border-radius:13px}
+#app .rail .navwrap{width:100%}
+#app .rail nav{gap:3px;align-items:stretch;padding:0 6px}
+#app .rail nav button{position:relative;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:10px 2px 8px;border-radius:12px;font-size:10.5px;font-weight:600;color:#5a6a85;text-align:center;line-height:1.1;animation:slideL .5s var(--ease) both}
+#app .rail nav button svg{width:22px;height:22px}
+#app .rail nav button:hover{background:#f1f5fb;transform:none;color:#1d4ed8}
+#app .rail nav button.on{background:var(--soft);color:var(--ac2);box-shadow:inset 3px 0 0 var(--ac)}
+#app .rail nav .n{position:absolute;top:4px;right:8px;margin:0;font-size:10px;padding:0 6px;min-width:18px;text-align:center;background:var(--ac);color:#fff;border-radius:10px}
+#app .rail nav .n.alert{background:var(--bad)}
+#app .rail-foot{margin-top:auto;width:100%;padding:0 6px}
+#app .rail .out{flex-direction:column;gap:4px;width:100%;padding:10px 2px;border:0;background:none;font-size:10.5px;font-weight:600;justify-content:center}
+#app .mainwrap{min-width:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#app .top{display:flex;align-items:center;gap:18px;height:62px;padding:0 26px;background:#fff;border-bottom:1px solid var(--bd);flex:none}
+#app .crumb{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mut);white-space:nowrap}
+#app .crumb b{color:var(--ac2);letter-spacing:.12em;font-size:13px}
+#app .crumb i{font-style:normal;opacity:.5}
+#app .crumb #crumb{color:var(--tx);font-weight:600}
+#app .top .search{margin:0 auto;width:min(420px,40%);background:#f3f5f9;border-color:transparent}
+#app .topr{display:flex;align-items:center;gap:14px;margin-left:auto}
+#app .top .live{padding:0;white-space:nowrap}
+#app .bell{position:relative;border:0;background:#f3f5f9;color:#41516c;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:.25s}
+#app .bell:hover{background:var(--soft);color:var(--ac)}
+#app .bell i{position:absolute;top:-2px;right:-2px;font-style:normal;font-size:10px;font-weight:700;background:var(--bad);color:#fff;border-radius:10px;padding:1px 6px}
+#app .top .me{background:none;margin:0;padding:0 0 0 4px}
+#app .content{flex:1;overflow:auto;padding:22px 26px 40px}
+/* titulo compacto */
+#app .ph{margin-bottom:14px;gap:12px}
+#app .ph .big{display:none}
+#app .ph h2{font-size:22px;letter-spacing:-.01em}
+#app .ph h2 .serif{font-family:inherit;font-style:normal;font-weight:600;color:var(--mut);font-size:.8em}
+#app .ph p{font-size:13.5px}
+#app .stats{margin-bottom:16px}
+#app .stat{border-radius:12px;padding:13px 16px;box-shadow:none;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+#app .stat .ic{grid-row:1/3;margin:0;width:40px;height:40px}
+#app .stat b{font-size:24px;line-height:1.1}
+#app .panel{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+#app .panel>h3{display:none}
+#app .card{border-radius:12px;box-shadow:none}
+#app .card:hover{box-shadow:0 6px 18px rgba(15,27,51,.07);transform:none}
+#app .pills{border-radius:10px;box-shadow:none;padding:4px}
+#app .pills button.on{background:var(--ac);box-shadow:none}
+/* BANDEJA (estilo Chatea Pro) */
+#app .inbox{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 62px - 44px - 150px);min-height:460px;background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+#app .ib-list{border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+#app .ib-head{padding:12px;border-bottom:1px solid var(--bd)}
+#app .seg{display:flex;gap:6px}
+#app .seg button{flex:1;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 8px;font-size:13px;font-weight:600;color:#41516c;transition:.2s}
+#app .seg button:hover{border-color:#bcd2ff}
+#app .seg button.on{background:var(--soft);color:var(--ac2);border-color:#bcd2ff}
+#app .seg i{font-style:normal;font-size:11px;opacity:.7;margin-left:3px}
+#app .ib-rows{overflow:auto;flex:1}
+#app .ib-row{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;transition:background .2s}
+#app .ib-row:hover{background:#f7f9fd}
+#app .ib-row.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--ac)}
+#app .ib-row>div{min-width:0;flex:1}
+#app .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .r1 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .r1 time{font-size:11px;color:var(--mut);white-space:nowrap}
+#app .r2{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#app .ib-row .av,#app .ib-top .av{position:relative;width:40px;height:40px;font-size:14px}
+#app .av .ch{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#0a84ff;border:2px solid #fff}
+#app .ib-chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fafbfd}
+#app .ib-top{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--bd)}
+#app .ib-top div{flex:1;min-width:0}#app .ib-top small{color:var(--mut);display:block;font-size:12px}
+#app .ib-chat .chat{flex:1;max-height:none;padding:16px 20px}
+#app .ib-send{padding:12px 16px;margin:0;background:#fff;border-top:1px solid var(--bd)}
+#app .ib-empty{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;color:#8a97ad}
+#app .ib-empty svg{width:150px;height:auto;animation:float3 6s ease-in-out infinite}
+#app .ib-empty p{margin:0;font-size:14px}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  #app .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;padding:4px;z-index:20;border-right:0;border-top:1px solid var(--bd)}
+  #app .rlogo,#app .rail-foot .out span{display:none}
+  #app .rail .navwrap{width:auto;flex:1}#app .rail nav{flex-direction:row;padding:0}
+  #app .rail nav button{padding:7px 2px;font-size:9.5px}#app .rail nav button.on{box-shadow:none}
+  #app .rail-foot{margin:0;width:auto}
+  #app .mainwrap{height:auto;overflow:visible;padding-bottom:70px}
+  #app .top{padding:0 14px;gap:10px;position:sticky;top:0;z-index:10}
+  #app .crumb b,#app .crumb i:first-of-type,#app .crumb span:nth-of-type(1),#app .top .live,#app .top .search{display:none}
+  #app .content{overflow:visible;padding:16px 12px}
+  #app .inbox{grid-template-columns:1fr;height:auto}
+  #app .ib-list{max-height:260px;border-right:0;border-bottom:1px solid var(--bd)}
+  #app .ib-chat{min-height:420px}
+}
+
+#app .content[data-tab=mensajes]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:20px}
+#app .content[data-tab=mensajes] .stats{display:none}
+#app .content[data-tab=mensajes] .ph{margin-bottom:10px}
+#app .content[data-tab=mensajes] .ph p{display:none}
+#app .content[data-tab=mensajes] .panel{flex:1;display:flex;flex-direction:column;min-height:0}
+#app .content[data-tab=mensajes] .panel>.inbox{flex:1;height:auto;min-height:0}
+@media(max-width:900px){#app .content[data-tab=mensajes]{overflow:visible;display:block}#app .content[data-tab=mensajes] .panel>.inbox{height:auto}}
+
+@media(max-width:900px){#app .inbox{grid-template-columns:minmax(0,1fr)}#app .crumb i{display:none}#app .mainwrap,#app .content{min-width:0;max-width:100vw}}
 </style>
 
 </head>
@@ -253,22 +354,28 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 
 <!-- ================= APP ================= -->
 <div id="app" hidden>
-  <aside>
-    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span>MILCHATS</div>
-    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
+  <aside class="rail">
+    <div class="rlogo"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span></div>
     <div id="tabs" class="navwrap"></div>
-    <div class="side-foot">
-      <div class="me" id="me"></div>
-      <div class="live"><b></b><span id="upd">En vivo</span></div>
-      <button class="out" onclick="salir()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button>
-    </div>
+    <div class="rail-foot"><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button></div>
   </aside>
-  <section class="content" id="main"></section>
+  <div class="mainwrap">
+    <header class="top">
+      <div class="crumb"><b>MILCHATS</b><i>›</i><span>MilStore</span><i>›</i><span id="crumb">Comentarios</span></div>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
+      <div class="topr">
+        <span class="live"><b></b><span id="upd">En vivo</span></span>
+        <button class="bell" id="bell" title="Avisos" onclick="ir('avisos')"></button>
+        <div class="me" id="me"></div>
+      </div>
+    </header>
+    <section class="content" id="main"></section>
+  </div>
 </div>
 <div id="toast"></div>
 
 <script>
-let CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+let mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -332,10 +439,9 @@ function render(){
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
   const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
-  const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*60}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
-  const vis=tabs.filter(t=>t[1].toLowerCase().includes(q));
-  const g1=vis.filter(t=>['comentarios','mensajes'].includes(t[0])),g2=vis.filter(t=>['pedidos','avisos','equipo','ajustes'].includes(t[0]));
-  $('#tabs').innerHTML=(g1.length?'<div class="grp">CONVERSACIONES</div><nav>'+g1.map(item).join('')+'</nav>':'')+(g2.length?'<div class="grp">GESTIÓN</div><nav>'+g2.map(item).join('')+'</nav>':'');
+  const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
+  $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
+  $('#bell').innerHTML=I.bell+(D.avisos.length?'<i>'+D.avisos.length+'</i>':'');
   $('#upd').textContent='En vivo · '+hora(D.ahora);
   const meta={comentarios:['Comentarios',I.chat,'Lo que escribe la gente en tus publicaciones y cómo respondió la IA','Comentarios recientes','cliente · respuesta IA · acción'],
     mensajes:['Conversaciones',I.msg,'Chats de Messenger atendidos por la IA; toma el control cuando quieras','Messenger','cliente · bot · tú'],
@@ -343,6 +449,7 @@ function render(){
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
+  $('#crumb').textContent=meta[0];$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
   let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':'en vivo'}</span></h2><p>${meta[2]}</p></div>
@@ -350,7 +457,7 @@ function render(){
   let pills='',b='';
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar'].map(f=>`<button class="${filtro===f?'on':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
-    const L=C.filter(c=>filtro==='todos'||c.accion===filtro);
+    const L=C.filter(c=>(filtro==='todos'||c.accion===filtro)&&(!q||[c.autor,c.texto,c.respuesta,c.privado].join(' ').toLowerCase().includes(q)));
     b+=L.length?L.map((c,i)=>`<div class="card ${cls()}" ${d(i)}><div class="row"><span class="who"><span class="av">${esc(ini(c.autor))}</span>${esc(c.autor||'Cliente')}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span></div>
       <div class="txt">${esc(c.texto)}</div>
       ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
@@ -360,11 +467,16 @@ function render(){
       <div class="act"><input class="t" id="r-${esc(c.comment_id)}" placeholder="Responder tú mismo..." onkeydown="if(event.key==='Enter')respC('${esc(c.comment_id)}')"><button class="b" onclick="respC('${esc(c.comment_id)}')">Responder</button>${c.oculto?'':`<button class="g" onclick="ocultarC('${esc(c.comment_id)}')">Ocultar</button>`}</div></div>`).join(''):vacio('Aún no hay comentarios');
   }
   if(tab==='mensajes'){
-    if(!sel&&V[0])sel=V[0].psid;const cur=V.find(v=>v.psid===sel);
-    b+=`<div class="layout"><div>${V.length?V.map((v,i)=>`<div class="cli ${v.psid===sel?'on':''} ${cls()}" ${d(i)} onclick="sel='${esc(v.psid)}';render()"><span class="av">${I.user.replace('<svg','<svg style="width:16px;height:16px"')}</span><div><b>Cliente …${esc(v.psid.slice(-5))}</b> ${D.pausas[v.psid]?'<span class="pause">· esperando humano</span>':''}<small>${esc(v.ult.texto)}</small><small>${hora(v.ult.ts)}</small></div></div>`).join(''):vacio('Sin conversaciones')}</div>
-    <div>${cur?`<div class="card ${cls()}"><div class="row"><b>Cliente …${esc(cur.psid.slice(-5))}</b>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
-      <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
-      <div class="act"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div></div>`:''}</div></div>`;
+    const cur=V.find(v=>v.psid===sel);
+    const Vf=V.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((v.ult.texto||'')+v.psid).toLowerCase().includes(q)));
+    const nom=v=>'Cliente …'+esc(v.psid.slice(-5));
+    b+=`<div class="inbox ${cls()}"><div class="ib-list">
+      <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div></div>
+      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()"><span class="av">${esc(ini(v.psid.slice(-2)))}<em class="ch"></em></span><div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(v.ult.texto)}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
+      <div class="ib-chat">${cur?`<div class="ib-top"><span class="av">${esc(ini(cur.psid.slice(-2)))}<em class="ch"></em></span><div><b>${nom(cur)}</b><small>Messenger · MilStore</small></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
+        <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
+        <div class="act ib-send"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div>`
+      :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
   if(tab==='pedidos')b+=D.pedidos.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio('Aún no hay pedidos');
   if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>`<div class="card ${cls()}" ${d(i)}><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):vacio('Sin avisos');
