@@ -9,6 +9,14 @@ Responde comentarios de tu pagina de Facebook y mensajes de Messenger con Claude
 - **Humano:** si el cliente esta molesto o la IA no sabe, avisa y se calla 24 h. Si tu escribes desde la pagina, el bot tambien se pausa solo.
 - **Pedidos:** cada pedido cerrado se envia a `ORDER_WEBHOOK_URL` (Zapier -> Dropi / Google Sheets / Notion).
 
+## Panel web
+Al abrir tu URL de Vercel (`https://TU-PROYECTO.vercel.app`) entras con la contraseña `DASHBOARD_PASSWORD`:
+- **Comentarios:** que dijo cada persona, que respondió el bot (público y privado), filtros, y botones para responder tú o ocultar.
+- **Messenger:** cada conversación completa; puedes escribir tú (el bot se pausa) o reactivarlo.
+- **Pedidos** tomados por la IA y **Avisos** de casos que necesitan humano.
+Prueba local con datos falsos: `npm run demo` -> http://localhost:3000 (contraseña `demo`).
+Necesita Upstash (paso 4) para guardar el historial.
+
 ## Instalacion (≈30 min)
 
 ### 1. Clave de Claude

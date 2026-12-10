@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milchats · Panel</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--bd:#262b36;--tx:#e8eaf0;--mut:#8b93a7;--ac:#4f8cff;--ok:#2fbf71;--warn:#f0a93b;--bad:#ef5b5b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+h1{font-size:18px;margin:0}nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:none;border:1px solid var(--bd);color:var(--mut);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
+main{max-width:980px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.who{font-weight:600}.time{color:var(--mut);font-size:12px}
+.txt{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.bot{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--ac);background:#10131a;border-radius:0 8px 8px 0;white-space:pre-wrap}
+.bot small{display:block;color:var(--mut);margin-bottom:2px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--bd);color:var(--mut)}
+.tag.privado,.tag.responder,.tag.pedido{color:var(--ok);border-color:var(--ok)}.tag.humano{color:var(--warn);border-color:var(--warn)}.tag.ocultar{color:var(--bad);border-color:var(--bad)}
+.act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+input,textarea{background:#10131a;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;flex:1;min-width:200px}
+button.b{background:var(--ac);border:0;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.g{background:none;border:1px solid var(--bd);color:var(--mut);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+.cli{padding:10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--card)}.cli.on{border-color:var(--ac)}
+.cli small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg{max-width:80%;margin:6px 0;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.msg.cliente{background:#222836}.msg.bot{background:#1b2c4d;margin-left:auto}.msg.humano{background:#1f3d2c;margin-left:auto}
+.msg small{display:block;color:var(--mut);font-size:11px}
+.vacio{color:var(--mut);text-align:center;padding:40px}
+#login{max-width:340px;margin:18vh auto;text-align:center}#login input{width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}th{color:var(--mut);font-weight:500}
+.pause{color:var(--warn);font-size:12px}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>Milchats</h1><p style="color:var(--mut)">Ingresa la contraseña del panel</p>
+  <input id="pw" type="password" placeholder="Contraseña" autofocus>
+  <button class="b" style="width:100%" onclick="entrar()">Entrar</button>
+  <p id="err" style="color:var(--bad)"></p>
+</div>
+<div id="app" hidden>
+<header>
+  <h1>Milchats</h1>
+  <nav id="tabs"></nav>
+  <span style="flex:1"></span><span class="time" id="upd"></span>
+  <button class="g" onclick="salir()">Salir</button>
+</header>
+<main id="main"></main>
+</div>
+<script>
+let KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+
+async function api(m,body){
+  const r=await fetch('/api/panel',{method:m,headers:{'x-panel-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){salir();throw new Error('401')}
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Error');
+  return r.json();
+}
+async function entrar(){KEY=$('#pw').value;try{await cargar();localStorage.setItem('pk',KEY);}catch(e){KEY='';$('#login').hidden=false;$('#err').textContent='Contraseña incorrecta'}}
+function salir(){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false}
+$('#pw').addEventListener('keydown',e=>e.key==='Enter'&&entrar());
+
+function comentarios(){
+  const m=new Map();
+  [...D.comentarios].reverse().forEach(e=>{const p=m.get(e.comment_id)||{};
+    m.set(e.comment_id,{...p,...Object.fromEntries(Object.entries(e).filter(([k,v])=>v!==undefined&&v!==null&&!(k==='accion'&&e.manual&&k==='accion'&&false)))})});
+  return [...m.values()].sort((a,b)=>b.ts<a.ts?-1:1);
+}
+function convs(){
+  const m=new Map();
+  [...D.mensajes].reverse().forEach(e=>{if(!m.has(e.psid))m.set(e.psid,[]);m.get(e.psid).push(e)});
+  return [...m.entries()].map(([psid,ms])=>({psid,ms,ult:ms[ms.length-1]})).sort((a,b)=>b.ult.ts<a.ult.ts?-1:1);
+}
+function render(){
+  const C=comentarios(),V=convs();
+  const necesita=D.avisos.length&&V.filter(v=>D.pausas[v.psid]).length;
+  $('#tabs').innerHTML=[['comentarios','Comentarios ('+C.length+')'],['mensajes','Messenger ('+V.length+')'+(necesita?'<span class="badge">'+necesita+'</span>':'')],['pedidos','Pedidos ('+D.pedidos.length+')'],['avisos','Avisos ('+D.avisos.length+')']]
+   .map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+  $('#upd').textContent='Actualizado '+hora(D.ahora);
+  const hoy=new Date().toDateString();
+  const stats=`<div class="stats">
+   <div class="stat"><b>${C.filter(c=>new Date(c.ts).toDateString()===hoy).length}</b><span>comentarios hoy</span></div>
+   <div class="stat"><b>${V.length}</b><span>conversaciones</span></div>
+   <div class="stat"><b>${V.filter(v=>D.pausas[v.psid]).length}</b><span>esperan humano</span></div>
+   <div class="stat"><b>${D.pedidos.length}</b><span>pedidos tomados</span></div></div>`;
+  let h='';
+  if(tab==='comentarios'){
+    const fs=['todos','privado','responder','humano','ocultar','ignorar'];
+    h+=`<div class="act" style="margin:0 0 12px">${fs.map(f=>`<button class="${filtro===f?'b':'g'}" onclick="filtro='${f}';render()">${f}</button>`).join('')}</div>`;
+    const L=C.filter(c=>filtro==='todos'||c.accion===filtro);
+    h+=L.length?L.map(c=>`<div class="card"><div class="row"><span class="who">${esc(c.autor||'Cliente')}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · manual':''}</span> <span class="time">${hora(c.ts)}</span></span></div>
+      <div class="txt">${esc(c.texto)}</div>
+      ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
+      ${c.privado?`<div class="bot"><small>Mensaje privado</small>${esc(c.privado)}</div>`:''}
+      ${c.motivo?`<div class="bot"><small>Requiere humano</small>${esc(c.motivo)}</div>`:''}
+      ${c.oculto?'<div class="time">Comentario oculto</div>':''}
+      <div class="act"><input id="r-${esc(c.comment_id)}" placeholder="Responder tú mismo..."><button class="b" onclick="respC('${esc(c.comment_id)}')">Responder</button>${c.oculto?'':`<button class="g" onclick="ocultarC('${esc(c.comment_id)}')">Ocultar</button>`}</div></div>`).join(''):'<div class="vacio">Aún no hay comentarios</div>';
+  }
+  if(tab==='mensajes'){
+    if(!sel&&V[0])sel=V[0].psid;const cur=V.find(v=>v.psid===sel);
+    h+=`<div class="layout"><div>${V.length?V.map(v=>`<div class="cli ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()"><b>Cliente …${esc(v.psid.slice(-5))}</b> ${D.pausas[v.psid]?'<span class="pause">⏸ humano</span>':''}<small>${esc(v.ult.texto)}</small><small>${hora(v.ult.ts)}</small></div>`).join(''):'<div class="vacio">Sin conversaciones</div>'}</div>
+    <div>${cur?`<div class="card"><div class="row"><b>Cliente …${esc(cur.psid.slice(-5))}</b>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">▶ Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">⏸ Pausar bot</button>`}</div>
+      ${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${{cliente:'Cliente',bot:'Bot',humano:'Tú'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}
+      <div class="act"><input id="msgx" placeholder="Escribir como humano (pausa el bot)..."><button class="b" onclick="enviar()">Enviar</button></div></div>`:''}</div></div>`;
+  }
+  if(tab==='pedidos')h+=D.pedidos.length?`<div class="card" style="overflow:auto"><table><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td>${esc(p.total)}</td></tr>`).join('')}</table></div>`:'<div class="vacio">Aún no hay pedidos</div>';
+  if(tab==='avisos')h+=D.avisos.length?D.avisos.map(a=>`<div class="card"><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):'<div class="vacio">Sin avisos</div>';
+  const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
+  $('#main').innerHTML=stats+h;
+  if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
+}
+async function cargar(){D=await api('GET');$('#login').hidden=true;$('#app').hidden=false;render()}
+async function accion(b){try{await api('POST',b);await cargar()}catch(e){alert('No se pudo: '+e.message)}}
+const respC=id=>{const t=document.getElementById('r-'+id).value.trim();t&&accion({accion:'responder_comentario',comment_id:id,texto:t})};
+const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'ocultar_comentario',comment_id:id});
+const enviar=()=>{const t=$('#msgx').value.trim();t&&accion({accion:'enviar_mensaje',psid:sel,texto:t})};
+const pausa=a=>accion({accion:a,psid:sel});
+if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
+setInterval(()=>{if(KEY&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+// Panel de demostracion local con datos falsos: npm run demo  ->  http://localhost:3000
+process.env.DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD || 'demo';
+process.env.PAGE_ACCESS_TOKEN = 'x';
+const http = require('http'), fs = require('fs'), path = require('path');
+const store = require('../lib/store');
+const panel = require('../api/panel');
+global.fetch = async () => ({ ok: true, json: async () => ({ id: 'ok' }) }); // sin llamar a Meta
+const t = (m) => new Date(Date.now() - m * 60000).toISOString();
+(async () => {
+  const C = [
+    { comment_id: 'c1', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
+    { comment_id: 'c2', autor: 'Carlos R.', texto: 'GANA DINERO DESDE CASA http://spam.xyz', accion: 'ocultar', oculto: true, ts: t(40) },
+    { comment_id: 'c3', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
+    { comment_id: 'c4', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
+  ];
+  const M = [
+    ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
+    ['u12345', 'cliente', 'De Ecuador', 58], ['u12345', 'bot', 'Perfecto! En Ecuador el precio es $29 con envío gratis y pagas al recibir 🙌 ¿Te separo uno?', 57],
+    ['u99887', 'cliente', 'Quiero devolución, llegó roto', 30], ['u99887', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
+  ];
+  for (const c of C.reverse()) await store.push('log:comentarios', c);
+  for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
+  await store.set('humano:u99887', 1, 3600);
+  await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
+  await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u99887. Motivo: devolución', ts: t(29) });
+  http.createServer(async (req, res) => {
+    if (req.url.startsWith('/api/panel')) {
+      let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
+        req.body = b; res.status = (c) => { res.statusCode = c; return res; };
+        res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
+        res.end0 = res.end; panel(req, res);
+      });
+    } else { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '../public/index.html'))); }
+  }).listen(3000, () => console.log('Panel demo en http://localhost:3000  (contraseña: demo)'));
+})();
