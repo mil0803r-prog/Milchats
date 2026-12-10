@@ -176,6 +176,15 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .sw input:checked+i{background:#22b86b}.sw input:checked+i::after{left:17px}
 .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.kw span{background:var(--soft);color:var(--ac2);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
 @media(max-width:900px){.flw{grid-template-columns:1fr}}
+
+.msg audio{display:block;width:250px;max-width:100%;height:38px;margin-top:6px}
+.msg .mimg{display:block;max-width:240px;max-height:280px;border-radius:12px;margin-top:6px;object-fit:cover;cursor:zoom-in;background:#eef2f9}
+.msg video.mimg{cursor:default}
+.msg .trans{margin-top:7px;padding:8px 10px;border-radius:10px;background:rgba(37,99,235,.08);font-size:13.5px;line-height:1.45}
+.msg .trans b{display:block;font-size:10.5px;letter-spacing:.06em;color:var(--ac2);margin-bottom:2px}
+.msg .trans.no{background:#fff7ea;color:#8a5a00}.msg .trans.no b{color:#8a5a00}
+.msg .mfile{display:inline-flex;gap:6px;align-items:center;margin-top:6px;padding:7px 11px;border-radius:10px;background:var(--soft);color:var(--ac2);font-weight:600;text-decoration:none}
+.msg .gone{display:inline-block;margin-top:6px;color:var(--mut);font-style:italic;font-size:13px}
 .tag.humano{color:var(--warn);border-color:#f6d9a8;background:#fff7ea}
 .tag.ocultar{color:var(--bad);border-color:#f5c2c2;background:#fff0f0}
 .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -477,6 +486,16 @@ const PAL=[['#60a5fa','#1d4ed8'],['#f472b6','#be185d'],['#34d399','#047857'],['#
 const colAv=id=>{let h=0;String(id||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);const c=PAL[h%PAL.length];return `background:linear-gradient(135deg,${c[0]},${c[1]})`};
 const avImg=(id,fb,extra)=>{const f=pf(id).foto,n=nomCli(id,fb);
   return `<span class="av" style="${colAv(id||n)}">${f?`<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(ini(n))}</span>${extra||''}</span>`};
+
+const GONE='<span class="gone">Archivo ya no disponible (se borra a los 14 días)</span>';
+function bajarChat(){const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
+function mediaHTML(m){const u=esc(m.media.url),t=m.media.tipo,tx=(m.texto||'').trim(),off=`onerror="this.outerHTML='${GONE.replace(/'/g,"\\'").replace(/"/g,'&quot;')}'"`;
+  if(t==='audio')return `<audio controls preload="metadata" src="${u}" ${off}></audio>`+(tx?`<div class="trans"><b>🎤 LO QUE DICE EL AUDIO</b>${esc(tx)}</div>`:`<div class="trans no"><b>🎤 AUDIO</b>No se pudo escribir lo que dice. Escúchalo arriba.</div>`);
+  if(t==='imagen')return `<a href="${u}" target="_blank" rel="noopener"><img class="mimg" src="${u}" alt="Foto del cliente" ${off} onload="bajarChat()"></a>`;
+  if(t==='video')return `<video class="mimg" controls preload="metadata" src="${u}" ${off} onloadedmetadata="bajarChat()"></video>`;
+  return `<a class="mfile" href="${u}" target="_blank" rel="noopener">📎 ${esc(tx||'Archivo')}</a>`}
+const msgHTML=m=>m.media?mediaHTML(m):esc(m.texto);
+const prevMsg=m=>m.media?({audio:'🎤 ',imagen:'📷 Foto',video:'🎥 Video',archivo:'📎 '}[m.media.tipo]+(m.media.tipo==='audio'?(m.texto||'Audio'):m.media.tipo==='archivo'?(m.texto||'Archivo'):'')):(m.texto||'');
 function convs(){
   const m=new Map();
   [...D.mensajes].reverse().forEach(e=>{if(!m.has(e.psid))m.set(e.psid,[]);m.get(e.psid).push(e)});
@@ -528,13 +547,13 @@ function render(){
   }
   if(tab==='mensajes'){
     const cur=V.find(v=>v.psid===sel);
-    const Vf=V.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((v.ult.texto||'')+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
+    const Vf=V.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
     const nom=v=>esc(nomCli(v.psid));
     b+=`<div class="inbox ${cls()}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div></div>
-      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(v.ult.texto)}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
+      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
       <div class="ib-chat">${cur?`<div class="ib-top">${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}</b><small>Messenger · MilStore</small></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
-        <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
+        <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${msgHTML(m)}</div>`).join('')}</div>
         <div class="act ib-send"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
@@ -688,7 +707,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)r
 
 $('#us').value=localStorage.getItem('pu')||'';
 if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if(KEY&&!['ajustes','equipo','producto','flujos'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+setInterval(()=>{if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(KEY&&!['ajustes','equipo','producto','flujos'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>
 </html>

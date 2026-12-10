@@ -6,6 +6,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const store = require('../lib/store');
 const panel = require('../api/panel');
 const fotoApi = require('../api/foto');
+const mediaApi = require('../api/media');
+const zlib = require('zlib');
 const fetchReal = global.fetch;
 global.fetch = async (u) => String(u).startsWith('data:') ? fetchReal(u) : String(u).includes('/u55555') ? { ok: false, status: 400, json: async () => ({ error: { code: 10, message: 'Application does not have permission for this action' } }) } : ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
@@ -24,6 +26,14 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   ];
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
+  // audio y foto de ejemplo (un tono y un degradado generados aqui)
+  const wav = (() => { const n = 8000 * 2, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(16000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 8000 * 2 * Math.PI * 440) * 4000), 44 + i * 2); return b; })();
+  const png = (() => { const w = 240, h = 160, raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; for (let x = 0; x < w; x++) { const o = y * (w * 3 + 1) + 1 + x * 3; raw[o] = 240 - x / 2; raw[o + 1] = 120 + y / 3; raw[o + 2] = 160 + x / 4; } } const crc = (buf) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } let r = 0xffffffff; for (const x of buf) r = t[(r ^ x) & 255] ^ (r >>> 8); return (r ^ 0xffffffff) >>> 0; }; const ch = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32LE(0); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l.subarray(0, 0), (() => { const a = Buffer.alloc(4); a.writeUInt32BE(d.length); return a; })(), td, c]); }; const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ihdr), ch('IDAT', zlib.deflateSync(raw)), ch('IEND', Buffer.alloc(0))]); })();
+  await store.set('media:aaaaaaaaaaaaaaaa', { tipo: 'audio', mime: 'audio/wav', b64: wav.toString('base64') }, 3600);
+  await store.set('media:bbbbbbbbbbbbbbbb', { tipo: 'imagen', mime: 'image/png', b64: png.toString('base64') }, 3600);
+  await store.push('log:mensajes', { psid: 'u12345', rol: 'cliente', texto: '[[m:audio:aaaaaaaaaaaaaaaa]] Hola, quiero el set de llave y corazón. Estoy en Lima, ¿cuánto cuesta el envío?', ts: t(5) });
+  await store.push('log:mensajes', { psid: 'u12345', rol: 'bot', texto: 'Claro María 😊 En Lima el envío es gratis y pagas al recibir. ¿Me confirmas tu dirección?', ts: t(4) });
+  await store.push('log:mensajes', { psid: 'u12345', rol: 'cliente', texto: '[[m:imagen:bbbbbbbbbbbbbbbb]]', ts: t(2) });
   await store.set('humano:u99887', 1, 3600);
   await store.set('config:flujos', { flujos: [
     { id: 'f1', nombre: 'Precio', palabras: ['precio', 'cuánto cuesta', 'valor'], canal: 'ambos', respuesta: 'Hola {nombre} 😊 Ya te paso el precio.\n---\n¿Desde qué ciudad nos escribes?', privado: 'Hola {nombre}, te escribo por aquí 📩', activo: true },
@@ -41,6 +51,11 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u99887. Motivo: devolución', ts: t(29) });
   http.createServer(async (req, res) => {
+    if (req.url.startsWith('/api/media')) {
+      req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+      res.status = (c) => { res.statusCode = c; return res; };
+      return mediaApi(req, res);
+    }
     if (req.url.startsWith('/api/foto')) {
       req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
       res.status = (c) => { res.statusCode = c; return res; };

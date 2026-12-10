@@ -76,3 +76,9 @@ Para atender a publico real, Meta exige **verificacion del negocio** y aprobar l
 ```bash
 npm test
 ```
+
+## Audios, fotos y archivos de los clientes
+- Todo lo que mande un cliente por Messenger (nota de voz, foto, video, documento o ubicacion) se guarda y se ve en el chat del panel.
+- Las notas de voz se transcriben con **OpenAI** (usa la misma clave de *Ajustes IA*) y el bot responde a lo que dice el audio como si lo hubiera escrito. Sin clave de OpenAI el audio se guarda igual, pero el bot pide que lo escriban.
+- Los archivos se guardan **14 dias** (cambia con la variable `MEDIA_DIAS`) y pesan como maximo ~2,5 MB cada uno.
+- Los textos de respuesta a fotos/audios sin leer se editan en `config/guion.json` (`audio_fallo`, `foto_recibida`, `archivo_recibido`).

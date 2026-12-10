@@ -3,6 +3,7 @@ const meta = require('../lib/meta');
 const ai = require('../lib/ai');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
+const mediaLib = require('../lib/media');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 
@@ -25,10 +26,16 @@ module.exports = async function handler(req, res) {
     const admin = yo.rol === 'admin';
 
     if (req.method === 'GET') {
-      const [comentarios, mensajes, pedidos, avisos] = await Promise.all([
+      const [comentarios, mensajesRaw, pedidos, avisos] = await Promise.all([
         store.lista('log:comentarios', 500), store.lista('log:mensajes', 1000),
         store.lista('log:pedidos', 200), store.lista('log:avisos', 100),
       ]);
+      // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
+      const mensajes = mensajesRaw.map((m) => {
+        if (m.rol !== 'cliente') return m;
+        const x = mediaLib.leer(m.texto);
+        return x ? { ...m, texto: x.texto, media: { tipo: x.tipo, url: fotoLib.urlMedia(x.id) } } : m;
+      });
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
       await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
