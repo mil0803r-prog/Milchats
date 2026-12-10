@@ -10,7 +10,15 @@ Responde comentarios de tu pagina de Facebook y mensajes de Messenger con Claude
 - **Pedidos:** cada pedido cerrado se envia a `ORDER_WEBHOOK_URL` (Zapier -> Dropi / Google Sheets / Notion).
 
 ## Panel web
-Al abrir tu URL de Vercel (`https://TU-PROYECTO.vercel.app`) entras con la contraseña `DASHBOARD_PASSWORD`:
+Al abrir tu URL de Vercel (`https://TU-PROYECTO.vercel.app`) entras con **usuario `admin`** y la contraseña `DASHBOARD_PASSWORD`.
+
+**Equipo:** en la pestaña *Equipo* (solo admin) agregas personas con su propio usuario y contraseña.
+- **Agente:** atiende comentarios y chats, ve pedidos y avisos. Sus mensajes salen con su nombre.
+- **Admin:** todo lo anterior + equipo + Ajustes IA.
+- Puedes desactivar o eliminar a alguien: pierde el acceso al instante. 5 intentos fallidos bloquean el usuario 15 minutos.
+- Las sesiones duran 7 días. Si cambias `DASHBOARD_PASSWORD` o `SESSION_SECRET`, todas se cierran.
+
+Dentro del panel:
 - **Comentarios:** que dijo cada persona, que respondió el bot (público y privado), filtros, y botones para responder tú o ocultar.
 - **Messenger:** cada conversación completa; puedes escribir tú (el bot se pausa) o reactivarlo.
 - **Pedidos** tomados por la IA y **Avisos** de casos que necesitan humano.

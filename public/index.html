@@ -173,6 +173,19 @@ tbody tr{transition:.2s}tbody tr:hover{background:#f1f6ff}
 .tw{overflow:auto}
 .aviso{display:flex;gap:10px;align-items:flex-start;background:#fff7ea;border:1px solid #f6d9a8;color:#8a5a00;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:14px;animation:rise .5s var(--ease) both}
 .dbtag{font-size:11px;font-weight:600;color:var(--ac2);background:var(--soft);padding:2px 9px;border-radius:20px}
+.me{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#f6f8fc;margin-bottom:2px}
+.me .av{width:32px;height:32px;font-size:13px}.me b{display:block;font-size:13.5px;line-height:1.2}.me small{color:var(--mut);font-size:12px}
+.mem{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.mem .av{width:44px;height:44px;font-size:17px}
+.mem.off{opacity:.55}
+.mem small{color:var(--mut)}
+.chip.adm{background:var(--soft);color:var(--ac2)}.chip.age{background:#eefbf3;color:#15803d}.chip.off{background:#fdeeee;color:var(--bad)}
+.form4{display:grid;grid-template-columns:1fr 1fr 1.2fr 130px auto;gap:10px;align-items:end}
+.form4 label{font-size:11px;letter-spacing:.08em;color:var(--mut);margin-bottom:5px;display:block}
+.form4 input.t,.form4 select{width:100%;min-width:0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.roles div{background:#f6f8fc;border-radius:12px;padding:10px 12px;font-size:13px;color:#41516c}
+@media(max-width:900px){.form4,.roles{grid-template-columns:1fr}.mem{grid-template-columns:auto 1fr}.mem .act{grid-column:1/-1}}
 .prov{display:grid;grid-template-columns:1.1fr 1fr 1fr 130px;gap:12px;align-items:end}
 .prov label{font-size:11px;letter-spacing:.08em;color:var(--mut);margin-bottom:5px}
 .prov input.t,.prov select{width:100%;min-width:0}
@@ -223,7 +236,9 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
     <form class="lcard rise" id="lcard" style="animation-delay:.2s" onsubmit="entrar();return false">
       <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span>MILCHATS</div>
       <h1>Bienvenido <span class="serif">de vuelta</span></h1>
-      <p class="sub">Ingresa tu contraseña para ver tu panel.</p>
+      <p class="sub">Ingresa con tu usuario y contraseña. El dueño entra como <b>admin</b>.</p>
+      <label for="us">USUARIO</label>
+      <div class="pw" style="margin-bottom:14px"><input id="us" type="text" autocomplete="username" placeholder="admin" autocapitalize="none" spellcheck="false"></div>
       <label for="pw">CONTRASEÑA</label>
       <div class="pw">
         <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••••" autofocus>
@@ -243,6 +258,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
     <div id="tabs" class="navwrap"></div>
     <div class="side-foot">
+      <div class="me" id="me"></div>
       <div class="live"><b></b><span id="upd">En vivo</span></div>
       <button class="out" onclick="salir()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button>
     </div>
@@ -252,7 +268,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 <div id="toast"></div>
 
 <script>
-let KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+let CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -265,6 +281,7 @@ const I={
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  pause:'<svg viewBox="0 0 24 24"><path d="M10 4H6v16h4zM18 4h-4v16h4z"/></svg>',
  play:'<svg viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></svg>',
+ users:'<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  empty:'<svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>'
 };
@@ -272,18 +289,23 @@ const I={
 function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},3000)}
 
 async function api(m,body){
-  const r=await fetch('/api/panel',{method:m,headers:{'x-panel-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const r=await fetch('/api/panel',{method:m,headers:{authorization:'Bearer '+KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(r.status===401){const e=new Error('401');e.auth=true;throw e}
   if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Error');
   return r.json();
 }
 async function entrar(){
-  const go=$('#go');KEY=$('#pw').value;if(!KEY)return;go.classList.add('load');$('#err').textContent='';
-  try{await cargar();localStorage.setItem('pk',KEY)}
-  catch(e){KEY='';$('#err').textContent=e.auth?'Contraseña incorrecta':'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
+  const go=$('#go'),u=$('#us').value.trim(),pw=$('#pw').value;if(!u||!pw)return;go.classList.add('load');$('#err').textContent='';
+  try{
+    const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error(j.error||'Error');e.msg=j.error;throw e}
+    KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();
+  }catch(e){KEY='';$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load');
 }
 function salir(){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;$('#pw').value=''}
+$('#us').value=localStorage.getItem('pu')||''
 $('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
 
 function comentarios(){
@@ -303,29 +325,33 @@ const d=i=>animar?`style="animation-delay:${Math.min(i,12)*55}ms"`:'';
 const cls=()=>animar?'in':'';
 
 function render(){
+  const ADM=!!(D.yo&&D.yo.rol==='admin');
+  if(!ADM&&['equipo','ajustes'].includes(tab))tab='comentarios';
+  $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],['ajustes','Ajustes IA',I.gear,'']];
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*60}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   const vis=tabs.filter(t=>t[1].toLowerCase().includes(q));
-  const g1=vis.filter(t=>['comentarios','mensajes'].includes(t[0])),g2=vis.filter(t=>['pedidos','avisos','ajustes'].includes(t[0]));
+  const g1=vis.filter(t=>['comentarios','mensajes'].includes(t[0])),g2=vis.filter(t=>['pedidos','avisos','equipo','ajustes'].includes(t[0]));
   $('#tabs').innerHTML=(g1.length?'<div class="grp">CONVERSACIONES</div><nav>'+g1.map(item).join('')+'</nav>':'')+(g2.length?'<div class="grp">GESTIÓN</div><nav>'+g2.map(item).join('')+'</nav>':'');
   $('#upd').textContent='En vivo · '+hora(D.ahora);
   const meta={comentarios:['Comentarios',I.chat,'Lo que escribe la gente en tus publicaciones y cómo respondió la IA','Comentarios recientes','cliente · respuesta IA · acción'],
     mensajes:['Conversaciones',I.msg,'Chats de Messenger atendidos por la IA; toma el control cuando quieras','Messenger','cliente · bot · tú'],
     pedidos:['Pedidos',I.bag,'Pedidos contra entrega cerrados por la IA','Pedidos tomados','listos para despachar'],
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
+    equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar'].map(f=>`<button class="${filtro===f?'on':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
     const L=C.filter(c=>filtro==='todos'||c.accion===filtro);
-    b+=L.length?L.map((c,i)=>`<div class="card ${cls()}" ${d(i)}><div class="row"><span class="who"><span class="av">${esc(ini(c.autor))}</span>${esc(c.autor||'Cliente')}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · manual':''}</span> <span class="time">${hora(c.ts)}</span></span></div>
+    b+=L.length?L.map((c,i)=>`<div class="card ${cls()}" ${d(i)}><div class="row"><span class="who"><span class="av">${esc(ini(c.autor))}</span>${esc(c.autor||'Cliente')}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span></div>
       <div class="txt">${esc(c.texto)}</div>
       ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
       ${c.privado?`<div class="bot"><small>Mensaje privado</small>${esc(c.privado)}</div>`:''}
@@ -337,12 +363,31 @@ function render(){
     if(!sel&&V[0])sel=V[0].psid;const cur=V.find(v=>v.psid===sel);
     b+=`<div class="layout"><div>${V.length?V.map((v,i)=>`<div class="cli ${v.psid===sel?'on':''} ${cls()}" ${d(i)} onclick="sel='${esc(v.psid)}';render()"><span class="av">${I.user.replace('<svg','<svg style="width:16px;height:16px"')}</span><div><b>Cliente …${esc(v.psid.slice(-5))}</b> ${D.pausas[v.psid]?'<span class="pause">· esperando humano</span>':''}<small>${esc(v.ult.texto)}</small><small>${hora(v.ult.ts)}</small></div></div>`).join(''):vacio('Sin conversaciones')}</div>
     <div>${cur?`<div class="card ${cls()}"><div class="row"><b>Cliente …${esc(cur.psid.slice(-5))}</b>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
-      <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${{cliente:'Cliente',bot:'Bot',humano:'Tú'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
+      <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
       <div class="act"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div></div>`:''}</div></div>`;
   }
   if(tab==='pedidos')b+=D.pedidos.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio('Aún no hay pedidos');
   if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>`<div class="card ${cls()}" ${d(i)}><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):vacio('Sin avisos');
 
+  if(tab==='equipo'&&D.equipo){
+    b+=(CRED?`<div class="card in" style="border-color:#86efac;background:#f0fdf4"><div class="pname">✓ ${esc(CRED.nombre)} ya puede entrar</div>
+      <p class="help" style="color:#166534">Entrégale estos datos ahora: la contraseña no se vuelve a mostrar.</p>
+      <div class="txt" style="font-family:ui-monospace,monospace;background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px">Panel: ${esc(location.origin)}<br>Usuario: <b>${esc(CRED.usuario)}</b><br>Contraseña: <b>${esc(CRED.password)}</b></div>
+      <div class="act"><button class="b" onclick="copiarCred()">Copiar datos</button><button class="g" onclick="cerrarCred()">Cerrar</button></div></div>`:'')+`<div class="card ${cls()}"><div class="pname" style="margin-bottom:12px">Agregar miembro</div>
+      <div class="form4">
+        <div><label>NOMBRE</label><input class="t" id="eq-n" placeholder="Ana Pérez"></div>
+        <div><label>USUARIO</label><input class="t" id="eq-u" placeholder="ana" autocapitalize="none" spellcheck="false"></div>
+        <div><label>CONTRASEÑA (mín. 8)</label><input class="t" id="eq-p" type="text" placeholder="Escribe o genera una"></div>
+        <div><label>ROL</label><select class="t" id="eq-r"><option value="agente">Agente</option><option value="admin">Admin</option></select></div>
+        <div class="act" style="margin:0"><button class="g" onclick="genPass()" title="Generar contraseña">🎲</button><button class="b" onclick="addMiembro()">Agregar</button></div>
+      </div>
+      <div class="roles"><div><b>Agente:</b> atiende comentarios y chats, ve pedidos y avisos.</div><div><b>Admin:</b> todo lo anterior + maneja el equipo y la IA.</div></div>
+      <p class="help">Comparte la contraseña con la persona; no se puede volver a ver, solo cambiarla. Entran en la misma dirección del panel con su usuario.</p></div>`
+    +(D.equipo.length?D.equipo.map((m,i)=>`<div class="card ${cls()}" ${d(i)}><div class="mem ${m.activo?'':'off'}"><span class="av">${esc(ini(m.nombre))}</span>
+      <div><div class="pname">${esc(m.nombre)} <span class="chip ${m.rol==='admin'?'adm':'age'}">${m.rol==='admin'?'Admin':'Agente'}</span>${m.activo?'':'<span class="chip off">Desactivado</span>'}</div>
+      <small>@${esc(m.usuario)} · ${m.ultimo?'último acceso '+hora(m.ultimo):'aún no ha entrado'}</small></div>
+      <div class="act" style="margin:0"><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
+  }
   if(tab==='ajustes'&&D.ia){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
     b+=ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
@@ -360,7 +405,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(tab==='ajustes'?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('.stat b').forEach(el=>count(el));
@@ -383,6 +428,15 @@ const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'oculta
 const enviar=()=>{const t=$('#msgx').value.trim();t&&accion({accion:'enviar_mensaje',psid:sel,texto:t},'Mensaje enviado ✓')};
 const pausa=a=>accion({accion:a,psid:sel},a==='pausar'?'Bot pausado':'Bot reactivado');
 
+function genPass(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(12);crypto.getRandomValues(a);$('#eq-p').value=[...a].map(x=>c[x%c.length]).join('')}
+function addMiembro(){const nombre=$('#eq-n').value.trim(),usuario=$('#eq-u').value.trim().toLowerCase(),password=$('#eq-p').value,rol=$('#eq-r').value;
+  if(!nombre||!usuario||!password)return toast('Completa nombre, usuario y contraseña',true);
+  api('POST',{accion:'equipo_agregar',nombre,usuario,password,rol}).then(async()=>{CRED={nombre,usuario,password};animar=true;toast('Miembro agregado ✓');await cargar()}).catch(e=>toast('No se pudo: '+e.message,true))}
+const copiarCred=()=>{navigator.clipboard.writeText(`Panel: ${location.origin}\nUsuario: ${CRED.usuario}\nContraseña: ${CRED.password}`).then(()=>toast('Copiado ✓'))};
+const cerrarCred=()=>{CRED=null;render()};
+const toggleMiembro=(id,activo)=>accion({accion:'equipo_editar',id,activo},activo?'Miembro activado':'Miembro desactivado');
+const passMiembro=id=>{const p=prompt('Nueva contraseña (mínimo 8 caracteres):');p&&accion({accion:'equipo_editar',id,password:p},'Contraseña cambiada ✓')};
+const delMiembro=id=>confirm('¿Eliminar a este miembro? Perderá el acceso de inmediato.')&&accion({accion:'equipo_eliminar',id},'Miembro eliminado');
 function guardarIA(){
   const ids=Object.keys(D.ia.proveedores),prov={},sel=[];
   ids.forEach(id=>{const k=$('#k-'+id).value.trim(),u=$('#u-'+id),pr=+$('#p-'+id).value;
@@ -404,8 +458,9 @@ async function probarIA(id,btn){
 // efecto ripple en botones
 document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),650)});
 
+$('#us').value=localStorage.getItem('pu')||'';
 if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if(KEY&&tab!=='ajustes'&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+setInterval(()=>{if(KEY&&!['ajustes','equipo'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>
 </html>

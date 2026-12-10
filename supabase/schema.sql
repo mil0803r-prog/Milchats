@@ -71,3 +71,7 @@ alter table kv          enable row level security;
 grant usage on schema public to service_role;
 grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
+
+-- Quien atendio (equipo). Seguro de correr aunque las tablas ya existan.
+alter table comentarios add column if not exists por text;
+alter table mensajes    add column if not exists por text;

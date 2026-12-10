@@ -22,6 +22,9 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
   await store.set('humano:u99887', 1, 3600);
+  const auth = require('../lib/auth');
+  await auth.agregar({ nombre: 'Ana Pérez', usuario: 'ana', password: 'ana-clave-123', rol: 'agente' });
+  await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u99887. Motivo: devolución', ts: t(29) });
   http.createServer(async (req, res) => {
