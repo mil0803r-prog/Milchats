@@ -5,7 +5,7 @@
   "private": true,
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node test/simulacion.js",
+    "test": "node test/simulacion.js && node test/proveedores.js",
     "demo": "node test/demo-server.js"
   }
 }

@@ -171,6 +171,17 @@ td,th{padding:12px 10px;border-bottom:1px solid var(--bd);text-align:left;font-s
 th{color:var(--mut);font-weight:600;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}
 tbody tr{transition:.2s}tbody tr:hover{background:#f1f6ff}
 .tw{overflow:auto}
+.prov{display:grid;grid-template-columns:1.1fr 1fr 1fr 130px;gap:12px;align-items:end}
+.prov label{font-size:11px;letter-spacing:.08em;color:var(--mut);margin-bottom:5px}
+.prov input.t,.prov select{width:100%;min-width:0}
+select.t{background:#f6f8fc;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;color:var(--tx);outline:none}
+select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+.chip.ok{background:#e8f8ee;color:#15803d}.chip.no{background:#f1f4f9;color:#6b7a93}
+.pname{font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.help{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+.res{font-size:13px;margin-top:8px}.res.ok{color:#15803d}.res.bad{color:var(--bad)}
+@media(max-width:900px){.prov{grid-template-columns:1fr}}
 #toast{position:fixed;right:20px;bottom:20px;z-index:50;display:grid;gap:8px}
 .tst{background:#0f1b33;border-left:4px solid #3b82f6;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 14px 40px rgba(15,27,51,.35);animation:rise .4s var(--ease)}
 .tst.bad{border-color:var(--bad)}
@@ -252,6 +263,7 @@ const I={
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  pause:'<svg viewBox="0 0 24 24"><path d="M10 4H6v16h4zM18 4h-4v16h4z"/></svg>',
  play:'<svg viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  empty:'<svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>'
 };
 
@@ -291,19 +303,20 @@ const cls=()=>animar?'in':'';
 function render(){
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length]];
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],['ajustes','Ajustes IA',I.gear,'']];
   const q=($('#q').value||'').toLowerCase();
-  const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*60}ms" onclick="ir('${k}')">${ic}<span>${l}</span><span class="n ${al?'alert':''}">${al||n}</span></button>`;
+  const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*60}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   const vis=tabs.filter(t=>t[1].toLowerCase().includes(q));
-  const g1=vis.filter(t=>['comentarios','mensajes'].includes(t[0])),g2=vis.filter(t=>['pedidos','avisos'].includes(t[0]));
+  const g1=vis.filter(t=>['comentarios','mensajes'].includes(t[0])),g2=vis.filter(t=>['pedidos','avisos','ajustes'].includes(t[0]));
   $('#tabs').innerHTML=(g1.length?'<div class="grp">CONVERSACIONES</div><nav>'+g1.map(item).join('')+'</nav>':'')+(g2.length?'<div class="grp">GESTIÓN</div><nav>'+g2.map(item).join('')+'</nav>':'');
   $('#upd').textContent='En vivo · '+hora(D.ahora);
   const meta={comentarios:['Comentarios',I.chat,'Lo que escribe la gente en tus publicaciones y cómo respondió la IA','Comentarios recientes','cliente · respuesta IA · acción'],
     mensajes:['Conversaciones',I.msg,'Chats de Messenger atendidos por la IA; toma el control cuando quieras','Messenger','cliente · bot · tú'],
     pedidos:['Pedidos',I.bag,'Pedidos contra entrega cerrados por la IA','Pedidos tomados','listos para despachar'],
-    avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención']}[tab];
+    avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
+    ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
-  let h=`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">en vivo</span></h2><p>${meta[2]}</p></div>
+  let h=`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -327,10 +340,24 @@ function render(){
   if(tab==='pedidos')b+=D.pedidos.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio('Aún no hay pedidos');
   if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>`<div class="card ${cls()}" ${d(i)}><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):vacio('Sin avisos');
 
+  if(tab==='ajustes'&&D.ia){
+    const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
+    b+=ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
+      <div class="row"><div class="pname">${esc(p.nombre)} ${p.tieneKey?`<span class="chip ok">✓ clave ${esc(p.keyFin)} · ${p.fuente==='env'?'del servidor':'del panel'}</span>`:'<span class="chip no">sin clave</span>'}</div>
+      <div class="act" style="margin:0"><button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
+      <div class="prov" style="margin-top:12px">
+        <div><label>CLAVE DE API</label><input class="t" id="k-${id}" type="password" autocomplete="off" placeholder="${p.tieneKey?'Pegar nueva para reemplazar':'Pegar clave aquí'}"></div>
+        <div><label>MODELO</label><input class="t" id="m-${id}" value="${esc(p.modelo)}" placeholder="${esc(p.modeloDefecto)}"></div>
+        ${p.pideBase?`<div><label>URL BASE (https)</label><input class="t" id="u-${id}" value="${esc(p.base)}" placeholder="https://.../v1"></div>`:'<div></div>'}
+        <div><label>PRIORIDAD</label><select class="t" id="p-${id}"><option value="0">No usar</option>${ids.map((_,n)=>`<option value="${n+1}" ${pos===n+1?'selected':''}>${n+1}º</option>`).join('')}</select></div>
+      </div><div class="res" id="res-${id}"></div></div>`}).join('')+
+    `<div class="act"><button class="b" onclick="guardarIA()">Guardar cambios</button></div>
+     <p class="help">La clave se guarda en tu base de datos (Upstash) y el panel nunca la vuelve a mostrar completa: solo los últimos 4 dígitos. El bot prueba la IA con prioridad 1º; si falla o se queda sin saldo, pasa a la 2º, y así. "Otro" sirve para cualquier servicio con API compatible con OpenAI (pon su URL base, modelo y clave).</p>`;
+  }
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+stH+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(tab==='ajustes'?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('.stat b').forEach(el=>count(el));
@@ -353,11 +380,29 @@ const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'oculta
 const enviar=()=>{const t=$('#msgx').value.trim();t&&accion({accion:'enviar_mensaje',psid:sel,texto:t},'Mensaje enviado ✓')};
 const pausa=a=>accion({accion:a,psid:sel},a==='pausar'?'Bot pausado':'Bot reactivado');
 
+function guardarIA(){
+  const ids=Object.keys(D.ia.proveedores),prov={},sel=[];
+  ids.forEach(id=>{const k=$('#k-'+id).value.trim(),u=$('#u-'+id),pr=+$('#p-'+id).value;
+    prov[id]={model:$('#m-'+id).value.trim()};if(k)prov[id].key=k;if(u)prov[id].base=u.value.trim();if(pr)sel.push([pr,id])});
+  const orden=sel.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  if(!orden.length)return toast('Elige al menos una IA con prioridad 1º',true);
+  accion({accion:'guardar_ia',orden,proveedores:prov},'Ajustes guardados ✓');
+}
+const borrarKey=id=>confirm('¿Quitar la clave guardada en el panel?')&&accion({accion:'guardar_ia',proveedores:{[id]:{borrarKey:true}}},'Clave eliminada');
+async function probarIA(id,btn){
+  const out=$('#res-'+id);out.className='res';out.textContent='Probando…';btn.disabled=true;
+  try{const k=$('#k-'+id).value.trim();
+    if(k||$('#m-'+id).value!==D.ia.proveedores[id].modelo){await api('POST',{accion:'guardar_ia',proveedores:{[id]:{...(k?{key:k}:{}),model:$('#m-'+id).value.trim(),...($('#u-'+id)?{base:$('#u-'+id).value.trim()}:{})}}});$('#k-'+id).value=''}
+    const r=await api('POST',{accion:'probar_ia',proveedor:id});
+    out.className='res '+(r.ok?'ok':'bad');out.textContent=r.ok?`✓ Funciona (${r.ms} ms)`:'✗ '+r.error;
+  }catch(e){out.className='res bad';out.textContent='✗ '+e.message}
+  btn.disabled=false;
+}
 // efecto ripple en botones
 document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),650)});
 
 if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if(KEY&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+setInterval(()=>{if(KEY&&tab!=='ajustes'&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>
 </html>

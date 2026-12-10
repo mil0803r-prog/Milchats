@@ -19,8 +19,14 @@ Necesita Upstash (paso 4) para guardar el historial.
 
 ## Instalacion (≈30 min)
 
-### 1. Clave de Claude
-console.anthropic.com -> API Keys -> crear. Guardala como `ANTHROPIC_API_KEY`.
+### 1. Clave(s) de IA (elige una o varias)
+- **DeepSeek** (muy barata): platform.deepseek.com -> API keys.
+- **OpenAI**: platform.openai.com -> API keys.
+- **Claude**: console.anthropic.com -> API Keys.
+- **Otro** servicio compatible con OpenAI: URL base + modelo + clave.
+
+Puedes ponerlas como variables de entorno o pegarlas en el panel (**Ajustes IA**), donde tambien eliges el orden:
+si la IA 1º falla o se queda sin saldo, el bot usa la 2º automaticamente. Cada una tiene boton **Probar**.
 
 ### 2. App de Meta
 1. developers.facebook.com -> Mis apps -> Crear app -> tipo **Empresa**.

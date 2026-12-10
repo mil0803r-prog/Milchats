@@ -1,10 +1,11 @@
 // Panel de demostracion local con datos falsos: npm run demo  ->  http://localhost:3000
 process.env.DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD || 'demo';
 process.env.PAGE_ACCESS_TOKEN = 'x';
+process.env.DEEPSEEK_API_KEY = 'sk-demo-1234';
 const http = require('http'), fs = require('fs'), path = require('path');
 const store = require('../lib/store');
 const panel = require('../api/panel');
-global.fetch = async () => ({ ok: true, json: async () => ({ id: 'ok' }) }); // sin llamar a Meta
+global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
 (async () => {
   const C = [

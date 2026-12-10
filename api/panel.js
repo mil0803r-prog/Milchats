@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const store = require('../lib/store');
 const meta = require('../lib/meta');
+const ai = require('../lib/ai');
 
 function autorizado(req) {
   const pass = process.env.DASHBOARD_PASSWORD;
@@ -27,7 +28,8 @@ module.exports = async function handler(req, res) {
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
       await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
-      return res.status(200).json({ comentarios, mensajes, pedidos, avisos, pausas, ahora: ahora() });
+      const ia = await ai.estado();
+      return res.status(200).json({ comentarios, mensajes, pedidos, avisos, pausas, ia, ahora: ahora() });
     }
 
     if (req.method === 'POST') {
@@ -52,6 +54,14 @@ module.exports = async function handler(req, res) {
       }
       if (b.accion === 'pausar' && b.psid) { await store.set(`humano:${b.psid}`, 1, 24 * 3600); return res.status(200).json({ ok: true }); }
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
+      if (b.accion === 'guardar_ia') {
+        try { await ai.guardar({ orden: b.orden, proveedores: b.proveedores }); } catch (e) { return res.status(400).json({ error: e.message }); }
+        return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'probar_ia') {
+        try { return res.status(200).json({ ok: true, ...(await ai.probar(b.proveedor)) }); }
+        catch (e) { return res.status(200).json({ ok: false, error: String(e.message).slice(0, 250) }); }
+      }
       return res.status(400).json({ error: 'Accion invalida' });
     }
     return res.status(405).end();
