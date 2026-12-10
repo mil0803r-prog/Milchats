@@ -1,5 +1,6 @@
 // Prueba local sin Meta ni Claude reales: simula respuestas de IA y registra lo que se enviaria.
 const assert = require('assert');
+process.env.BOT_GUION = '0';
 process.env.PAGE_ID = 'PAGE1';
 process.env.PAGE_ACCESS_TOKEN = 'x';
 process.env.ANTHROPIC_API_KEY = 'x';
