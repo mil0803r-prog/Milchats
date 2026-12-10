@@ -15,7 +15,7 @@ Al abrir tu URL de Vercel (`https://TU-PROYECTO.vercel.app`) entras con la contr
 - **Messenger:** cada conversación completa; puedes escribir tú (el bot se pausa) o reactivarlo.
 - **Pedidos** tomados por la IA y **Avisos** de casos que necesitan humano.
 Prueba local con datos falsos: `npm run demo` -> http://localhost:3000 (contraseña `demo`).
-Necesita Upstash (paso 4) para guardar el historial.
+Necesita la base de datos (paso 4) para guardar el historial.
 
 ## Instalacion (≈30 min)
 
@@ -40,9 +40,16 @@ si la IA 1º falla o se queda sin saldo, el bot usa la 2º automaticamente. Cada
 2. Variables de entorno: copia las de `.env.example` y pon tus valores (`META_VERIFY_TOKEN` es una clave que inventas).
 3. Despliega. Tu URL sera `https://TU-PROYECTO.vercel.app/api/webhook`.
 
-### 4. Memoria (importante en Vercel)
-Crea una base gratis en upstash.com (Redis) y pega `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`.
-Sin esto el bot olvida las conversaciones entre mensajes.
+### 4. Base de datos (Supabase, recomendado)
+1. supabase.com -> New project (gratis).
+2. **SQL Editor** -> pega todo `supabase/schema.sql` -> Run. Crea las tablas y las deja cerradas al publico.
+3. **Project Settings -> API**: copia la **URL** y la clave **service_role** (o *secret*).
+4. En Vercel crea `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` y vuelve a desplegar.
+
+Se guarda para siempre: comentarios, mensajes, pedidos, avisos, memoria del bot y ajustes de IA.
+El panel muestra una etiqueta "Supabase" arriba a la derecha cuando esta conectado.
+La clave service_role da acceso total: solo va en variables de Vercel, nunca en el chat ni en el codigo.
+*Alternativa:* Upstash Redis (`UPSTASH_REDIS_REST_URL` y `_TOKEN`), con limites de historial. Si no pones ninguna, el panel avisa que los datos se pierden.
 
 ### 5. Conectar el webhook
 En Meta -> Webhooks -> **Pagina**: URL = la de Vercel, token = `META_VERIFY_TOKEN`.

@@ -171,6 +171,8 @@ td,th{padding:12px 10px;border-bottom:1px solid var(--bd);text-align:left;font-s
 th{color:var(--mut);font-weight:600;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}
 tbody tr{transition:.2s}tbody tr:hover{background:#f1f6ff}
 .tw{overflow:auto}
+.aviso{display:flex;gap:10px;align-items:flex-start;background:#fff7ea;border:1px solid #f6d9a8;color:#8a5a00;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:14px;animation:rise .5s var(--ease) both}
+.dbtag{font-size:11px;font-weight:600;color:var(--ac2);background:var(--soft);padding:2px 9px;border-radius:20px}
 .prov{display:grid;grid-template-columns:1.1fr 1fr 1fr 130px;gap:12px;align-items:end}
 .prov label{font-size:11px;letter-spacing:.08em;color:var(--mut);margin-bottom:5px}
 .prov input.t,.prov select{width:100%;min-width:0}
@@ -316,8 +318,9 @@ function render(){
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
-  let h=`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':'en vivo'}</span></h2><p>${meta[2]}</p></div>
-    <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
+  const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
+  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+    <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar'].map(f=>`<button class="${filtro===f?'on':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;

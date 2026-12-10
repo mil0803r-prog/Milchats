@@ -29,7 +29,7 @@ module.exports = async function handler(req, res) {
       const pausas = {};
       await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
       const ia = await ai.estado();
-      return res.status(200).json({ comentarios, mensajes, pedidos, avisos, pausas, ia, ahora: ahora() });
+      return res.status(200).json({ comentarios, mensajes, pedidos, avisos, pausas, ia, almacen: store.modo(), ahora: ahora() });
     }
 
     if (req.method === 'POST') {
