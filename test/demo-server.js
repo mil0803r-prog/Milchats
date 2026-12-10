@@ -34,6 +34,11 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
         res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
         res.end0 = res.end; panel(req, res);
       });
-    } else { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '../public/panel.html'))); }
+    } else {
+      const base=path.join(__dirname,'../public'); const u=(req.url||'/').split('?')[0];
+      const f=path.join(base,u==='/'||u==='/panel'?'panel.html':u);
+      const types={'.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html'};
+      if(f.startsWith(base)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.setHeader('content-type',types[path.extname(f)]||'text/html');res.end(fs.readFileSync(f))}
+      else{res.setHeader('content-type','text/html');res.end(fs.readFileSync(path.join(base,'panel.html')))}; }
   }).listen(3000, () => console.log('Panel demo en http://localhost:3000  (contraseña: demo)'));
 })();

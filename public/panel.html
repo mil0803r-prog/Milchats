@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
 <title>Milchats · Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -312,6 +319,8 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 @media(max-width:900px){#app .content[data-tab=mensajes]{overflow:visible;display:block}#app .content[data-tab=mensajes] .panel>.inbox{height:auto}}
 
 @media(max-width:900px){#app .inbox{grid-template-columns:minmax(0,1fr)}#app .crumb i{display:none}#app .mainwrap,#app .content{min-width:0;max-width:100vw}}
+.logo{background:none!important;box-shadow:none!important}.logo img{width:100%;height:100%;display:block;border-radius:24%}
+#app .rail .logo{box-shadow:0 6px 16px rgba(29,78,216,.28)!important}
 </style>
 
 </head>
@@ -321,7 +330,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 <div id="login" hidden>
   <section class="hero">
     <i class="blob a"></i><i class="blob b"></i><i class="blob c"></i>
-    <div class="brand rise"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span>MILCHATS</div>
+    <div class="brand rise"><span class="logo"><img src="/logo.svg" alt=""></span>MILCHATS</div>
     <div class="hero-body">
       <h2 class="rise" style="animation-delay:.15s">Tus ventas en Facebook, <span class="serif">claras</span> y en vivo.</h2>
       <p class="rise" style="animation-delay:.3s">Comentarios, Messenger y pedidos de tu página atendidos por IA, todo en un solo lugar.</p>
@@ -335,7 +344,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   </section>
   <section class="formside">
     <form class="lcard rise" id="lcard" style="animation-delay:.2s" onsubmit="entrar();return false">
-      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span>MILCHATS</div>
+      <div class="brand"><span class="logo"><img src="/logo.svg" alt=""></span>MILCHATS</div>
       <h1>Bienvenido <span class="serif">de vuelta</span></h1>
       <p class="sub">Ingresa con tu usuario y contraseña. El dueño entra como <b>admin</b>.</p>
       <label for="us">USUARIO</label>
@@ -355,7 +364,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 <!-- ================= APP ================= -->
 <div id="app" hidden>
   <aside class="rail">
-    <div class="rlogo"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 9 8-9v12"/></svg></span></div>
+    <div class="rlogo"><span class="logo"><img src="/logo.svg" alt=""></span></div>
     <div id="tabs" class="navwrap"></div>
     <div class="rail-foot"><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button></div>
   </aside>
@@ -484,7 +493,7 @@ function render(){
   if(tab==='equipo'&&D.equipo){
     b+=(CRED?`<div class="card in" style="border-color:#86efac;background:#f0fdf4"><div class="pname">✓ ${esc(CRED.nombre)} ya puede entrar</div>
       <p class="help" style="color:#166534">Entrégale estos datos ahora: la contraseña no se vuelve a mostrar.</p>
-      <div class="txt" style="font-family:ui-monospace,monospace;background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px">Panel: ${esc(location.origin)}/panel.html<br>Usuario: <b>${esc(CRED.usuario)}</b><br>Contraseña: <b>${esc(CRED.password)}</b></div>
+      <div class="txt" style="font-family:ui-monospace,monospace;background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px">Panel: ${esc(location.origin)}/panel<br>Usuario: <b>${esc(CRED.usuario)}</b><br>Contraseña: <b>${esc(CRED.password)}</b></div>
       <div class="act"><button class="b" onclick="copiarCred()">Copiar datos</button><button class="g" onclick="cerrarCred()">Cerrar</button></div></div>`:'')+`<div class="card ${cls()}"><div class="pname" style="margin-bottom:12px">Agregar miembro</div>
       <div class="form4">
         <div><label>NOMBRE</label><input class="t" id="eq-n" placeholder="Ana Pérez"></div>
@@ -544,7 +553,7 @@ function genPass(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456
 function addMiembro(){const nombre=$('#eq-n').value.trim(),usuario=$('#eq-u').value.trim().toLowerCase(),password=$('#eq-p').value,rol=$('#eq-r').value;
   if(!nombre||!usuario||!password)return toast('Completa nombre, usuario y contraseña',true);
   api('POST',{accion:'equipo_agregar',nombre,usuario,password,rol}).then(async()=>{CRED={nombre,usuario,password};animar=true;toast('Miembro agregado ✓');await cargar()}).catch(e=>toast('No se pudo: '+e.message,true))}
-const copiarCred=()=>{navigator.clipboard.writeText(`Panel: ${location.origin}/panel.html\nUsuario: ${CRED.usuario}\nContraseña: ${CRED.password}`).then(()=>toast('Copiado ✓'))};
+const copiarCred=()=>{navigator.clipboard.writeText(`Panel: ${location.origin}/panel\nUsuario: ${CRED.usuario}\nContraseña: ${CRED.password}`).then(()=>toast('Copiado ✓'))};
 const cerrarCred=()=>{CRED=null;render()};
 const toggleMiembro=(id,activo)=>accion({accion:'equipo_editar',id,activo},activo?'Miembro activado':'Miembro desactivado');
 const passMiembro=id=>{const p=prompt('Nueva contraseña (mínimo 8 caracteres):');p&&accion({accion:'equipo_editar',id,password:p},'Contraseña cambiada ✓')};

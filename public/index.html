@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
 <title>MILCHATS - Un universo de ventas para tu página de Facebook</title>
+<meta property="og:image" content="/icon-512.png"><meta property="og:title" content="MILCHATS - Un universo de ventas para tu página de Facebook">
 <meta name="description" content="MILCHATS responde los comentarios y los mensajes de Messenger de la pagina MilStore, toma pedidos contra entrega y pasa a una persona cuando hace falta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +24,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:.3s}
 nav.sc{background:#030a1acc;backdrop-filter:blur(12px)}
 nav .w{display:flex;align-items:center;justify-content:space-between;height:78px;gap:18px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:24px;text-decoration:none;color:#fff;letter-spacing:-.02em}
-.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#38b6ff,#1d4ed8);display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 0 22px #38b6ff66}
+.logo img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 22px #38b6ff66;display:block}
 .links{display:flex;gap:26px;font-size:15px;font-weight:500;color:#dbe7ff;align-items:center}
 .links a{text-decoration:none;opacity:.9;transition:.2s}.links a:hover{opacity:1;color:#7fd0ff}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--co);color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:600;font-size:16px;border:0;cursor:pointer;transition:.25s;font-family:inherit;box-shadow:0 8px 24px #f0805a40}
@@ -112,8 +120,8 @@ footer a{margin-right:20px;text-decoration:none}footer a:hover{color:#7fd0ff}
 </style></head>
 <body>
 <nav id="nv"><div class="w">
-<a class="logo" href="/"><i>M</i>MILCHATS</a>
-<div class="links"><a href="#demo">Cómo atiende</a><a href="#todo">Qué incluye</a><a href="#permisos">Permisos</a><a href="#preguntas">Preguntas</a><a href="/panel.html">Iniciar sesión</a><a class="btn sm" href="/panel.html">Entrar al panel</a></div>
+<a class="logo" href="/"><img src="/logo.svg" alt="" width="40" height="40">MILCHATS</a>
+<div class="links"><a href="#demo">Cómo atiende</a><a href="#todo">Qué incluye</a><a href="#permisos">Permisos</a><a href="#preguntas">Preguntas</a><a href="/panel">Iniciar sesión</a><a class="btn sm" href="/panel">Entrar al panel</a></div>
 </div></nav>
 
 <header class="hero"><div class="w">
@@ -126,7 +134,7 @@ footer a{margin-right:20px;text-decoration:none}footer a:hover{color:#7fd0ff}
 <div class="fc"><span>📈</span>Venta</div>
 </div>
 <p class="sub">Conecta comentarios, mensajes y pedidos de la página MilStore en un solo flujo. Menos trabajo manual y más ventas atendidas al instante.</p>
-<div class="cta"><a class="btn" href="/panel.html">Entrar al panel</a><a class="btn o" href="#demo">Ver cómo atiende</a></div>
+<div class="cta"><a class="btn" href="/panel">Entrar al panel</a><a class="btn o" href="#demo">Ver cómo atiende</a></div>
 <p class="note">Herramienta de atención de Mil Store online · Perú, Ecuador, Guatemala, Panamá y México</p>
 </div></header>
 
@@ -150,7 +158,7 @@ footer a{margin-right:20px;text-decoration:none}footer a:hover{color:#7fd0ff}
 <section class="s" style="padding-top:20px"><div class="w big rev">
 <h2>Deja que MILCHATS se encargue de las conversaciones. <b>Tú encárgate de hacer crecer el negocio.</b></h2>
 <p class="sub2" style="margin-bottom:0">MILCHATS conecta ventas, atención y operación para que puedas vender más sin estar pendiente de cada mensaje.</p>
-<div class="cta"><a class="btn" href="/panel.html">Entrar al panel</a><a class="btn o" href="#permisos">Ver permisos de Meta</a></div>
+<div class="cta"><a class="btn" href="/panel">Entrar al panel</a><a class="btn o" href="#permisos">Ver permisos de Meta</a></div>
 </div></section>
 
 <section class="s" id="todo" style="background:#fff"><div class="w">
@@ -180,20 +188,20 @@ footer a{margin-right:20px;text-decoration:none}footer a:hover{color:#7fd0ff}
 <h2>Preguntas <b>frecuentes</b></h2><p class="sub2">Lo que suele preguntarse antes de usarlo.</p>
 <details><summary>¿Qué pasa si la IA no sabe una respuesta?</summary><p>No inventa. Avisa al equipo y se pausa en esa conversación hasta que una persona la retome o la reactive.</p></details>
 <details><summary>¿Puedo escribirle yo al cliente?</summary><p>Sí. Desde el panel, o directo desde la página. Cuando una persona escribe, el asistente se calla con ese cliente.</p></details>
-<details><summary>¿Qué datos guardan de mis clientes?</summary><p>Los mensajes, comentarios y los datos de envío que el cliente escribe para su pedido. No los vendemos. Mira la <a href="/privacidad.html" style="color:var(--bl);font-weight:600">política de privacidad</a>.</p></details>
-<details><summary>¿Cómo pido que borren mis datos?</summary><p>Escribe a la página MilStore y sigue los pasos de <a href="/eliminar-datos.html" style="color:var(--bl);font-weight:600">eliminar mis datos</a>.</p></details>
+<details><summary>¿Qué datos guardan de mis clientes?</summary><p>Los mensajes, comentarios y los datos de envío que el cliente escribe para su pedido. No los vendemos. Mira la <a href="/privacidad" style="color:var(--bl);font-weight:600">política de privacidad</a>.</p></details>
+<details><summary>¿Cómo pido que borren mis datos?</summary><p>Escribe a la página MilStore y sigue los pasos de <a href="/eliminar-datos" style="color:var(--bl);font-weight:600">eliminar mis datos</a>.</p></details>
 <details><summary>¿En qué países funciona?</summary><p>Perú, Ecuador, Guatemala, Panamá y México, con el precio y las condiciones de cada país.</p></details>
 </div></section>
 
 <section class="s" style="padding-top:0"><div class="w rev"><div class="final">
 <h2>Atiende tu página sin perder ventas</h2>
 <p>Entra al panel para ver los comentarios, las conversaciones y los pedidos de tu página.</p>
-<a class="btn" href="/panel.html">Entrar al panel</a>
+<a class="btn" href="/panel">Entrar al panel</a>
 </div></div></section>
 
 <footer><div class="w">
 <span><strong style="color:#fff">MILCHATS</strong> · herramienta de atención de Mil Store online</span>
-<span><a href="/privacidad.html">Privacidad</a><a href="/terminos.html">Condiciones</a><a href="/eliminar-datos.html">Eliminar datos</a><a href="/panel.html">Panel</a></span>
+<span><a href="/privacidad">Privacidad</a><a href="/terminos">Condiciones</a><a href="/eliminar-datos">Eliminar datos</a><a href="/panel">Panel</a></span>
 </div></footer>
 <script>
 const nv=document.getElementById('nv');addEventListener('scroll',()=>nv.classList.toggle('sc',scrollY>30),{passive:true});
