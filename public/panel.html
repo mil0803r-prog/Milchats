@@ -149,7 +149,7 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .tag{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--bd);color:var(--mut);font-weight:600;background:#f6f8fc}
 .tag.privado,.tag.responder,.tag.pedido,.tag.manual{color:var(--ac2);border-color:#c5d8ff;background:var(--soft)}
 
-.botsw{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #bfe3cf;background:#effbf4;color:#127a45;font:700 12.5px inherit;cursor:pointer;transition:.25s}
+.botsw{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #bfe3cf;background:#effbf4;color:#127a45;font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;transition:.25s}
 .botsw .tk{width:30px;height:17px;border-radius:99px;background:#22b86b;position:relative;transition:.25s}
 .botsw .tk::after{content:"";position:absolute;top:2px;left:15px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .botsw.off{border-color:#f5c2c2;background:#fff0f0;color:#b42318}
@@ -167,7 +167,7 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .flw select.t,.flw input.t{width:100%;min-width:0}
 .flbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .flbar .sp{flex:1}
-.mini{height:30px;min-width:30px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:600 12px inherit;cursor:pointer;transition:.2s}
+.mini{height:30px;min-width:30px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--tx);font-weight:600;font-size:12px;font-family:inherit;cursor:pointer;transition:.2s}
 .mini:hover{border-color:var(--ac);color:var(--ac2);transform:translateY(-1px)}
 .mini.del:hover{border-color:#f5c2c2;color:var(--bad)}
 .sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;user-select:none}
@@ -185,6 +185,36 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .msg .trans.no{background:#fff7ea;color:#8a5a00}.msg .trans.no b{color:#8a5a00}
 .msg .mfile{display:inline-flex;gap:6px;align-items:center;margin-top:6px;padding:7px 11px;border-radius:10px;background:var(--soft);color:var(--ac2);font-weight:600;text-decoration:none}
 .msg .gone{display:inline-block;margin-top:6px;color:var(--mut);font-style:italic;font-size:13px}
+
+.kbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.kbar select.t{width:auto;min-width:170px;flex:none}
+.kb{display:flex;gap:14px;overflow-x:auto;align-items:flex-start;padding:2px 2px 14px;scroll-snap-type:x proximity}
+.kcol{flex:0 0 272px;scroll-snap-align:start;background:#f3f6fb;border:1px solid var(--bd);border-radius:16px;padding:10px;transition:.2s}
+.kcol.over{background:#e6efff;border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.kh{display:flex;align-items:center;gap:8px;padding:4px 4px 10px}
+.kh b{font-size:13.5px;flex:1;line-height:1.25}
+.kn2{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700;color:var(--mut)}
+.ka{display:none;gap:2px}.kcol:hover .ka{display:flex}
+.ka button{border:0;background:transparent;cursor:pointer;color:var(--mut);font-size:13px;padding:2px 5px;border-radius:6px}.ka button:hover{background:#fff;color:var(--ac2)}
+.kl{display:flex;flex-direction:column;gap:9px;max-height:calc(100vh - 400px);min-height:90px;overflow-y:auto;padding:2px}
+.kvacio{text-align:center;color:var(--mut);font-size:12.5px;padding:22px 6px;border:1.5px dashed #cfd9ea;border-radius:12px}
+.kcard{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 11px;cursor:grab;box-shadow:0 2px 8px rgba(15,27,51,.05);transition:.2s var(--ease);animation:rise .4s var(--ease) both}
+.kcard:hover{border-color:#bcd2ff;transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.12)}
+.kcard.drag{opacity:.45;transform:rotate(2deg)}
+.kt{display:flex;gap:9px;align-items:center}
+.kt .av{width:38px;height:38px;font-size:14px;flex:none}
+.kn{min-width:0;flex:1}.kn b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn small{display:block;color:var(--mut);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+.kt time{font-size:10.5px;color:var(--mut);align-self:flex-start;white-space:nowrap}
+.kmsg{margin-top:8px;padding:7px 9px;border-radius:9px;background:#f1f5fd;font-size:12.5px;line-height:1.4;color:#33415c;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.kmsg.bot{background:#eef2f7;color:#5b6b85}.kmsg.cliente{background:#eaf2ff}
+.kchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.kchips span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef2f9;color:#4b5b78}
+.kchips .w{background:#fff3e0;color:#b45309}.kchips .v{background:#e6f7ee;color:#15803d}
+.kf{display:flex;gap:6px;align-items:center;margin-top:9px}
+.kf .abrir{height:auto;min-height:0;line-height:1.2;border:0;background:#0ea5b7;color:#fff;font-weight:700;font-size:11.5px;font-family:inherit;border-radius:6px;padding:4px 11px;cursor:pointer;transition:.2s}.kf .abrir:hover{background:#0b8d9d;transform:translateY(-1px)}
+.kf select.mv{margin-left:auto;max-width:112px;font-size:11.5px;border:1px solid var(--bd);border-radius:7px;background:#fff;color:var(--mut);padding:3px 4px;cursor:pointer}
+.kcard.sm .kmsg,.kcard.sm .kchips{display:none}.kcard.sm .kf{margin-top:7px}
 .tag.humano{color:var(--warn);border-color:#f6d9a8;background:#fff7ea}
 .tag.ocultar{color:var(--bad);border-color:#f5c2c2;background:#fff0f0}
 .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -438,6 +468,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const I={
+ board:'<svg viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
  msg:'<svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2zM8 9h8M8 12h5"/></svg>',
@@ -512,7 +543,7 @@ function render(){
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
@@ -524,6 +555,7 @@ function render(){
     pedidos:['Pedidos',I.bag,'Pedidos contra entrega cerrados por la IA','Pedidos tomados','listos para despachar'],
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
+    tablero:['Tablero',I.board,'Mira en qué etapa va cada cliente. Arrastra las tarjetas para cambiarlas de columna','Etapas de tus clientes','arrastra una tarjeta para moverla'],
     flujos:['Flujos',I.bolt,'Si el cliente menciona una palabra, el bot responde exactamente lo que tú escribas','Respuestas por palabra clave','se revisan de arriba hacia abajo'],
     producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
@@ -531,7 +563,7 @@ function render(){
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<div class="aviso"><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook.</b><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" style="margin-left:auto;flex:none" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='flujos'?'automáticos':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -579,6 +611,30 @@ function render(){
       <small>@${esc(m.usuario)} · ${m.ultimo?'último acceso '+hora(m.ultimo):'aún no ha entrado'}</small></div>
       <div class="act" style="margin:0"><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
   }
+  if(tab==='tablero'&&D.tablero){
+    const T=D.tablero,um=new Map(),uc=new Map();
+    D.mensajes.forEach(m=>{if(!um.has(m.psid))um.set(m.psid,m)});
+    D.comentarios.forEach(c=>{if(c.autor_id&&!uc.has(c.autor_id))uc.set(c.autor_id,c)});
+    const qq=($('#q').value||'').toLowerCase();
+    const cards=Object.keys(T.col).map(id=>{const m=um.get(id),c=uc.get(id);
+      return{id,col:T.col[id],m,c,nombre:nomCli(id,c&&c.autor),ts:Math.max(m?+new Date(m.ts):0,c?+new Date(c.ts):0),canal:m?'messenger':'comentario'}})
+      .filter(k=>(kbCanal==='todos'||k.canal===kbCanal)&&(!qq||(k.nombre+' '+k.id+' '+(k.m?prevMsg(k.m):'')+' '+(k.c?k.c.texto:'')).toLowerCase().includes(qq)))
+      .sort((a,b)=>b.ts-a.ts);
+    const opts=`<option value="">Mover a…</option>${T.columnas.map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}<option value="auto">↺ Automático</option>`;
+    const card=(k,i)=>{const pa=T.pais[k.id],pau=!!D.pausas[k.id],ven=k.col==='venta';
+      const txt=k.m?(k.m.rol==='bot'?'Bot: ':k.m.rol==='humano'?'Tú: ':'')+prevMsg(k.m):'💬 '+((k.c&&k.c.texto)||'');
+      return `<div class="kcard ${kbSmall?'sm':''}" draggable="true" data-id="${esc(k.id)}" ondragstart="kbStart(event,this)" ondragend="kbEnd(event,this)" style="animation-delay:${Math.min(i,10)*40}ms">
+        <div class="kt">${avImg(k.id,k.c&&k.c.autor,'<em class="ch"></em>')}<div class="kn"><b>${esc(k.nombre)}</b><small>${esc(String(k.id).slice(-12))}</small></div><time>${hora(k.ts?new Date(k.ts).toISOString():'')}</time></div>
+        <div class="kmsg ${k.m?k.m.rol:'cliente'}">${esc(txt)}</div>
+        <div class="kchips">${pa?`<span>${esc(pa.bandera)} ${esc(pa.texto)}</span>`:''}${pau?'<span class="w">● Espera humano</span>':''}${ven?'<span class="v">✓ Compró</span>':''}<span>${k.canal==='messenger'?'Messenger':'Comentario'}</span>${T.manual[k.id]?'<span title="La moviste tú">📌 Manual</span>':''}</div>
+        <div class="kf"><button class="abrir" onclick="abrirCli('${esc(k.id)}')">Abrir</button><select class="mv" onchange="moverCli('${esc(k.id)}',this.value);this.value=''">${opts}</select></div></div>`};
+    b+=`<div class="kbar"><select class="t" onchange="kbCanal=this.value;render()"><option value="todos" ${kbCanal==='todos'?'selected':''}>Todos los canales</option><option value="messenger" ${kbCanal==='messenger'?'selected':''}>Solo Messenger</option><option value="comentario" ${kbCanal==='comentario'?'selected':''}>Solo comentarios</option></select>
+      <label class="sw"><input type="checkbox" ${kbSmall?'checked':''} onchange="kbSmall=this.checked;render()"><i></i>Pequeño</label><span style="flex:1"></span>${ADM?'<button class="g" onclick="nuevaCol()">+ Nueva columna</button>':''}</div>
+      <div class="kb">${T.columnas.map(col=>{const lst=cards.filter(k=>k.col===col.id);return `<div class="kcol" ondragover="kbOver(event)" ondragleave="kbLeave(event)" ondrop="kbDrop(event,'${esc(col.id)}')">
+        <div class="kh"><b>${esc(col.nombre)}</b><span class="kn2">${lst.length}</span>${ADM?`<span class="ka"><button title="Renombrar" onclick="renCol('${esc(col.id)}')">✎</button><button title="Eliminar columna" onclick="delCol('${esc(col.id)}')">✕</button></span>`:''}</div>
+        <div class="kl">${lst.length?lst.map(card).join(''):'<div class="kvacio">Arrastra aquí</div>'}</div></div>`}).join('')}</div>
+      <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
+  }
   if(tab==='flujos'){
     if(FL===null)FL=JSON.parse(JSON.stringify(D.flujos||[]));
     b+=(FL.length?FL.map((f,i)=>`<div class="card ${cls()}" ${d(i)}>
@@ -623,7 +679,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('.stat b').forEach(el=>count(el));
@@ -674,6 +730,19 @@ function usoHTML(p){const u=p.uso||{},m=u.mes||{};
 
 
 async function refrescarPerfiles(btn){if(btn){btn.disabled=true;btn.textContent='Buscando…'}try{await api('POST',{accion:'refrescar_perfiles'});toast('Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);if(btn){btn.disabled=false;btn.textContent='Reintentar ahora'}}}
+
+let kbCanal='todos',kbSmall=false,kbDrag=false;
+function kbStart(e,el){kbDrag=true;e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';el.classList.add('drag')}
+function kbEnd(e,el){kbDrag=false;el.classList.remove('drag');document.querySelectorAll('.kcol.over').forEach(c=>c.classList.remove('over'))}
+function kbOver(e){e.preventDefault();e.currentTarget.classList.add('over')}
+function kbLeave(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove('over')}
+function kbDrop(e,col){e.preventDefault();kbDrag=false;moverCli(e.dataTransfer.getData('text/plain'),col)}
+async function moverCli(id,col){if(!id||!col)return;if(col!=='auto')D.tablero.col[id]=col;animar=false;render();try{await api('POST',{accion:'mover_cliente',id,col});toast('Movido ✓');await cargar()}catch(err){toast('No se pudo: '+err.message,true);await cargar()}}
+function abrirCli(id){if(D.mensajes.some(x=>x.psid===id)){sel=id;ir('mensajes')}else{$('#q').value=nomCli(id);ir('comentarios')}}
+async function guardarCols(cols,ok){try{await api('POST',{accion:'guardar_columnas',columnas:cols});toast(ok||'Guardado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
+function nuevaCol(){const n=(prompt('Nombre de la nueva columna (puedes añadir un emoji):')||'').trim();if(n)guardarCols([...D.tablero.columnas,{nombre:n}],'Columna creada ✓')}
+function renCol(id){const c=D.tablero.columnas.find(x=>x.id===id);const n=(prompt('Nuevo nombre de la columna:',c.nombre)||'').trim();if(n)guardarCols(D.tablero.columnas.map(x=>x.id===id?{...x,nombre:n}:x),'Renombrada ✓')}
+function delCol(id){const c=D.tablero.columnas.find(x=>x.id===id);if(D.tablero.columnas.length<2)return toast('Debe quedar al menos una columna',true);if(confirm('¿Eliminar la columna "'+c.nombre+'"? Sus clientes volverán a su etapa automática.'))guardarCols(D.tablero.columnas.filter(x=>x.id!==id),'Columna eliminada')}
 let FL=null;
 function leerFlujos(){if(FL===null)return;FL=FL.map((f,i)=>{const g=id=>document.getElementById(id);if(!g('fn-'+i))return f;return{id:f.id,nombre:g('fn-'+i).value,palabras:g('fp-'+i).value,canal:g('fc-'+i).value,respuesta:g('fr-'+i).value,privado:g('fm-'+i).value,activo:g('fa-'+i).checked}})}
 function canalFlujo(i){const c=document.getElementById('fc-'+i).value,v=document.getElementById('fv-'+i);if(v)v.hidden=c==='mensajes'}
@@ -707,7 +776,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)r
 
 $('#us').value=localStorage.getItem('pu')||'';
 if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(KEY&&!['ajustes','equipo','producto','flujos'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(KEY&&!['ajustes','equipo','producto','flujos'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>
 </html>

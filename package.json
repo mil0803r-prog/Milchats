@@ -5,7 +5,7 @@
   "private": true,
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node test/simulacion.js && node test/proveedores.js && node test/supabase.js && node test/equipo.js && node test/guion.js && node test/uso.js && node test/perfil.js && node test/apagado.js && node test/ubicacion.js && node test/producto.js && node test/flujos.js && node test/fotos.js && node test/audios.js",
+    "test": "node test/simulacion.js && node test/proveedores.js && node test/supabase.js && node test/equipo.js && node test/guion.js && node test/uso.js && node test/perfil.js && node test/apagado.js && node test/ubicacion.js && node test/producto.js && node test/flujos.js && node test/fotos.js && node test/audios.js && node test/tablero.js",
     "demo": "node test/demo-server.js"
   }
 }

@@ -4,6 +4,7 @@ const ai = require('../lib/ai');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
 const mediaLib = require('../lib/media');
+const tablero = require('../lib/tablero');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 
@@ -57,7 +58,8 @@ module.exports = async function handler(req, res) {
       await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto ? fotoLib.url(p) : '' }; }));
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       const perr = sinDatos ? await store.get('perfil:error') : null;
-      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
+      const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
+      const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
       if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
@@ -89,9 +91,17 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
+      if (b.accion === 'mover_cliente') {
+        try { await tablero.mover(b.id, b.col); return res.status(200).json({ ok: true }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'guardar_columnas') {
+        try { await tablero.guardarColumnas(b.columnas); return res.status(200).json({ ok: true }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
       if (b.accion === 'refrescar_perfiles') {
         const ids = [...new Set((await store.lista('log:mensajes', 300)).map((m) => m.psid))].slice(0, 12);
         const coms = await store.lista('log:comentarios', 200);

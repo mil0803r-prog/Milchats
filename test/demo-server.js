@@ -15,8 +15,8 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   const C = [
     { comment_id: 'c1', autor_id: 'u12345', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
     { comment_id: 'c2', autor: 'Carlos R.', texto: 'GANA DINERO DESDE CASA http://spam.xyz', accion: 'ocultar', oculto: true, ts: t(40) },
-    { comment_id: 'c3', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
-    { comment_id: 'c4', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
+    { comment_id: 'c3', autor_id: 'u30003', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
+    { comment_id: 'c4', autor_id: 'u30004', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
   ];
   const M = [
     ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
@@ -35,6 +35,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.push('log:mensajes', { psid: 'u12345', rol: 'bot', texto: 'Claro María 😊 En Lima el envío es gratis y pagas al recibir. ¿Me confirmas tu dirección?', ts: t(4) });
   await store.push('log:mensajes', { psid: 'u12345', rol: 'cliente', texto: '[[m:imagen:bbbbbbbbbbbbbbbb]]', ts: t(2) });
   await store.set('humano:u99887', 1, 3600);
+  await store.set('ubic:u12345', { pais: 'ecuador', nombre: 'Ecuador', bandera: '🇪🇨', ciudad: 'quito' }, 3600);
   await store.set('config:flujos', { flujos: [
     { id: 'f1', nombre: 'Precio', palabras: ['precio', 'cuánto cuesta', 'valor'], canal: 'ambos', respuesta: 'Hola {nombre} 😊 Ya te paso el precio.\n---\n¿Desde qué ciudad nos escribes?', privado: 'Hola {nombre}, te escribo por aquí 📩', activo: true },
     { id: 'f2', nombre: 'Garantía', palabras: ['garantía', 'garantia', 'devolución'], canal: 'mensajes', respuesta: 'Sí, tu compra tiene garantía.', privado: '', activo: true },
