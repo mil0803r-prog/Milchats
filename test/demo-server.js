@@ -9,7 +9,7 @@ global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ id: 'o
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
 (async () => {
   const C = [
-    { comment_id: 'c1', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
+    { comment_id: 'c1', autor_id: 'u12345', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
     { comment_id: 'c2', autor: 'Carlos R.', texto: 'GANA DINERO DESDE CASA http://spam.xyz', accion: 'ocultar', oculto: true, ts: t(40) },
     { comment_id: 'c3', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
     { comment_id: 'c4', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
@@ -22,6 +22,10 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
   await store.set('humano:u99887', 1, 3600);
+  // perfiles de ejemplo (foto de prueba generada en local)
+  const foto = (c) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${c}"/><circle cx="40" cy="32" r="14" fill="#fff"/><path d="M12 80c4-22 20-30 28-30s24 8 28 30z" fill="#fff"/></svg>`);
+  await store.set('perfil:u12345', { nombre: 'María Fernanda Quispe', foto: foto('#f59e0b') }, 3600);
+  await store.set('perfil:u99887', { nombre: 'Carlos Mendoza', foto: foto('#10b981') }, 3600);
   const mes = new Date().toISOString().slice(0, 7);
   await store.set('uso:ia', { deepseek: { llamadas: 342, errores: 2, entrada: 410500, salida: 61200, ultimo: new Date().toISOString(), meses: { [mes]: { llamadas: 128, errores: 1, entrada: 152000, salida: 23400 } }, ultimoError: { msg: 'DeepSeek 402: Insufficient Balance', ts: new Date().toISOString() } } }, 0);
   const auth = require('../lib/auth');

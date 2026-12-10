@@ -204,6 +204,10 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .help{color:var(--mut);font-size:12.5px;margin:6px 0 0}
 .res{font-size:13px;margin-top:8px}.res.ok{color:#15803d}.res.bad{color:var(--bad)}
 @media(max-width:900px){.prov{grid-template-columns:1fr}}
+.av{position:relative;overflow:visible}
+.av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;z-index:1}
+.av>.ini{position:relative;z-index:0}
+.av>.ch{z-index:2}
 .uso{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
 .uso>div{background:#f1f6ff;border:1px solid #dbe7ff;border-radius:12px;padding:10px 12px}
 .uso b{display:block;font-size:20px;color:#1d4ed8;line-height:1.2}
@@ -436,6 +440,10 @@ function comentarios(){
     m.set(e.comment_id,{...p,...Object.fromEntries(Object.entries(e).filter(([k,v])=>v!==undefined&&v!==null))})});
   return [...m.values()].sort((a,b)=>b.ts<a.ts?-1:1);
 }
+const pf=id=>(D.perfiles&&D.perfiles[id])||{};
+const nomCli=(id,fb)=>pf(id).nombre||fb||('Cliente …'+String(id||'').slice(-5));
+const avImg=(id,fb,extra)=>{const f=pf(id).foto,n=nomCli(id,fb);
+  return `<span class="av">${f?`<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(ini(n))}</span>${extra||''}</span>`};
 function convs(){
   const m=new Map();
   [...D.mensajes].reverse().forEach(e=>{if(!m.has(e.psid))m.set(e.psid,[]);m.get(e.psid).push(e)});
@@ -473,7 +481,7 @@ function render(){
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar'].map(f=>`<button class="${filtro===f?'on':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
     const L=C.filter(c=>(filtro==='todos'||c.accion===filtro)&&(!q||[c.autor,c.texto,c.respuesta,c.privado].join(' ').toLowerCase().includes(q)));
-    b+=L.length?L.map((c,i)=>`<div class="card ${cls()}" ${d(i)}><div class="row"><span class="who"><span class="av">${esc(ini(c.autor))}</span>${esc(c.autor||'Cliente')}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span></div>
+    b+=L.length?L.map((c,i)=>`<div class="card ${cls()}" ${d(i)}><div class="row"><span class="who">${avImg(c.autor_id,c.autor)}${esc(nomCli(c.autor_id,c.autor))}</span><span><span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span></div>
       <div class="txt">${esc(c.texto)}</div>
       ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
       ${c.privado?`<div class="bot"><small>Mensaje privado</small>${esc(c.privado)}</div>`:''}
@@ -483,12 +491,12 @@ function render(){
   }
   if(tab==='mensajes'){
     const cur=V.find(v=>v.psid===sel);
-    const Vf=V.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((v.ult.texto||'')+v.psid).toLowerCase().includes(q)));
-    const nom=v=>'Cliente …'+esc(v.psid.slice(-5));
+    const Vf=V.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((v.ult.texto||'')+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
+    const nom=v=>esc(nomCli(v.psid));
     b+=`<div class="inbox ${cls()}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div></div>
-      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()"><span class="av">${esc(ini(v.psid.slice(-2)))}<em class="ch"></em></span><div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(v.ult.texto)}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
-      <div class="ib-chat">${cur?`<div class="ib-top"><span class="av">${esc(ini(cur.psid.slice(-2)))}<em class="ch"></em></span><div><b>${nom(cur)}</b><small>Messenger · MilStore</small></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
+      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(v.ult.texto)}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
+      <div class="ib-chat">${cur?`<div class="ib-top">${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}</b><small>Messenger · MilStore</small></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
         <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${esc(m.texto)}</div>`).join('')}</div>
         <div class="act ib-send"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;

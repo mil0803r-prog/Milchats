@@ -29,7 +29,10 @@ module.exports = async function handler(req, res) {
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
       await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
-      const out = { comentarios, mensajes, pedidos, avisos, pausas, yo, almacen: store.modo(), ahora: ahora() };
+      const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
+      const perfiles = {};
+      await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v) perfiles[p] = { nombre: v.nombre || '', foto: v.foto || '' }; }));
+      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, yo, almacen: store.modo(), ahora: ahora() };
       if (admin) { out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
