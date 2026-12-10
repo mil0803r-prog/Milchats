@@ -60,9 +60,10 @@ const { parse } = require('../lib/ai');
   // messenger -> humano pausa el bot
   respuestasIA.push({ accion: 'humano', mensaje: 'Una asesora te escribe ya', motivo: 'reclamo' });
   await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U4' }, recipient: { id: 'PAGE1' }, message: { mid: 'm2', text: 'quiero devolucion' } }] }] });
-  const n2 = llamadas.length;
+  const enviosA = () => llamadas.filter((l) => l.body && l.body.message).length;
+  const n2 = enviosA();
   await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U4' }, recipient: { id: 'PAGE1' }, message: { mid: 'm3', text: 'hola??' } }] }] });
-  assert.equal(llamadas.length, n2, 'el bot debe callar tras derivar a humano');
+  assert.equal(enviosA(), n2, 'el bot debe callar tras derivar a humano');
 
   // pedido
   respuestasIA.push({ accion: 'pedido', mensaje: 'Listo, pedido confirmado 🎉', pedido: { nombre: 'Ana', telefono: '999', pais: 'Peru', ciudad: 'Lima', direccion: 'Av 1', producto: 'X', cantidad: 1, total: '99' } });

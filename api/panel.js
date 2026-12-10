@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
       const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
       const perfiles = {};
       await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v) perfiles[p] = { nombre: v.nombre || '', foto: v.foto || '' }; }));
-      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
       if (admin) { out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
@@ -55,6 +55,10 @@ module.exports = async function handler(req, res) {
         await store.set(`humano:${b.psid}`, 1, 24 * 3600);
         await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'bot_estado') {
+        if (b.activo) await store.borrar('bot:apagado'); else await store.set('bot:apagado', { por: yo.nombre, ts: ahora() }, 0);
+        return res.status(200).json({ ok: true, botActivo: !!b.activo });
       }
       if (b.accion === 'pausar' && b.psid) { await store.set(`humano:${b.psid}`, 1, 24 * 3600); return res.status(200).json({ ok: true }); }
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }

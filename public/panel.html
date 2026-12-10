@@ -148,6 +148,16 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .bot.w{border-color:var(--warn);background:#fff7ea}.bot.w small{color:var(--warn)}
 .tag{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--bd);color:var(--mut);font-weight:600;background:#f6f8fc}
 .tag.privado,.tag.responder,.tag.pedido,.tag.manual{color:var(--ac2);border-color:#c5d8ff;background:var(--soft)}
+
+.botsw{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #bfe3cf;background:#effbf4;color:#127a45;font:700 12.5px inherit;cursor:pointer;transition:.25s}
+.botsw .tk{width:30px;height:17px;border-radius:99px;background:#22b86b;position:relative;transition:.25s}
+.botsw .tk::after{content:"";position:absolute;top:2px;left:15px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.botsw.off{border-color:#f5c2c2;background:#fff0f0;color:#b42318}
+.botsw.off .tk{background:#c9ced6}.botsw.off .tk::after{left:2px}
+.botsw:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.tag.apagado{color:#667085;border-color:#d0d5dd;background:#f2f4f7}
+.apagbanner{display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff0f0;border:1px solid #f5c2c2;color:#b42318;font-size:13px;font-weight:600}
+.apagbanner.on{display:block}
 .tag.humano{color:var(--warn);border-color:#f6d9a8;background:#fff7ea}
 .tag.ocultar{color:var(--bad);border-color:#f5c2c2;background:#fff0f0}
 .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -383,11 +393,13 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
       <div class="crumb"><b>MILCHATS</b><i>›</i><span>MilStore</span><i>›</i><span id="crumb">Comentarios</span></div>
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
       <div class="topr">
+        <button class="botsw" id="botsw" onclick="toggleBot()" title="Encender o apagar las respuestas automáticas"><span class="tk"></span><span id="botlbl">Bot encendido</span></button>
         <span class="live"><b></b><span id="upd">En vivo</span></span>
         <button class="bell" id="bell" title="Avisos" onclick="ir('avisos')"></button>
         <div class="me" id="me"></div>
       </div>
     </header>
+    <div class="apagbanner">El bot está apagado: no responde comentarios ni mensajes. Todo lo que llegue se sigue guardando aquí.</div>
     <section class="content" id="main"></section>
   </div>
 </div>
@@ -465,6 +477,7 @@ function render(){
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
   $('#bell').innerHTML=I.bell+(D.avisos.length?'<i>'+D.avisos.length+'</i>':'');
+  pintarBot();
   $('#upd').textContent='En vivo · '+hora(D.ahora);
   const meta={comentarios:['Comentarios',I.chat,'Lo que escribe la gente en tus publicaciones y cómo respondió la IA','Comentarios recientes','cliente · respuesta IA · acción'],
     mensajes:['Conversaciones',I.msg,'Chats de Messenger atendidos por la IA; toma el control cuando quieras','Messenger','cliente · bot · tú'],
@@ -551,6 +564,13 @@ function count(el){
   if(from===to){el.textContent=to;return}
   const t0=performance.now(),dur=800;
   (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+function pintarBot(){const on=D.botActivo!==false,b=$('#botsw');if(!b)return;b.classList.toggle('off',!on);$('#botlbl').textContent=on?'Bot encendido':'Bot apagado';document.querySelectorAll('.apagbanner').forEach(e=>e.classList.toggle('on',!on))}
+async function toggleBot(){
+  const on=D.botActivo!==false;
+  if(on&&!confirm('¿Apagar el bot? Dejará de responder comentarios y mensajes. Seguirás viendo todo lo que llegue.'))return;
+  try{await api('POST',{accion:'bot_estado',activo:!on});D.botActivo=!on;pintarBot();toast(on?'Bot apagado. No responderá nada.':'Bot encendido.',on)}catch(e){toast('No se pudo: '+e.message)}
 }
 async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await cargar()}catch(e){}setTimeout(()=>r&&r.classList.remove('spin'),800)}
 $('#q').addEventListener('input',()=>{if(D)render()});
