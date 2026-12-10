@@ -22,6 +22,8 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
   await store.set('humano:u99887', 1, 3600);
+  const mes = new Date().toISOString().slice(0, 7);
+  await store.set('uso:ia', { deepseek: { llamadas: 342, errores: 2, entrada: 410500, salida: 61200, ultimo: new Date().toISOString(), meses: { [mes]: { llamadas: 128, errores: 1, entrada: 152000, salida: 23400 } }, ultimoError: { msg: 'DeepSeek 402: Insufficient Balance', ts: new Date().toISOString() } } }, 0);
   const auth = require('../lib/auth');
   await auth.agregar({ nombre: 'Ana Pérez', usuario: 'ana', password: 'ana-clave-123', rol: 'agente' });
   await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });

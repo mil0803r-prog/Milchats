@@ -204,6 +204,12 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .help{color:var(--mut);font-size:12.5px;margin:6px 0 0}
 .res{font-size:13px;margin-top:8px}.res.ok{color:#15803d}.res.bad{color:var(--bad)}
 @media(max-width:900px){.prov{grid-template-columns:1fr}}
+.uso{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.uso>div{background:#f1f6ff;border:1px solid #dbe7ff;border-radius:12px;padding:10px 12px}
+.uso b{display:block;font-size:20px;color:#1d4ed8;line-height:1.2}
+.uso span{font-size:11.5px;color:#51607a}
+.uso .er b{color:#b91c1c}.uso .er{background:#fff5f5;border-color:#fecaca}
+@media(max-width:900px){.uso{grid-template-columns:repeat(2,1fr)}}
 #toast{position:fixed;right:20px;bottom:20px;z-index:50;display:grid;gap:8px}
 .tst{background:#0f1b33;border-left:4px solid #3b82f6;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 14px 40px rgba(15,27,51,.35);animation:rise .4s var(--ease)}
 .tst.bad{border-color:var(--bad)}
@@ -513,13 +519,13 @@ function render(){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
     b+=ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
       <div class="row"><div class="pname">${esc(p.nombre)} ${p.tieneKey?`<span class="chip ok">✓ clave ${esc(p.keyFin)} · ${p.fuente==='env'?'del servidor':'del panel'}</span>`:'<span class="chip no">sin clave</span>'}</div>
-      <div class="act" style="margin:0"><button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
+      <div class="act" style="margin:0">${p.saldoUrl?`<a class="g" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}<button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
       <div class="prov" style="margin-top:12px">
         <div><label>CLAVE DE API</label><input class="t" id="k-${id}" type="password" autocomplete="off" placeholder="${p.tieneKey?'Pegar nueva para reemplazar':'Pegar clave aquí'}"></div>
         <div><label>MODELO</label><input class="t" id="m-${id}" value="${esc(p.modelo)}" placeholder="${esc(p.modeloDefecto)}"></div>
         ${p.pideBase?`<div><label>URL BASE (https)</label><input class="t" id="u-${id}" value="${esc(p.base)}" placeholder="https://.../v1"></div>`:'<div></div>'}
         <div><label>PRIORIDAD</label><select class="t" id="p-${id}"><option value="0">No usar</option>${ids.map((_,n)=>`<option value="${n+1}" ${pos===n+1?'selected':''}>${n+1}º</option>`).join('')}</select></div>
-      </div><div class="res" id="res-${id}"></div></div>`}).join('')+
+      </div>${p.tieneKey?usoHTML(p):''}<div class="res" id="res-${id}"></div></div>`}).join('')+
     `<div class="act"><button class="b" onclick="guardarIA()">Guardar cambios</button></div>
      <p class="help">La clave se guarda en tu base de datos (Upstash) y el panel nunca la vuelve a mostrar completa: solo los últimos 4 dígitos. El bot prueba la IA con prioridad 1º; si falla o se queda sin saldo, pasa a la 2º, y así. "Otro" sirve para cualquier servicio con API compatible con OpenAI (pon su URL base, modelo y clave).</p>`;
   }
@@ -558,6 +564,14 @@ const cerrarCred=()=>{CRED=null;render()};
 const toggleMiembro=(id,activo)=>accion({accion:'equipo_editar',id,activo},activo?'Miembro activado':'Miembro desactivado');
 const passMiembro=id=>{const p=prompt('Nueva contraseña (mínimo 8 caracteres):');p&&accion({accion:'equipo_editar',id,password:p},'Contraseña cambiada ✓')};
 const delMiembro=id=>confirm('¿Eliminar a este miembro? Perderá el acceso de inmediato.')&&accion({accion:'equipo_eliminar',id},'Miembro eliminado');
+function nt(n){n=n||0;return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+' M':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+' mil':String(n)}
+function usoHTML(p){const u=p.uso||{},m=u.mes||{};
+  return `<div class="uso"><div><b>${nt(m.llamadas)}</b><span>respuestas este mes</span></div>
+  <div><b>${nt((m.entrada||0)+(m.salida||0))}</b><span>tokens este mes</span></div>
+  <div><b>${nt(u.llamadas)}</b><span>respuestas en total</span></div>
+  <div><b>${nt((u.entrada||0)+(u.salida||0))}</b><span>tokens en total</span></div>
+  <div class="${u.errores?'er':''}"><b>${nt(u.errores)}</b><span>errores</span></div></div>
+  <p class="help" style="margin-top:8px">${u.ultimo?'Última respuesta: '+hora(u.ultimo)+'. ':'Aún no ha respondido nada. '}${u.ultimoError?`<span style="color:#b91c1c">Último error: ${esc(u.ultimoError.msg)}</span>`:''}</p>`}
 function guardarIA(){
   const ids=Object.keys(D.ia.proveedores),prov={},sel=[];
   ids.forEach(id=>{const k=$('#k-'+id).value.trim(),u=$('#u-'+id),pr=+$('#p-'+id).value;
