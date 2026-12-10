@@ -1,199 +1,213 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MILCHATS - Confirma pedidos y responde comentarios y Messenger de Facebook con IA</title>
+<title>MILCHATS - Un universo de ventas para tu página de Facebook</title>
 <meta name="description" content="MILCHATS responde los comentarios y los mensajes de Messenger de la pagina MilStore, toma pedidos contra entrega y pasa a una persona cuando hace falta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
-:root{--cream:#fff8f2;--ink:#1a1411;--mut:#6b625c;--or:#f84e29;--or2:#e2411c;--bl:#1f8ef1;--bl2:#1d4ed8;--r:#eadfd6;--g:#12804a}
+:root{--navy:#030a1a;--bl:#0a8fd8;--bl2:#1d4ed8;--co:#f0805a;--co2:#e56c43;--ink:#0b1730;--mut:#51607a;--bg:#f8fafc;--ln:#dbe6f2}
 html{scroll-behavior:smooth}
-body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6}
+body{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
 a{color:inherit}
 .w{max-width:1120px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:10;background:#fff8f2ee;backdrop-filter:blur(10px)}
-nav .w{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;text-decoration:none;letter-spacing:-.02em}
-.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#38b6ff,#1d4ed8);display:grid;place-items:center;color:#fff;font-style:normal;font-size:19px}
-.logo sup{font-size:10px;background:var(--bl);color:#fff;border-radius:5px;padding:1px 5px;margin-left:-4px;letter-spacing:.04em;top:-.9em;position:relative}
-.links{display:flex;gap:30px;font-size:16px;font-weight:500}
-.links a{text-decoration:none;transition:.2s}.links a:hover{color:var(--or)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--or);color:#fff;padding:15px 28px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;border:0;cursor:pointer;transition:.25s;font-family:inherit;box-shadow:0 8px 22px #f84e2938}
-.btn:hover{background:var(--or2);transform:translateY(-2px);box-shadow:0 14px 30px #f84e2955}
-.btn.sm{padding:11px 22px;font-size:15px}
-.btn.o{background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--r)}
-.btn.o:hover{background:#fff;border-color:var(--or);color:var(--or)}
-.ok{display:block;color:var(--g);font-size:13px;margin-top:8px}
-/* HERO */
-.hero{padding:46px 0 70px}
-.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:50px;align-items:center}
-h1{font-size:clamp(36px,5.2vw,60px);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin-bottom:22px}
-h1 span{font-weight:400}
-.lead{font-size:19px;color:var(--mut);margin-bottom:28px;max-width:540px}
-.chip{display:inline-block;border:1px solid var(--r);background:#fff;border-radius:99px;padding:5px 14px;font-size:14px;color:var(--mut);margin-top:22px}
-.vis{position:relative;min-height:430px}
-.blob{position:absolute;border-radius:50%;animation:fl 8s ease-in-out infinite}
-.b1{width:210px;height:210px;background:#1f8ef1;right:8px;top:0;opacity:.95}
-.b2{width:190px;height:190px;background:#f84e29;right:105px;top:55px}
-.b3{width:130px;height:130px;background:#ffd8bf;right:-10px;top:120px;animation-delay:-3s}
-@keyframes fl{50%{transform:translateY(16px)}}
-.win{position:absolute;left:0;right:0;bottom:0;background:#fff;border:1px solid var(--r);border-radius:14px;box-shadow:0 24px 60px #3b1f1020;overflow:hidden;animation:rise 1s .2s both}
-.win .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #f0e8e1;background:#faf6f2;align-items:center;font-size:12px;color:#8a7f77}
-.win .bar b{width:9px;height:9px;border-radius:50%;background:#e2d8cf}
-.win .bar em{margin-left:10px;font-style:normal;font-weight:700;color:var(--bl2)}
-.in{display:grid;grid-template-columns:44% 1fr;height:215px}
-.lst{border-right:1px solid #f0e8e1;overflow:hidden}
-.row{display:flex;gap:9px;padding:9px 11px;border-bottom:1px solid #f6f0ea;font-size:11.5px;align-items:center}
-.row.on{background:#eaf3ff}
-.row i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6cc1ff,#1d4ed8);flex:none;position:relative}
-.row i:after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#0a84ff;border:2px solid #fff}
-.row b{display:block;font-size:12px}.row small{color:#8a7f77;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
-.chatp{display:grid;place-content:center;justify-items:center;gap:8px;color:#a39a93;font-size:12px;background:#fafbfd}
-.chatp svg{width:70px}
-.phone{position:absolute;right:42px;top:-46px;width:186px;background:#1a1411;border-radius:26px;padding:9px;box-shadow:0 24px 50px #1a141140;animation:rise 1s .5s both;z-index:2}
-.phone .scr{background:#fff8f2;border-radius:19px;padding:14px 9px 10px;height:352px;overflow:hidden;display:flex;flex-direction:column;gap:7px;font-size:10.5px}
-.m{padding:7px 9px;border-radius:12px;max-width:88%;opacity:0;animation:pop .5s forwards}
-.m.c{background:#fff;border:1px solid #efe6de;border-bottom-left-radius:3px}
-.m.b{background:linear-gradient(135deg,#1f8ef1,#1d4ed8);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
-.m:nth-child(1){animation-delay:1s}.m:nth-child(2){animation-delay:2s}.m:nth-child(3){animation-delay:3.1s}.m:nth-child(4){animation-delay:4.2s}.m:nth-child(5){animation-delay:5.3s}
-.ck{position:absolute;right:26px;top:272px;width:42px;height:42px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800;z-index:3;animation:pop .6s 5.6s both}
-@keyframes pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-/* STATS */
-.stats{padding:6px 0 56px}
-.stats .w{display:grid;grid-template-columns:repeat(3,1fr)}
-.stats div{text-align:center;padding:6px 10px;border-left:1px solid var(--r)}
-.stats div:first-child{border:0}
-.stats b{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em}
-.stats span{color:var(--mut);font-size:15px}
-/* SECCIONES */
-section.s{padding:78px 0}
-section.s.wh{background:#fff}
-h2{font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin-bottom:12px}
-.sub{color:var(--mut);font-size:18px;max-width:640px;margin-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.card{background:#fff;border:1px solid var(--r);border-radius:18px;padding:26px;transition:.3s}
-.wh .card{background:var(--cream)}
-.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #3b1f1018;border-color:#f6c7b8}
-.ic{width:48px;height:48px;border-radius:14px;background:#ffe9e1;display:grid;place-items:center;font-size:24px;margin-bottom:14px}
-.card h3{font-size:19px;margin-bottom:6px;letter-spacing:-.01em}
-.card p{color:var(--mut);font-size:15.5px}
-.num{width:42px;height:42px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--r);border-radius:16px;overflow:hidden;font-size:15px}
-th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--r);vertical-align:top}
-th{background:#fff1ea;font-weight:700}tr:last-child td{border:0}
-td code{background:#f6efe9;padding:2px 8px;border-radius:6px;font-size:13px}
-details{background:#fff;border:1px solid var(--r);border-radius:14px;padding:18px 22px;margin-bottom:12px;transition:.2s}
-details[open]{border-color:#f6c7b8;box-shadow:0 10px 26px #3b1f1010}
-summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";color:var(--or);font-size:24px;line-height:1;transition:.2s}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:.3s}
+nav.sc{background:#030a1acc;backdrop-filter:blur(12px)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:78px;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:24px;text-decoration:none;color:#fff;letter-spacing:-.02em}
+.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#38b6ff,#1d4ed8);display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 0 22px #38b6ff66}
+.links{display:flex;gap:26px;font-size:15px;font-weight:500;color:#dbe7ff;align-items:center}
+.links a{text-decoration:none;opacity:.9;transition:.2s}.links a:hover{opacity:1;color:#7fd0ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--co);color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:600;font-size:16px;border:0;cursor:pointer;transition:.25s;font-family:inherit;box-shadow:0 8px 24px #f0805a40}
+.btn:hover{background:var(--co2);transform:translateY(-2px);box-shadow:0 14px 32px #f0805a66}
+.btn.sm{padding:10px 22px;font-size:15px}
+.btn.o{background:#e8f6ff;color:var(--bl);border:1.5px solid #9fd8f7;box-shadow:none}
+.btn.o:hover{background:#d6efff}
+/* HERO OSCURO */
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse 60% 45% at 50% 45%,#0a4a73 0%,#05203d 38%,var(--navy) 75%)}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff8,transparent),radial-gradient(1px 1px at 90px 120px,#9fd8f7aa,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff6,transparent),radial-gradient(1px 1px at 230px 170px,#fff8,transparent);background-size:260px 200px;opacity:.55;animation:stars 60s linear infinite}
+@keyframes stars{to{background-position:-260px 200px}}
+.hero .w{position:relative;padding-top:90px;padding-bottom:70px}
+.hero h1{font-size:clamp(34px,5.6vw,64px);line-height:1.1;font-weight:300;letter-spacing:-.03em;margin:0 auto 34px;max-width:900px;background:linear-gradient(90deg,#22a7ee,#bfe6ff 60%,#8ad3ff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1s both}
+.flow{display:flex;justify-content:center;align-items:center;gap:0;margin-bottom:34px;flex-wrap:wrap;animation:rise 1s .2s both}
+.fc{width:124px;height:96px;border-radius:16px;background:#060d1ff2;border:1px solid #ffffff14;display:grid;place-content:center;justify-items:center;gap:8px;font-size:14px;font-weight:500;position:relative;animation:float 5s ease-in-out infinite}
+.fc:nth-child(1){--g:#22a7ee;animation-delay:0s}.fc:nth-child(3){--g:#3b9bff;animation-delay:-1s}.fc:nth-child(5){--g:#f5a524;animation-delay:-2s}.fc:nth-child(7){--g:#f5c524;animation-delay:-3s}.fc:nth-child(9){--g:#2dd4a0;animation-delay:-4s}
+.fc{box-shadow:0 0 28px color-mix(in srgb,var(--g) 40%,transparent),inset 0 0 18px color-mix(in srgb,var(--g) 14%,transparent);border-color:color-mix(in srgb,var(--g) 45%,transparent)}
+.fc span{font-size:26px;filter:drop-shadow(0 0 8px var(--g))}
+.ln{width:32px;height:2px;background:linear-gradient(90deg,#22a7ee55,#f5a52455);position:relative;overflow:hidden}
+.ln:after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:#fff;animation:pulse 2.4s linear infinite}
+@keyframes pulse{to{left:110%}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero p.sub{max-width:760px;margin:0 auto 30px;font-size:19px;color:#cfe3f7;animation:rise 1s .35s both}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:rise 1s .5s both}
+.hero .note{margin-top:16px;font-size:13px;color:#8fb3d1;animation:rise 1s .6s both}
+/* SECCIONES CLARAS */
+section.s{padding:92px 0}
+h2{font-size:clamp(28px,4vw,46px);line-height:1.15;font-weight:300;letter-spacing:-.025em;color:var(--bl);text-align:center;margin-bottom:14px}
+h2 b{font-weight:600}
+.sub2{text-align:center;color:var(--mut);font-size:18px;max-width:640px;margin:0 auto 40px}
+/* AGENTES + DEMO */
+.pills{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.pill{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #dcecf7;border-radius:99px;padding:8px 22px 8px 9px;cursor:pointer;transition:.25s;font-family:inherit;text-align:left}
+.pill:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0a8fd820}
+.pill.on{border-color:#1fa2ee;box-shadow:0 8px 26px #0a8fd833}
+.pill i{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6cc7ff,#1d4ed8);display:grid;place-items:center;font-style:normal;font-size:20px;position:relative}
+.pill i:after{content:"";position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#25d366;border:2px solid #fff}
+.pill small{display:block;color:var(--bl);font-size:12px;font-weight:500}
+.pill b{font-size:15px;font-weight:600;color:var(--ink)}
+.demo{position:relative;display:grid;place-items:center;min-height:560px}
+.phone{width:290px;background:#0b0f19;border-radius:40px;padding:12px;box-shadow:0 40px 80px #0b173033,0 0 0 1px #ffffff10 inset;position:relative;z-index:2}
+.phone .top{background:#0a6b5c;color:#fff;border-radius:28px 28px 0 0;padding:14px 14px 10px;display:flex;gap:10px;align-items:center;font-size:12.5px}
+.phone .top i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6cc7ff,#1d4ed8);display:grid;place-items:center;font-style:normal}
+.phone .top b{display:block;font-size:13px}.phone .top small{opacity:.85;font-size:11px}
+.scr{background:#ece5dd;border-radius:0 0 28px 28px;height:380px;padding:12px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:12.5px}
+.m{padding:8px 11px;border-radius:12px;max-width:86%;opacity:0;animation:pop .5s forwards;box-shadow:0 1px 1px #0001}
+.m.c{background:#fff;border-top-left-radius:3px}
+.m.b{background:#d8fdd2;align-self:flex-end;border-top-right-radius:3px}
+.m.t{background:#fff3cd;align-self:center;font-size:11.5px;text-align:center;border:1px solid #f1dd9b}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(8px)}to{opacity:1;transform:none}}
+.tip{position:absolute;display:flex;align-items:center;gap:8px;border-radius:99px;padding:9px 16px;font-size:13px;font-weight:600;z-index:3;animation:float 5s ease-in-out infinite}
+.tip.a{background:var(--co);color:#fff;left:calc(50% - 400px);top:90px;box-shadow:0 10px 26px #f0805a55}
+.tip.b{background:#fff;border:1px solid var(--ln);right:calc(50% - 400px);top:90px;color:var(--ink);animation-delay:-2s}
+.tip.b:before{content:"";width:8px;height:8px;border-radius:50%;background:#25d366}
+.glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#1fa2ee33,transparent 65%);z-index:1}
+.checks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.checks span{background:#fff;border:1px solid var(--ln);border-radius:99px;padding:7px 16px 7px 10px;font-size:14px;display:flex;gap:8px;align-items:center}
+.checks span:before{content:"✓";width:20px;height:20px;border-radius:50%;background:#ffe3d9;color:var(--co2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.big{max-width:900px;margin:0 auto;text-align:center}
+.big .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+/* 5 TARJETAS */
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:44px}
+.ft{background:linear-gradient(180deg,#fff,#eef7ff);border:1px solid var(--ln);border-radius:22px;padding:22px 18px 24px;transition:.35s;position:relative;overflow:hidden}
+.ft:hover{transform:translateY(-8px);box-shadow:0 22px 44px #0a8fd824}
+.ft.hl{background:linear-gradient(160deg,#0a8fd8,#1d4ed8);color:#fff;border-color:transparent}
+.ft .ico{width:78px;height:78px;border-radius:24px;background:linear-gradient(145deg,#bfe6ff,#5fb8f5);display:grid;place-items:center;font-size:38px;margin-bottom:16px;box-shadow:0 14px 26px #0a8fd833,inset 0 2px 0 #fff9;animation:float 6s ease-in-out infinite}
+.ft.hl .ico{background:linear-gradient(145deg,#ffffff40,#ffffff18);box-shadow:inset 0 2px 0 #fff4}
+.ft .n{font-size:28px;font-weight:300;color:var(--bl)}.ft.hl .n{color:#cfeaff}
+.ft h3{font-size:20px;font-weight:600;margin:2px 0 6px}
+.ft p{font-size:14.5px;color:var(--mut)}.ft.hl p{color:#e0f0ff}
+/* PERMISOS / FAQ */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--ln);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
+th{background:#eaf5ff;font-weight:600;color:#0b4f7a}tr:last-child td{border:0}
+td code{background:#eef4fa;padding:2px 8px;border-radius:6px;font-size:13px}
+details{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 22px;margin-bottom:12px;transition:.2s}
+details[open]{border-color:#9fd8f7;box-shadow:0 10px 26px #0a8fd814}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--co);font-size:24px;line-height:1;transition:.2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--mut);margin-top:10px}
-.cta{background:linear-gradient(135deg,#1d4ed8,#1f8ef1);color:#fff;border-radius:26px;padding:56px 30px;text-align:center}
-.cta h2{color:#fff}.cta p{opacity:.92;margin:0 auto 26px;max-width:560px;font-size:18px}
-.cta .btn{background:#fff;color:var(--bl2);box-shadow:none}
-footer{padding:36px 0;font-size:14px;color:var(--mut)}
+.final{background:linear-gradient(135deg,#05203d,#0a4a73);color:#fff;border-radius:28px;padding:62px 28px;text-align:center;position:relative;overflow:hidden}
+.final h2{color:#fff}.final p{color:#cfe3f7;margin:0 auto 26px;max-width:560px;font-size:18px}
+footer{background:var(--navy);color:#9db4cc;padding:38px 0;font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:space-between}
-footer a{margin-right:20px;text-decoration:none}footer a:hover{color:var(--or)}
-.rev{opacity:0;transform:translateY(26px);transition:.8s}.rev.v{opacity:1;transform:none}
-@media(max-width:860px){.hero .w{grid-template-columns:1fr}.links{display:none}.vis{min-height:400px}.stats .w{grid-template-columns:1fr}.stats div{border:0;border-top:1px solid var(--r);padding:16px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.m,.ck{opacity:1}}
+footer a{margin-right:20px;text-decoration:none}footer a:hover{color:#7fd0ff}
+.rev{opacity:0;transform:translateY(28px);transition:.9s}.rev.v{opacity:1;transform:none}
+@media(max-width:980px){.five{grid-template-columns:repeat(2,1fr)}.tip{display:none}.links a:not(.btn){display:none}}
+@media(max-width:560px){.five{grid-template-columns:1fr}.ln{display:none}.fc{margin:6px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.m{opacity:1}}
 </style></head>
 <body>
-<nav><div class="w">
-<a class="logo" href="/"><i>M</i>MILCHATS<sup>IA</sup></a>
-<div class="links"><a href="#que-hace">Qué hace</a><a href="#como">Cómo funciona</a><a href="#permisos">Permisos</a><a href="#preguntas">Preguntas</a></div>
-<a class="btn sm" href="/panel.html">Entrar al panel</a>
+<nav id="nv"><div class="w">
+<a class="logo" href="/"><i>M</i>MILCHATS</a>
+<div class="links"><a href="#demo">Cómo atiende</a><a href="#todo">Qué incluye</a><a href="#permisos">Permisos</a><a href="#preguntas">Preguntas</a><a href="/panel.html">Iniciar sesión</a><a class="btn sm" href="/panel.html">Entrar al panel</a></div>
 </div></nav>
 
 <header class="hero"><div class="w">
-<div>
-<h1>Responde cada comentario y mensaje de Facebook <span>y toma el pedido contra entrega</span></h1>
-<p class="lead">MILCHATS atiende la página MilStore en Messenger y en las publicaciones: resuelve dudas, pide los datos de envío y te avisa cuando una persona debe intervenir.</p>
-<a class="btn" href="/panel.html">Entrar al panel →</a>
-<span class="ok">✓ Tú tienes el control: pausas el bot cuando quieras</span>
-<span class="chip">Herramienta de Mil Store online</span>
+<h1>Un universo de ventas para tu página de Facebook.</h1>
+<div class="flow" aria-hidden="true">
+<div class="fc"><span>💬</span>Comentario</div><i class="ln"></i>
+<div class="fc"><span>✉️</span>Messenger</div><i class="ln"></i>
+<div class="fc"><span>📦</span>Pedido</div><i class="ln"></i>
+<div class="fc"><span>🙋</span>Tu equipo</div><i class="ln"></i>
+<div class="fc"><span>📈</span>Venta</div>
 </div>
-<div class="vis" aria-hidden="true">
-<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
-<div class="phone"><div class="scr">
-<div class="m c">Hola, ¿cuánto cuesta y hacen envíos a Lima?</div>
-<div class="m b">¡Hola! 😊 En Perú el precio es S/ 129 con envío gratis y pagas al recibir.</div>
-<div class="m c">Lo quiero. ¿Qué datos necesitas?</div>
-<div class="m b">Tu nombre, teléfono, ciudad y dirección con referencia 📦</div>
-<div class="m b">¡Pedido confirmado! Te llega en 2 a 4 días 🙌</div>
-</div></div>
-<div class="ck">✓</div>
-<div class="win"><div class="bar"><b></b><b></b><b></b><em>MILCHATS</em><span>· Conversaciones</span></div>
-<div class="in"><div class="lst">
-<div class="row on"><i></i><div><b>Cliente …99887</b><small>Quiero comprar 2 unidades</small></div></div>
-<div class="row"><i></i><div><b>Cliente …12345</b><small>Bot: En Ecuador el precio es $29</small></div></div>
-<div class="row"><i></i><div><b>Cliente …40218</b><small>Bot: ¡Pedido confirmado!</small></div></div>
-<div class="row"><i></i><div><b>Cliente …77310</b><small>¿Hacen envíos a Guatemala?</small></div></div>
-</div><div class="chatp"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>Selecciona una conversación</div></div></div>
-</div>
+<p class="sub">Conecta comentarios, mensajes y pedidos de la página MilStore en un solo flujo. Menos trabajo manual y más ventas atendidas al instante.</p>
+<div class="cta"><a class="btn" href="/panel.html">Entrar al panel</a><a class="btn o" href="#demo">Ver cómo atiende</a></div>
+<p class="note">Herramienta de atención de Mil Store online · Perú, Ecuador, Guatemala, Panamá y México</p>
 </div></header>
 
-<div class="stats"><div class="w">
-<div><b>5 países</b><span>Perú, Ecuador, Guatemala, Panamá y México</span></div>
-<div><b>24/7</b><span>responde comentarios y chats a cualquier hora</span></div>
-<div><b>Tú decides</b><span>una persona puede tomar cualquier conversación</span></div>
-</div></div>
+<section class="s" id="demo"><div class="w">
+<h2 class="rev">Así atiende <b>MILCHATS</b> a tus clientes</h2>
+<p class="sub2 rev">Elige una situación y mira cómo responde: comentarios, Messenger, pedidos o pasar a una persona.</p>
+<div class="pills rev" id="pills">
+<button class="pill on" data-k="com"><i>💬</i><span><small>Comentarios</small><b>Responde y escribe por privado</b></span></button>
+<button class="pill" data-k="msg"><i>✉️</i><span><small>Messenger</small><b>Resuelve dudas y precios</b></span></button>
+<button class="pill" data-k="ped"><i>📦</i><span><small>Pedidos</small><b>Toma los datos de envío</b></span></button>
+<button class="pill" data-k="hum"><i>🙋</i><span><small>Equipo</small><b>Pasa a una persona</b></span></button>
+</div>
+<div class="demo rev">
+<span class="tip a">● Respuesta de la IA</span><span class="tip b">Tú puedes pausarla</span>
+<div class="glow"></div>
+<div class="phone"><div class="top"><i>M</i><div><b id="ph-t">MilStore · Comentarios</b><small>asistente MILCHATS</small></div></div><div class="scr" id="scr"></div></div>
+</div>
+<div class="checks"><span>Sin salir de Facebook</span><span>Tú tomas el control</span><span>Datos protegidos</span></div>
+</div></section>
 
-<section class="s wh" id="que-hace"><div class="w rev">
-<h2>Qué hace MILCHATS</h2>
-<p class="sub">Conecta la página de Facebook MilStore con un asistente de inteligencia artificial y con un panel para tu equipo.</p>
-<div class="grid">
-<div class="card"><div class="ic">💬</div><h3>Responde comentarios</h3><p>Contesta en público con un mensaje corto y amable, y escribe por privado a quien pregunta por precio o envío.</p></div>
-<div class="card"><div class="ic">🤖</div><h3>Atiende Messenger</h3><p>Conversa con el cliente y resuelve dudas usando solo la información que cargamos del negocio.</p></div>
-<div class="card"><div class="ic">📦</div><h3>Toma pedidos</h3><p>Pide nombre, teléfono, país, ciudad y dirección, confirma el resumen y deja el pedido listo para despachar.</p></div>
-<div class="card"><div class="ic">🙋</div><h3>Pasa a una persona</h3><p>Si el cliente está molesto o la IA no sabe, avisa al equipo y se pausa en esa conversación.</p></div>
-<div class="card"><div class="ic">🛡️</div><h3>Modera la página</h3><p>Oculta spam, groserías y comentarios de la competencia para mantener limpia tu página.</p></div>
-<div class="card"><div class="ic">📊</div><h3>Panel para el equipo</h3><p>Comentarios, chats, pedidos y avisos en un solo lugar, con usuarios y roles para cada persona.</p></div>
+<section class="s" style="padding-top:20px"><div class="w big rev">
+<h2>Deja que MILCHATS se encargue de las conversaciones. <b>Tú encárgate de hacer crecer el negocio.</b></h2>
+<p class="sub2" style="margin-bottom:0">MILCHATS conecta ventas, atención y operación para que puedas vender más sin estar pendiente de cada mensaje.</p>
+<div class="cta"><a class="btn" href="/panel.html">Entrar al panel</a><a class="btn o" href="#permisos">Ver permisos de Meta</a></div>
+</div></section>
+
+<section class="s" id="todo" style="background:#fff"><div class="w">
+<h2 class="rev">Todo lo que necesitas para atender tu página <b>de 0 a crecimiento</b></h2>
+<p class="sub2 rev">Recibe, responde, toma el pedido y supervisa, mientras decides qué merece tu atención personal.</p>
+<div class="five rev">
+<div class="ft"><div class="ico">📥</div><div class="n">01</div><h3>Recibe</h3><p>Cada comentario y mensaje de la página llega al instante, a cualquier hora.</p></div>
+<div class="ft"><div class="ico">💬</div><div class="n">02</div><h3>Responde</h3><p>Contesta en público, escribe por privado y resuelve dudas de precio y envío.</p></div>
+<div class="ft"><div class="ico">📦</div><div class="n">03</div><h3>Toma el pedido</h3><p>Pide nombre, teléfono, ciudad y dirección, y deja el pedido listo para despachar.</p></div>
+<div class="ft hl"><div class="ico">🛡️</div><div class="n">04</div><h3>Supervisa</h3><p>Panel con chats, comentarios, pedidos y avisos. Una persona puede tomar cualquier chat.</p></div>
+<div class="ft"><div class="ico">🚀</div><div class="n">05</div><h3>Escala</h3><p>Suma personas al equipo, con su usuario y rol, sin perder el control.</p></div>
 </div></div></section>
 
-<section class="s" id="como"><div class="w rev">
-<h2>Ponerlo a andar son tres pasos</h2>
-<p class="sub">El cliente no instala nada: escribe como siempre lo hace en Facebook.</p>
-<div class="grid">
-<div class="card"><div class="num">1</div><h3>El cliente escribe</h3><p>Comenta una publicación o manda un mensaje a la página MilStore.</p></div>
-<div class="card"><div class="num">2</div><h3>MILCHATS responde</h3><p>Recibe el aviso de Meta, genera la respuesta con IA y la publica como la página.</p></div>
-<div class="card"><div class="num">3</div><h3>Tu equipo supervisa</h3><p>Todo queda en el panel. Cualquiera puede responder y el asistente se pausa en ese chat.</p></div>
-</div></div></section>
-
-<section class="s wh" id="permisos"><div class="w rev">
-<h2>Permisos de Meta y para qué los usamos</h2>
-<p class="sub">Pedimos solo lo necesario y únicamente sobre la página de nuestra propia empresa, <strong>MilStore</strong>.</p>
-<table>
+<section class="s" id="permisos"><div class="w">
+<h2 class="rev">Permisos de Meta y <b>para qué los usamos</b></h2>
+<p class="sub2 rev">Pedimos solo lo necesario y únicamente sobre la página de nuestra propia empresa, <strong>MilStore</strong>.</p>
+<div class="rev"><table>
 <tr><th>Permiso</th><th>Para qué lo usamos</th></tr>
 <tr><td><code>pages_messaging</code></td><td>Recibir los mensajes que los clientes envían a la página por Messenger y responderles.</td></tr>
 <tr><td><code>pages_manage_engagement</code></td><td>Responder comentarios de las publicaciones, enviar un mensaje privado a quien comenta y ocultar spam.</td></tr>
 <tr><td><code>pages_read_engagement</code></td><td>Leer el contenido de los comentarios y el nombre público de quien comenta, para responder con contexto.</td></tr>
 <tr><td><code>pages_manage_metadata</code></td><td>Suscribir la página a las notificaciones en tiempo real de mensajes y comentarios (webhooks).</td></tr>
 <tr><td><code>pages_show_list</code></td><td>Identificar la página de la empresa que administra la aplicación.</td></tr>
-</table></div></section>
+</table></div></div></section>
 
-<section class="s" id="preguntas"><div class="w rev" style="max-width:820px">
-<h2>Preguntas frecuentes</h2><p class="sub">Lo que suele preguntarse antes de usarlo.</p>
+<section class="s" id="preguntas" style="padding-top:0"><div class="w rev" style="max-width:820px">
+<h2>Preguntas <b>frecuentes</b></h2><p class="sub2">Lo que suele preguntarse antes de usarlo.</p>
 <details><summary>¿Qué pasa si la IA no sabe una respuesta?</summary><p>No inventa. Avisa al equipo y se pausa en esa conversación hasta que una persona la retome o la reactive.</p></details>
 <details><summary>¿Puedo escribirle yo al cliente?</summary><p>Sí. Desde el panel, o directo desde la página. Cuando una persona escribe, el asistente se calla con ese cliente.</p></details>
-<details><summary>¿Qué datos guardan de mis clientes?</summary><p>Los mensajes, comentarios y los datos de envío que el cliente escribe para su pedido. No los vendemos. Mira la <a href="/privacidad.html" style="color:var(--or);font-weight:600">política de privacidad</a>.</p></details>
-<details><summary>¿Cómo pido que borren mis datos?</summary><p>Escribe a la página MilStore y sigue los pasos de <a href="/eliminar-datos.html" style="color:var(--or);font-weight:600">eliminar mis datos</a>.</p></details>
+<details><summary>¿Qué datos guardan de mis clientes?</summary><p>Los mensajes, comentarios y los datos de envío que el cliente escribe para su pedido. No los vendemos. Mira la <a href="/privacidad.html" style="color:var(--bl);font-weight:600">política de privacidad</a>.</p></details>
+<details><summary>¿Cómo pido que borren mis datos?</summary><p>Escribe a la página MilStore y sigue los pasos de <a href="/eliminar-datos.html" style="color:var(--bl);font-weight:600">eliminar mis datos</a>.</p></details>
 <details><summary>¿En qué países funciona?</summary><p>Perú, Ecuador, Guatemala, Panamá y México, con el precio y las condiciones de cada país.</p></details>
 </div></section>
 
-<section class="s" style="padding-top:0"><div class="w rev"><div class="cta">
+<section class="s" style="padding-top:0"><div class="w rev"><div class="final">
 <h2>Atiende tu página sin perder ventas</h2>
 <p>Entra al panel para ver los comentarios, las conversaciones y los pedidos de tu página.</p>
-<a class="btn" href="/panel.html">Entrar al panel →</a>
+<a class="btn" href="/panel.html">Entrar al panel</a>
 </div></div></section>
 
 <footer><div class="w">
-<span><strong style="color:var(--ink)">MILCHATS</strong> · herramienta de atención de Mil Store online</span>
+<span><strong style="color:#fff">MILCHATS</strong> · herramienta de atención de Mil Store online</span>
 <span><a href="/privacidad.html">Privacidad</a><a href="/terminos.html">Condiciones</a><a href="/eliminar-datos.html">Eliminar datos</a><a href="/panel.html">Panel</a></span>
 </div></footer>
 <script>
+const nv=document.getElementById('nv');addEventListener('scroll',()=>nv.classList.toggle('sc',scrollY>30),{passive:true});
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v');io.unobserve(x.target)}}),{threshold:.1});
 document.querySelectorAll('.rev').forEach(el=>io.observe(el));
+const S={
+ com:{t:'MilStore · Comentarios',m:[['t','💬 Comentario en una publicación'],['c','¿Cuánto cuesta? ¿Hacen envíos a Lima?'],['b','Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.'],['t','✉️ Mensaje privado enviado'],['b','¡Hola María! El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌']]},
+ msg:{t:'MilStore · Messenger',m:[['c','Hola, ¿cuánto cuesta y cuánto demora?'],['b','¡Hola! 😊 En Ecuador el precio es $29 con envío gratis y pagas al recibir.'],['c','¿Y cuánto demora en llegar?'],['b','De 2 a 4 días en ciudades principales 📦 ¿Te lo separo?'],['c','Sí, por favor']]},
+ ped:{t:'MilStore · Pedido',m:[['c','Lo quiero. ¿Qué datos necesitas?'],['b','Tu nombre, teléfono, ciudad y dirección con referencia 📍'],['c','Ana Ríos, 987654321, Quito, Av. Sol 123'],['b','¡Listo Ana! Pedido confirmado, pagas al recibir 🙌'],['t','✓ Pedido guardado en el panel']]},
+ hum:{t:'MilStore · Equipo',m:[['c','Quiero una devolución, llegó roto'],['b','Lamento eso 🙏 Una asesora te escribirá enseguida.'],['t','🙋 Aviso enviado al equipo · bot en pausa'],['t','Una persona toma la conversación']]}
+};
+const scr=document.getElementById('scr'),pt=document.getElementById('ph-t');
+function show(k){const d=S[k];pt.textContent=d.t;scr.innerHTML=d.m.map((x,i)=>`<div class="m ${x[0]}" style="animation-delay:${.3+i*1.1}s">${x[1]}</div>`).join('')}
+document.getElementById('pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('on',p===b));show(b.dataset.k)});
+show('com');
 </script>
 </body></html>
