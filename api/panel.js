@@ -1,6 +1,7 @@
 const store = require('../lib/store');
 const meta = require('../lib/meta');
 const ai = require('../lib/ai');
+const flujos = require('../lib/flujos');
 const auth = require('../lib/auth');
 
 const ahora = () => new Date().toISOString();
@@ -33,7 +34,7 @@ module.exports = async function handler(req, res) {
       const perfiles = {};
       await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v) perfiles[p] = { nombre: v.nombre || '', foto: v.foto || '' }; }));
       const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
+      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
 
@@ -64,9 +65,13 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
+      if (b.accion === 'guardar_flujos') {
+        try { const f = await flujos.guardar(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: f }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
       if (b.accion === 'guardar_producto') {
         const t = String(b.texto || '').replace(/\r\n/g, '\n').trim();
         if (!t) return res.status(400).json({ error: 'El texto esta vacio' });

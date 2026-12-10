@@ -22,6 +22,10 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
   await store.set('humano:u99887', 1, 3600);
+  await store.set('config:flujos', { flujos: [
+    { id: 'f1', nombre: 'Precio', palabras: ['precio', 'cuánto cuesta', 'valor'], canal: 'ambos', respuesta: 'Hola {nombre} 😊 Ya te paso el precio.\n---\n¿Desde qué ciudad nos escribes?', privado: 'Hola {nombre}, te escribo por aquí 📩', activo: true },
+    { id: 'f2', nombre: 'Garantía', palabras: ['garantía', 'garantia', 'devolución'], canal: 'mensajes', respuesta: 'Sí, tu compra tiene garantía.', privado: '', activo: true },
+  ] }, 0);
   // perfiles de ejemplo (foto de prueba generada en local)
   const foto = (c) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${c}"/><circle cx="40" cy="32" r="14" fill="#fff"/><path d="M12 80c4-22 20-30 28-30s24 8 28 30z" fill="#fff"/></svg>`);
   await store.set('perfil:u12345', { nombre: 'María Fernanda Quispe', foto: foto('#f59e0b') }, 3600);

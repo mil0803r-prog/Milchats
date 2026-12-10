@@ -158,6 +158,24 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .tag.apagado{color:#667085;border-color:#d0d5dd;background:#f2f4f7}
 .apagbanner{display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff0f0;border:1px solid #f5c2c2;color:#b42318;font-size:13px;font-weight:600}
 .apagbanner.on{display:block}
+
+textarea.t{background:#f6f8fc;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;outline:none;transition:.25s;width:100%}
+textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.flw{display:grid;grid-template-columns:1.1fr 1.6fr 210px;gap:12px;margin-top:12px}
+.flw>div.full{grid-column:1/-1}
+.flw label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin-bottom:5px}
+.flw select.t,.flw input.t{width:100%;min-width:0}
+.flbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flbar .sp{flex:1}
+.mini{height:30px;min-width:30px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:600 12px inherit;cursor:pointer;transition:.2s}
+.mini:hover{border-color:var(--ac);color:var(--ac2);transform:translateY(-1px)}
+.mini.del:hover{border-color:#f5c2c2;color:var(--bad)}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;user-select:none}
+.sw input{display:none}.sw i{width:34px;height:19px;border-radius:99px;background:#c9ced6;position:relative;transition:.25s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+i{background:#22b86b}.sw input:checked+i::after{left:17px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.kw span{background:var(--soft);color:var(--ac2);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+@media(max-width:900px){.flw{grid-template-columns:1fr}}
 .tag.humano{color:var(--warn);border-color:#f6d9a8;background:#fff7ea}
 .tag.ocultar{color:var(--bad);border-color:#f5c2c2;background:#fff0f0}
 .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -411,6 +429,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const I={
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
  msg:'<svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2zM8 9h8M8 12h5"/></svg>',
  bag:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -468,11 +487,11 @@ const cls=()=>animar?'in':'';
 
 function render(){
   const ADM=!!(D.yo&&D.yo.rol==='admin');
-  if(!ADM&&['equipo','ajustes','producto'].includes(tab))tab='comentarios';
+  if(!ADM&&['equipo','ajustes','producto','flujos'].includes(tab))tab='comentarios';
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
@@ -484,12 +503,13 @@ function render(){
     pedidos:['Pedidos',I.bag,'Pedidos contra entrega cerrados por la IA','Pedidos tomados','listos para despachar'],
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
+    flujos:['Flujos',I.bolt,'Si el cliente menciona una palabra, el bot responde exactamente lo que tú escribas','Respuestas por palabra clave','se revisan de arriba hacia abajo'],
     producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   $('#crumb').textContent=meta[0];$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='flujos'?'automáticos':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -537,6 +557,21 @@ function render(){
       <small>@${esc(m.usuario)} · ${m.ultimo?'último acceso '+hora(m.ultimo):'aún no ha entrado'}</small></div>
       <div class="act" style="margin:0"><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
   }
+  if(tab==='flujos'){
+    if(FL===null)FL=JSON.parse(JSON.stringify(D.flujos||[]));
+    b+=(FL.length?FL.map((f,i)=>`<div class="card ${cls()}" ${d(i)}>
+      <div class="flbar"><b style="font-size:14px">${i+1}.</b><input class="t" id="fn-${i}" value="${esc(f.nombre)}" placeholder="Nombre del flujo (ej: Precio)" style="max-width:300px">
+        <span class="sp"></span><label class="sw"><input type="checkbox" id="fa-${i}" ${f.activo!==false?'checked':''}><i></i>Activo</label>
+        <button class="mini" title="Subir" onclick="movFlujo(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="mini" title="Bajar" onclick="movFlujo(${i},1)" ${i===FL.length-1?'disabled':''}>↓</button><button class="mini del" onclick="delFlujo(${i})">Eliminar</button></div>
+      <div class="flw">
+        <div><label>CUANDO EL CLIENTE ESCRIBA (separa con comas)</label><textarea class="t" id="fp-${i}" rows="3" placeholder="precio, cuánto cuesta, valor, costo">${esc(Array.isArray(f.palabras)?f.palabras.join(', '):(f.palabras||''))}</textarea></div>
+        <div><label>EL BOT RESPONDE</label><textarea class="t" id="fr-${i}" rows="3" placeholder="Escribe la respuesta. Usa una línea con --- para partirla en varios mensajes. {nombre} pone el nombre del cliente.">${esc(f.respuesta||'')}</textarea></div>
+        <div><label>DÓNDE</label><select class="t" id="fc-${i}" onchange="canalFlujo(${i})"><option value="ambos" ${f.canal==='ambos'||!f.canal?'selected':''}>Mensajes y comentarios</option><option value="mensajes" ${f.canal==='mensajes'?'selected':''}>Solo Messenger</option><option value="comentarios" ${f.canal==='comentarios'?'selected':''}>Solo comentarios</option></select></div>
+        <div class="full" id="fv-${i}" ${f.canal==='mensajes'?'hidden':''}><label>MENSAJE PRIVADO AL QUE COMENTA (opcional; en el comentario público va la respuesta de arriba)</label><textarea class="t" id="fm-${i}" rows="2" placeholder="Ej: ¡Hola {nombre}! Te escribo por aquí con la información 😊">${esc(f.privado||'')}</textarea></div>
+      </div></div>`).join(''):vacio('Todavía no hay flujos. Pulsa <b>+ Agregar flujo</b> para crear el primero.'))+
+    `<div class="act"><button class="g" onclick="addFlujo()">+ Agregar flujo</button><button class="b" onclick="guardarFlujos()">Guardar flujos</button></div>
+     <p class="help">Se revisan de arriba hacia abajo y responde el primero que coincida (no importan mayúsculas ni tildes). Un flujo tiene prioridad sobre el saludo y sobre la IA. En comentarios, la respuesta pública usa solo el primer mensaje. Para partir la respuesta en varios mensajes en Messenger, pon una línea que diga solo <code>---</code>. Los cambios aplican al instante, sin redesplegar.</p>`;
+  }
   if(tab==='producto'){
     const pr=D.producto||{},tx=pr.texto||'';
     b+=`<div class="card ${cls()}">
@@ -566,7 +601,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(['ajustes','equipo','producto'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('.stat b').forEach(el=>count(el));
@@ -614,6 +649,14 @@ function usoHTML(p){const u=p.uso||{},m=u.mes||{};
   <div class="${u.errores?'er':''}"><b>${nt(u.errores)}</b><span>errores</span></div></div>
   <p class="help" style="margin-top:8px">${u.ultimo?'Última respuesta: '+hora(u.ultimo)+'. ':'Aún no ha respondido nada. '}${u.ultimoError?`<span style="color:#b91c1c">Último error: ${esc(u.ultimoError.msg)}</span>`:''}</p>`}
 
+
+let FL=null;
+function leerFlujos(){if(FL===null)return;FL=FL.map((f,i)=>{const g=id=>document.getElementById(id);if(!g('fn-'+i))return f;return{id:f.id,nombre:g('fn-'+i).value,palabras:g('fp-'+i).value,canal:g('fc-'+i).value,respuesta:g('fr-'+i).value,privado:g('fm-'+i).value,activo:g('fa-'+i).checked}})}
+function canalFlujo(i){const c=document.getElementById('fc-'+i).value,v=document.getElementById('fv-'+i);if(v)v.hidden=c==='mensajes'}
+function addFlujo(){leerFlujos();FL.push({nombre:'',palabras:'',canal:'ambos',respuesta:'',privado:'',activo:true});render();setTimeout(()=>{const e=document.getElementById('fn-'+(FL.length-1));if(e)e.focus()},50)}
+function delFlujo(i){leerFlujos();if(!confirm('¿Eliminar este flujo?'))return;FL.splice(i,1);render()}
+function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;[FL[i],FL[j]]=[FL[j],FL[i]];render()}
+async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 function contarProd(){const t=$('#prod'),n=$('#prodn');if(t&&n)n.textContent=t.value.length.toLocaleString('es')+' caracteres'}
 function guardarProducto(){const t=$('#prod').value.trim();if(!t)return toast('Pega primero el texto del producto',true);accion({accion:'guardar_producto',texto:t},'Prompt del producto guardado ✓')}
 function borrarProducto(){if(confirm('¿Quitar el prompt guardado? El bot volverá a usar la plantilla vacía.'))accion({accion:'borrar_producto'},'Prompt quitado')}
@@ -640,7 +683,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)r
 
 $('#us').value=localStorage.getItem('pu')||'';
 if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if(KEY&&!['ajustes','equipo','producto'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+setInterval(()=>{if(KEY&&!['ajustes','equipo','producto','flujos'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>
 </html>
