@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
       const perfiles = {};
       await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v) perfiles[p] = { nombre: v.nombre || '', foto: v.foto || '' }; }));
       const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
+      if (admin) { out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
 
@@ -64,9 +64,17 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
+      if (b.accion === 'guardar_producto') {
+        const t = String(b.texto || '').replace(/\r\n/g, '\n').trim();
+        if (!t) return res.status(400).json({ error: 'El texto esta vacio' });
+        if (t.length > 60000) return res.status(400).json({ error: 'Es demasiado largo (maximo 60.000 caracteres)' });
+        await store.set('config:producto', { texto: t, por: yo.nombre, ts: ahora() }, 0);
+        return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'borrar_producto') { await store.borrar('config:producto'); return res.status(200).json({ ok: true }); }
       if (b.accion === 'guardar_ia') {
         try { await ai.guardar({ orden: b.orden, proveedores: b.proveedores }); } catch (e) { return res.status(400).json({ error: e.message }); }
         return res.status(200).json({ ok: true });
