@@ -65,3 +65,9 @@ alter table mensajes    enable row level security;
 alter table pedidos     enable row level security;
 alter table avisos      enable row level security;
 alter table kv          enable row level security;
+
+-- Permisos SOLO para el servidor (service_role). Necesario si en Supabase desmarcaste
+-- "Grant API access to new tables automatically". anon y authenticated NO reciben nada.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
