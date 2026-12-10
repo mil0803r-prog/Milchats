@@ -34,6 +34,6 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
         res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
         res.end0 = res.end; panel(req, res);
       });
-    } else { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '../public/index.html'))); }
+    } else { res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '../public/panel.html'))); }
   }).listen(3000, () => console.log('Panel demo en http://localhost:3000  (contraseña: demo)'));
 })();
