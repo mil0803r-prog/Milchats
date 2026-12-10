@@ -1,0 +1,10 @@
+{
+  "name": "milchats",
+  "version": "1.0.0",
+  "description": "IA de ventas para comentarios y Messenger de Facebook (COD LatAm)",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/simulacion.js"
+  }
+}
