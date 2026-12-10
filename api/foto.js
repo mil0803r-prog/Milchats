@@ -1,0 +1,19 @@
+// Sirve la foto de perfil de un cliente (enlace firmado, ver lib/foto.js).
+const store = require('../lib/store');
+const meta = require('../lib/meta');
+const foto = require('../lib/foto');
+
+module.exports = async (req, res) => {
+  try {
+    const id = String((req.query && req.query.id) || '');
+    if (!id || id.length > 64 || !foto.verificar(id, req.query && req.query.s)) return res.status(403).end();
+    const p = await store.get(`perfil:${id}`);
+    const img = await meta.fotoBytes(id, p && p.foto);
+    if (!img) return res.status(404).end();
+    if (p && img.url && img.url !== p.foto) await store.set(`perfil:${id}`, { ...p, foto: img.url }, 30 * 86400);
+    res.setHeader('Content-Type', img.tipo);
+    res.setHeader('Cache-Control', 'private, max-age=43200');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).end(img.buf);
+  } catch (e) { console.error('foto', e.message); return res.status(500).end(); }
+};

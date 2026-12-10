@@ -2,6 +2,8 @@ const store = require('../lib/store');
 const meta = require('../lib/meta');
 const ai = require('../lib/ai');
 const flujos = require('../lib/flujos');
+const fotoLib = require('../lib/foto');
+const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 
 const ahora = () => new Date().toISOString();
@@ -31,9 +33,24 @@ module.exports = async function handler(req, res) {
       const pausas = {};
       await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
       const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
+      // Completa el perfil (nombre y foto) de los clientes que aun no lo tienen, hasta 6 por visita (con pausa entre reintentos).
+      const previos = await Promise.all(ids.map((p) => store.get(`perfil:${p}`)));
+      const faltan = [
+        ...ids.filter((p, i) => !previos[i]),                                   // sin ningun intento
+        ...ids.filter((p, i) => previos[i] && (!previos[i].nombre || !previos[i].foto)), // incompletos (se reintenta cada 10-60 min)
+      ];
+      if (faltan.length) {
+        const nombres = {}; for (const c of comentarios) if (c.autor_id && c.autor) nombres[c.autor_id] = c.autor;
+        await Promise.race([
+          Promise.all(faltan.slice(0, 6).map((p) => bot.asegurarPerfil(p, nombres[p]))),
+          new Promise((r) => setTimeout(r, 6000)),
+        ]);
+      }
       const perfiles = {};
-      await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v) perfiles[p] = { nombre: v.nombre || '', foto: v.foto || '' }; }));
-      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
+      await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto ? fotoLib.url(p) : '' }; }));
+      const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
+      const perr = sinDatos ? await store.get('perfil:error') : null;
+      const out = { comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
       if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
@@ -65,9 +82,17 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
+      if (b.accion === 'refrescar_perfiles') {
+        const ids = [...new Set((await store.lista('log:mensajes', 300)).map((m) => m.psid))].slice(0, 12);
+        const coms = await store.lista('log:comentarios', 200);
+        const extra = [...new Set(coms.map((c) => c.autor_id).filter(Boolean))].slice(0, 8);
+        const nombres = {}; for (const c of coms) if (c.autor_id && c.autor) nombres[c.autor_id] = c.autor;
+        await Promise.race([Promise.all([...ids, ...extra].map((p) => bot.asegurarPerfil(p, nombres[p], true))), new Promise((r) => setTimeout(r, 8000))]);
+        return res.status(200).json({ ok: true });
+      }
       if (b.accion === 'guardar_flujos') {
         try { const f = await flujos.guardar(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: f }); }
         catch (e) { return res.status(400).json({ error: e.message }); }

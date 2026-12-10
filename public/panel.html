@@ -473,8 +473,10 @@ function comentarios(){
 }
 const pf=id=>(D.perfiles&&D.perfiles[id])||{};
 const nomCli=(id,fb)=>pf(id).nombre||fb||('Cliente …'+String(id||'').slice(-5));
+const PAL=[['#60a5fa','#1d4ed8'],['#f472b6','#be185d'],['#34d399','#047857'],['#fbbf24','#b45309'],['#a78bfa','#6d28d9'],['#fb7185','#be123c'],['#22d3ee','#0e7490'],['#f97316','#c2410c']];
+const colAv=id=>{let h=0;String(id||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);const c=PAL[h%PAL.length];return `background:linear-gradient(135deg,${c[0]},${c[1]})`};
 const avImg=(id,fb,extra)=>{const f=pf(id).foto,n=nomCli(id,fb);
-  return `<span class="av">${f?`<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(ini(n))}</span>${extra||''}</span>`};
+  return `<span class="av" style="${colAv(id||n)}">${f?`<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(ini(n))}</span>${extra||''}</span>`};
 function convs(){
   const m=new Map();
   [...D.mensajes].reverse().forEach(e=>{if(!m.has(e.psid))m.set(e.psid,[]);m.get(e.psid).push(e)});
@@ -508,8 +510,9 @@ function render(){
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   $('#crumb').textContent=meta[0];$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
+  const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<div class="aviso"><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook.</b><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" style="margin-left:auto;flex:none" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='flujos'?'automáticos':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='flujos'?'automáticos':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -535,7 +538,7 @@ function render(){
         <div class="act ib-send"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
-  if(tab==='pedidos')b+=D.pedidos.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio('Aún no hay pedidos');
+  if(tab==='pedidos')b+=D.pedidos.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${D.pedidos.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio('Aún no hay pedidos');
   if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>`<div class="card ${cls()}" ${d(i)}><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):vacio('Sin avisos');
 
   if(tab==='equipo'&&D.equipo){
@@ -650,6 +653,8 @@ function usoHTML(p){const u=p.uso||{},m=u.mes||{};
   <p class="help" style="margin-top:8px">${u.ultimo?'Última respuesta: '+hora(u.ultimo)+'. ':'Aún no ha respondido nada. '}${u.ultimoError?`<span style="color:#b91c1c">Último error: ${esc(u.ultimoError.msg)}</span>`:''}</p>`}
 
 
+
+async function refrescarPerfiles(btn){if(btn){btn.disabled=true;btn.textContent='Buscando…'}try{await api('POST',{accion:'refrescar_perfiles'});toast('Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);if(btn){btn.disabled=false;btn.textContent='Reintentar ahora'}}}
 let FL=null;
 function leerFlujos(){if(FL===null)return;FL=FL.map((f,i)=>{const g=id=>document.getElementById(id);if(!g('fn-'+i))return f;return{id:f.id,nombre:g('fn-'+i).value,palabras:g('fp-'+i).value,canal:g('fc-'+i).value,respuesta:g('fr-'+i).value,privado:g('fm-'+i).value,activo:g('fa-'+i).checked}})}
 function canalFlujo(i){const c=document.getElementById('fc-'+i).value,v=document.getElementById('fv-'+i);if(v)v.hidden=c==='mensajes'}

@@ -5,7 +5,9 @@ process.env.DEEPSEEK_API_KEY = 'sk-demo-1234';
 const http = require('http'), fs = require('fs'), path = require('path');
 const store = require('../lib/store');
 const panel = require('../api/panel');
-global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
+const fotoApi = require('../api/foto');
+const fetchReal = global.fetch;
+global.fetch = async (u) => String(u).startsWith('data:') ? fetchReal(u) : String(u).includes('/u55555') ? { ok: false, status: 400, json: async () => ({ error: { code: 10, message: 'Application does not have permission for this action' } }) } : ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
 (async () => {
   const C = [
@@ -17,6 +19,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   const M = [
     ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
     ['u12345', 'cliente', 'De Ecuador', 58], ['u12345', 'bot', 'Perfecto! En Ecuador el precio es $29 con envío gratis y pagas al recibir 🙌 ¿Te separo uno?', 57],
+    ['u55555', 'cliente', 'Buenas, ¿tienen el set en rosado?', 12],
     ['u99887', 'cliente', 'Quiero devolución, llegó roto', 30], ['u99887', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
   ];
   for (const c of C.reverse()) await store.push('log:comentarios', c);
@@ -38,6 +41,11 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u99887. Motivo: devolución', ts: t(29) });
   http.createServer(async (req, res) => {
+    if (req.url.startsWith('/api/foto')) {
+      req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+      res.status = (c) => { res.statusCode = c; return res; };
+      return fotoApi(req, res);
+    }
     if (req.url.startsWith('/api/panel')) {
       let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
         req.body = b; res.status = (c) => { res.statusCode = c; return res; };
