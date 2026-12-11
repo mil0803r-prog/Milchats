@@ -357,6 +357,24 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .agm .pv .vb button{border:1px solid #ddd0fb;background:#faf7ff;color:#5b21b6;font:inherit;font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;cursor:pointer}
 .agm .pv .vb button.p{background:#7c3aed;color:#fff;border-color:#7c3aed}
 .agm .er{color:#b42318;font-size:12.5px;font-weight:600}
+.cst .rl i.gl{background:linear-gradient(135deg,#059669,#10b981);font-size:15px}
+.pais{display:flex;flex-direction:column;gap:12px}
+.pais .pprb,.pais .pask{border:1px solid #c6ecd9;background:linear-gradient(180deg,#f7fffb,#effbf5);border-radius:14px;padding:12px 14px}
+.pais .pprb label,.pais .pask label{color:#047857}
+.pais .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pais .row2 .t{flex:1;min-width:180px}
+.pais .pr{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;background:#fff;border:1px solid #d6efe3;animation:agIn .3s var(--ease) both}
+.pais .pr.ok{border-color:#7dd3ae;background:#ecfdf5;color:#065f46}.pais .pr.am{border-color:#f5d28a;background:#fffbeb;color:#92400e}.pais .pr.no{color:#6b7280}
+.ps{border:1px solid #c6ecd9;border-left:4px solid #10b981;border-radius:14px;background:#fff;overflow:hidden;transition:box-shadow .2s}
+.ps[open]{box-shadow:0 6px 20px rgba(16,185,129,.12)}
+.ps>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;flex-wrap:wrap}.ps>summary::-webkit-details-marker{display:none}
+.ps>summary .fl{font-size:22px;line-height:1}.ps>summary b{font-size:14.5px}
+.ps>summary .tb{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#047857;background:#d9f7e8;padding:3px 9px;border-radius:20px}
+.ps>summary .st{font-style:normal;font-size:11.5px;color:#9ca3af;margin-left:auto}.ps>summary .st.on{color:#059669;font-weight:700}.ps>summary .st.off{color:#b45309;font-weight:700}
+.ps>summary:after{content:'▾';color:#6ee7b7;transition:transform .2s}.ps[open]>summary:after{transform:rotate(180deg)}
+.ps .psb{padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px;border-top:1px solid #e6f6ee}
+.ps .sw input:checked+i{background:#10b981}.ps label{color:#047857}
+.ps textarea.t,.ps input.t{border-color:#cfeede}
+@media(max-width:700px){.ps>summary .st{margin-left:0}}
 .kpais{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .kpais button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);background:#fff;color:#3b4a63;font:inherit;font-size:12.5px;font-weight:700;border-radius:20px;padding:7px 13px;cursor:pointer;transition:.25s var(--ease)}
 .kpais button:hover{border-color:#bcd0f5;transform:translateY(-1px)}
@@ -492,12 +510,13 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   #app{grid-template-columns:1fr}
   #app .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;padding:4px;z-index:20;border-right:0;border-top:1px solid var(--bd)}
   #app .rlogo,#app .rail-foot .out span{display:none}
-  #app .rail .navwrap{width:auto;flex:1}#app .rail nav{flex-direction:row;padding:0}
+  #app .rail .navwrap{width:auto;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#app .rail .navwrap::-webkit-scrollbar{display:none}#app .rail nav{flex-direction:row;padding:0;width:max-content;min-width:100%}
   #app .rail nav button{padding:7px 2px;font-size:9.5px}#app .rail nav button.on{box-shadow:none}
   #app .rail-foot{margin:0;width:auto}
   #app .mainwrap{height:auto;overflow:visible;padding-bottom:70px}
   #app .top{padding:0 14px;gap:10px;position:sticky;top:0;z-index:10}
   #app .crumb b,#app .crumb i:first-of-type,#app .crumb span:nth-of-type(1),#app .top .live,#app .top .search{display:none}
+  #app .crumb{min-width:0;flex:1;overflow:hidden}#app .crumb #crumb{overflow:hidden;text-overflow:ellipsis}#app .topr{gap:8px;flex:none}#app .me>div{display:none}#app .botsw{padding:6px 10px;font-size:12px}
   #app .content{overflow:visible;padding:16px 12px}
   #app .inbox{grid-template-columns:1fr;height:auto}
   #app .ib-list{max-height:260px;border-right:0;border-bottom:1px solid var(--bd)}
@@ -665,19 +684,74 @@ function variacionesHTML(k){
     ${V.length?`<h5 class="g">VARIACIONES EN USO · EL BOT ENVÍA UNA AL AZAR (${V.length+1} CON LA PRINCIPAL)</h5>`+V.map((t,i)=>`<div class="vc ok"><p>${esc(t)}</p><div class="vb"><button onclick="ccVarDel('${k}',${i})">Quitar</button></div></div>`).join(''):''}
     <p class="help" style="margin:0">La IA reescribe tu mensaje con otras palabras y otros emojis, sin agregar precios ni promesas. Las que agregues a la rotación se usan al azar junto con el mensaje principal, así el bot no manda siempre exactamente lo mismo.</p></div>`;
 }
-function mediosHTML(){
-  const l=CC.venta.medios||[];
+function medLeer(t){return t==='g'?(CC.venta.medios||[]):((CC.venta.paises&&CC.venta.paises[t]&&CC.venta.paises[t].medios)||[])}
+function medLista(t){if(t==='g'){CC.venta.medios=CC.venta.medios||[];return CC.venta.medios}CC.venta.paises=CC.venta.paises||{};const f=CC.venta.paises[t]=CC.venta.paises[t]||psNuevo();f.medios=f.medios||[];return f.medios}
+function mediosHTML(t,tit,ayuda){t=t||'g';
+  const l=medLeer(t);
   const rows=l.map(m=>`<div class="mdr" id="md-${esc(m.id)}">
-    <select class="t" onchange="ccMd('${esc(m.id)}','tipo',this.value)"><option value="imagen" ${m.tipo==='imagen'?'selected':''}>🖼 Imagen</option><option value="video" ${m.tipo==='video'?'selected':''}>🎬 Video</option></select>
-    <input class="t" value="${esc(m.url)}" placeholder="https://... enlace directo al archivo (.jpg, .png, .mp4)" oninput="ccMd('${esc(m.id)}','url',this.value)">
+    <select class="t" onchange="ccMd('${t}','${esc(m.id)}','tipo',this.value)"><option value="imagen" ${m.tipo==='imagen'?'selected':''}>🖼 Imagen</option><option value="video" ${m.tipo==='video'?'selected':''}>🎬 Video</option></select>
+    <input class="t" value="${esc(m.url)}" placeholder="https://... enlace directo al archivo (.jpg, .png, .mp4)" oninput="ccMd('${t}','${esc(m.id)}','url',this.value)">
     ${m.tipo==='imagen'&&/^https:\/\//.test(m.url)?`<img src="${esc(m.url)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="pv">${m.tipo==='video'?'🎬':'🖼'}</span>`}
-    <button class="x" onclick="ccMdDel('${esc(m.id)}')" title="Quitar">✕</button>
-    <div class="up">${(()=>{const u=SUB[m.id]||{};return u.sub?`<div class="upb"><i style="width:${u.pct||0}%"></i></div><small>Subiendo ${esc(u.nombre||'')}… ${u.pct||0}%</small>`:`<label class="upbtn">⬆ Subir desde mi PC o celular<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="ccMdSubir('${esc(m.id)}',this)"></label>${u.error?`<small class="er">${esc(u.error)}</small>`:/\/object\/public\/milchats\//.test(m.url||'')?'<small class="ok">✓ Archivo subido</small>':''}`})()}</div>
-    <div class="th2"><input class="t" value="${esc(m.texto)}" maxlength="${D.cfgComentarios.topes.medio_texto}" placeholder="Texto que acompaña (opcional)" oninput="ccMd('${esc(m.id)}','texto',this.value)"><label class="sw" title="Activar o apagar"><input type="checkbox" ${m.activo?'checked':''} onchange="ccMd('${esc(m.id)}','activo',this.checked)"><i></i></label></div></div>`).join('');
-  return `<div class="mdl"><div class="mh">🖼 IMÁGENES O VIDEOS QUE SE ENVÍAN CON LA SEGUNDA RESPUESTA</div>${rows||'<p class="help" style="margin:0">Aún no hay ninguno.</p>'}
-    <button onclick="ccMdAdd()"><b>+</b> Agregar imagen o video</button>
-    <p class="help" style="margin:0">Se envían justo después del texto, cuando ya se entendió de dónde es el cliente. Sube el archivo desde tu <b>PC o celular</b> (imágenes hasta 8 MB, videos hasta 25 MB; queda público) o pega un enlace <b>público y directo</b> al archivo (https, que termine en .jpg, .png o .mp4), por ejemplo de Shopify o Cloudinary. Hasta ${D.cfgComentarios.topes.medios}. Si Messenger no puede abrir el enlace, el bot lo salta y sigue.</p></div>`;
+    <button class="x" onclick="ccMdDel('${t}','${esc(m.id)}')" title="Quitar">✕</button>
+    <div class="up">${(()=>{const u=SUB[m.id]||{};return u.sub?`<div class="upb"><i style="width:${u.pct||0}%"></i></div><small>Subiendo ${esc(u.nombre||'')}… ${u.pct||0}%</small>`:`<label class="upbtn">⬆ Subir desde mi PC o celular<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="ccMdSubir('${t}','${esc(m.id)}',this)"></label>${u.error?`<small class="er">${esc(u.error)}</small>`:/\/object\/public\/milchats\//.test(m.url||'')?'<small class="ok">✓ Archivo subido</small>':''}`})()}</div>
+    <div class="th2"><input class="t" value="${esc(m.texto)}" maxlength="${D.cfgComentarios.topes.medio_texto}" placeholder="Texto que acompaña (opcional)" oninput="ccMd('${t}','${esc(m.id)}','texto',this.value)"><label class="sw" title="Activar o apagar"><input type="checkbox" ${m.activo?'checked':''} onchange="ccMd('${t}','${esc(m.id)}','activo',this.checked)"><i></i></label></div></div>`).join('');
+  return `<div class="mdl"><div class="mh">${tit||'🖼 IMÁGENES O VIDEOS QUE SE ENVÍAN CON LA SEGUNDA RESPUESTA'}</div>${rows||'<p class="help" style="margin:0">Aún no hay ninguno.</p>'}
+    <button onclick="ccMdAdd('${t}')"><b>+</b> Agregar imagen o video</button>
+    <p class="help" style="margin:0">${ayuda||'Se envían justo después del texto, cuando ya se entendió de dónde es el cliente.'} Sube el archivo desde tu <b>PC o celular</b> (imágenes hasta 8 MB, videos hasta 25 MB; queda público) o pega un enlace <b>público y directo</b> al archivo (https, que termine en .jpg, .png o .mp4), por ejemplo de Shopify o Cloudinary. Hasta ${D.cfgComentarios.topes.medios}. Si Messenger no puede abrir el enlace, el bot lo salta y sigue.</p></div>`;
 }
+const PS={abierto:{},agregados:[],prueba:'',res:null,cargando:false};
+const psNuevo=()=>({activo:true,mensaje:'',prompt:'',medios:[]});
+const psRecom=n=>`Atiende a clientes de ${n}.\n- Usa la moneda, los precios y los tiempos de entrega de ${n} que están en la información del negocio. Si falta algún dato de ${n}, no lo inventes: dile que lo confirmas y pasa la conversación a una persona.\n- Recuerda que el pago es contra entrega.\n- Pide los datos de envío con el formato de direcciones de ${n}: ciudad, departamento o provincia, barrio o zona y una referencia.\n- Mensajes cortos, tono cercano y pocos emojis.`;
+function psInfo(id){const d=D.cfgComentarios;return d.catalogo.find(p=>p.id===id)||(d.extras||[]).find(p=>p.id===id)||{id,nombre:id.replace(/-/g,' ').replace(/\b\w/g,x=>x.toUpperCase()),bandera:'',departamentos:0}}
+function psIds(){const s=new Set(D.cfgComentarios.catalogo.map(p=>p.id));Object.keys(CC.venta.paises||{}).forEach(i=>s.add(i));PS.agregados.forEach(i=>s.add(i));return [...s]}
+function psEnsure(id){CC.venta.paises=CC.venta.paises||{};return CC.venta.paises[id]=CC.venta.paises[id]||psNuevo()}
+function paisesHTML(){
+  const T=D.cfgComentarios.topes,P=(CC.venta.paises||{});
+  const tarjetas=psIds().map(id=>{const i=psInfo(id),f=P[id],cfg=!!(f&&(f.mensaje||f.prompt||(f.medios||[]).length)),on=cfg&&f.activo!==false,m=agMej['p-'+id]||{};
+    const est=!cfg?'<em class="st">Sin configurar</em>':on?'<em class="st on">Flujo activo</em>':'<em class="st off">Apagado</em>';
+    return `<details class="ps ${on?'on':''}" ${PS.abierto[id]?'open':''} ontoggle="PS.abierto['${id}']=this.open">
+      <summary><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}
+        <label class="sw" onclick="event.stopPropagation()" title="Encender o apagar el flujo de este país"><input type="checkbox" ${f&&f.activo===false?'':'checked'} onchange="psSw('${id}',this.checked)"><i></i></label></summary>
+      <div class="psb">
+        <p class="help" style="margin:0">${i.departamentos?`Reconoce ${i.departamentos} departamentos, provincias o estados y sus ciudades principales.`:'El agente de IA ubica a estos clientes por su ciudad o país.'} Quien diga que es de ${esc(i.nombre)} queda en el <b>Tablero ${esc(i.nombre)}</b>.</p>
+        <div><label>MENSAJE QUE SE ENVÍA CUANDO EL CLIENTE QUEDA EN ESTE TABLERO<i></i></label>
+          <textarea class="t" rows="4" spellcheck="false" maxlength="${T.pais_mensaje}" placeholder="Ejemplo: ¡Perfecto, {nombre}! Te atendemos en {pais} con pago contra entrega 🏠 ¿Qué producto te interesa?" oninput="psIn('${id}','mensaje',this.value)">${esc(f?f.mensaje:'')}</textarea>
+          <p class="help" style="margin:4px 0 0">Puedes usar <b>{nombre}</b>, <b>{ciudad}</b>, <b>{departamento}</b>, <b>{pais}</b> y <b>{bandera}</b>. Si lo dejas vacío, se envía la respuesta del agente de IA.</p></div>
+        ${mediosHTML(id,'🖼 IMÁGENES O VIDEOS DE '+esc(i.nombre.toUpperCase()),'Se envían justo después del mensaje de '+esc(i.nombre)+'. Si no pones ninguno aquí, se usan los de la segunda respuesta.')}
+        <div><label>CÓMO CONVERSA LA IA CON CLIENTES DE ${esc(i.nombre.toUpperCase())}<i></i></label>
+          <textarea class="t" rows="6" spellcheck="false" maxlength="${T.pais_prompt}" placeholder="Precios, moneda, tiempos de entrega y reglas de ${esc(i.nombre)}…" oninput="psIn('${id}','prompt',this.value)">${esc(f?f.prompt:'')}</textarea>
+          <div class="agm"><div class="row2"><button class="g" onclick="psRec('${id}')">Cargar texto recomendado</button><button class="mj ${m.cargando?'ld':''}" ${m.cargando?'disabled':''} onclick="psMej('${id}')">${I.spark}${m.cargando?'Mejorando…':'Mejorar con IA'}</button></div>
+          ${m.error?`<div class="er">${esc(m.error)}</div>`:''}${m.texto?`<div class="pv"><b>ASÍ QUEDARÍA · REVÍSALO ANTES DE USARLO</b><p>${esc(m.texto)}</p><div class="vb"><button class="p" onclick="psMejUsar('${id}')">Reemplazar mi texto</button><button onclick="psMejNo('${id}')">Descartar</button></div></div>`:''}</div></div>
+        <div class="act" style="margin:0">${cfg||PS.agregados.includes(id)?`<button class="g" onclick="psQuitar('${id}')">Quitar este país</button>`:''}</div>
+      </div></details>`}).join('');
+  const extras=(D.cfgComentarios.extras||[]).filter(e=>!psIds().includes(e.id));
+  const r=PS.res;let rh='';
+  if(PS.cargando)rh='<div class="pr">Buscando…</div>';
+  else if(r&&!r.encontrado)rh='<div class="pr no">No reconozco ese lugar. Si el agente de IA está encendido, él intentará ubicarlo; si no, el bot sigue con la IA normal.</div>';
+  else if(r&&r.ambiguo)rh=`<div class="pr am">«${esc(r.lugar)}» existe en ${r.ambiguo.map(x=>esc((x.bandera||'')+' '+x.nombre)).join(' y ')}. El bot le pregunta al cliente de qué país es${(CC.venta.pais_pregunta||'').trim()?'':' (escribe esa pregunta abajo para que la envíe)'}.</div>`;
+  else if(r)rh=`<div class="pr ok">${esc(r.pais.bandera||'')} <b>${esc(r.pais.nombre)}</b>${r.departamento||r.ciudad?' · '+esc([r.ciudad,r.departamento].filter(Boolean).join(', ')):''} → queda en el <b>Tablero ${esc(r.pais.nombre)}</b>. ${r.flujo?'Se envía el flujo de ese país ✓':'Ese país no tiene flujo configurado: sigue la respuesta de la IA.'}</div>`;
+  return `<div class="pais">
+    <div class="pprb"><label>PRUEBA: ESCRIBE UN LUGAR Y MIRA A QUÉ TABLERO VA</label><div class="row2"><input class="t" id="ps-prueba" value="${esc(PS.prueba)}" placeholder="Ejemplo: Cundinamarca, Jalisco, Arequipa, Quito…" oninput="PS.prueba=this.value" onkeydown="if(event.key==='Enter')psProbar()"><button class="b" onclick="psProbar()">Probar</button></div>${rh}</div>
+    <div class="pask"><label>SI EL LUGAR EXISTE EN VARIOS PAÍSES, EL BOT PREGUNTA</label><input class="t" maxlength="${T.pais_pregunta}" value="${esc(CC.venta.pais_pregunta||'')}" placeholder="Ejemplo: ¿De qué país eres? 🌎 Escríbeme tu país y tu ciudad" oninput="CC.venta.pais_pregunta=this.value;ccMarca()">
+      <p class="help" style="margin:4px 0 0">Ejemplo: «Amazonas» es de Perú y de Colombia, «Córdoba» de Colombia y de México. Con el país dicho ya no pregunta.</p></div>
+    ${tarjetas}
+    ${extras.length?`<div class="agpick"><span>AGREGAR OTRO PAÍS</span>${extras.map(e=>`<button onclick="psAdd('${e.id}')">${esc((e.bandera||'')+' '+e.nombre)}</button>`).join('')}</div>`:''}
+  </div>`}
+const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros y flujos por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente dice de dónde es (ciudad, departamento, provincia o estado), el bot lo ubica en el tablero de su país y empieza el flujo de ese país: envía su mensaje y sus imágenes o videos, y la IA conversa con sus instrucciones.</p></div>${paisesHTML()}</div></div>`;
+function psIn(id,k,v){psEnsure(id)[k]=v;ccMarca()}
+function psSw(id,v){psEnsure(id).activo=v;ccMarca();render()}
+function psRec(id){const f=psEnsure(id);f.prompt=psRecom(psInfo(id).nombre).slice(0,D.cfgComentarios.topes.pais_prompt);ccMarca();render()}
+function psQuitar(id){if(!confirm('¿Quitar el flujo de este país? Se borran su mensaje, sus imágenes o videos y sus instrucciones.'))return;delete (CC.venta.paises||{})[id];PS.agregados=PS.agregados.filter(x=>x!==id);ccMarca();render()}
+function psAdd(id){PS.agregados.push(id);PS.abierto[id]=true;render()}
+async function psProbar(){const t=(PS.prueba||'').trim();if(!t)return toast('Escribe un lugar, por ejemplo Cundinamarca',true);
+  PS.cargando=true;render();try{PS.res=await api('POST',{accion:'probar_ubicacion',texto:t})}catch(e){PS.res=null;toast('No se pudo probar: '+e.message,true)}PS.cargando=false;render()}
+async function psMej(id){const f=psEnsure(id);if(!(f.prompt||'').trim())return toast('Escribe primero lo que quieres que haga la IA con estos clientes',true);
+  agMej['p-'+id]={cargando:true};render();
+  try{const r=await api('POST',{accion:'mejorar_instrucciones',texto:f.prompt,nombre:'Conversación con clientes de '+psInfo(id).nombre,donde:'conversacion'});agMej['p-'+id]={texto:r.texto}}
+  catch(e){agMej['p-'+id]={error:'No se pudo mejorar: '+e.message}}
+  render()}
+function psMejUsar(id){const m=agMej['p-'+id];if(!m||!m.texto)return;psEnsure(id).prompt=m.texto.slice(0,D.cfgComentarios.topes.pais_prompt);delete agMej['p-'+id];ccMarca();render()}
+function psMejNo(id){delete agMej['p-'+id];render()}
 function agentesHTML(donde){
   const l=(CC.venta.agentes||[]).filter(a=>a.donde===donde),T=D.cfgComentarios.topes,P=D.cfgComentarios.plantillas||{};
   const cards=l.map(a=>`<div class="ag ${a.activo?'':'off'}" id="ag-${esc(a.id)}">
@@ -852,7 +926,7 @@ function render(){
       paso(2,'Segunda respuesta','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente de IA lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.',
         sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: no se envía una segunda respuesta especial; la conversación sigue con la IA normal.',c.venta.segunda_ia)+
         campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
-        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+mediosHTML(),'segunda')+
+        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+mediosHTML('g'),'segunda')+pasoPais()+
       paso(3,'Conversación de venta','IA','Después de la segunda respuesta, la IA sigue conversando, presenta el producto y resuelve dudas.',
         campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta')),'conversacion')+
       paso(4,'Cierre del pedido','IA','Cuando el cliente quiere comprar, la IA pide los datos de envío y deja el pedido listo.',
@@ -982,6 +1056,7 @@ function ccResumen(){const c=CC;
       c.venta.bienvenida_activa&&c.venta.bienvenida?on('Bienvenida'+nVar(c.venta.bienvenida_variantes)):off(c.venta.bienvenida_activa?'Bienvenida: sin texto':'Bienvenida: apagada'),
       c.venta.segunda_ia&&c.venta.activa&&c.venta.bienvenida_activa&&c.venta.bienvenida?on('Segunda respuesta con IA'):off('Segunda respuesta: apagada'),
       (c.venta.medios||[]).some(m=>m.activo&&m.url)?on('Imágenes/videos: '+(c.venta.medios||[]).filter(m=>m.activo&&m.url).length):off('Imágenes/videos: ninguno'),
+      Object.values(c.venta.paises||{}).some(f=>f.activo!==false&&(f.mensaje||f.prompt||(f.medios||[]).length))?on('Flujos por país: '+Object.entries(c.venta.paises||{}).filter(([k,f])=>f.activo!==false&&(f.mensaje||f.prompt||(f.medios||[]).length)).map(([k])=>psInfo(k).nombre).join(', ')):off('Flujos por país: ninguno'),
       (c.venta.agentes||[]).some(a=>a.activo)?on('Agentes: '+(c.venta.agentes||[]).filter(a=>a.activo).length):off('Agentes: ninguno'),
       c.negativos.moderar?on('Oculta comentarios negativos'):off('No oculta comentarios')].join('')}</div><p>Solo sale lo que está en verde. Lo demás no se envía.</p></div>`;
 }
@@ -1002,13 +1077,13 @@ function ccVarAdd(k,i){const K=VK[k],o=K.o(),t=ccVar[k].lista[i];if(!t)return;o[
   o[K.v].push(t);ccVar[k].lista.splice(i,1);ccMarca();render()}
 function ccVarUse(k,i){const K=VK[k],t=ccVar[k].lista[i];if(!t)return;K.o()[K.c]=t;ccVar[k].lista.splice(i,1);ccMarca();render()}
 function ccVarDel(k,i){const K=VK[k];(K.o()[K.v]||[]).splice(i,1);ccMarca();render()}
-function ccMdAdd(){CC.venta.medios=CC.venta.medios||[];if(CC.venta.medios.length>=D.cfgComentarios.topes.medios)return toast('Puedes enviar hasta '+D.cfgComentarios.topes.medios+' imágenes o videos',true);
-  CC.venta.medios.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
-function ccMd(id,k,v){const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}
+function ccMdAdd(t){t=t||'g';const l=medLista(t);if(l.length>=D.cfgComentarios.topes.medios)return toast('Puedes enviar hasta '+D.cfgComentarios.topes.medios+' imágenes o videos',true);
+  l.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
+function ccMd(t,id,k,v){const m=medLista(t).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}
 const TMIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
-async function ccMdSubir(id,inp){
+async function ccMdSubir(t,id,inp){
   const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-  const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;
+  const m=medLista(t).find(x=>x.id===id);if(!m)return;
   const mime=(f.type||TMIME[(f.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase();
   const esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
   if(!Object.values(TMIME).includes(mime)){SUB[id]={error:'Formato no permitido. Usa JPG, PNG, GIF, WEBP, MP4, MOV o WEBM (en iPhone, elige formato JPG o «Más compatible»).'};return render()}
@@ -1027,7 +1102,7 @@ async function ccMdSubir(id,inp){
   }catch(e){SUB[id]={error:e.message}}
   render();
 }
-function ccMdDel(id){CC.venta.medios=(CC.venta.medios||[]).filter(x=>x.id!==id);ccMarca();render()}
+function ccMdDel(t,id){const l=medLista(t),i=l.findIndex(x=>x.id===id);if(i>=0)l.splice(i,1);ccMarca();render()}
 async function ccAgMej(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)return;
   if(!(a.instrucciones||'').trim())return toast('Escribe primero lo que quieres que haga el agente',true);
   agMej[id]={cargando:true};render();

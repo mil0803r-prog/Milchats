@@ -9,11 +9,30 @@ const ubic = require('../lib/ubicacion');
 // --- deteccion
 assert.strictEqual(ubic.detectar('Desde Perú').pais, 'peru');
 assert.strictEqual(ubic.detectar('desde LIMA').pais, 'peru');
-assert.strictEqual(ubic.detectar('Soy de Guayaquil').ciudad, 'guayaquil');
+assert.strictEqual(ubic.detectar('Soy de Guayaquil').ciudad, 'Guayaquil');
 assert.strictEqual(ubic.detectar('desde panamá').pais, 'panama');
 assert.strictEqual(ubic.detectar('CDMX').pais, 'mexico');
 assert.strictEqual(ubic.detectar('Xela, Guatemala').pais, 'guatemala');
-assert.strictEqual(ubic.detectar('desde Colombia'), null);
+assert.strictEqual(ubic.detectar('desde Colombia').pais, 'colombia');
+assert.strictEqual(ubic.detectar('Chile'), null);                       // pais sin datos: lo resuelve el agente de IA
+assert.strictEqual(ubic.detectar('Cundinamarca').pais, 'colombia');      // departamento -> pais
+assert.strictEqual(ubic.detectar('Cundinamarca').departamento, 'Cundinamarca');
+assert.strictEqual(ubic.detectar('Soy de Bogotá').ciudad, 'Bogotá');
+assert.strictEqual(ubic.detectar('Valle del Cauca').departamento, 'Valle del Cauca');
+assert.strictEqual(ubic.detectar('Soy de Cusco').pais, 'peru');
+assert.strictEqual(ubic.detectar('Chiriquí').pais, 'panama');
+assert.strictEqual(ubic.detectar('Jalisco').pais, 'mexico');
+assert.strictEqual(ubic.detectar('Pichincha').pais, 'ecuador');
+assert.strictEqual(ubic.detectar('Petén').pais, 'guatemala');
+// el mismo nombre en dos paises: no se adivina, se pregunta
+assert.strictEqual(ubic.detectar('Amazonas'), null);
+assert.deepStrictEqual(ubic.geo('Amazonas').ambiguo.slice().sort(), ['colombia', 'peru']);
+assert.deepStrictEqual(ubic.geo('Córdoba').ambiguo.slice().sort(), ['colombia', 'mexico']);
+assert.strictEqual(ubic.detectar('Córdoba, Colombia').pais, 'colombia');  // con el pais dicho ya no es ambiguo
+assert.strictEqual(ubic.detectar('Córdoba México').pais, 'mexico');
+// palabras comunes que tambien son un departamento solo cuentan en mensajes cortos
+assert.strictEqual(ubic.detectar('mi meta es vender mas productos esta semana'), null);
+assert.strictEqual(ubic.detectar('Meta').pais, 'colombia');
 assert.strictEqual(ubic.detectar('hola cuanto cuesta'), null);
 assert(ubic.respuesta(ubic.detectar('Lima')).includes('Lima'));
 

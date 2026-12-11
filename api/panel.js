@@ -9,6 +9,7 @@ const tablero = require('../lib/tablero');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 const storage = require('../lib/storage');
+const ubicacion = require('../lib/ubicacion');
 
 const ahora = () => new Date().toISOString();
 
@@ -63,7 +64,7 @@ module.exports = async function handler(req, res) {
       const perr = sinDatos ? await store.get('perfil:error') : null;
       const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
       const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES }; out.equipo = (await auth.listar()).map(auth.publico); }
+      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() }; out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
 
@@ -94,7 +95,7 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -127,6 +128,14 @@ module.exports = async function handler(req, res) {
         if (t.length > 60000) return res.status(400).json({ error: 'Es demasiado largo (maximo 60.000 caracteres)' });
         await store.set('config:producto', { texto: t, por: yo.nombre, ts: ahora() }, 0);
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'probar_ubicacion') {
+        const g = ubicacion.geo(String(b.texto || '').slice(0, 200));
+        const cc = await comentariosCfg.leer();
+        if (!g) return res.status(200).json({ ok: true, encontrado: false });
+        if (g.ambiguo) return res.status(200).json({ ok: true, encontrado: true, ambiguo: g.ambiguo.map((id) => ubicacion.infoPais(id)), lugar: g.lugar });
+        const f = comentariosCfg.flujoPais(cc, g.pais);
+        return res.status(200).json({ ok: true, encontrado: true, pais: ubicacion.infoPais(g.pais), ciudad: g.ciudad, departamento: g.departamento, flujo: !!(f && (f.mensaje || f.prompt || (f.medios || []).some((m) => m.activo))) });
       }
       if (b.accion === 'subir_medio_url') {
         try { return res.status(200).json({ ok: true, ...(await storage.firmarSubida({ nombre: b.nombre, mime: b.mime, size: b.size })) }); }
