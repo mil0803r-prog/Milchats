@@ -305,6 +305,20 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .ag label{color:#6d4fb3}
 .ag textarea.t{border-color:#e3d8fc;background:#fff}
 .ag .sw input:checked+i{background:#7c3aed}
+.vr{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.vr .gen{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:0;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:9px 15px;cursor:pointer;box-shadow:0 6px 16px rgba(124,58,237,.28);transition:.25s var(--ease)}
+.vr .gen:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(124,58,237,.35)}.vr .gen[disabled]{opacity:.7;cursor:wait;transform:none}
+.vr .gen svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vr .gen.ld svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.vr .vc{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid #ddd0fb;border-radius:12px;background:#faf7ff;animation:agIn .35s var(--ease) both}
+.vr .vc p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.vr .vc .vb{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.vr .vc .vb button{border:1px solid #ddd0fb;background:#fff;color:#5b21b6;font:inherit;font-size:12px;font-weight:700;border-radius:20px;padding:4px 10px;cursor:pointer;transition:.2s}
+.vr .vc .vb button:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.vr .vc.ok{background:#f1f9f4;border-color:#cdebd8}
+.vr .vc.ok .vb button{color:#b42318;border-color:#f3d2cf}.vr .vc.ok .vb button:hover{background:#b42318;color:#fff;border-color:#b42318}
+.vr h5{margin:2px 0 0;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#6d4fb3}.vr h5.g{color:#15803d}
+.vr .er{color:#b42318;font-size:12.5px;font-weight:600}
 .mdl{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid #bfe6ee;border-left:4px solid #0891b2;border-radius:14px;background:linear-gradient(180deg,#f4fcfd,#ecf8fb)}
 .mdl .mh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#0e7490}
 .mdr{display:grid;grid-template-columns:132px minmax(0,1fr) 54px 30px;gap:8px;align-items:center}
@@ -597,6 +611,14 @@ const vacio=t=>`<div class="vacio">${I.empty}<div>${t}</div></div>`;
 const d=i=>animar?`style="animation-delay:${Math.min(i,12)*55}ms"`:'';
 const cls=()=>animar?'in':'';
 
+function variacionesHTML(){
+  const V=CC.venta.bienvenida_variantes||[],L=ccVar.lista||[];
+  return `<div class="vr"><button class="gen ${ccVar.cargando?'ld':''}" ${ccVar.cargando?'disabled':''} onclick="ccVarGen()">${I.spark}${ccVar.cargando?'Generando variaciones…':'Generar variaciones con IA'}</button>
+    ${ccVar.error?`<div class="er">${esc(ccVar.error)}</div>`:''}
+    ${L.length?`<h5>PROPUESTAS DE LA IA · ELIGE LAS QUE TE GUSTEN</h5>`+L.map((t,i)=>`<div class="vc"><p>${esc(t)}</p><div class="vb"><button onclick="ccVarAdd(${i})">+ Agregar a la rotación</button><button onclick="ccVarUse(${i})">Usar como principal</button></div></div>`).join(''):''}
+    ${V.length?`<h5 class="g">VARIACIONES EN USO · EL BOT ENVÍA UNA AL AZAR (${V.length+1} CON LA PRINCIPAL)</h5>`+V.map((t,i)=>`<div class="vc ok"><p>${esc(t)}</p><div class="vb"><button onclick="ccVarDel(${i})">Quitar</button></div></div>`).join(''):''}
+    <p class="help" style="margin:0">La IA reescribe tu mensaje con otras palabras y otros emojis, sin agregar precios ni promesas. Las que agregues a la rotación se usan al azar junto con el mensaje principal, así el bot no manda siempre exactamente lo mismo.</p></div>`;
+}
 function mediosHTML(){
   const l=CC.venta.medios||[];
   const rows=l.map(m=>`<div class="mdr" id="md-${esc(m.id)}">
@@ -772,7 +794,7 @@ function render(){
       const paso=(n,tit,tag,desc,cuerpo,donde)=>`<div class="cst${n===4?' ult':''}"><div class="rl"><i>${n}</i><s></s></div><div class="bd"><div class="th"><b>${tit}<em>${tag}</em></b><p>${desc}</p></div>${cuerpo}${agentesHTML(donde)}</div></div>`;
       f=sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
       paso(1,'Mensaje de bienvenida','MANUAL','Lo escribes tú. Se envía solo cuando alguien comenta tu publicación (por privado) o te escribe por primera vez.',
-        campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío se usa el de siempre: «${esc(gu.saludo_messenger||gu.comentario_privado||'—')}». Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`),'bienvenida')+
+        campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío se usa el de siempre: «${esc(gu.saludo_messenger||gu.comentario_privado||'—')}». Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`+variacionesHTML()),'bienvenida')+
       paso(2,'Segunda respuesta','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente de IA lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.',
         sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: solo se reconoce el país y se envía el texto fijo de config/ciudades.json.',c.venta.segunda_ia)+
         campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
@@ -874,7 +896,7 @@ function delFlujo(i){leerFlujos();if(!confirm('¿Eliminar este flujo?'))return;F
 function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;[FL[i],FL[j]]=[FL[j],FL[i]];render()}
 async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 
-let CC=null,ccSec='negocio',ccDirty=false,ccPick=null;
+let CC=null,ccSec='negocio',ccDirty=false,ccPick=null,ccVar={lista:[],cargando:false,error:''};
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
 const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-prompt_segunda':['venta','segunda_prompt']};
 function ccMarca(){ccDirty=true;const e=$('#ccst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
@@ -882,6 +904,18 @@ function ccIn(id,max){const el=$('#'+id),r=CCM[id];if(!el||!r)return;CC[r[0]][r[
 function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req,'cc-bienvenida':T.bienvenida,'cc-prompt_segunda':T.prompt_segunda}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
 function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta'}[k];CC[g][k]=v;ccMarca()}
 function ccIr(k){ccSec=k;ccPick=null;render()}
+async function ccVarGen(){
+  const g=D.cfgComentarios.guion||{},texto=(CC.venta.bienvenida||g.saludo_messenger||g.comentario_privado||'').trim();
+  if(!texto)return toast('Escribe primero el mensaje de bienvenida',true);
+  ccVar={...ccVar,cargando:true,error:''};render();
+  try{const r=await api('POST',{accion:'generar_variaciones',texto,cantidad:4});ccVar={lista:r.variaciones||[],cargando:false,error:''}}
+  catch(e){ccVar={...ccVar,cargando:false,error:'No se pudo generar: '+e.message}}
+  render()}
+function ccVarAdd(i){const t=ccVar.lista[i];if(!t)return;CC.venta.bienvenida_variantes=CC.venta.bienvenida_variantes||[];
+  if(CC.venta.bienvenida_variantes.length>=D.cfgComentarios.topes.variantes)return toast('Puedes guardar hasta '+D.cfgComentarios.topes.variantes+' variaciones',true);
+  CC.venta.bienvenida_variantes.push(t);ccVar.lista.splice(i,1);ccMarca();render()}
+function ccVarUse(i){const t=ccVar.lista[i];if(!t)return;CC.venta.bienvenida=t;ccVar.lista.splice(i,1);ccMarca();render()}
+function ccVarDel(i){(CC.venta.bienvenida_variantes||[]).splice(i,1);ccMarca();render()}
 function ccMdAdd(){CC.venta.medios=CC.venta.medios||[];if(CC.venta.medios.length>=D.cfgComentarios.topes.medios)return toast('Puedes enviar hasta '+D.cfgComentarios.topes.medios+' imágenes o videos',true);
   CC.venta.medios.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
 function ccMd(id,k,v){const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}

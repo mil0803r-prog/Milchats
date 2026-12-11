@@ -9,7 +9,7 @@ const fotoApi = require('../api/foto');
 const mediaApi = require('../api/media');
 const zlib = require('zlib');
 const fetchReal = global.fetch;
-global.fetch = async (u) => String(u).startsWith('data:') ? fetchReal(u) : String(u).includes('/u55555') ? { ok: false, status: 400, json: async () => ({ error: { code: 10, message: 'Application does not have permission for this action' } }) } : ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
+global.fetch = async (u, o) => String(o && o.body || '').includes('variaciones') ? { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify({ variaciones: ['¡Hola! 👋 ¿Desde qué ciudad nos escribes? Así te cuento todo sobre el set 🎁', 'Hola 😊 Dime de qué ciudad eres y te paso los detalles del set 🛍️', '¡Bienvenido! ¿De dónde eres? Con eso te doy toda la información del set ✨', 'Hola, qué gusto 🙌 ¿En qué ciudad estás? Te explico el set completo 🎀'] }) } }], usage: {} }), text: async () => '' } : String(u).startsWith('data:') ? fetchReal(u) : String(u).includes('/u55555') ? { ok: false, status: 400, json: async () => ({ error: { code: 10, message: 'Application does not have permission for this action' } }) } : ({ ok: true, status: 200, json: async () => ({ id: 'ok', choices: [{ message: { content: 'OK' } }], content: [{ text: 'OK' }] }) }); // sin llamar a Meta ni a las IA
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
 (async () => {
   const C = [

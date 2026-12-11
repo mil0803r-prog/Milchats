@@ -127,5 +127,38 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   const tk = (await call('POST', { accion: 'login', usuario: 'admin', password: 'clave-dueno-123' })).token;
   const ms = (await call('GET', undefined, tk)).mensajes.filter((x) => x.psid === 'M1' && x.media);
   assert(ms.length >= 1 && ms[0].media.tipo && ms[0].media.url.startsWith('https://cdn.ejemplo.com/'), 'el panel muestra la imagen enviada');
+  // variaciones de la bienvenida con IA
+  {
+    const ai = require('../lib/ai');
+    respIA = JSON.stringify({ variaciones: ['Hola! 😊 ¿De qué ciudad eres?', 'Hola! 😊 ¿De qué ciudad eres?', 'x'.repeat(600), '', 'Buenas 👋 cuéntame, ¿desde qué ciudad nos escribes?', 'Original'] });
+    const v = await ai.variaciones('Original', 4, 500);
+    assert.deepEqual(v, ['Hola! 😊 ¿De qué ciudad eres?', 'Buenas 👋 cuéntame, ¿desde qué ciudad nos escribes?'], 'sin repetidas, vacias, muy largas ni iguales al original');
+    respIA = '{"variaciones":[]}';
+    await assert.rejects(() => ai.variaciones('Original', 4, 500), /no devolvio/);
+    await assert.rejects(() => ai.variaciones('  ', 4, 500), /Escribe primero/);
+    // panel: solo admin
+    const llamar = async (body, token) => { let status = 200, data; const res = { setHeader() {}, status(c) { status = c; return res; }, json(o) { data = o; return res; }, end() { return res; } }; await require('../api/panel')({ method: 'POST', headers: token ? { authorization: 'Bearer ' + token } : {}, body }, res); return { status, data }; };
+    const adm = (await llamar({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' })).data.token;
+    await llamar({ accion: 'equipo_agregar', nombre: 'Zoe', usuario: 'zoe', password: 'secreta123', rol: 'agente' }, adm);
+    const ag = (await llamar({ accion: 'login', usuario: 'zoe', password: 'secreta123' })).data.token;
+    respIA = JSON.stringify({ variaciones: ['Una ✨', 'Otra 🌎'] });
+    assert.equal((await llamar({ accion: 'generar_variaciones', texto: 'Hola' }, ag)).status, 403);
+    assert.equal((await llamar({ accion: 'generar_variaciones', texto: '' }, adm)).status, 400);
+    assert.deepEqual((await llamar({ accion: 'generar_variaciones', texto: 'Hola' }, adm)).data.variaciones, ['Una ✨', 'Otra 🌎']);
+    // guardar y rotar
+    assert.throws(() => cfg.normalizar({ venta: { bienvenida_variantes: Array.from({ length: 9 }, (_, i) => 'v' + i) } }), /hasta 8/);
+    assert.throws(() => cfg.normalizar({ venta: { bienvenida_variantes: ['x'.repeat(501)] } }), /Variacion 1/);
+    await cfg.guardar({ venta: { bienvenida: 'Principal', bienvenida_variantes: ['Var A', 'Var B'], segunda_ia: false, medios: [], agentes: [] } }, 't');
+    const c = await cfg.leer(); const real = Math.random;
+    const vistos = new Set();
+    for (const r of [0, 0.4, 0.7, 0.99]) { Math.random = () => r; vistos.add(cfg.elegirBienvenida(c, 'defecto')); }
+    Math.random = real;
+    assert.deepEqual([...vistos].sort(), ['Principal', 'Var A', 'Var B'], 'rota entre la principal y las variaciones');
+    assert.equal(cfg.elegirBienvenida({ venta: { bienvenida: '', bienvenida_variantes: [] } }, 'defecto'), 'defecto');
+    Math.random = () => 0.99; enviados.length = 0;
+    await bot.procesar(m('R1', 'rr1', 'hola'));
+    Math.random = real;
+    assert.equal(enviados[0], 'Var B', 'el bot envia la variacion elegida');
+  }
   console.log('OK: bienvenida y segunda respuesta');
 })().catch((e) => { console.error(e); process.exit(1); });
