@@ -37,9 +37,19 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.set('humano:u99887', 1, 3600);
   await store.set('ubic:u30003', { nombre: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, 3600);
   await store.set('ubic:u12345', { pais: 'ecuador', nombre: 'Ecuador', bandera: '🇪🇨', ciudad: 'quito' }, 3600);
-  await store.set('config:flujos', { flujos: [
-    { id: 'f1', nombre: 'Precio', palabras: ['precio', 'cuánto cuesta', 'valor'], canal: 'ambos', respuesta: 'Hola {nombre} 😊 Ya te paso el precio.\n---\n¿Desde qué ciudad nos escribes?', privado: 'Hola {nombre}, te escribo por aquí 📩', activo: true },
-    { id: 'f2', nombre: 'Garantía', palabras: ['garantía', 'garantia', 'devolución'], canal: 'mensajes', respuesta: 'Sí, tu compra tiene garantía.', privado: '', activo: true },
+  const ini = (o) => ({ id: 'n1', tipo: 'inicio', x: 40, y: 150, modo: 'palabra', palabras: ['precio', 'cuánto cuesta'], canal: 'ambos', ...o });
+  await store.set('config:flujos', { version: 2, carpetas: [{ id: 'k1', nombre: 'Colombia' }, { id: 'k2', nombre: 'Perú' }], flujos: [
+    { id: 'col', nombre: 'Colombia: bienvenida', carpeta: 'k1', activo: true, nodos: [
+      ini({ modo: 'tablero', tablero: 'colombia', palabras: [] }),
+      { id: 'n2', tipo: 'mensaje', x: 330, y: 60, texto: '¡Qué bien, {nombre}! Atendemos {ciudad}, {pais} con pago contra entrega 🏠' },
+      { id: 'n3', tipo: 'media', x: 330, y: 250, medio: 'imagen', url: 'https://ejemplo.com/set.jpg', texto: 'Así luce 😍' },
+      { id: 'n4', tipo: 'pregunta', x: 620, y: 60, texto: '¿Cuántas unidades quieres?', variable: 'cantidad' },
+      { id: 'n5', tipo: 'condicion', x: 910, y: 60, palabras: ['dos', '2'] },
+      { id: 'n6', tipo: 'tablero', x: 1200, y: 10, destino: 'col:potencial' },
+      { id: 'n7', tipo: 'ia', x: 1200, y: 230, instrucciones: 'Precios de Colombia en pesos. Pide nombre, dirección y ciudad.' },
+    ], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }, { de: 'n2', puerto: '', a: 'n3' }, { de: 'n3', puerto: '', a: 'n4' }, { de: 'n4', puerto: '', a: 'n5' }, { de: 'n5', puerto: 'si', a: 'n6' }, { de: 'n5', puerto: 'no', a: 'n7' }] },
+    { id: 'peru', nombre: 'Perú: bienvenida', carpeta: 'k2', activo: false, nodos: [ini({ modo: 'tablero', tablero: 'peru', palabras: [] })], enlaces: [] },
+    { id: 'precio', nombre: 'Precio', carpeta: '', activo: true, nodos: [ini(), { id: 'n2', tipo: 'mensaje', x: 330, y: 150, texto: 'Hola {nombre} 😊 Ya te paso el precio.' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
   ] }, 0);
   // perfiles de ejemplo (foto de prueba generada en local)
   const foto = (c) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${c}"/><circle cx="40" cy="32" r="14" fill="#fff"/><path d="M12 80c4-22 20-30 28-30s24 8 28 30z" fill="#fff"/></svg>`);

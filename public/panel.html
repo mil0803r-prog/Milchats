@@ -576,6 +576,76 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 @media(max-width:900px){#app .inbox{grid-template-columns:minmax(0,1fr)}#app .crumb i{display:none}#app .mainwrap,#app .content{min-width:0;max-width:100vw}}
 .logo{background:none!important;box-shadow:none!important}.logo img{width:100%;height:100%;display:block;border-radius:24%}
 #app .rail .logo{box-shadow:0 6px 16px rgba(29,78,216,.28)!important}
+/* ===== Pizarra de flujos ===== */
+#app .fx{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+#app .fxs{background:#fff;border:1px solid #dbe4f3;border-radius:16px;padding:10px;max-height:calc(100vh - 250px);min-height:300px;overflow:auto;position:sticky;top:8px}
+#app .fxsh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 2px 10px}
+#app .fxsh b{font-size:14px;color:#0f1b33}#app .fxsh span{display:flex;gap:6px}
+#app .fxsh button{height:30px;padding:0 10px;font-size:12px;border-radius:9px}
+#app .fxgh{display:flex;align-items:center;gap:6px;padding:7px 6px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:800;color:#41516c;user-select:none}
+#app .fxgh:hover{background:#f1f5fc}#app .fxgh em{font-style:normal;width:12px;color:#94a3b8}
+#app .fxgh span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .fxgh u{text-decoration:none;font-size:10.5px;background:#e8effb;color:#41516c;border-radius:99px;padding:1px 7px}
+#app .fxga{display:none;gap:2px}#app .fxgh:hover .fxga{display:flex}
+#app .fxga button{border:0;background:transparent;color:#64748b;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:6px}#app .fxga button:hover{background:#e2e8f0}
+#app .fxgl{margin:0 0 6px 10px;padding-left:8px;border-left:2px solid #e3e9f5}
+#app .fxv{font-size:11.5px;color:#94a3b8;margin:4px 6px}
+#app .fxfi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:8px;border-radius:10px;cursor:pointer;color:#0f1b33;transition:.2s}
+#app .fxfi:hover{background:#f1f5fc}#app .fxfi.on{background:#e8f0ff;box-shadow:inset 0 0 0 1.5px #bcd3ff}
+#app .fxfi i{width:9px;height:9px;border-radius:50%;flex:none;background:#cbd5e1}#app .fxfi i.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+#app .fxfi span{min-width:0;display:flex;flex-direction:column}#app .fxfi b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .fxfi small{font-size:11px;color:#7b8aa5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .fxm{min-width:0;display:flex;flex-direction:column;gap:10px;position:relative}
+#app .fxtb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app .fxtb .sp{flex:1}
+#app .fxnm{width:270px;font-weight:700}#app .fxcs{width:170px}
+#app .fxam{position:relative}
+#app .fxmn{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:240px;background:#fff;border:1px solid #dbe4f3;border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.18);padding:6px;display:flex;flex-direction:column;animation:fxpop .18s var(--ease)}
+@keyframes fxpop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+#app .fxmn button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;color:#0f1b33;cursor:pointer;text-align:left}
+#app .fxmn button:hover{background:#f1f5fc}
+#app .fxmn i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff;flex:none}
+#app .fxz{display:inline-flex;border:1px solid #dbe4f3;border-radius:10px;overflow:hidden;background:#fff}
+#app .fxz button{border:0;background:#fff;width:32px;height:34px;font-size:16px;color:#41516c;cursor:pointer}#app .fxz button:hover{background:#f1f5fc}
+#app .fxst{font-size:11.5px;font-weight:700;color:#16a34a;background:#e8f8ee;padding:5px 10px;border-radius:99px}#app .fxst.d{color:#b45309;background:#fff3dc}
+#app .fxc{position:relative;height:calc(100vh - 360px);min-height:460px;border-radius:16px;border:1px solid #dbe4f3;background-color:#eef3fb;background-image:radial-gradient(#c3d1ea 1.3px,transparent 1.3px);background-size:22px 22px;overflow:hidden;touch-action:none;cursor:grab}
+#app .fxc.pan{cursor:grabbing}
+#app .fxw{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#app .fxl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#app .fxay{position:absolute;left:12px;bottom:10px;font-size:11px;color:#7b8aa5;background:rgba(255,255,255,.85);padding:4px 9px;border-radius:99px;pointer-events:none;max-width:calc(100% - 24px)}
+#app .fxn{position:absolute;width:232px;background:#fff;border-radius:16px;border:1.5px solid #dbe4f3;box-shadow:0 6px 18px rgba(15,27,51,.08);user-select:none;transition:box-shadow .2s,border-color .2s;animation:fxin .35s var(--ease)}
+@keyframes fxin{from{opacity:0;transform:scale(.92)}}
+#app .fxn:hover{box-shadow:0 10px 26px rgba(15,27,51,.14)}
+#app .fxn.sel{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.16),0 10px 26px rgba(15,27,51,.14)}
+#app .fxn.oko{border-color:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+#app .fxh{display:flex;align-items:center;gap:10px;padding:11px 14px 4px;cursor:grab}
+#app .fxh b{font-size:13.5px;color:#0f1b33;font-weight:800}
+#app .fxi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff;flex:none;box-shadow:0 4px 10px rgba(15,27,51,.18)}
+#app .fxb{padding:2px 14px 10px;font-size:12.5px;color:#5b6b85;line-height:1.4;word-break:break-word;min-height:20px}
+#app .fxr{position:relative;display:flex;justify-content:flex-end;align-items:center;padding:7px 18px 8px;border-top:1px dashed #e3e9f5;font-size:11px;color:#7b8aa5;font-weight:600}
+#app .fxo{position:absolute;right:-9px;top:50%;margin-top:-9px;width:18px;height:18px;border-radius:50%;background:#94a3b8;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:crosshair;transition:transform .15s}
+#app .fxo:hover{transform:scale(1.3);background:#2563eb}#app .fxo.si{background:#16a34a}#app .fxo.no{background:#dc2626}
+#app .fxin{position:absolute;left:-9px;top:26px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #94a3b8}
+#app .fxp{fill:none;stroke:#7b8aa5;stroke-width:2.4;stroke-linecap:round}#app .fxp.si{stroke:#16a34a}#app .fxp.no{stroke:#dc2626}
+#app .fxp.tmp{stroke:#2563eb;stroke-dasharray:6 5}
+#app .fxph{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
+#app .fxx{pointer-events:all;cursor:pointer;opacity:0;transition:.15s}#app .fxe:hover .fxx{opacity:1}
+#app .fxx circle{fill:#fff;stroke:#cbd5e1}#app .fxx text{font-size:10px;fill:#dc2626;font-weight:800}
+#app .fxd{display:none}
+#app .fxcw{position:relative}
+#app .fxd.on{display:block;position:absolute;right:12px;top:12px;width:318px;max-height:calc(100% - 24px);overflow:auto;background:#fff;border:1px solid #dbe4f3;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.22);padding:14px;z-index:20;animation:fxdr .25s var(--ease)}
+@keyframes fxdr{from{opacity:0;transform:translateX(14px)}}
+#app .fxd label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;margin:10px 0 5px}
+#app .fxd .t{width:100%}
+#app .fxdh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#app .fxdh b{font-size:14px}
+#app .fxd .upl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#e8f0ff;color:#1d4ed8;border:1px dashed #93b4f5;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;letter-spacing:0;margin:0}
+#app .fxd .upb{height:6px;background:#e3e9f5;border-radius:99px;overflow:hidden;margin-top:8px}#app .fxd .upb i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .2s}
+#app .fxvacio{background:#fff;border:1px dashed #b7c7e6;border-radius:18px;padding:40px 20px;text-align:center}
+#app .fxvacio b{font-size:17px;color:#0f1b33}#app .fxvacio p{color:#64748b;max-width:460px;margin:8px auto 16px;font-size:13.5px}#app .fxvacio .act{justify-content:center}
+#app .psr{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#app .psr .sp{flex:1}
+@media(max-width:900px){#app .fx{grid-template-columns:1fr}#app .fxs{position:static;max-height:210px}#app .fxnm{width:100%}#app .fxcs{width:auto;flex:1}
+ #app .fxc{height:62vh;min-height:380px}
+ #app .fxd.on{position:fixed;left:8px;right:8px;top:auto;bottom:76px;width:auto;max-height:55vh;z-index:70}}
 </style>
 
 </head>
@@ -749,23 +819,10 @@ function psIds(){const s=new Set(D.cfgComentarios.catalogo.map(p=>p.id));Object.
 function psEnsure(id){CC.venta.paises=CC.venta.paises||{};return CC.venta.paises[id]=CC.venta.paises[id]||psNuevo()}
 function paisesHTML(){
   const T=D.cfgComentarios.topes,P=(CC.venta.paises||{});
-  const tarjetas=psIds().map(id=>{const i=psInfo(id),f=P[id],cfg=!!(f&&(f.mensaje||f.prompt||(f.medios||[]).length)),on=cfg&&f.activo!==false,m=agMej['p-'+id]||{};
-    const est=!cfg?'<em class="st">Sin configurar</em>':on?'<em class="st on">Flujo activo</em>':'<em class="st off">Apagado</em>';
-    return `<details class="ps ${on?'on':''}" ${PS.abierto[id]?'open':''} ontoggle="PS.abierto['${id}']=this.open">
-      <summary><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}
-        <label class="sw" onclick="event.stopPropagation()" title="Encender o apagar el flujo de este país"><input type="checkbox" ${f&&f.activo===false?'':'checked'} onchange="psSw('${id}',this.checked)"><i></i></label></summary>
-      <div class="psb">
-        <p class="help" style="margin:0">${i.departamentos?`Reconoce ${i.departamentos} departamentos, provincias o estados y sus ciudades principales.`:'El agente de IA ubica a estos clientes por su ciudad o país.'} Quien diga que es de ${esc(i.nombre)} queda en el <b>Tablero ${esc(i.nombre)}</b>.</p>
-        <div><label>MENSAJE QUE SE ENVÍA CUANDO EL CLIENTE QUEDA EN ESTE TABLERO<i></i></label>
-          <textarea class="t" rows="4" spellcheck="false" maxlength="${T.pais_mensaje}" placeholder="Ejemplo: ¡Perfecto, {nombre}! Te atendemos en {pais} con pago contra entrega 🏠 ¿Qué producto te interesa?" oninput="psIn('${id}','mensaje',this.value)">${esc(f?f.mensaje:'')}</textarea>
-          <p class="help" style="margin:4px 0 0">Puedes usar <b>{nombre}</b>, <b>{ciudad}</b>, <b>{departamento}</b>, <b>{pais}</b> y <b>{bandera}</b>. Si lo dejas vacío, se envía la respuesta del agente de IA.</p></div>
-        ${mediosHTML(id,'🖼 IMÁGENES O VIDEOS DE '+esc(i.nombre.toUpperCase()),'Se envían justo después del mensaje de '+esc(i.nombre)+'. Si no pones ninguno aquí, se usan los de la segunda respuesta.')}
-        <div><label>CÓMO CONVERSA LA IA CON CLIENTES DE ${esc(i.nombre.toUpperCase())}<i></i></label>
-          <textarea class="t" rows="6" spellcheck="false" maxlength="${T.pais_prompt}" placeholder="Precios, moneda, tiempos de entrega y reglas de ${esc(i.nombre)}…" oninput="psIn('${id}','prompt',this.value)">${esc(f?f.prompt:'')}</textarea>
-          <div class="agm"><div class="row2"><button class="g" onclick="psRec('${id}')">Cargar texto recomendado</button><button class="mj ${m.cargando?'ld':''}" ${m.cargando?'disabled':''} onclick="psMej('${id}')">${I.spark}${m.cargando?'Mejorando…':'Mejorar con IA'}</button></div>
-          ${m.error?`<div class="er">${esc(m.error)}</div>`:''}${m.texto?`<div class="pv"><b>ASÍ QUEDARÍA · REVÍSALO ANTES DE USARLO</b><p>${esc(m.texto)}</p><div class="vb"><button class="p" onclick="psMejUsar('${id}')">Reemplazar mi texto</button><button onclick="psMejNo('${id}')">Descartar</button></div></div>`:''}</div></div>
-        <div class="act" style="margin:0">${cfg||PS.agregados.includes(id)?`<button class="g" onclick="psQuitar('${id}')">Quitar este país</button>`:''}</div>
-      </div></details>`}).join('');
+  const tarjetas=psIds().map(id=>{const i=psInfo(id),f=P[id],ant=!!(f&&(f.mensaje||f.prompt||(f.medios||[]).length)&&f.activo!==false),fl=fxParaPais(id);
+    const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
+    return `<div class="ps ${fl?'on':''}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}<span class="sp"></span>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
+      ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div>`}).join('');
   const extras=(D.cfgComentarios.extras||[]).filter(e=>!psIds().includes(e.id));
   const r=PS.res;let rh='';
   if(PS.cargando)rh='<div class="pr">Buscando…</div>';
@@ -776,14 +833,15 @@ function paisesHTML(){
     <div class="pprb"><label>PRUEBA: ESCRIBE UN LUGAR Y MIRA A QUÉ TABLERO VA</label><div class="row2"><input class="t" id="ps-prueba" value="${esc(PS.prueba)}" placeholder="Ejemplo: Cundinamarca, Jalisco, Arequipa, Quito…" oninput="PS.prueba=this.value" onkeydown="if(event.key==='Enter')psProbar()"><button class="b" onclick="psProbar()">Probar</button></div>${rh}</div>
     <div class="pask"><label>SI EL LUGAR EXISTE EN VARIOS PAÍSES, EL BOT PREGUNTA</label><input class="t" maxlength="${T.pais_pregunta}" value="${esc(CC.venta.pais_pregunta||'')}" placeholder="Ejemplo: ¿De qué país eres? 🌎 Escríbeme tu país y tu ciudad" oninput="CC.venta.pais_pregunta=this.value;ccMarca()">
       <p class="help" style="margin:4px 0 0">Ejemplo: «Amazonas» es de Perú y de Colombia, «Córdoba» de Colombia y de México. Con el país dicho ya no pregunta.</p></div>
+    <p class="help" style="margin:0 0 10px">Aquí solo se elige a qué <b>tablero</b> va cada cliente. Lo que el bot le dice a cada país lo armas en <b>Flujos</b>: en el paso «Inicio» eliges «Entra a un tablero» y dibujas la conversación.</p>
     ${tarjetas}
     ${extras.length?`<div class="agpick"><span>AGREGAR OTRO PAÍS</span>${extras.map(e=>`<button onclick="psAdd('${e.id}')">${esc((e.bandera||'')+' '+e.nombre)}</button>`).join('')}</div>`:''}
   </div>`}
-const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros y flujos por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente dice de dónde es (ciudad, departamento, provincia o estado), el bot lo ubica en el tablero de su país y empieza el flujo de ese país: envía su mensaje y sus imágenes o videos, y la IA conversa con sus instrucciones.</p></div>${paisesHTML()}</div></div>`;
+const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente responde su ciudad, departamento, provincia o estado, el bot lo valida, lo mueve al tablero de su país y arranca el flujo de ese tablero (lo dibujas en la sección Flujos).</p></div>${paisesHTML()}</div></div>`;
 function psIn(id,k,v){psEnsure(id)[k]=v;ccMarca()}
 function psSw(id,v){psEnsure(id).activo=v;ccMarca();render()}
 function psRec(id){const f=psEnsure(id);f.prompt=psRecom(psInfo(id).nombre).slice(0,D.cfgComentarios.topes.pais_prompt);ccMarca();render()}
-function psQuitar(id){if(!confirm('¿Quitar el flujo de este país? Se borran su mensaje, sus imágenes o videos y sus instrucciones.'))return;delete (CC.venta.paises||{})[id];PS.agregados=PS.agregados.filter(x=>x!==id);ccMarca();render()}
+function psQuitar(id){if(!confirm('¿Quitar el mensaje antiguo de este país? Se borran su mensaje, sus imágenes o videos y sus instrucciones. Los flujos de la pizarra no se tocan.'))return;delete (CC.venta.paises||{})[id];PS.agregados=PS.agregados.filter(x=>x!==id);ccMarca();render()}
 function psAdd(id){PS.agregados.push(id);PS.abierto[id]=true;render()}
 async function psProbar(){const t=(PS.prueba||'').trim();if(!t)return toast('Escribe un lugar, por ejemplo Cundinamarca',true);
   PS.cargando=true;render();try{PS.res=await api('POST',{accion:'probar_ubicacion',texto:t})}catch(e){PS.res=null;toast('No se pudo probar: '+e.message,true)}PS.cargando=false;render()}
@@ -824,7 +882,7 @@ function render(){
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     tablero:['Tablero',I.board,'Mira en qué etapa va cada cliente. Arrastra las tarjetas para cambiarlas de columna','Etapas de tus clientes','arrastra una tarjeta para moverla'],
-    flujos:['Flujos',I.bolt,'Si el cliente menciona una palabra, el bot responde exactamente lo que tú escribas','Respuestas por palabra clave','se revisan de arriba hacia abajo'],
+    flujos:['Flujos',I.bolt,'Dibuja paso a paso cómo conversa el bot: cuando el cliente escribe una palabra o cuando entra al tablero de un país','Pizarra de flujos','arrastra los pasos y conéctalos'],
     producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
     cfgcom:['Asistente de comentarios',I.gear,'Configura cómo la IA modera, responde en público y vende por privado a quien comenta','Configuración','se aplica al instante al guardar'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
@@ -907,21 +965,7 @@ function render(){
         <div class="kl">${lst.length?lst.map(card).join(''):'<div class="kvacio">Arrastra aquí</div>'}</div></div>`}).join('')}</div>
       <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. El <b>país</b> se asigna solo cuando el cliente responde de dónde es (segunda interacción): ahí pasa a la pestaña de su país, por ejemplo Colombia. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
   }
-  if(tab==='flujos'){
-    if(FL===null)FL=JSON.parse(JSON.stringify(D.flujos||[]));
-    b+=(FL.length?FL.map((f,i)=>`<div class="card ${cls()}" ${d(i)}>
-      <div class="flbar"><b style="font-size:14px">${i+1}.</b><input class="t" id="fn-${i}" value="${esc(f.nombre)}" placeholder="Nombre del flujo (ej: Precio)" style="max-width:300px">
-        <span class="sp"></span><label class="sw"><input type="checkbox" id="fa-${i}" ${f.activo!==false?'checked':''}><i></i>Activo</label>
-        <button class="mini" title="Subir" onclick="movFlujo(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="mini" title="Bajar" onclick="movFlujo(${i},1)" ${i===FL.length-1?'disabled':''}>↓</button><button class="mini del" onclick="delFlujo(${i})">Eliminar</button></div>
-      <div class="flw">
-        <div><label>CUANDO EL CLIENTE ESCRIBA (separa con comas)</label><textarea class="t" id="fp-${i}" rows="3" placeholder="precio, cuánto cuesta, valor, costo">${esc(Array.isArray(f.palabras)?f.palabras.join(', '):(f.palabras||''))}</textarea></div>
-        <div><label>EL BOT RESPONDE</label><textarea class="t" id="fr-${i}" rows="3" placeholder="Escribe la respuesta. Usa una línea con --- para partirla en varios mensajes. {nombre} pone el nombre del cliente.">${esc(f.respuesta||'')}</textarea></div>
-        <div><label>DÓNDE</label><select class="t" id="fc-${i}" onchange="canalFlujo(${i})"><option value="ambos" ${f.canal==='ambos'||!f.canal?'selected':''}>Mensajes y comentarios</option><option value="mensajes" ${f.canal==='mensajes'?'selected':''}>Solo Messenger</option><option value="comentarios" ${f.canal==='comentarios'?'selected':''}>Solo comentarios</option></select></div>
-        <div class="full" id="fv-${i}" ${f.canal==='mensajes'?'hidden':''}><label>MENSAJE PRIVADO AL QUE COMENTA (opcional; en el comentario público va la respuesta de arriba)</label><textarea class="t" id="fm-${i}" rows="2" placeholder="Ej: ¡Hola {nombre}! Te escribo por aquí con la información 😊">${esc(f.privado||'')}</textarea></div>
-      </div></div>`).join(''):vacio('Todavía no hay flujos. Pulsa <b>+ Agregar flujo</b> para crear el primero.'))+
-    `<div class="act"><button class="g" onclick="addFlujo()">+ Agregar flujo</button><button class="b" onclick="guardarFlujos()">Guardar flujos</button></div>
-     <p class="help">Se revisan de arriba hacia abajo y responde el primero que coincida (no importan mayúsculas ni tildes). Un flujo tiene prioridad sobre el saludo y sobre la IA. En comentarios, la respuesta pública usa solo el primer mensaje. Para partir la respuesta en varios mensajes en Messenger, pon una línea que diga solo <code>---</code>. Los cambios aplican al instante, sin redesplegar.</p>`;
-  }
+  if(tab==='flujos'){ if(!esAdm()){b+=vacio('Solo el administrador edita los flujos.')} else {fxIni();b+='<div id="fxroot"></div>'} }
   if(tab==='producto'){
     const pr=D.producto||{},tx=pr.texto||'';
     b+=`<div class="card ${cls()}">
@@ -995,6 +1039,7 @@ function render(){
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
   $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
   document.querySelectorAll('.stat b').forEach(el=>count(el));
@@ -1155,13 +1200,211 @@ async function guardarCols(cols,ok){try{await api('POST',{accion:'guardar_column
 function nuevaCol(){const n=(prompt('Nombre de la nueva columna (puedes añadir un emoji):')||'').trim();if(n)guardarCols([...D.tablero.columnas,{nombre:n}],'Columna creada ✓')}
 function renCol(id){const c=D.tablero.columnas.find(x=>x.id===id);const n=(prompt('Nuevo nombre de la columna:',c.nombre)||'').trim();if(n)guardarCols(D.tablero.columnas.map(x=>x.id===id?{...x,nombre:n}:x),'Renombrada ✓')}
 function delCol(id){const c=D.tablero.columnas.find(x=>x.id===id);if(D.tablero.columnas.length<2)return toast('Debe quedar al menos una columna',true);if(confirm('¿Eliminar la columna "'+c.nombre+'"? Sus clientes volverán a su etapa automática.'))guardarCols(D.tablero.columnas.filter(x=>x.id!==id),'Columna eliminada')}
-let FL=null;
-function leerFlujos(){if(FL===null)return;FL=FL.map((f,i)=>{const g=id=>document.getElementById(id);if(!g('fn-'+i))return f;return{id:f.id,nombre:g('fn-'+i).value,palabras:g('fp-'+i).value,canal:g('fc-'+i).value,respuesta:g('fr-'+i).value,privado:g('fm-'+i).value,activo:g('fa-'+i).checked}})}
-function canalFlujo(i){const c=document.getElementById('fc-'+i).value,v=document.getElementById('fv-'+i);if(v)v.hidden=c==='mensajes'}
-function addFlujo(){leerFlujos();FL.push({nombre:'',palabras:'',canal:'ambos',respuesta:'',privado:'',activo:true});render();setTimeout(()=>{const e=document.getElementById('fn-'+(FL.length-1));if(e)e.focus()},50)}
-function delFlujo(i){leerFlujos();if(!confirm('¿Eliminar este flujo?'))return;FL.splice(i,1);render()}
-function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;[FL[i],FL[j]]=[FL[j],FL[i]];render()}
-async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
+// ===== Flujos: pizarra =====
+let FX=null,FXsel='',FXnodo='',FXview={},FXdirty=false,FXmenu=false,FXcarp={},FXdrag=null,FXsub={};
+const FXT={
+ inicio:{n:'Inicio',c:'#16a34a',g:'▶'},
+ mensaje:{n:'Mensaje',c:'#2563eb',g:'💬'},
+ comentario:{n:'Responder comentario',c:'#7c3aed',g:'🗨'},
+ media:{n:'Imagen o video',c:'#db2777',g:'🖼'},
+ espera:{n:'Esperar',c:'#d97706',g:'⏱'},
+ pregunta:{n:'Preguntar y esperar',c:'#0d9488',g:'❓'},
+ condicion:{n:'Condición',c:'#ea580c',g:'⑂'},
+ ia:{n:'Agente de IA',c:'#9333ea',g:'✨'},
+ tablero:{n:'Mover a tablero',c:'#65a30d',g:'🗂'},
+ humano:{n:'Pasar a una persona',c:'#dc2626',g:'🙋'},
+ ir:{n:'Ir a otro flujo',c:'#e11d9a',g:'↪'}};
+const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},ir:{flujo:''}};
+const FXHELP={mensaje:'Escribe lo que envía el bot. Una línea con --- parte el texto en varios mensajes. Puedes usar {nombre}, {ciudad}, {departamento}, {pais} y las variables de tus preguntas.',
+ comentario:'Respuesta pública bajo el comentario del cliente. Solo funciona en flujos que arrancan por un comentario.',
+ media:'Pega el enlace https de la imagen o el video, o súbelo desde tu PC o celular. En un comentario no se envía (el mensaje privado solo lleva texto).',
+ espera:'Pausa corta entre mensajes (1 a 8 segundos) para que se sienta natural.',
+ pregunta:'El bot hace la pregunta y el flujo se detiene hasta que el cliente responde. Su respuesta queda guardada con el nombre de variable que pongas (úsala como {variable}).',
+ condicion:'Mira lo último que escribió el cliente. Si dice alguna de estas palabras sigue por «Sí»; si no, por «No».',
+ ia:'Termina el flujo y deja a la IA conversar con el cliente siguiendo estas instrucciones (precios, reglas, tono).',
+ tablero:'Mueve al cliente a otro tablero (un país o una columna) para que lo veas ordenado en la pestaña Tablero.',
+ humano:'Pausa el bot y te deja un aviso para que una persona siga. El texto es opcional.'};
+const fxF=()=>FX&&FX.flujos.find(f=>f.id===FXsel);
+const fxN=id=>{const f=fxF();return f&&f.nodos.find(n=>n.id===id)};
+const fxRid=()=>Math.random().toString(36).slice(2,9);
+const fxPl=a=>Array.isArray(a)?a.join(', '):String(a||'');
+const fxCut=(t,m=72)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>m?t.slice(0,m)+'…':t};
+function fxPaisNom(id){const p=((D&&D.paisesFlujo)||[]).find(x=>x.id===id);return p?((p.bandera||'')+' '+p.nombre).trim():(id||'(elige un país)')}
+function fxDestNom(v){if(!v)return '(elige el destino)';const [k,id]=v.split(':');if(k==='pais')return 'Tablero '+fxPaisNom(id);const c=((D&&D.columnasFlujo)||[]).find(x=>x.id===id);return 'Columna '+(c?c.nombre:id)}
+function fxResumen(n){
+  switch(n.tipo){
+    case 'inicio':return n.modo==='tablero'?'Arranca cuando el cliente entra al tablero de '+fxPaisNom(n.tablero):n.modo==='manual'?'Solo arranca si otro flujo lo llama':'Arranca cuando escriba: '+(fxCut(fxPl(n.palabras),58)||'(sin palabras)')+' · '+({ambos:'Messenger y comentarios',mensajes:'Messenger',comentarios:'comentarios'}[n.canal]||'Messenger y comentarios');
+    case 'mensaje':case 'comentario':case 'humano':return fxCut(n.texto)||(n.tipo==='humano'?'Pausa el bot y avisa al equipo':'(escribe el mensaje)');
+    case 'pregunta':return fxCut(n.texto)||'(escribe la pregunta)';
+    case 'media':return (n.medio==='video'?'Video: ':'Imagen: ')+(fxCut(n.url,40)||'(sin enlace)');
+    case 'espera':return 'Espera '+(n.seg||2)+' segundos';
+    case 'condicion':return 'Si dice: '+(fxCut(fxPl(n.palabras),52)||'(sin palabras)');
+    case 'ia':return fxCut(n.instrucciones)||'(escribe las instrucciones)';
+    case 'tablero':return fxDestNom(n.destino);
+    case 'ir':{const o=FX.flujos.find(f=>f.id===n.flujo);return o?'Sigue en: '+o.nombre:'(elige el flujo)'}
+  }return ''}
+function fxIni(){
+  if(FX===null){const v=D.flujos||{};FX=JSON.parse(JSON.stringify(Array.isArray(v)?{carpetas:[],flujos:v}:{carpetas:v.carpetas||[],flujos:v.flujos||[]}));FXdirty=false}
+  if(!FX.flujos.some(f=>f.id===FXsel))FXsel=(FX.flujos[0]||{}).id||'';
+  if(!fxN(FXnodo))FXnodo='';
+}
+function fxTrig(f){const i=(f.nodos||[]).find(n=>n.tipo==='inicio');if(!i)return '';
+  return i.modo==='tablero'?'🗂 Tablero '+fxPaisNom(i.tablero):i.modo==='manual'?'↪ Desde otro flujo':'💬 '+(fxCut(fxPl(i.palabras),26)||'sin palabras')}
+function fxLado(){
+  const item=f=>`<button class="fxfi ${f.id===FXsel?'on':''}" onclick="fxAbrir('${f.id}')"><i class="${f.activo===false?'off':'on'}"></i><span><b>${esc(f.nombre||'Sin nombre')}</b><small>${esc(fxTrig(f))}</small></span></button>`;
+  const grupo=(id,nombre)=>{const fl=FX.flujos.filter(f=>(f.carpeta||'')===id),ab=!FXcarp[id||'_'];
+    return `<div class="fxg"><div class="fxgh" onclick="FXcarp['${id||'_'}']=${ab};fxPintar()"><em>${ab?'▾':'▸'}</em><span>📁 ${esc(nombre)}</span><u>${fl.length}</u>${id?`<span class="fxga"><button title="Renombrar carpeta" onclick="event.stopPropagation();fxRenCarpeta('${id}')">✎</button><button title="Eliminar carpeta" onclick="event.stopPropagation();fxDelCarpeta('${id}')">✕</button></span>`:''}</div>${ab?`<div class="fxgl">${fl.map(item).join('')||'<p class="fxv">Vacía</p>'}</div>`:''}</div>`};
+  return `<div class="fxsh"><b>Flujos</b><span><button class="g" onclick="fxNuevaCarpeta()">+ Carpeta</button><button class="b" onclick="fxNuevo('')">+ Flujo</button></span></div><div class="fxsl">${grupo('','Sin carpeta')}${FX.carpetas.map(c=>grupo(c.id,c.nombre)).join('')}</div>`}
+function fxNodoHTML(n){
+  const t=FXT[n.tipo];
+  const fila=(p,tx,c)=>`<div class="fxr"><small>${tx}</small><span class="fxo ${c||''}" data-p="${p}" title="Arrastra hasta otro paso"></span></div>`;
+  return `<div class="fxn ${FXnodo===n.id?'sel':''}" id="fn_${n.id}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">
+    <div class="fxh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b></div>
+    <div class="fxb">${esc(fxResumen(n))}</div>${n.tipo==='inicio'?'':'<span class="fxin"></span>'}
+    ${n.tipo==='condicion'?fila('si','Si coincide','si')+fila('no','Si no coincide','no'):n.tipo==='ia'||n.tipo==='humano'||n.tipo==='ir'?'':fila('','Continuar con el siguiente paso')}</div>`}
+function fxLienzo(){
+  const f=fxF();
+  if(!f)return `<div class="fxvacio"><b>Crea tu primer flujo</b><p>Un flujo es un dibujo de pasos conectados: cuando el cliente escribe una palabra, o entra al tablero de un país, el bot sigue tus pasos.</p><div class="act"><button class="b" onclick="fxNuevo('','palabra')">+ Flujo por palabra clave</button><button class="g" onclick="fxNuevo('','pais')">+ Flujo de un país</button></div></div>`;
+  const v=FXview[f.id]=FXview[f.id]||{x:30,y:30,z:1,nuevo:true};
+  return `<div class="fxtb"><input class="t fxnm" value="${esc(f.nombre)}" maxlength="80" placeholder="Nombre del flujo" oninput="fxSetF('nombre',this.value)">
+    <label class="sw"><input type="checkbox" ${f.activo!==false?'checked':''} onchange="fxSetF('activo',this.checked)"><i></i>Activo</label>
+    <select class="t fxcs" title="Carpeta" onchange="fxSetF('carpeta',this.value)"><option value="">📁 Sin carpeta</option>${FX.carpetas.map(c=>`<option value="${c.id}" ${f.carpeta===c.id?'selected':''}>📁 ${esc(c.nombre)}</option>`).join('')}</select>
+    <span class="sp"></span>
+    <div class="fxam"><button class="g" onclick="FXmenu=!FXmenu;fxPintar()">+ Agregar paso ▾</button>${FXmenu?`<div class="fxmn">${Object.keys(FXT).filter(k=>k!=='inicio').map(k=>`<button onclick="fxAgregar('${k}')"><i style="background:${FXT[k].c}">${FXT[k].g}</i>${FXT[k].n}</button>`).join('')}</div>`:''}</div>
+    <span class="fxz"><button title="Alejar" onclick="fxZoom(-1)">−</button><button title="Acercar" onclick="fxZoom(1)">+</button><button title="Ver todo" onclick="fxAjustar()">⤢</button></span>
+    <span id="fxst" class="fxst ${FXdirty?'d':''}">${FXdirty?'Cambios sin guardar':'Todo guardado'}</span>
+    <button class="b" onclick="fxGuardar()">Guardar</button>
+    <button class="g" title="Duplicar este flujo" onclick="fxDup()">Duplicar</button><button class="mini del" onclick="fxEliminar()">Eliminar</button></div>
+  <div class="fxcw"><div class="fxc" id="fxc"><div class="fxw" id="fxw" style="transform:translate(${v.x}px,${v.y}px) scale(${v.z})"><svg class="fxl" id="fxl"></svg>${f.nodos.map(fxNodoHTML).join('')}</div>
+    <div class="fxay">Arrastra el fondo para moverte · rueda del mouse para acercar · arrastra el punto de un paso hasta otro para conectarlos</div></div><div class="fxd" id="fxd"></div></div>`}
+function fxPintar(){
+  const r=document.getElementById('fxroot');if(!r)return;fxIni();
+  r.innerHTML=`<div class="fx"><aside class="fxs">${fxLado()}</aside><section class="fxm">${fxLienzo()}</section></div>`;
+  const c=document.getElementById('fxc');
+  if(c){c.addEventListener('pointerdown',fxDown);c.addEventListener('pointermove',fxMove);c.addEventListener('pointerup',fxUp);c.addEventListener('pointercancel',fxUp);c.addEventListener('wheel',fxRueda,{passive:false});
+    const v=FXview[FXsel];if(v&&v.nuevo){delete v.nuevo;fxAjustar(true)}fxLineas();fxDrawer()}
+}
+const FXDEF='<defs><marker id="fxar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8aa5"/></marker></defs>';
+function fxPunto(el,wr,z){const r=el.getBoundingClientRect();return [(r.left+r.width/2-wr.left)/z,(r.top+r.height/2-wr.top)/z]}
+function fxLineas(){
+  const f=fxF(),w=document.getElementById('fxw'),s=document.getElementById('fxl');if(!f||!w||!s)return;
+  const wr=w.getBoundingClientRect(),z=FXview[FXsel].z;let h='';
+  for(const e of f.enlaces){
+    const a=document.querySelector(`#fn_${e.de} .fxo[data-p="${e.puerto||''}"]`),b=document.querySelector(`#fn_${e.a} .fxin`);if(!a||!b)continue;
+    const [x1,y1]=fxPunto(a,wr,z),[x2,y2]=fxPunto(b,wr,z),dx=Math.max(60,Math.abs(x2-x1)/2),dd=`M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}`;
+    h+=`<g class="fxe"><path class="fxp ${e.puerto}" d="${dd}" marker-end="url(#fxar)"/><path class="fxph" d="${dd}"/><g class="fxx" onclick="fxQuitarEnlace('${e.de}','${e.puerto||''}')" transform="translate(${(x1+x2)/2} ${(y1+y2)/2})"><title>Quitar conexión</title><circle r="10"/><text y="4" text-anchor="middle">✕</text></g></g>`}
+  s.innerHTML=FXDEF+h+'<path id="fxtmp" class="fxp tmp" d="" style="display:none"/>';
+}
+function fxVista(){const v=FXview[FXsel],w=document.getElementById('fxw');if(w)w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`}
+function fxDown(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  const c=document.getElementById('fxc'),v=FXview[FXsel],port=e.target.closest('.fxo'),nodo=e.target.closest('.fxn');
+  if(e.target.closest('.fxx'))return;
+  if(port&&nodo){e.preventDefault();FXdrag={t:'link',de:nodo.dataset.id,p:port.dataset.p}}
+  else if(nodo){const n=fxN(nodo.dataset.id);FXdrag={t:'nodo',id:n.id,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,mov:false}}
+  else if(!e.target.closest('.fxay')){FXdrag={t:'pan',sx:e.clientX,sy:e.clientY,ox:v.x,oy:v.y,mov:false};c.classList.add('pan')}
+  if(FXdrag)try{c.setPointerCapture(e.pointerId)}catch(_){}
+}
+function fxMove(e){
+  const g=FXdrag;if(!g)return;const v=FXview[FXsel];
+  if(g.t==='pan'){const dx=e.clientX-g.sx,dy=e.clientY-g.sy;if(Math.abs(dx)+Math.abs(dy)>3)g.mov=true;v.x=g.ox+dx;v.y=g.oy+dy;fxVista()}
+  else if(g.t==='nodo'){const n=fxN(g.id),dx=(e.clientX-g.sx)/v.z,dy=(e.clientY-g.sy)/v.z;if(Math.abs(dx)+Math.abs(dy)>3)g.mov=true;
+    if(g.mov){n.x=Math.round(g.ox+dx);n.y=Math.round(g.oy+dy);const el=document.getElementById('fn_'+n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';fxLineas()}}
+  else if(g.t==='link'){const w=document.getElementById('fxw'),wr=w.getBoundingClientRect(),a=document.querySelector(`#fn_${g.de} .fxo[data-p="${g.p}"]`),[x1,y1]=fxPunto(a,wr,v.z),x2=(e.clientX-wr.left)/v.z,y2=(e.clientY-wr.top)/v.z,t=document.getElementById('fxtmp');
+    t.style.display='';t.setAttribute('d',`M${x1} ${y1} C${x1+60} ${y1},${x2-60} ${y2},${x2} ${y2}`);
+    document.querySelectorAll('.fxn.oko').forEach(x=>x.classList.remove('oko'));const o=document.elementFromPoint(e.clientX,e.clientY),m=o&&o.closest('.fxn');if(m&&m.dataset.id!==g.de&&fxN(m.dataset.id).tipo!=='inicio')m.classList.add('oko')}
+}
+function fxUp(e){
+  const g=FXdrag;if(!g)return;FXdrag=null;const c=document.getElementById('fxc');c.classList.remove('pan');try{c.releasePointerCapture(e.pointerId)}catch(_){}
+  document.querySelectorAll('.fxn.oko').forEach(x=>x.classList.remove('oko'));
+  if(g.t==='nodo'){if(g.mov)fxMarca();else fxSel(g.id)}
+  else if(g.t==='pan'){if(!g.mov&&FXnodo){FXnodo='';document.querySelectorAll('.fxn.sel').forEach(x=>x.classList.remove('sel'));fxDrawer()}}
+  else if(g.t==='link'){const t=document.getElementById('fxtmp');if(t)t.style.display='none';const o=document.elementFromPoint(e.clientX,e.clientY),m=o&&o.closest('.fxn');
+    if(m&&m.dataset.id!==g.de&&fxN(m.dataset.id).tipo!=='inicio')fxEnlazar(g.de,g.p,m.dataset.id)}
+}
+function fxRueda(e){e.preventDefault();fxZoomEn(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}
+function fxZoomEn(k,cx,cy){const v=FXview[FXsel],c=document.getElementById('fxc'),r=c.getBoundingClientRect(),nz=Math.max(.35,Math.min(1.6,v.z*k)),px=cx-r.left,py=cy-r.top;
+  v.x=px-(px-v.x)*(nz/v.z);v.y=py-(py-v.y)*(nz/v.z);v.z=nz;fxVista()}
+function fxZoom(d){const c=document.getElementById('fxc'),r=c.getBoundingClientRect();fxZoomEn(d>0?1.2:1/1.2,r.left+r.width/2,r.top+r.height/2)}
+function fxAjustar(sinMarcar){const f=fxF(),c=document.getElementById('fxc'),v=FXview[FXsel];if(!f||!c||!f.nodos.length)return;
+  const xs=f.nodos.map(n=>n.x),ys=f.nodos.map(n=>n.y),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs)+240,y1=Math.max(...ys)+170,W=c.clientWidth||800,H=c.clientHeight||500;
+  const z=Math.max(.4,Math.min(1,(W-60)/(x1-x0),(H-60)/(y1-y0)));v.z=z;v.x=(W-(x1-x0)*z)/2-x0*z;v.y=Math.max(20,(H-(y1-y0)*z)/2-y0*z);fxVista();fxLineas()}
+function fxSel(id){FXnodo=id;document.querySelectorAll('.fxn').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));fxDrawer()}
+function fxEnlazar(de,p,a){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===de&&(e.puerto||'')===p));if(a)f.enlaces.push({de,puerto:p,a});fxMarca();fxLineas();if(FXnodo===de)fxDrawer()}
+function fxQuitarEnlace(de,p){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===de&&(e.puerto||'')===p));fxMarca();fxLineas();fxDrawer()}
+function fxMarca(){FXdirty=true;const e=document.getElementById('fxst');if(e){e.textContent='Cambios sin guardar';e.className='fxst d'}}
+function fxSetF(k,v){const f=fxF();f[k]=v;fxMarca();if(k==='nombre'||k==='activo'||k==='carpeta'){const s=document.querySelector('.fxs');if(s)s.innerHTML=fxLado()}}
+function fxAbrir(id){FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
+function fxNuevaCarpeta(){const n=(prompt('Nombre de la carpeta (por ejemplo: Colombia)')||'').trim();if(!n)return;if(FX.carpetas.length>=20)return toast('Máximo 20 carpetas',true);FX.carpetas.push({id:fxRid(),nombre:n.slice(0,40)});fxMarca();fxPintar()}
+function fxRenCarpeta(id){const c=FX.carpetas.find(x=>x.id===id),n=(prompt('Nuevo nombre',c.nombre)||'').trim();if(!n)return;c.nombre=n.slice(0,40);fxMarca();fxPintar()}
+function fxDelCarpeta(id){if(!confirm('¿Eliminar esta carpeta? Sus flujos NO se borran: pasan a «Sin carpeta».'))return;FX.carpetas=FX.carpetas.filter(c=>c.id!==id);FX.flujos.forEach(f=>{if(f.carpeta===id)f.carpeta=''});fxMarca();fxPintar()}
+function fxNuevo(carpeta,plantilla,pais){
+  if(FX.flujos.length>=60)return toast('Máximo 60 flujos',true);
+  const id=fxRid(),ini={id:'n1',tipo:'inicio',x:40,y:120,modo:plantilla==='pais'?'tablero':'palabra',palabras:'',canal:'ambos',tablero:pais||(plantilla==='pais'?'colombia':'')};
+  const nodos=[ini],enlaces=[];
+  if(plantilla){nodos.push({id:'n2',tipo:'mensaje',x:340,y:120,texto:''});enlaces.push({de:'n1',puerto:'',a:'n2'})}
+  FX.flujos.push({id,nombre:plantilla==='pais'?'Flujo de '+fxPaisNom(ini.tablero).replace(/^\S+\s/,''):'Nuevo flujo',carpeta:carpeta||'',activo:true,nodos,enlaces});
+  FXsel=id;FXnodo='n1';FXview[id]={x:30,y:30,z:1,nuevo:true};FXmenu=false;fxMarca();fxPintar()}
+function fxDup(){const f=fxF();if(!f)return;if(FX.flujos.length>=60)return toast('Máximo 60 flujos',true);const c=JSON.parse(JSON.stringify(f));c.id=fxRid();c.nombre=(f.nombre+' (copia)').slice(0,80);FX.flujos.push(c);FXsel=c.id;FXnodo='';FXview[c.id]={x:30,y:30,z:1,nuevo:true};fxMarca();fxPintar()}
+function fxEliminar(){const f=fxF();if(!f||!confirm('¿Eliminar el flujo «'+f.nombre+'»? Esto no se puede deshacer después de guardar.'))return;FX.flujos=FX.flujos.filter(x=>x.id!==f.id);FX.flujos.forEach(o=>o.nodos.forEach(n=>{if(n.tipo==='ir'&&n.flujo===f.id)n.flujo=''}));FXsel='';FXnodo='';fxMarca();fxPintar()}
+function fxAgregar(tipo){
+  const f=fxF(),v=FXview[FXsel],c=document.getElementById('fxc');FXmenu=false;if(f.nodos.length>=60)return toast('Máximo 60 pasos en un flujo',true);
+  const id='n'+fxRid().slice(0,5),sel=fxN(FXnodo);let x=Math.round(((c.clientWidth/2)-v.x)/v.z-114),y=Math.round(((c.clientHeight/2)-v.y)/v.z-60),puerto=null;
+  if(sel&&sel.tipo!=='ia'&&sel.tipo!=='humano'){const pts=sel.tipo==='condicion'?['si','no']:[''];puerto=pts.find(p=>!f.enlaces.some(e=>e.de===sel.id&&(e.puerto||'')===p));if(puerto!=null){x=sel.x+290;y=sel.y+(puerto==='no'?150:0)}}
+  while(f.nodos.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40)){x+=30;y+=30}
+  f.nodos.push({id,tipo,x,y,...JSON.parse(JSON.stringify(FXNUEVO[tipo]))});
+  if(puerto!=null)f.enlaces.push({de:sel.id,puerto,a:id});
+  FXnodo=id;fxMarca();fxPintar()}
+function fxBorrarNodo(){const f=fxF(),n=fxN(FXnodo);if(!n||n.tipo==='inicio')return;f.nodos=f.nodos.filter(x=>x.id!==n.id);f.enlaces=f.enlaces.filter(e=>e.de!==n.id&&e.a!==n.id);FXnodo='';fxMarca();fxPintar()}
+function fxDupNodo(){const f=fxF(),n=fxN(FXnodo);if(!n||n.tipo==='inicio'||f.nodos.length>=60)return;const c=JSON.parse(JSON.stringify(n));c.id='n'+fxRid().slice(0,5);c.x+=30;c.y+=40;f.nodos.push(c);FXnodo=c.id;fxMarca();fxPintar()}
+function fxSet(k,v){const n=fxN(FXnodo);n[k]=v;fxMarca();const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxLineas()}
+function fxSetR(k,v){fxSet(k,v);fxPintar()}
+function fxDrawer(){
+  const el=document.getElementById('fxd');if(!el)return;const n=fxN(FXnodo),f=fxF();
+  if(!n){el.className='fxd';el.innerHTML='';return}
+  const t=FXT[n.tipo],ta=(k,ph,rows=4)=>`<textarea class="t" rows="${rows}" placeholder="${esc(ph)}" oninput="fxSet('${k}',this.value)">${esc(n[k]||'')}</textarea>`;
+  const otros=f.nodos.filter(x=>x.id!==n.id&&x.tipo!=='inicio');
+  const sig=(p,tx)=>{const e=f.enlaces.find(x=>x.de===n.id&&(x.puerto||'')===p);return `<div><label>${tx}</label><select class="t" onchange="fxEnlazar('${n.id}','${p}',this.value)"><option value="">— Termina aquí —</option>${otros.map(o=>`<option value="${o.id}" ${e&&e.a===o.id?'selected':''}>${esc(FXT[o.tipo].n+': '+fxCut(fxResumen(o),34))}</option>`).join('')}</select></div>`};
+  let c='';
+  if(n.tipo==='inicio'){
+    c=`<div><label>CUÁNDO ARRANCA</label><select class="t" onchange="fxSetR('modo',this.value)"><option value="palabra" ${n.modo==='palabra'?'selected':''}>El cliente menciona una palabra</option><option value="tablero" ${n.modo==='tablero'?'selected':''}>El cliente entra a un tablero de país</option><option value="manual" ${n.modo==='manual'?'selected':''}>Solo si otro flujo lo llama</option></select></div>`;
+    if(n.modo==='tablero')c+=`<div><label>TABLERO DEL PAÍS</label><select class="t" onchange="fxSetR('tablero',this.value)"><option value="">— Elige el país —</option>${((D&&D.paisesFlujo)||[]).map(p=>`<option value="${p.id}" ${n.tablero===p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</select><p class="help">El cliente entra a un tablero cuando, después de la bienvenida, dice su ciudad o departamento y el bot lo ubica en su país. Ahí arranca este flujo.</p></div>`;
+    else if(n.modo==='palabra')c+=`<div><label>PALABRAS (separadas por coma)</label><textarea class="t" rows="3" placeholder="precio, cuánto cuesta, valor" oninput="fxSet('palabras',this.value)">${esc(fxPl(n.palabras))}</textarea></div><div><label>DÓNDE</label><select class="t" onchange="fxSetR('canal',this.value)"><option value="ambos" ${n.canal==='ambos'?'selected':''}>Messenger y comentarios</option><option value="mensajes" ${n.canal==='mensajes'?'selected':''}>Solo Messenger</option><option value="comentarios" ${n.canal==='comentarios'?'selected':''}>Solo comentarios</option></select><p class="help">Un flujo de comentarios usa «Responder comentario» para lo público; sus mensajes salen como un solo mensaje privado.</p></div>`;
+    else c+='<p class="help">Este flujo no arranca solo: otro flujo lo abre con el paso «Ir a otro flujo».</p>';
+    c+=sig('','SIGUIENTE PASO');
+  }else if(n.tipo==='mensaje'||n.tipo==='comentario'){c=`<div><label>${n.tipo==='mensaje'?'MENSAJE':'RESPUESTA PÚBLICA'}</label>${ta('texto','Escribe aquí…',6)}</div>`+sig('','SIGUIENTE PASO')}
+  else if(n.tipo==='media'){const s=FXsub[n.id]||{};c=`<div><label>TIPO</label><select class="t" onchange="fxSet('medio',this.value)"><option value="imagen" ${n.medio!=='video'?'selected':''}>Imagen</option><option value="video" ${n.medio==='video'?'selected':''}>Video</option></select></div>
+    <div><label>ENLACE (https)</label><input class="t" value="${esc(n.url||'')}" placeholder="https://…" oninput="fxSet('url',this.value)"></div>
+    <div><label class="upl">⬆ Subir desde mi PC o celular<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="fxSubir(this)" hidden></label>${s.sub?`<div class="upb"><i style="width:${s.pct||0}%"></i></div><p class="help">Subiendo ${esc(s.nombre||'')}… ${s.pct||0}%</p>`:''}${s.error?`<div class="er">${esc(s.error)}</div>`:''}</div>
+    <div><label>TEXTO QUE LO ACOMPAÑA (opcional)</label>${ta('texto','Así luce 😍',2)}</div>`+sig('','SIGUIENTE PASO')}
+  else if(n.tipo==='espera'){c=`<div><label>SEGUNDOS (1 a 8)</label><input class="t" type="number" min="1" max="8" value="${n.seg||2}" oninput="fxSet('seg',Math.max(1,Math.min(8,+this.value||2)))"></div>`+sig('','SIGUIENTE PASO')}
+  else if(n.tipo==='pregunta'){c=`<div><label>PREGUNTA</label>${ta('texto','¿Qué producto te interesa?',4)}</div><div><label>GUARDAR LA RESPUESTA COMO (opcional)</label><input class="t" value="${esc(n.variable||'')}" placeholder="producto" maxlength="20" oninput="fxSet('variable',this.value.toLowerCase().replace(/[^a-z0-9_]/g,''))"><p class="help">Luego la usas en cualquier mensaje como <b>{${esc(n.variable||'producto')}}</b>.</p></div>`+sig('','CUANDO EL CLIENTE RESPONDA, SIGUE EN')}
+  else if(n.tipo==='condicion'){c=`<div><label>PALABRAS (separadas por coma)</label><textarea class="t" rows="3" placeholder="dos, 2, doble" oninput="fxSet('palabras',this.value)">${esc(fxPl(n.palabras))}</textarea></div>`+sig('si','SI LA DICE → SIGUE EN')+sig('no','SI NO → SIGUE EN')}
+  else if(n.tipo==='ia'){c=`<div><label>INSTRUCCIONES PARA LA IA</label>${ta('instrucciones','Precios, moneda, tiempos de entrega, reglas y tono para este flujo…',8)}</div>`}
+  else if(n.tipo==='tablero'){c=`<div><label>MOVER AL CLIENTE A</label><select class="t" onchange="fxSetR('destino',this.value)"><option value="">— Elige el destino —</option><optgroup label="Tableros por país">${((D&&D.paisesFlujo)||[]).map(p=>`<option value="pais:${p.id}" ${n.destino==='pais:'+p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</optgroup><optgroup label="Columnas del tablero">${((D&&D.columnasFlujo)||[]).map(x=>`<option value="col:${x.id}" ${n.destino==='col:'+x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</optgroup></select></div>`+sig('','SIGUIENTE PASO')}
+  else if(n.tipo==='humano'){c=`<div><label>MENSAJE AL CLIENTE (opcional)</label>${ta('texto','Dame un momento, una asesora te escribe enseguida 🙌',3)}</div>`}
+  else if(n.tipo==='ir'){c=`<div><label>FLUJO</label><select class="t" onchange="fxSetR('flujo',this.value)"><option value="">— Elige el flujo —</option>${FX.flujos.filter(x=>x.id!==f.id).map(x=>`<option value="${x.id}" ${n.flujo===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`}
+  el.className='fxd on';
+  el.innerHTML=`<div class="fxdh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b><span class="sp"></span><button class="mini" onclick="FXnodo='';fxPintar()">Cerrar</button></div>${FXHELP[n.tipo]?`<p class="help" style="margin:0 0 8px">${esc(FXHELP[n.tipo])}</p>`:''}${c}${n.tipo!=='inicio'?`<div class="act" style="margin:6px 0 0"><button class="g" onclick="fxDupNodo()">Duplicar paso</button><button class="mini del" onclick="fxBorrarNodo()">Eliminar paso</button></div>`:''}`}
+async function fxSubir(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const n=fxN(FXnodo);if(!n)return;const id=n.id;
+  const mime=(f.type||TMIME[(f.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase(),esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
+  if(!Object.values(TMIME).includes(mime)){FXsub[id]={error:'Formato no permitido. Usa JPG, PNG, GIF, WEBP, MP4, MOV o WEBM.'};return fxDrawer()}
+  if(f.size>max){FXsub[id]={error:'Pesa demasiado. Máximo '+(esV?'25 MB para videos':'8 MB para imágenes')+'.'};return fxDrawer()}
+  FXsub[id]={sub:true,pct:0,nombre:f.name.slice(0,30)};fxDrawer();
+  try{
+    const r=await api('POST',{accion:'subir_medio_url',nombre:f.name,mime,size:f.size});
+    await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.upload.onprogress=e=>{if(e.lengthComputable){FXsub[id].pct=Math.round(e.loaded*100/e.total);const b=document.querySelector('#fxd .upb i');if(b)b.style.width=FXsub[id].pct+'%'}};
+      x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión al subir. Intenta otra vez.'));
+      const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);x.send(fd)});
+    n.url=r.publicUrl;n.medio=r.tipo==='video'?'video':'imagen';FXsub[id]={};fxMarca();toast('Archivo subido ✓ — pulsa Guardar');
+  }catch(e){FXsub[id]={error:e.message}}
+  if(FXnodo===id)fxPintar()}
+async function fxGuardar(){
+  try{await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos}});FX=null;FXdirty=false;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo guardar: '+e.message,true)}}
+function fxParaPais(id){fxIni();const f=FX.flujos.find(x=>x.activo!==false&&(x.nodos.find(n=>n.tipo==='inicio')||{}).modo==='tablero'&&(x.nodos.find(n=>n.tipo==='inicio')||{}).tablero===id);return f||null}
+function fxCrearPais(id){fxIni();fxNuevo('','pais',id);ir('flujos')}
+function fxIrFlujo(fid){fxIni();FXsel=fid;FXnodo='';ir('flujos')}
 
 let agMej={};
 const SUB={};
@@ -1177,7 +1420,7 @@ function ccResumen(){const c=CC;
       c.venta.bienvenida_activa&&c.venta.bienvenida?on('Bienvenida'+nVar(c.venta.bienvenida_variantes)):off(c.venta.bienvenida_activa?'Bienvenida: sin texto':'Bienvenida: apagada'),
       c.venta.segunda_ia&&c.venta.activa&&c.venta.bienvenida_activa&&c.venta.bienvenida?on('Segunda respuesta con IA'):off('Segunda respuesta: apagada'),
       (c.venta.medios||[]).some(m=>m.activo&&m.url)?on('Imágenes/videos: '+(c.venta.medios||[]).filter(m=>m.activo&&m.url).length):off('Imágenes/videos: ninguno'),
-      Object.values(c.venta.paises||{}).some(f=>f.activo!==false&&(f.mensaje||f.prompt||(f.medios||[]).length))?on('Flujos por país: '+Object.entries(c.venta.paises||{}).filter(([k,f])=>f.activo!==false&&(f.mensaje||f.prompt||(f.medios||[]).length)).map(([k])=>psInfo(k).nombre).join(', ')):off('Flujos por país: ninguno'),
+      (()=>{const ps=psIds().filter(id=>fxParaPais(id));return ps.length?on('Flujos por tablero: '+ps.map(k=>psInfo(k).nombre).join(', ')):off('Flujos por tablero: ninguno')})(),
       (c.venta.agentes||[]).some(a=>a.activo)?on('Agentes: '+(c.venta.agentes||[]).filter(a=>a.activo).length):off('Agentes: ninguno'),
       c.negativos.moderar?on('Oculta comentarios negativos'):off('No oculta comentarios')].join('')}</div><p>Solo sale lo que está en verde. Lo demás no se envía.</p></div>`;
 }

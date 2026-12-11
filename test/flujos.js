@@ -28,31 +28,49 @@ const msg = (id, mid, t) => ({ object: 'page', entry: [{ messaging: [{ sender: {
 const com = (cid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: cid, post_id: 'P', message: t, from: { id: 'U9', name: 'Luis Gomez' } } }] }] });
 
 (async () => {
-  // validaciones
-  assert.throws(() => flujos.limpiar([{ nombre: 'a', palabras: '', respuesta: 'x' }]), /palabra/);
-  assert.throws(() => flujos.limpiar([{ nombre: 'a', palabras: 'x', respuesta: '' }]), /responder/);
-  assert.throws(() => flujos.limpiar([{ nombre: 'a', palabras: 'x', respuesta: 'y'.repeat(2000) }]), /supera/);
+  // ---- formato viejo: se convierte solo
+  await store.set('config:flujos', { flujos: [{ id: 'v1', nombre: 'Precio', palabras: ['precio'], canal: 'ambos', respuesta: 'Hola {nombre}\n---\nsegundo', privado: 'priv {nombre}', activo: true }] }, 0);
+  const mig = await flujos.listar();
+  assert.equal(mig.length, 2, 'un flujo viejo "ambos" se parte en Messenger y comentarios');
+  assert(mig.every((f) => f.nodos.length >= 2));
+  await store.borrar('config:flujos');
 
-  // panel: solo admin
+  // ---- validaciones
+  const ini = (o) => ({ id: 'n1', tipo: 'inicio', x: 0, y: 0, modo: 'palabra', palabras: ['x'], canal: 'ambos', ...o });
+  const msgN = (id, texto) => ({ id, tipo: 'mensaje', x: 0, y: 0, texto });
+  assert.throws(() => flujos.limpiar({ flujos: [{ nombre: 'a', nodos: [ini({ palabras: [] })], enlaces: [] }] }), /palabra/);
+  assert.throws(() => flujos.limpiar({ flujos: [{ nombre: 'a', nodos: [ini(), msgN('n2', '')], enlaces: [] }] }), /sin texto/);
+  assert.throws(() => flujos.limpiar({ flujos: [{ nombre: 'a', nodos: [msgN('n2', 'x')], enlaces: [] }] }), /Inicio/);
+  assert.throws(() => flujos.limpiar({ flujos: [{ nombre: 'a', nodos: [ini({ modo: 'tablero', tablero: '' })], enlaces: [] }] }), /tablero/);
+  const raro = flujos.limpiar({ flujos: [{ nombre: 'a', nodos: [ini(), msgN('n2', 'x')], enlaces: [{ de: 'n1', a: 'n2' }, { de: 'n1', a: 'n2' }, { de: 'n2', a: 'n2' }, { de: 'n9', a: 'n1' }] }] });
+  assert.equal(raro.flujos[0].enlaces.length, 1, 'se descartan enlaces repetidos, a si mismo o a pasos que no existen');
+
+  // ---- panel: solo admin
   const adm = (await call('POST', { accion: 'login', usuario: 'admin', password: 'clave-dueno-123' })).data.token;
   await call('POST', { accion: 'equipo_agregar', nombre: 'Ana', usuario: 'ana', password: 'secreta123', rol: 'agente' }, adm);
   const ag = (await call('POST', { accion: 'login', usuario: 'ana', password: 'secreta123' })).data.token;
-  const F = [
-    { nombre: 'Precio', palabras: 'precio, cuánto cuesta, valor', canal: 'ambos', respuesta: 'Hola {nombre} 😊 El precio te lo doy enseguida\n---\n¿Desde qué ciudad nos escribes?', privado: 'Hola {nombre}, te escribo por aquí 📩', activo: true },
-    { nombre: 'Garantia', palabras: 'garantia', canal: 'mensajes', respuesta: 'Tienes garantía.', activo: true },
-    { nombre: 'Apagado', palabras: 'envio', canal: 'ambos', respuesta: 'no debe salir', activo: false },
-  ];
+  const L = (id, nombre, nodos, enlaces, extra) => ({ id, nombre, activo: true, carpeta: '', nodos, enlaces, ...extra });
+  const F = {
+    carpetas: [{ id: 'k1', nombre: 'Colombia' }],
+    flujos: [
+      L('precio', 'Precio', [ini({ palabras: ['precio', 'cuánto cuesta', 'valor'], canal: 'mensajes' }), msgN('n2', 'Hola {nombre} 😊 El precio te lo doy enseguida\n---\n¿Desde qué ciudad nos escribes?')], [{ de: 'n1', a: 'n2' }]),
+      L('precioc', 'Precio comentarios', [ini({ palabras: ['precio'], canal: 'comentarios' }), { id: 'n2', tipo: 'comentario', x: 0, y: 0, texto: 'Hola {nombre} 😊 El precio te lo doy enseguida' }, msgN('n3', 'Hola {nombre}, te escribo por aquí 📩')], [{ de: 'n1', a: 'n2' }, { de: 'n2', a: 'n3' }]),
+      L('garantia', 'Garantia', [ini({ palabras: ['garantia'], canal: 'mensajes' }), msgN('n2', 'Tienes garantía.')], [{ de: 'n1', a: 'n2' }]),
+      L('apagado', 'Apagado', [ini({ palabras: ['envio'] }), msgN('n2', 'no debe salir')], [{ de: 'n1', a: 'n2' }], { activo: false }),
+    ],
+  };
   assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: F }, ag)).status, 403);
-  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: [{ nombre: 'x', palabras: '', respuesta: 'y' }] }, adm)).status, 400);
+  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: { flujos: [{ nombre: 'x', nodos: [], enlaces: [] }] } }, adm)).status, 400);
   assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: F }, adm)).status, 200);
-  assert.equal((await call('GET', undefined, adm)).data.flujos.length, 3);
+  const g = (await call('GET', undefined, adm)).data;
+  assert.equal(g.flujos.flujos.length, 4); assert.equal(g.flujos.carpetas.length, 1);
+  assert(g.paisesFlujo.some((p) => p.id === 'colombia'), 'la lista de tableros por pais viene del servidor');
   assert(!('flujos' in (await call('GET', undefined, ag)).data), 'el agente no ve los flujos');
 
-  // messenger: palabra clave -> 2 mensajes, con nombre, sin gastar IA
+  // ---- messenger: palabra clave -> 2 mensajes, con nombre, sin gastar IA
   await bot.procesar(msg('C1', 'c1', 'Cuánto cuesta?'));
   assert.deepEqual(enviados.map((e) => e[1]), ['Hola Ana 😊 El precio te lo doy enseguida', '¿Desde qué ciudad nos escribes?']);
   assert.equal(usoIA, 0, 'un flujo no usa IA');
-  // solo-mensajes y apagado
   enviados.length = 0;
   await bot.procesar(msg('C1', 'c2', 'tienen GARANTIA?'));
   assert.deepEqual(enviados.map((e) => e[1]), ['Tienes garantía.']);
@@ -60,7 +78,7 @@ const com = (cid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', 
   await bot.procesar(msg('C2', 'c3', 'envio gratis?'));
   assert(!enviados.some((e) => e[1] === 'no debe salir'), 'flujo apagado no responde');
 
-  // comentarios: respuesta publica (1er mensaje) + privado; "garantia" es solo mensajes -> no aplica
+  // ---- comentarios: respuesta publica + un solo mensaje privado; "garantia" es solo Messenger
   enviados.length = 0;
   await bot.procesar(com('k1', 'precio?'));
   assert.deepEqual(enviados, [['com', 'Hola Luis 😊 El precio te lo doy enseguida'], ['priv', 'Hola Luis, te escribo por aquí 📩']]);
@@ -68,6 +86,43 @@ const com = (cid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', 
   assert(lc.some((c) => c.comment_id === 'k1' && c.accion === 'privado'));
   enviados.length = 0;
   await bot.procesar(com('k2', 'garantia?'));
-  assert(!enviados.some((e) => e[1] === 'Tienes garantía.'), 'flujo solo-mensajes no responde comentarios');
+  assert(!enviados.some((e) => e[1] === 'Tienes garantía.'), 'flujo solo-Messenger no responde comentarios');
+
+  // ---- pregunta -> respuesta del cliente -> condicion (si / no) -> tablero + humano
+  const Q = {
+    carpetas: [],
+    flujos: [L('encuesta', 'Encuesta', [
+      ini({ palabras: ['quiero'], canal: 'mensajes' }),
+      { id: 'n2', tipo: 'pregunta', x: 0, y: 0, texto: '¿Cuántas unidades, {nombre}?', variable: 'cantidad' },
+      { id: 'n3', tipo: 'condicion', x: 0, y: 0, palabras: ['dos', '2'] },
+      msgN('n4', 'Perfecto, {cantidad} unidades 🎉'),
+      { id: 'n5', tipo: 'tablero', x: 0, y: 0, destino: 'pais:peru' },
+      msgN('n6', 'Entonces una sola 😊'),
+    ], [{ de: 'n1', a: 'n2' }, { de: 'n2', a: 'n3' }, { de: 'n3', puerto: 'si', a: 'n4' }, { de: 'n4', a: 'n5' }, { de: 'n3', puerto: 'no', a: 'n6' }])],
+  };
+  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: Q }, adm)).status, 200);
+  enviados.length = 0;
+  await bot.procesar(msg('Q1', 'q1', 'quiero comprar'));
+  assert.deepEqual(enviados.map((e) => e[1]), ['¿Cuántas unidades, Ana?'], 'la pregunta espera la respuesta');
+  assert(await store.get('fs:Q1'), 'queda esperando');
+  enviados.length = 0;
+  await bot.procesar(msg('Q1', 'q2', 'dos por favor'));
+  assert.deepEqual(enviados.map((e) => e[1]), ['Perfecto, dos por favor unidades 🎉']);
+  assert(!(await store.get('fs:Q1')), 'ya no espera');
+  assert.equal((await store.get('paisman:Q1')).pais, 'peru', 'el paso Mover a tablero funciona');
+  enviados.length = 0;
+  await bot.procesar(msg('Q2', 'q3', 'quiero uno'));
+  await bot.procesar(msg('Q2', 'q4', 'solo una'));
+  assert.deepEqual(enviados.map((e) => e[1]), ['¿Cuántas unidades, Ana?', 'Entonces una sola 😊']);
+
+  // ---- tablero de pais: al decir su ciudad, el cliente pasa a ese tablero y arranca el flujo del pais
+  const T = { carpetas: [], flujos: [L('col', 'Colombia', [ini({ modo: 'tablero', tablero: 'colombia', palabras: [] }), msgN('n2', '¡Qué bien, {nombre}! Atendemos {ciudad}, {pais} 🇨🇴'), { id: 'n3', tipo: 'ia', x: 0, y: 0, instrucciones: 'Precios de Colombia: pregunta qué producto quiere.' }], [{ de: 'n1', a: 'n2' }, { de: 'n2', a: 'n3' }])] };
+  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: T }, adm)).status, 200);
+  await store.set('bv:T1', 1, 3600);
+  enviados.length = 0;
+  await bot.procesar(msg('T1', 't1', 'Soy de Bogotá'));
+  assert.deepEqual(enviados.map((e) => e[1]), ['¡Qué bien, Ana! Atendemos Bogotá, Colombia 🇨🇴']);
+  assert.equal((await store.get('ubic:T1')).pais, 'colombia');
+  assert.equal(await store.get('fia:T1'), 'Precios de Colombia: pregunta qué producto quiere.', 'el paso IA deja instrucciones para la conversacion');
   console.log('OK: flujos');
 })().catch((e) => { console.error(e); process.exit(1); });
