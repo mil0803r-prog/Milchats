@@ -698,6 +698,7 @@ function render(){
       `<p class="help">Si lo dejas vacío usa el criterio recomendado. Un cliente que pregunta por su problema nunca se oculta.</p>`;
     if(ccSec==='pub')f=sw('automatica','Respuesta pública automática','Si la apagas, el bot solo modera y no responde ningún comentario.',c.publica.automatica)+
       sw('ia','Responder con IA','Apagado: usa el texto fijo de config/guion.json (o tus Flujos). Encendido: la IA escribe una respuesta distinta cada vez, lo que ayuda a no repetir la misma frase.',c.publica.ia)+
+      sw('me_gusta','Poner Me gusta al comentario','La página le da Me gusta al comentario del cliente cuando le responde.',c.publica.me_gusta)+
       sw('aut_precio','Permitir decir el precio en público','Solo aplica cuando responde la IA.',c.publica.aut_precio)+
       sw('aut_link','Permitir enlaces en la respuesta pública','Apagado: invita siempre al mensaje privado.',c.publica.aut_link)+
       campo('cc-prompt_pub','INSTRUCCIONES DE LA RESPUESTA PÚBLICA',c.publica.prompt,T.prompt_pub,9,rec('prompt_pub'))+
@@ -804,7 +805,7 @@ const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio
 function ccMarca(){ccDirty=true;const e=$('#ccst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
 function ccIn(id,max){const el=$('#'+id),r=CCM[id];if(!el||!r)return;CC[r[0]][r[1]]=id==='cc-max_palabras'?(+el.value||40):el.value;ccMarca();ccCont()}
 function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
-function ccSw(k,v){const g={moderar:'negativos',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta'}[k];CC[g][k]=v;ccMarca()}
+function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta'}[k];CC[g][k]=v;ccMarca()}
 function ccIr(k){ccSec=k;render()}
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}

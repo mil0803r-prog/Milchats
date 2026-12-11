@@ -49,9 +49,10 @@ const oculto = (cid) => llamadas.some((l) => l.url.includes('/' + cid + '?') && 
   assert(!('cfgComentarios' in (await call('GET', undefined, ag)).data), 'el agente no ve la configuracion');
   assert((await call('GET', undefined, adm)).data.cfgComentarios.recomendado.prompt_pub);
 
-  // sin guardar: guion fijo como siempre
+  // sin guardar: guion fijo como siempre, y con Me gusta (activo por defecto)
   await bot.procesar(com('S1', 'precio?'));
   assert(publico('S1') && publico('S1').body.message.includes('escríbenos al interno'));
+  assert(llamadas.some((l) => l.url.includes('/S1/likes')), 'pone Me gusta al comentario');
   assert.equal(usoIA, 0);
 
   // moderacion en modo guion: oculta y no responde
@@ -66,6 +67,12 @@ const oculto = (cid) => llamadas.some((l) => l.url.includes('/' + cid + '?') && 
   await bot.procesar(com('N2', 'sirve para la rodilla?'));
   assert(!oculto('N2'));
   assert(publico('N2'), 'si no es negativo, responde con el guion');
+
+  // Me gusta apagado
+  reset();
+  await call('POST', { accion: 'guardar_cfg_comentarios', cfg: { publica: { automatica: true, me_gusta: false } } }, adm);
+  await bot.procesar(com('L1', 'precio?'));
+  assert(publico('L1') && !llamadas.some((l) => l.url.includes('/L1/likes')), 'con Me gusta apagado no lo pone');
 
   // respuesta automatica apagada: solo modera
   reset();
