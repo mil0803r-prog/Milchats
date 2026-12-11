@@ -105,7 +105,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -206,6 +206,17 @@ async function inner(req, res) {
       if (b.accion === 'subir_medio_url') {
         try { return res.status(200).json({ ok: true, ...(await storage.firmarSubida({ nombre: b.nombre, mime: b.mime, size: b.size })) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'generar_flujo') {
+        try { const r = await require('../lib/flujoia').generar(b.descripcion); return res.status(200).json({ ok: true, ...r }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'transcribir_audio') {
+        const b64 = String(b.audio || '');
+        if (!b64 || b64.length > 3500000) return res.status(400).json({ error: 'El audio está vacío o es muy largo (máximo 1 minuto)' });
+        const t = await ai.transcribir(Buffer.from(b64, 'base64'), String(b.mime || 'audio/webm').slice(0, 60), 'Un dueño de tienda online dicta en español cómo quiere que sea una conversación automática de ventas por Messenger: palabras clave, mensajes, preguntas, países, ciudades, tableros.');
+        if (!t.texto) return res.status(400).json({ error: t.error || 'No se entendió el audio. Habla más cerca del micrófono o escríbelo.' });
+        return res.status(200).json({ ok: true, texto: t.texto });
       }
       if (b.accion === 'generar_variaciones') {
         const t = String(b.texto || '').trim();

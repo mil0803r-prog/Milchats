@@ -15,7 +15,8 @@ meta.responderComentario = async (id, t) => enviados.push(['com', t]);
 meta.mensajePrivadoDesdeComentario = async (id, t) => enviados.push(['priv', t]);
 meta.perfil = async () => ({ nombre: 'Ana Perez', foto: '' });
 let usoIA = 0;
-global.fetch = async () => { usoIA++; return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"responder","mensaje":"ia"}' } }], usage: {} }), text: async () => '' }; };
+let cuerpoIA = '{"accion":"responder","mensaje":"ia"}';
+global.fetch = async () => { usoIA++; return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: cuerpoIA } }], usage: {}, text: 'quiero un flujo de precio' }), text: async () => '' }; };
 const bot = require('../lib/bot');
 
 async function call(method, body, token) {
@@ -124,5 +125,34 @@ const com = (cid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', 
   assert.deepEqual(enviados.map((e) => e[1]), ['¡Qué bien, Ana! Atendemos Bogotá, Colombia 🇨🇴']);
   assert.equal((await store.get('ubic:T1')).pais, 'colombia');
   assert.equal(await store.get('fia:T1'), 'Precios de Colombia: pregunta qué producto quiere.', 'el paso IA deja instrucciones para la conversacion');
+  // ---- crear flujo con IA (escrito) y dictado por voz
+  const FLUJO_IA = { nombre: 'Precio y cantidad', nota: 'Falta decidir el precio.', nodos: [
+    { id: 'n1', tipo: 'inicio', modo: 'palabra', palabras: ['precio'], canal: 'mensajes' },
+    { id: 'n2', tipo: 'mensaje', texto: 'Hola {nombre} 😊' },
+    { id: 'n3', tipo: 'pregunta', texto: '¿Cuántas unidades quieres?', variable: 'cantidad' },
+    { id: 'n4', tipo: 'condicion', palabras: ['dos', '2'] },
+    { id: 'n5', tipo: 'tablero', destino: 'col:potencial' },
+    { id: 'n6', tipo: 'ia', instrucciones: 'Usa solo los datos del negocio.' },
+  ], enlaces: [{ de: 'n1', a: 'n2' }, { de: 'n2', a: 'n3' }, { de: 'n3', a: 'n4' }, { de: 'n4', puerto: 'si', a: 'n5' }, { de: 'n4', puerto: 'no', a: 'n6' }, { de: 'n5', a: 'n6' }] };
+  cuerpoIA = JSON.stringify(FLUJO_IA);
+  assert.equal((await call('POST', { accion: 'generar_flujo', descripcion: 'cuando pregunten el precio' }, ag)).status, 403, 'el agente no crea flujos');
+  assert.equal((await call('POST', { accion: 'generar_flujo', descripcion: 'hola' }, adm)).status, 400, 'texto muy corto');
+  const gen = await call('POST', { accion: 'generar_flujo', descripcion: 'cuando pregunten el precio, saluda y pregunta cuantas unidades' }, adm);
+  assert.equal(gen.status, 200);
+  assert.equal(gen.data.flujo.activo, false, 'el flujo de la IA nace apagado');
+  assert.equal(gen.data.flujo.nodos.length, 6);
+  const xs = Object.fromEntries(gen.data.flujo.nodos.map((n) => [n.id, n.x]));
+  assert(xs.n1 < xs.n2 && xs.n2 < xs.n3 && xs.n3 < xs.n4 && xs.n4 < xs.n5, 'los pasos quedan acomodados de izquierda a derecha');
+  assert(gen.data.flujo.enlaces.some((e) => e.de === 'n4' && e.puerto === 'si'));
+  // se puede guardar tal cual (activo) una vez que el usuario lo enciende
+  const F2 = { carpetas: [], flujos: [{ ...gen.data.flujo, id: 'ia1', activo: true }] };
+  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: F2 }, adm)).status, 200);
+  cuerpoIA = '{"nombre":"x","nodos":[]}';
+  assert.equal((await call('POST', { accion: 'generar_flujo', descripcion: 'algo sin sentido para la IA' }, adm)).status, 400, 'respuesta invalida de la IA');
+  cuerpoIA = '{"accion":"responder","mensaje":"ia"}';
+  const voz = await call('POST', { accion: 'transcribir_audio', audio: Buffer.from('abc').toString('base64'), mime: 'audio/webm' }, adm);
+  assert.equal(voz.status, 200); assert.equal(voz.data.texto, 'quiero un flujo de precio');
+  assert.equal((await call('POST', { accion: 'transcribir_audio', audio: '', mime: 'audio/webm' }, adm)).status, 400);
+  assert.equal((await call('POST', { accion: 'transcribir_audio', audio: 'YWJj', mime: 'audio/webm' }, ag)).status, 403);
   console.log('OK: flujos');
 })().catch((e) => { console.error(e); process.exit(1); });
