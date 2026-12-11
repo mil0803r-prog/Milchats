@@ -76,10 +76,10 @@ async function llamar(h, req) {
   const l2 = (await store.lista('log:mensajes', 50)).find((x) => x.psid === 'A2' && x.rol === 'cliente');
   assert(!mediaLib.leer(l2.texto), 'la marca escrita por el cliente no cuenta');
 
-  // 4) foto sola: se guarda, se responde con el texto de recibido y se avisa
+  // 4) foto sola: se guarda y se avisa al equipo; NO se envia ningun texto automatico
   enviados.length = 0; const iaAntes = llamadasIA.length;
   await bot.procesar(ev('A3', 'm3', adj('image', 'https://cdn.fb/foto1.jpg')));
-  assert(enviados.some((t) => t.includes('foto')), 'responde que recibio la foto');
+  assert.equal(enviados.length, 0, 'no se envia texto automatico: solo lo configurado en el panel');
   assert.equal(llamadasIA.length, iaAntes, 'una foto sola no gasta IA');
   const g2 = (await llamar(panel, { method: 'GET', headers: { authorization: 'Bearer ' + login } })).body;
   assert(g2.mensajes.some((x) => x.media && x.media.tipo === 'imagen' && x.psid === 'A3'));
@@ -101,12 +101,12 @@ async function llamar(h, req) {
   await bot.procesar(ev('A6', 'm6', adj('video', 'https://cdn.fb/enorme.mp4')));
   assert((await store.lista('log:mensajes', 50)).some((x) => x.psid === 'A6' && x.texto.includes('no se pudo guardar')));
 
-  // 7) sin clave de OpenAI: el audio igual se guarda, y se pide que lo escriba
+  // 7) sin clave de OpenAI: el audio igual se guarda y se avisa al equipo (sin texto automatico)
   delete process.env.OPENAI_API_KEY;
   enviados.length = 0;
   const cfg = require('../lib/ai');
   await bot.procesar(ev('A7', 'm7', adj('audio', 'https://cdn.fb/audio2.mp4')));
-  assert(enviados.some((t) => t.includes('audio')), 'pide que lo escriba');
+  assert.equal(enviados.length, 0, 'no se envia texto automatico');
   const g3 = (await llamar(panel, { method: 'GET', headers: { authorization: 'Bearer ' + login } })).body;
   const sin = g3.mensajes.find((x) => x.psid === 'A7' && x.media);
   assert(sin && sin.texto === '', 'se ve el audio aunque no haya transcripcion');

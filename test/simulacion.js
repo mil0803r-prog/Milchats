@@ -23,6 +23,7 @@ const { procesar } = require('../lib/bot');
 const { parse } = require('../lib/ai');
 
 (async () => {
+  await require('../lib/comentarios').guardar({ publica: { ia: true }, negativos: { moderar: true } }, 'test'); // aqui se prueba el camino con IA
   // firma
   const raw = Buffer.from('{"a":1}');
   const sig = 'sha256=' + crypto.createHmac('sha256', 'secreto').update(raw).digest('hex');

@@ -81,4 +81,4 @@ npm test
 - Todo lo que mande un cliente por Messenger (nota de voz, foto, video, documento o ubicacion) se guarda y se ve en el chat del panel.
 - Las notas de voz se transcriben con **OpenAI** (usa la misma clave de *Ajustes IA*) y el bot responde a lo que dice el audio como si lo hubiera escrito. Sin clave de OpenAI el audio se guarda igual, pero el bot pide que lo escriban.
 - Los archivos se guardan **14 dias** (cambia con la variable `MEDIA_DIAS`) y pesan como maximo ~2,5 MB cada uno.
-- Los textos de respuesta a fotos/audios sin leer se editan en `config/guion.json` (`audio_fallo`, `foto_recibida`, `archivo_recibido`).
+- Si el cliente manda una foto, un video o un audio que no se puede leer, el bot **no envía ningún texto automático**: guarda el archivo, lo muestra en el chat del panel y deja un aviso en **Avisos** para que una persona lo revise.

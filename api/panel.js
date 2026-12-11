@@ -9,10 +9,6 @@ const tablero = require('../lib/tablero');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 
-function leerGuion() {
-  try { const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'config', 'guion.json'), 'utf8')); return { saludo_messenger: g.saludo_messenger || '', comentario_privado: g.comentario_privado || '', comentario_publico: g.comentario_publico || '' }; }
-  catch { return {}; }
-}
 const ahora = () => new Date().toISOString();
 
 module.exports = async function handler(req, res) {
@@ -66,7 +62,7 @@ module.exports = async function handler(req, res) {
       const perr = sinDatos ? await store.get('perfil:error') : null;
       const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
       const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, guion: leerGuion(), topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES }; out.equipo = (await auth.listar()).map(auth.publico); }
+      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES }; out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
 

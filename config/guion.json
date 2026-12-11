@@ -1,9 +1,0 @@
-{
-  "activo": true,
-  "comentario_publico": "¡Hola! 👋 Para más información escríbenos al interno 📩",
-  "comentario_privado": "¡Hola! 👋 Gracias por escribirnos. ¿Desde dónde nos escribes? 🌎",
-  "saludo_messenger": "¡Hola! 👋 Gracias por escribirnos a MilStore. ¿Desde dónde nos escribes? 🌎",
-  "audio_fallo": "Recibí tu audio 🎧 pero no pude escucharlo bien. ¿Me cuentas por escrito en qué te ayudo? 😊",
-  "foto_recibida": "¡Recibí tu foto! 📸 La reviso y te cuento. Mientras tanto, ¿en qué más te ayudo? 😊",
-  "archivo_recibido": "Recibí tu archivo 📎 Lo reviso y te cuento. ¿En qué más te ayudo? 😊"
-}

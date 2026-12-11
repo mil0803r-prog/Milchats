@@ -29,17 +29,15 @@ const bot = require('../lib/bot');
 const m = (id, mid, texto) => ({ object: 'page', entry: [{ messaging: [{ sender: { id }, recipient: { id: 'PAGE' }, message: { mid, text: texto } }] }] });
 
 (async () => {
-  await require('../lib/comentarios').guardar({ venta: { segunda_ia: false } }, 'test'); // aqui se prueba el texto por pais, sin el agente de IA
-  await bot.procesar(m('A1', 'a1', 'hola'));            // saludo del guion
-  assert(enviados[0].includes('Desde dónde'), 'saludo');
-  await bot.procesar(m('A1', 'a2', 'Desde Lima'));      // respuesta corta -> texto de Peru
-  assert(enviados[1].includes('Lima') && enviados[1].includes('Perú'), 'respuesta por pais: ' + enviados[1]);
+  // La bienvenida sale del panel; el pais se guarda en silencio (no hay texto fijo por pais)
+  await require('../lib/comentarios').guardar({ venta: { segunda_ia: false, bienvenida: '¡Hola! 👋 ¿Desde dónde nos escribes? 🌎' } }, 'test');
+  await bot.procesar(m('A1', 'a1', 'hola'));
+  assert(enviados[0].includes('Desde dónde'), 'bienvenida del panel');
+  assert.strictEqual(pedidoIA, null, 'la bienvenida no gasta IA');
+  await bot.procesar(m('A1', 'a2', 'Desde Lima'));      // se guarda el pais y sigue la IA (sin texto fijo por pais)
   assert.strictEqual((await store.get('ubic:A1')).pais, 'peru');
-  assert.strictEqual(pedidoIA, null, 'no debe gastar IA en la respuesta por ciudad');
-
-  await bot.procesar(m('A1', 'a3', 'cuanto cuesta?'));  // ya sigue la IA con la ubicacion
-  const sys = pedidoIA.messages[0].content;
-  assert(sys.includes('UBICACION DEL CLIENTE') && sys.includes('Perú'), 'la IA recibe el pais');
+  assert(pedidoIA && pedidoIA.messages[0].content.includes('UBICACION DEL CLIENTE') && pedidoIA.messages[0].content.includes('Perú'), 'la IA recibe el pais');
+  assert.deepStrictEqual(enviados, ['¡Hola! 👋 ¿Desde dónde nos escribes? 🌎', 'ok ia'], 'solo sale lo del panel y la respuesta de la IA');
 
   await bot.procesar(m('B2', 'b1', 'hola'));
   pedidoIA = null;

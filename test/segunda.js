@@ -22,6 +22,7 @@ global.fetch = async (u, o) => {
   const b = JSON.parse(o.body); systems.push(b.messages[0].content);
   return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: respIA } }], usage: {} }), text: async () => '' };
 };
+const G = (c) => cfg.guardar({ ...c, venta: { bienvenida: 'Bienvenida de prueba', ...(c.venta || {}) } }, 't'); // toda prueba parte de una bienvenida configurada en el panel
 const bot = require('../lib/bot');
 const m = (id, mid, texto) => ({ object: 'page', entry: [{ messaging: [{ sender: { id }, recipient: { id: 'PAGE' }, message: { mid, text: texto } }] }] });
 const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: cid, post_id: 'P', message: t, from: { id: uid, name: 'Luis Gomez' } } }] }] });
@@ -33,7 +34,7 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   assert.equal(cfg.normalizar(null).venta.segunda_ia, true);
 
   // bienvenida manual propia (Messenger)
-  await cfg.guardar({ venta: { bienvenida: '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?' } }, 't');
+  await G({ venta: { bienvenida: '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?' } });
   await bot.procesar(m('U1', 'm1', 'hola'));
   assert.equal(enviados[0], '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?');
 
@@ -74,23 +75,25 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   await bot.procesar(m('U4', 'q1', 'Guadalajara, Jalisco'));
   assert(enviados[enviados.length - 1].includes('Guadalajara'));
 
-  // segunda con IA apagada: vuelve al texto por pais
-  await cfg.guardar({ venta: { segunda_ia: false } }, 't');
+  // segunda con IA apagada: no hay agente de la segunda respuesta ni texto fijo por pais; sigue la IA normal
+  await G({ venta: { segunda_ia: false, bienvenida: 'Bienvenida X' } });
   await bot.procesar(m('U5', 'r1', 'hola'));
-  systems = [];
+  systems = []; respIA = '{"accion":"responder","mensaje":"normal"}'; enviados.length = 0;
   await bot.procesar(m('U5', 'r2', 'Desde Lima'));
-  assert.equal(systems.length, 0, 'sin agente: usa el texto por pais, sin IA');
+  assert(systems.length === 1 && !systems[0].includes('DE DONDE ES'), 'sin agente: responde la IA normal');
+  assert.deepEqual(enviados, ['normal'], 'no se envia ningun texto por pais');
+  assert.equal((await store.get('ubic:U5')).pais, 'peru', 'el pais se guarda igual');
   // agentes especialistas por paso: se validan y llegan a la IA segun donde estan
   assert.throws(() => cfg.normalizar({ venta: { agentes: [{ nombre: 'x', instrucciones: '' }] } }), /necesita nombre e instrucciones/);
   assert.throws(() => cfg.normalizar({ venta: { agentes: Array.from({ length: 13 }, (_, i) => ({ nombre: 'a' + i, instrucciones: 'x' })) } }), /hasta 12/);
   assert.throws(() => cfg.normalizar({ venta: { agentes: [{ nombre: 'x', instrucciones: 'y'.repeat(1501) }] } }), /Instrucciones/);
   const dos = cfg.normalizar({ venta: { agentes: [{ id: 'dup', nombre: 'A', donde: 'cierre', instrucciones: 'i' }, { id: 'dup', nombre: 'B', donde: 'zzz', instrucciones: 'j', activo: false }] } }).venta.agentes;
   assert.equal(new Set(dos.map((a) => a.id)).size, 2, 'ids unicos'); assert.equal(dos[1].donde, 'cierre'); assert.equal(dos[1].activo, false);
-  await cfg.guardar({ venta: { segunda_ia: true, agentes: [
+  await G({ venta: { segunda_ia: true, agentes: [
     { id: 'v1', nombre: 'Validar dirección', donde: 'cierre', instrucciones: 'REVISA-QUE-LA-DIRECCION-TENGA-REFERENCIA' },
     { id: 'v2', nombre: 'Pedir barrio', donde: 'segunda', instrucciones: 'PIDE-EL-BARRIO' },
     { id: 'v3', nombre: 'Apagado', donde: 'cierre', instrucciones: 'NO-DEBE-SALIR', activo: false },
-  ] } }, 't');
+  ] } });
   await bot.procesar(m('W1', 'w1', 'hola'));
   systems = []; respIA = JSON.stringify({ ubicacion: { pais: 'Perú', ciudad: 'Lima', departamento: 'Lima' }, accion: 'responder', mensaje: 'Lima 🇵🇪 llegamos.' });
   await bot.procesar(m('W1', 'w2', 'Lima'));
@@ -105,12 +108,12 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'http://sinhttps.com/a.jpg' }] } }), /https/);
   assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'javascript:alert(1)' }] } }), /https/);
   assert.throws(() => cfg.normalizar({ venta: { medios: Array.from({ length: 6 }, () => ({ url: 'https://a.com/x.jpg' })) } }), /hasta 5/);
-  await cfg.guardar({ venta: { segunda_ia: true, agentes: [], medios: [
+  await G({ venta: { segunda_ia: true, agentes: [], medios: [
     { id: 'i1', tipo: 'imagen', url: 'https://cdn.ejemplo.com/producto.jpg', texto: 'Así luce 😍' },
     { id: 'i2', tipo: 'video', url: 'https://cdn.ejemplo.com/roto.mp4' },
     { id: 'i3', tipo: 'video', url: 'https://cdn.ejemplo.com/uso.mp4', activo: false },
     { id: 'i4', tipo: 'video', url: 'https://cdn.ejemplo.com/demo.mp4' },
-  ] } }, 't');
+  ] } });
   await bot.procesar(m('M1', 'x1', 'hola'));
   adjuntos.length = 0; enviados.length = 0;
   respIA = JSON.stringify({ ubicacion: null, accion: 'responder', mensaje: '¿De qué ciudad?' });
@@ -149,7 +152,7 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
     // guardar y rotar
     assert.throws(() => cfg.normalizar({ venta: { bienvenida_variantes: Array.from({ length: 9 }, (_, i) => 'v' + i) } }), /hasta 8/);
     assert.throws(() => cfg.normalizar({ venta: { bienvenida_variantes: ['x'.repeat(501)] } }), /Variacion 1/);
-    await cfg.guardar({ venta: { bienvenida: 'Principal', bienvenida_variantes: ['Var A', 'Var B'], segunda_ia: false, medios: [], agentes: [] } }, 't');
+    await G({ venta: { bienvenida: 'Principal', bienvenida_variantes: ['Var A', 'Var B'], segunda_ia: false, medios: [], agentes: [] } });
     const c = await cfg.leer(); const real = Math.random;
     const vistos = new Set();
     for (const r of [0, 0.4, 0.7, 0.99]) { Math.random = () => r; vistos.add(cfg.elegirBienvenida(c, 'defecto')); }
@@ -165,7 +168,7 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   assert.throws(() => cfg.normalizar({ publica: { texto: 'x'.repeat(301) } }), /pública|publica/i);
   assert.throws(() => cfg.normalizar({ publica: { texto_variantes: ['x'.repeat(301)] } }), /Variacion 1/);
   assert.throws(() => cfg.normalizar({ publica: { texto_variantes: Array.from({ length: 9 }, (_, i) => 'v' + i) } }), /hasta 8/);
-  await cfg.guardar({ publica: { automatica: true, ia: false, texto: 'Principal pública ✨', texto_variantes: ['Variación P1 😊', 'Variación P2 📩'] }, venta: { activa: false } }, 't');
+  await G({ publica: { automatica: true, ia: false, texto: 'Principal pública ✨', texto_variantes: ['Variación P1 😊', 'Variación P2 📩'] }, venta: { activa: false } });
   const c2 = await cfg.leer(); const real2 = Math.random; const vp = new Set();
   for (const r of [0, 0.5, 0.99]) { Math.random = () => r; vp.add(cfg.elegirPublica(c2, 'defecto')); }
   Math.random = real2;
@@ -183,7 +186,7 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   }
   // pais validado por el agente: Colombia no esta en ciudades.json, queda con pais normalizado para el tablero por pais
   {
-    await cfg.guardar({ venta: { segunda_ia: true, agentes: [{ id: 'p1', nombre: 'Validar ciudad, departamento y país', donde: 'segunda', instrucciones: 'VALIDA-CIUDAD-DEPARTAMENTO-Y-PAIS' }], medios: [] } }, 't');
+    await G({ venta: { segunda_ia: true, agentes: [{ id: 'p1', nombre: 'Validar ciudad, departamento y país', donde: 'segunda', instrucciones: 'VALIDA-CIUDAD-DEPARTAMENTO-Y-PAIS' }], medios: [] } });
     await bot.procesar(m('K1', 'k1', 'hola'));
     systems = [];
     respIA = JSON.stringify({ ubicacion: { pais: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, accion: 'responder', mensaje: 'Medellín 🇨🇴 te cuento.' });
