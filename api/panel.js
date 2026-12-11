@@ -8,6 +8,7 @@ const mediaLib = require('../lib/media');
 const tablero = require('../lib/tablero');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
+const storage = require('../lib/storage');
 
 const ahora = () => new Date().toISOString();
 
@@ -93,7 +94,7 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -126,6 +127,10 @@ module.exports = async function handler(req, res) {
         if (t.length > 60000) return res.status(400).json({ error: 'Es demasiado largo (maximo 60.000 caracteres)' });
         await store.set('config:producto', { texto: t, por: yo.nombre, ts: ahora() }, 0);
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'subir_medio_url') {
+        try { return res.status(200).json({ ok: true, ...(await storage.firmarSubida({ nombre: b.nombre, mime: b.mime, size: b.size })) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'generar_variaciones') {
         const t = String(b.texto || '').trim();

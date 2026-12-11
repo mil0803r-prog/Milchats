@@ -333,11 +333,16 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .mdr .th2{grid-column:2/-1;display:flex;gap:8px;align-items:center}.mdr .th2 input{flex:1}
 .mdr img,.mdr .pv{width:54px;height:40px;border-radius:8px;object-fit:cover;background:#dff3f7;display:grid;place-items:center;font-size:18px}
 .mdr .sw input:checked+i{background:#0891b2}
+.mdr .up{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mdr .upbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#0891b2;color:#fff;font-weight:600;font-size:13px;cursor:pointer;min-height:40px}
+.mdr .upbtn:hover{background:#0e7490}.mdr .upbtn input{display:none}
+.mdr .upb{flex:1;min-width:120px;height:8px;border-radius:99px;background:#d9f0f5;overflow:hidden}.mdr .upb i{display:block;height:100%;background:#0891b2;transition:width .2s}
+.mdr .up small{color:#4b7f8c}.mdr .up small.er{color:#c0392b}.mdr .up small.ok{color:#15803d}
 .mdr button.x{border:0;background:transparent;color:#7fa9b4;font-size:17px;cursor:pointer;border-radius:8px}.mdr button.x:hover{background:#d9f0f5;color:#0e7490}
 .mdl>button{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #6cc3d5;background:#f4fcfd;color:#0e7490;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:8px 14px;cursor:pointer;transition:.25s var(--ease)}
 .mdl>button:hover{background:#e3f6fa;border-style:solid;transform:translateY(-1px)}
 .mdl>button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0891b2;color:#fff;font-size:15px;line-height:1}
-@media(max-width:700px){.mdr{grid-template-columns:minmax(0,1fr) 54px 30px}.mdr .th2{grid-column:1/-1}}
+@media(max-width:700px){.mdr{grid-template-columns:minmax(0,1fr) 54px 30px}.mdr>input.t{grid-column:1/-1;order:2}.mdr .up,.mdr .th2{grid-column:1/-1;order:3}.mdr .upbtn{flex:1;justify-content:center}}
 .agm{display:flex;flex-direction:column;gap:8px}
 .agm .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .agm .mj{display:inline-flex;align-items:center;gap:7px;border:0;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font:inherit;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.25);transition:.25s var(--ease)}
@@ -655,10 +660,11 @@ function mediosHTML(){
     <input class="t" value="${esc(m.url)}" placeholder="https://... enlace directo al archivo (.jpg, .png, .mp4)" oninput="ccMd('${esc(m.id)}','url',this.value)">
     ${m.tipo==='imagen'&&/^https:\/\//.test(m.url)?`<img src="${esc(m.url)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="pv">${m.tipo==='video'?'🎬':'🖼'}</span>`}
     <button class="x" onclick="ccMdDel('${esc(m.id)}')" title="Quitar">✕</button>
+    <div class="up">${(()=>{const u=SUB[m.id]||{};return u.sub?`<div class="upb"><i style="width:${u.pct||0}%"></i></div><small>Subiendo ${esc(u.nombre||'')}… ${u.pct||0}%</small>`:`<label class="upbtn">⬆ Subir desde mi PC o celular<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="ccMdSubir('${esc(m.id)}',this)"></label>${u.error?`<small class="er">${esc(u.error)}</small>`:/\/object\/public\/milchats\//.test(m.url||'')?'<small class="ok">✓ Archivo subido</small>':''}`})()}</div>
     <div class="th2"><input class="t" value="${esc(m.texto)}" maxlength="${D.cfgComentarios.topes.medio_texto}" placeholder="Texto que acompaña (opcional)" oninput="ccMd('${esc(m.id)}','texto',this.value)"><label class="sw" title="Activar o apagar"><input type="checkbox" ${m.activo?'checked':''} onchange="ccMd('${esc(m.id)}','activo',this.checked)"><i></i></label></div></div>`).join('');
   return `<div class="mdl"><div class="mh">🖼 IMÁGENES O VIDEOS QUE SE ENVÍAN CON LA SEGUNDA RESPUESTA</div>${rows||'<p class="help" style="margin:0">Aún no hay ninguno.</p>'}
     <button onclick="ccMdAdd()"><b>+</b> Agregar imagen o video</button>
-    <p class="help" style="margin:0">Se envían justo después del texto, cuando ya se entendió de dónde es el cliente. Pega un enlace <b>público y directo</b> al archivo (https, que termine en .jpg, .png o .mp4), por ejemplo de Shopify o Cloudinary. Hasta ${D.cfgComentarios.topes.medios}. Si Messenger no puede abrir el enlace, el bot lo salta y sigue.</p></div>`;
+    <p class="help" style="margin:0">Se envían justo después del texto, cuando ya se entendió de dónde es el cliente. Sube el archivo desde tu <b>PC o celular</b> (imágenes hasta 8 MB, videos hasta 25 MB; queda público) o pega un enlace <b>público y directo</b> al archivo (https, que termine en .jpg, .png o .mp4), por ejemplo de Shopify o Cloudinary. Hasta ${D.cfgComentarios.topes.medios}. Si Messenger no puede abrir el enlace, el bot lo salta y sigue.</p></div>`;
 }
 function agentesHTML(donde){
   const l=(CC.venta.agentes||[]).filter(a=>a.donde===donde),T=D.cfgComentarios.topes,P=D.cfgComentarios.plantillas||{};
@@ -934,6 +940,7 @@ function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;
 async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 
 let agMej={};
+const SUB={};
 let CC=null,ccSec='negocio',ccDirty=false,ccPick=null,ccVar={bienvenida:{lista:[],cargando:false,error:''},publica:{lista:[],cargando:false,error:''}};
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
 const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-pub_texto':['publica','texto'],'cc-prompt_segunda':['venta','segunda_prompt']};
@@ -969,6 +976,28 @@ function ccVarDel(k,i){const K=VK[k];(K.o()[K.v]||[]).splice(i,1);ccMarca();rend
 function ccMdAdd(){CC.venta.medios=CC.venta.medios||[];if(CC.venta.medios.length>=D.cfgComentarios.topes.medios)return toast('Puedes enviar hasta '+D.cfgComentarios.topes.medios+' imágenes o videos',true);
   CC.venta.medios.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
 function ccMd(id,k,v){const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}
+const TMIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+async function ccMdSubir(id,inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;
+  const mime=(f.type||TMIME[(f.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase();
+  const esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
+  if(!Object.values(TMIME).includes(mime)){SUB[id]={error:'Formato no permitido. Usa JPG, PNG, GIF, WEBP, MP4, MOV o WEBM (en iPhone, elige formato JPG o «Más compatible»).'};return render()}
+  if(f.size>max){SUB[id]={error:'Pesa demasiado. Máximo '+(esV?'25 MB para videos':'8 MB para imágenes')+'.'};return render()}
+  SUB[id]={sub:true,pct:0,nombre:f.name.slice(0,30)};render();
+  try{
+    const r=await api('POST',{accion:'subir_medio_url',nombre:f.name,mime,size:f.size});
+    await new Promise((ok,no)=>{
+      const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);
+      x.upload.onprogress=e=>{if(e.lengthComputable){SUB[id].pct=Math.round(e.loaded*100/e.total);const b=document.querySelector('#md-'+id+' .upb i');if(b)b.style.width=SUB[id].pct+'%'}};
+      x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));
+      x.onerror=()=>no(new Error('Se cortó la conexión al subir. Intenta otra vez.'));
+      const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);x.send(fd);
+    });
+    m.url=r.publicUrl;m.tipo=r.tipo;SUB[id]={};ccMarca();toast('Archivo subido ✓ — pulsa Guardar configuración');
+  }catch(e){SUB[id]={error:e.message}}
+  render();
+}
 function ccMdDel(id){CC.venta.medios=(CC.venta.medios||[]).filter(x=>x.id!==id);ccMarca();render()}
 async function ccAgMej(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)return;
   if(!(a.instrucciones||'').trim())return toast('Escribe primero lo que quieres que haga el agente',true);
