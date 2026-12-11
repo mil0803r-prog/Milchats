@@ -1,6 +1,7 @@
 const store = require('../lib/store');
 const meta = require('../lib/meta');
 const ai = require('../lib/ai');
+const comentariosCfg = require('../lib/comentarios');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
 const mediaLib = require('../lib/media');
@@ -60,7 +61,7 @@ module.exports = async function handler(req, res) {
       const perr = sinDatos ? await store.get('perfil:error') : null;
       const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
       const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.equipo = (await auth.listar()).map(auth.publico); }
+      if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES }; out.equipo = (await auth.listar()).map(auth.publico); }
       return res.status(200).json(out);
     }
 
@@ -91,7 +92,7 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_cliente') {
@@ -120,6 +121,10 @@ module.exports = async function handler(req, res) {
         if (t.length > 60000) return res.status(400).json({ error: 'Es demasiado largo (maximo 60.000 caracteres)' });
         await store.set('config:producto', { texto: t, por: yo.nombre, ts: ahora() }, 0);
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'guardar_cfg_comentarios') {
+        try { const c = await comentariosCfg.guardar(b.cfg, yo.nombre); return res.status(200).json({ ok: true, cfg: c }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'borrar_producto') { await store.borrar('config:producto'); return res.status(200).json({ ok: true }); }
       if (b.accion === 'guardar_ia') {
