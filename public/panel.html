@@ -283,6 +283,8 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .ccf textarea.t{width:100%;resize:vertical;font:13px/1.55 inherit;font-family:ui-monospace,Menlo,Consolas,monospace}
 .ccr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:#fafbfe}
 .ccr b{font-size:13px}.ccr p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.ccs{display:flex;gap:12px;align-items:flex-start;margin-top:4px}.ccs i{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.ccs b{display:block;font-size:14px}.ccs p{margin:2px 0 0;font-size:12.5px;color:var(--mut)}.ccs em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:20px;background:#eef3ff;color:#2563eb;margin-left:6px;vertical-align:middle}
 .ccb{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--bd);box-shadow:0 -6px 24px rgba(15,27,51,.06)}
 .ccb span{font-size:12.5px;font-weight:700;color:#15803d}.ccb span.d{color:#d97706}
 @media(max-width:900px){.cc{grid-template-columns:minmax(0,1fr)}.ccm{position:static;flex-direction:row;overflow:auto}.ccm button{flex:none}}
@@ -703,9 +705,17 @@ function render(){
       sw('aut_link','Permitir enlaces en la respuesta pública','Apagado: invita siempre al mensaje privado.',c.publica.aut_link)+
       campo('cc-prompt_pub','INSTRUCCIONES DE LA RESPUESTA PÚBLICA',c.publica.prompt,T.prompt_pub,9,rec('prompt_pub'))+
       `<div><label>MÁXIMO DE PALABRAS</label><input class="t" id="cc-max_palabras" type="number" min="10" max="120" value="${c.publica.max_palabras}" oninput="ccIn('cc-max_palabras',0)"></div>`;
-    if(ccSec==='venta')f=sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
+    if(ccSec==='venta'){const gu=D.cfgComentarios.guion||{};
+      f=sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
+      `<div class="ccs"><i>1</i><div><b>Mensaje de bienvenida <em>MANUAL</em></b><p>Lo escribes tú. Se envía solo cuando alguien comenta tu publicación (por privado) o te escribe por primera vez.</p></div></div>`+
+      campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío se usa el de siempre: «${esc(gu.saludo_messenger||gu.comentario_privado||'—')}». Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`)+
+      `<div class="ccs"><i>2</i><div><b>Segunda respuesta <em>AUTOMÁTICA · IA</em></b><p>Cuando el cliente contesta la bienvenida, un agente de IA dentro del chat lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.</p></div></div>`+
+      sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: solo se reconoce el país y se envía el texto fijo de config/ciudades.json.',c.venta.segunda_ia)+
+      campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
+      `<p class="help">El agente solo usa lo que pusiste en la pestaña Producto y en Información del negocio (precio, moneda, tiempo de entrega, cobertura). Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+
+      `<div class="ccs"><i>3</i><div><b>El resto de la conversación <em>IA</em></b><p>Después de la segunda respuesta, la IA sigue vendiendo con estas instrucciones hasta tomar el pedido.</p></div></div>`+
       campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta'))+
-      campo('cc-datos_req','DATOS QUE DEBE PEDIR AL CLIENTE',c.venta.datos_req,T.datos_req,0,`<p class="help">Por defecto: ${esc(R.datos_req)}</p>`);
+      campo('cc-datos_req','DATOS QUE DEBE PEDIR AL CLIENTE',c.venta.datos_req,T.datos_req,0,`<p class="help">Por defecto: ${esc(R.datos_req)}</p>`)}
     b+=`<div class="cc ${cls()}">${menu}<div class="ccf">${f}<div class="ccb"><span id="ccst" class="${ccDirty?'d':''}">${ccDirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="ccGuardar()">Guardar configuración</button></div>
       <p class="help">${m&&m.ts?'Última vez guardado por '+esc(m.por||'—')+' · '+esc(new Date(m.ts).toLocaleString('es'))+'. ':'Aún no has guardado nada: mientras tanto el bot usa el texto fijo y tus Flujos. '}Los textos recomendados se escribieron sin precios ni datos de ninguna tienda.</p></div></div>`;
     setTimeout(()=>ccCont(),0);
@@ -801,13 +811,13 @@ async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guarda
 
 let CC=null,ccSec='negocio',ccDirty=false;
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
-const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req']};
+const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-prompt_segunda':['venta','segunda_prompt']};
 function ccMarca(){ccDirty=true;const e=$('#ccst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
 function ccIn(id,max){const el=$('#'+id),r=CCM[id];if(!el||!r)return;CC[r[0]][r[1]]=id==='cc-max_palabras'?(+el.value||40):el.value;ccMarca();ccCont()}
-function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
-function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta'}[k];CC[g][k]=v;ccMarca()}
+function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req,'cc-bienvenida':T.bienvenida,'cc-prompt_segunda':T.prompt_segunda}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
+function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta'}[k];CC[g][k]=v;ccMarca()}
 function ccIr(k){ccSec=k;render()}
-function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
+function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 function contarProd(){const t=$('#prod'),n=$('#prodn');if(t&&n)n.textContent=t.value.length.toLocaleString('es')+' caracteres'}
 function guardarProducto(){const t=$('#prod').value.trim();if(!t)return toast('Pega primero el texto del producto',true);accion({accion:'guardar_producto',texto:t},'Prompt del producto guardado ✓')}

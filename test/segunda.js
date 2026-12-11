@@ -1,0 +1,81 @@
+// Bienvenida manual + segunda respuesta automatica con un agente de IA que lee la zona del cliente.
+const assert = require('assert');
+process.env.DASHBOARD_PASSWORD = 'clave-dueno-123';
+process.env.OPENAI_API_KEY = 'sk-test';
+process.env.PAGE_ID = 'PAGE';
+process.env.PAGE_ACCESS_TOKEN = 'x';
+delete process.env.BOT_GUION;
+const store = require('../lib/store');
+const meta = require('../lib/meta');
+const cfg = require('../lib/comentarios');
+const enviados = [];
+meta.enviarMensaje = async (id, t) => enviados.push(t);
+meta.mensajePrivadoDesdeComentario = async (id, t) => enviados.push('PRIV:' + t);
+meta.responderComentario = async () => ({});
+meta.darMeGusta = async () => ({});
+meta.perfil = async () => ({ nombre: 'Luis', foto: '' });
+let respIA = '', systems = [];
+global.fetch = async (u, o) => {
+  const b = JSON.parse(o.body); systems.push(b.messages[0].content);
+  return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: respIA } }], usage: {} }), text: async () => '' };
+};
+const bot = require('../lib/bot');
+const m = (id, mid, texto) => ({ object: 'page', entry: [{ messaging: [{ sender: { id }, recipient: { id: 'PAGE' }, message: { mid, text: texto } }] }] });
+const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: cid, post_id: 'P', message: t, from: { id: uid, name: 'Luis Gomez' } } }] }] });
+
+(async () => {
+  // validacion
+  assert.throws(() => cfg.normalizar({ venta: { bienvenida: 'x'.repeat(501) } }), /bienvenida/i);
+  assert.throws(() => cfg.normalizar({ venta: { segunda_prompt: 'x'.repeat(3001) } }), /segunda/i);
+  assert.equal(cfg.normalizar(null).venta.segunda_ia, true);
+
+  // bienvenida manual propia (Messenger)
+  await cfg.guardar({ venta: { bienvenida: '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?' } }, 't');
+  await bot.procesar(m('U1', 'm1', 'hola'));
+  assert.equal(enviados[0], '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?');
+
+  // el cliente contesta: el agente lee la zona y responde para esa zona
+  respIA = JSON.stringify({ ubicacion: { pais: 'Perú', ciudad: 'Arequipa', departamento: 'Arequipa' }, accion: 'responder', mensaje: 'Perfecto, Arequipa 🇵🇪 Entregamos en 3 a 5 días y pagas al recibir. ¿Cuántas unidades quieres?' });
+  await bot.procesar(m('U1', 'm2', 'Soy de Arequipa'));
+  assert(enviados[1].includes('Arequipa') && enviados[1].includes('pagas al recibir'), 'segunda respuesta por zona');
+  assert(systems[0].includes('SEGUNDA RESPUESTA') || systems[0].includes('DE DONDE ES'), 'usa el agente de la segunda respuesta');
+  const u = await store.get('ubic:U1');
+  assert.equal(u.ciudad, 'Arequipa'); assert.equal(u.pais, 'peru'); assert(await store.get('seg:U1'));
+
+  // despues sigue la IA normal (no repite la segunda respuesta)
+  systems = []; respIA = '{"accion":"responder","mensaje":"normal"}';
+  await bot.procesar(m('U1', 'm3', 'cuanto cuesta?'));
+  assert(systems[0].includes('UBICACION DEL CLIENTE') && !systems[0].includes('DE DONDE ES'), 'despues vuelve a la IA normal');
+
+  // no dice de donde es: el agente vuelve a preguntar y no marca la segunda respuesta como hecha
+  await bot.procesar(m('U2', 'n1', 'hola'));
+  respIA = JSON.stringify({ ubicacion: null, accion: 'responder', mensaje: '¿Me dices tu ciudad o departamento? 😊' });
+  await bot.procesar(m('U2', 'n2', 'cuanto cuesta'));
+  assert(enviados[enviados.length - 1].includes('ciudad o departamento'));
+  assert(!(await store.get('seg:U2')), 'sigue esperando la zona');
+  respIA = JSON.stringify({ ubicacion: { pais: 'Ecuador', ciudad: 'Cuenca', departamento: 'Azuay' }, accion: 'responder', mensaje: 'Cuenca 🇪🇨 llegamos en 2 a 4 días.' });
+  await bot.procesar(m('U2', 'n3', 'de cuenca'));
+  assert(enviados[enviados.length - 1].includes('Cuenca') && await store.get('seg:U2'));
+
+  // zona sin dato: pasa a una persona
+  await bot.procesar(m('U3', 'p1', 'hola'));
+  respIA = JSON.stringify({ ubicacion: { pais: 'Guatemala', ciudad: 'Flores', departamento: 'Petén' }, accion: 'humano', mensaje: 'Lo confirmo con el equipo y te escribimos enseguida 🙌', motivo: 'sin dato de Petén' });
+  await bot.procesar(m('U3', 'p2', 'Flores, Petén'));
+  assert(await store.get('humano:U3'), 'se pausa para que lo atienda una persona');
+
+  // la bienvenida tambien se usa como mensaje privado a quien comenta, y luego responde el agente
+  enviados.length = 0;
+  await bot.procesar(com('C1', 'U4', 'precio?'));
+  assert(enviados.some((t) => t === 'PRIV:' + '¡Hola! 😊 Bienvenido a MilStore. ¿De qué ciudad o departamento nos escribes?'), 'bienvenida por privado');
+  respIA = JSON.stringify({ ubicacion: { pais: 'México', ciudad: 'Guadalajara', departamento: 'Jalisco' }, accion: 'responder', mensaje: 'Guadalajara 🇲🇽 envío en 2 a 4 días.' });
+  await bot.procesar(m('U4', 'q1', 'Guadalajara, Jalisco'));
+  assert(enviados[enviados.length - 1].includes('Guadalajara'));
+
+  // segunda con IA apagada: vuelve al texto por pais
+  await cfg.guardar({ venta: { segunda_ia: false } }, 't');
+  await bot.procesar(m('U5', 'r1', 'hola'));
+  systems = [];
+  await bot.procesar(m('U5', 'r2', 'Desde Lima'));
+  assert.equal(systems.length, 0, 'sin agente: usa el texto por pais, sin IA');
+  console.log('OK: bienvenida y segunda respuesta');
+})().catch((e) => { console.error(e); process.exit(1); });

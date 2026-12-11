@@ -29,6 +29,7 @@ const bot = require('../lib/bot');
 const m = (id, mid, texto) => ({ object: 'page', entry: [{ messaging: [{ sender: { id }, recipient: { id: 'PAGE' }, message: { mid, text: texto } }] }] });
 
 (async () => {
+  await require('../lib/comentarios').guardar({ venta: { segunda_ia: false } }, 'test'); // aqui se prueba el texto por pais, sin el agente de IA
   await bot.procesar(m('A1', 'a1', 'hola'));            // saludo del guion
   assert(enviados[0].includes('Desde dónde'), 'saludo');
   await bot.procesar(m('A1', 'a2', 'Desde Lima'));      // respuesta corta -> texto de Peru
