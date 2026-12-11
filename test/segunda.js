@@ -77,5 +77,26 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   systems = [];
   await bot.procesar(m('U5', 'r2', 'Desde Lima'));
   assert.equal(systems.length, 0, 'sin agente: usa el texto por pais, sin IA');
+  // agentes especialistas por paso: se validan y llegan a la IA segun donde estan
+  assert.throws(() => cfg.normalizar({ venta: { agentes: [{ nombre: 'x', instrucciones: '' }] } }), /necesita nombre e instrucciones/);
+  assert.throws(() => cfg.normalizar({ venta: { agentes: Array.from({ length: 13 }, (_, i) => ({ nombre: 'a' + i, instrucciones: 'x' })) } }), /hasta 12/);
+  assert.throws(() => cfg.normalizar({ venta: { agentes: [{ nombre: 'x', instrucciones: 'y'.repeat(1501) }] } }), /Instrucciones/);
+  const dos = cfg.normalizar({ venta: { agentes: [{ id: 'dup', nombre: 'A', donde: 'cierre', instrucciones: 'i' }, { id: 'dup', nombre: 'B', donde: 'zzz', instrucciones: 'j', activo: false }] } }).venta.agentes;
+  assert.equal(new Set(dos.map((a) => a.id)).size, 2, 'ids unicos'); assert.equal(dos[1].donde, 'cierre'); assert.equal(dos[1].activo, false);
+  await cfg.guardar({ venta: { segunda_ia: true, agentes: [
+    { id: 'v1', nombre: 'Validar dirección', donde: 'cierre', instrucciones: 'REVISA-QUE-LA-DIRECCION-TENGA-REFERENCIA' },
+    { id: 'v2', nombre: 'Pedir barrio', donde: 'segunda', instrucciones: 'PIDE-EL-BARRIO' },
+    { id: 'v3', nombre: 'Apagado', donde: 'cierre', instrucciones: 'NO-DEBE-SALIR', activo: false },
+  ] } }, 't');
+  await bot.procesar(m('W1', 'w1', 'hola'));
+  systems = []; respIA = JSON.stringify({ ubicacion: { pais: 'Perú', ciudad: 'Lima', departamento: 'Lima' }, accion: 'responder', mensaje: 'Lima 🇵🇪 llegamos.' });
+  await bot.procesar(m('W1', 'w2', 'Lima'));
+  assert(systems[0].includes('PIDE-EL-BARRIO') && systems[0].includes('Pedir barrio'), 'el agente de la segunda respuesta llega a la IA');
+  assert(!systems[0].includes('REVISA-QUE-LA-DIRECCION'), 'el de cierre no va en la segunda respuesta');
+  systems = []; respIA = '{"accion":"responder","mensaje":"ok"}';
+  await bot.procesar(m('W1', 'w3', 'quiero comprar 2'));
+  assert(systems[0].includes('REVISA-QUE-LA-DIRECCION-TENGA-REFERENCIA') && systems[0].includes('Validar dirección'), 'el agente de cierre llega a la IA de venta');
+  assert(!systems[0].includes('NO-DEBE-SALIR') && !systems[0].includes('PIDE-EL-BARRIO'), 'agentes apagados o de otro paso no se mezclan');
+  assert(cfg.AGENTES_PLANTILLA.direccion.instrucciones.length > 50 && Object.keys(cfg.AGENTES_PLANTILLA).length >= 5, 'hay plantillas');
   console.log('OK: bienvenida y segunda respuesta');
 })().catch((e) => { console.error(e); process.exit(1); });

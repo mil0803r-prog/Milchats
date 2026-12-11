@@ -285,6 +285,34 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .ccr b{font-size:13px}.ccr p{margin:2px 0 0;font-size:12px;color:var(--mut)}
 .ccs{display:flex;gap:12px;align-items:flex-start;margin-top:4px}.ccs i{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(37,99,235,.3)}
 .ccs b{display:block;font-size:14px}.ccs p{margin:2px 0 0;font-size:12.5px;color:var(--mut)}.ccs em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:20px;background:#eef3ff;color:#2563eb;margin-left:6px;vertical-align:middle}
+.cst{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px}
+.cst .rl{display:flex;flex-direction:column;align-items:center}
+.cst .rl i{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.cst .rl s{flex:1;width:2px;margin:5px 0;background:linear-gradient(#bcd0f5,#d9c9fb);border-radius:2px;min-height:24px}
+.cst.ult .rl s{display:none}
+.cst .bd{display:flex;flex-direction:column;gap:12px;padding-bottom:22px;min-width:0}
+.cst .th b{display:block;font-size:15px}.cst .th p{margin:2px 0 0;font-size:12.5px;color:var(--mut)}
+.cst .th em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:20px;background:#eef3ff;color:#2563eb;margin-left:6px;vertical-align:middle}
+.ag{border:1px solid #ddd0fb;border-left:4px solid #7c3aed;background:linear-gradient(180deg,#faf7ff,#f5f0ff);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;position:relative;animation:agIn .35s var(--ease) both}
+@keyframes agIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.ag.off{opacity:.55}
+.ag .ah{display:flex;align-items:center;gap:10px}
+.ag .ah .ico{flex:none;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#a855f7);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.3)}
+.ag .ah .ico svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ag .ah input.t{flex:1;font-weight:700;border-color:#e3d8fc;background:#fff}
+.ag .ah .tg{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#7c3aed;background:#ede4ff;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ag .ah button{border:0;background:transparent;color:#9a8bc0;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:8px}.ag .ah button:hover{background:#ede4ff;color:#7c3aed}
+.ag label{color:#6d4fb3}
+.ag textarea.t{border-color:#e3d8fc;background:#fff}
+.ag .sw input:checked+i{background:#7c3aed}
+.agadd{display:flex;flex-direction:column;gap:10px}
+.agadd>button{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #b79bf5;background:#faf7ff;color:#6d28d9;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:9px 14px;cursor:pointer;transition:.25s var(--ease)}
+.agadd>button:hover{background:#f1e9ff;border-style:solid;transform:translateY(-1px);box-shadow:0 6px 16px rgba(124,58,237,.18)}
+.agadd>button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7c3aed;color:#fff;font-size:15px;line-height:1}
+.agpick{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid #ddd0fb;border-radius:14px;background:#fff;animation:agIn .3s var(--ease) both}
+.agpick span{width:100%;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#6d4fb3}
+.agpick button{border:1px solid #ddd0fb;background:#faf7ff;color:#5b21b6;font:inherit;font-size:12.5px;font-weight:700;border-radius:20px;padding:6px 12px;cursor:pointer;transition:.2s}
+.agpick button:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
 .ccb{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--bd);box-shadow:0 -6px 24px rgba(15,27,51,.06)}
 .ccb span{font-size:12.5px;font-weight:700;color:#15803d}.ccb span.d{color:#d97706}
 @media(max-width:900px){.cc{grid-template-columns:minmax(0,1fr)}.ccm{position:static;flex-direction:row;overflow:auto}.ccm button{flex:none}}
@@ -487,6 +515,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const I={
+ spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
  board:'<svg viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
@@ -556,6 +585,16 @@ const vacio=t=>`<div class="vacio">${I.empty}<div>${t}</div></div>`;
 const d=i=>animar?`style="animation-delay:${Math.min(i,12)*55}ms"`:'';
 const cls=()=>animar?'in':'';
 
+function agentesHTML(donde){
+  const l=(CC.venta.agentes||[]).filter(a=>a.donde===donde),T=D.cfgComentarios.topes,P=D.cfgComentarios.plantillas||{};
+  const cards=l.map(a=>`<div class="ag ${a.activo?'':'off'}" id="ag-${esc(a.id)}">
+    <div class="ah"><span class="ico">${I.spark}</span><input class="t" value="${esc(a.nombre)}" maxlength="${T.agente_nombre}" placeholder="Nombre del agente" oninput="ccAg('${esc(a.id)}','nombre',this.value)"><span class="tg">AGENTE</span>
+      <label class="sw" title="Activar o apagar este agente"><input type="checkbox" ${a.activo?'checked':''} onchange="ccAgSw('${esc(a.id)}',this.checked)"><i></i></label>
+      <button onclick="ccAgDel('${esc(a.id)}')" title="Quitar este agente">✕</button></div>
+    <div><label>QUÉ DEBE HACER ESTE AGENTE<i id="na-${esc(a.id)}"></i></label><textarea class="t" rows="5" spellcheck="false" oninput="ccAg('${esc(a.id)}','instrucciones',this.value)">${esc(a.instrucciones)}</textarea></div></div>`).join('');
+  const pick=ccPick===donde?`<div class="agpick"><span>ELIGE QUÉ TIPO DE AGENTE QUIERES AGREGAR</span>${Object.entries(P).map(([k,v])=>`<button onclick="ccAgAdd('${donde}','${k}')">${esc(k==='personalizado'?'＋ Personalizado':v.nombre)}</button>`).join('')}</div>`:'';
+  return `<div class="agadd">${cards}${pick}<button onclick="ccAgPick('${donde}')"><b>+</b> Agregar agente</button></div>`;
+}
 function render(){
   const ADM=!!(D.yo&&D.yo.rol==='admin');
   if(!ADM&&['equipo','ajustes','producto','flujos','cfgcom'].includes(tab))tab='comentarios';
@@ -706,19 +745,21 @@ function render(){
       campo('cc-prompt_pub','INSTRUCCIONES DE LA RESPUESTA PÚBLICA',c.publica.prompt,T.prompt_pub,9,rec('prompt_pub'))+
       `<div><label>MÁXIMO DE PALABRAS</label><input class="t" id="cc-max_palabras" type="number" min="10" max="120" value="${c.publica.max_palabras}" oninput="ccIn('cc-max_palabras',0)"></div>`;
     if(ccSec==='venta'){const gu=D.cfgComentarios.guion||{};
+      const paso=(n,tit,tag,desc,cuerpo,donde)=>`<div class="cst${n===4?' ult':''}"><div class="rl"><i>${n}</i><s></s></div><div class="bd"><div class="th"><b>${tit}<em>${tag}</em></b><p>${desc}</p></div>${cuerpo}${agentesHTML(donde)}</div></div>`;
       f=sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
-      `<div class="ccs"><i>1</i><div><b>Mensaje de bienvenida <em>MANUAL</em></b><p>Lo escribes tú. Se envía solo cuando alguien comenta tu publicación (por privado) o te escribe por primera vez.</p></div></div>`+
-      campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío se usa el de siempre: «${esc(gu.saludo_messenger||gu.comentario_privado||'—')}». Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`)+
-      `<div class="ccs"><i>2</i><div><b>Segunda respuesta <em>AUTOMÁTICA · IA</em></b><p>Cuando el cliente contesta la bienvenida, un agente de IA dentro del chat lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.</p></div></div>`+
-      sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: solo se reconoce el país y se envía el texto fijo de config/ciudades.json.',c.venta.segunda_ia)+
-      campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
-      `<p class="help">El agente solo usa lo que pusiste en la pestaña Producto y en Información del negocio (precio, moneda, tiempo de entrega, cobertura). Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+
-      `<div class="ccs"><i>3</i><div><b>El resto de la conversación <em>IA</em></b><p>Después de la segunda respuesta, la IA sigue vendiendo con estas instrucciones hasta tomar el pedido.</p></div></div>`+
-      campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta'))+
-      campo('cc-datos_req','DATOS QUE DEBE PEDIR AL CLIENTE',c.venta.datos_req,T.datos_req,0,`<p class="help">Por defecto: ${esc(R.datos_req)}</p>`)}
+      paso(1,'Mensaje de bienvenida','MANUAL','Lo escribes tú. Se envía solo cuando alguien comenta tu publicación (por privado) o te escribe por primera vez.',
+        campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío se usa el de siempre: «${esc(gu.saludo_messenger||gu.comentario_privado||'—')}». Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`),'bienvenida')+
+      paso(2,'Segunda respuesta','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente de IA lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.',
+        sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: solo se reconoce el país y se envía el texto fijo de config/ciudades.json.',c.venta.segunda_ia)+
+        campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
+        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`,'segunda')+
+      paso(3,'Conversación de venta','IA','Después de la segunda respuesta, la IA sigue conversando, presenta el producto y resuelve dudas.',
+        campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta')),'conversacion')+
+      paso(4,'Cierre del pedido','IA','Cuando el cliente quiere comprar, la IA pide los datos de envío y deja el pedido listo.',
+        campo('cc-datos_req','DATOS QUE DEBE PEDIR AL CLIENTE',c.venta.datos_req,T.datos_req,0,`<p class="help">Por defecto: ${esc(R.datos_req)}</p>`),'cierre')}
     b+=`<div class="cc ${cls()}">${menu}<div class="ccf">${f}<div class="ccb"><span id="ccst" class="${ccDirty?'d':''}">${ccDirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="ccGuardar()">Guardar configuración</button></div>
       <p class="help">${m&&m.ts?'Última vez guardado por '+esc(m.por||'—')+' · '+esc(new Date(m.ts).toLocaleString('es'))+'. ':'Aún no has guardado nada: mientras tanto el bot usa el texto fijo y tus Flujos. '}Los textos recomendados se escribieron sin precios ni datos de ninguna tienda.</p></div></div>`;
-    setTimeout(()=>ccCont(),0);
+    setTimeout(()=>{ccCont();(CC.venta.agentes||[]).forEach(a=>ccAgCont(a.id))},0);
   }
   if(tab==='ajustes'&&D.ia){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
@@ -809,14 +850,21 @@ function delFlujo(i){leerFlujos();if(!confirm('¿Eliminar este flujo?'))return;F
 function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;[FL[i],FL[j]]=[FL[j],FL[i]];render()}
 async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 
-let CC=null,ccSec='negocio',ccDirty=false;
+let CC=null,ccSec='negocio',ccDirty=false,ccPick=null;
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
 const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-prompt_segunda':['venta','segunda_prompt']};
 function ccMarca(){ccDirty=true;const e=$('#ccst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
 function ccIn(id,max){const el=$('#'+id),r=CCM[id];if(!el||!r)return;CC[r[0]][r[1]]=id==='cc-max_palabras'?(+el.value||40):el.value;ccMarca();ccCont()}
 function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req,'cc-bienvenida':T.bienvenida,'cc-prompt_segunda':T.prompt_segunda}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
 function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta'}[k];CC[g][k]=v;ccMarca()}
-function ccIr(k){ccSec=k;render()}
+function ccIr(k){ccSec=k;ccPick=null;render()}
+function ccAgPick(d){ccPick=ccPick===d?null:d;render()}
+function ccAgAdd(d,k){const P=D.cfgComentarios.plantillas[k];if(!P)return;if((CC.venta.agentes||[]).length>=D.cfgComentarios.topes.agentes)return toast('Puedes tener hasta '+D.cfgComentarios.topes.agentes+' agentes',true);
+  CC.venta.agentes=CC.venta.agentes||[];CC.venta.agentes.push({id:'a'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),nombre:P.nombre,donde:d,instrucciones:P.instrucciones,activo:true});ccPick=null;ccMarca();render()}
+function ccAg(id,k,v){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)return;a[k]=v;ccMarca();ccAgCont(id)}
+function ccAgSw(id,v){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)return;a.activo=v;const e=document.getElementById('ag-'+id);e&&e.classList.toggle('off',!v);ccMarca()}
+function ccAgDel(id){if(!confirm('¿Quitar este agente?'))return;CC.venta.agentes=(CC.venta.agentes||[]).filter(x=>x.id!==id);ccMarca();render()}
+function ccAgCont(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),n=document.getElementById('na-'+id);if(!a||!n)return;const mx=D.cfgComentarios.topes.agente_instr,q=mx-a.instrucciones.length;n.textContent=q<=30?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):a.instrucciones.length+' / '+mx;n.className=q<0?'x':q<=30?'w':''}
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 function contarProd(){const t=$('#prod'),n=$('#prodn');if(t&&n)n.textContent=t.value.length.toLocaleString('es')+' caracteres'}
