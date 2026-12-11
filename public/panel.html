@@ -213,6 +213,7 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .kchips .w{background:#fff3e0;color:#b45309}.kchips .v{background:#e6f7ee;color:#15803d}
 .kf{display:flex;gap:6px;align-items:center;margin-top:9px}
 .kf .abrir{height:auto;min-height:0;line-height:1.2;border:0;background:#0ea5b7;color:#fff;font-weight:700;font-size:11.5px;font-family:inherit;border-radius:6px;padding:4px 11px;cursor:pointer;transition:.2s}.kf .abrir:hover{background:#0b8d9d;transform:translateY(-1px)}
+.kf select.mv+select.mv{margin-left:6px}
 .kf select.mv{margin-left:auto;max-width:112px;font-size:11.5px;border:1px solid var(--bd);border-radius:7px;background:#fff;color:var(--mut);padding:3px 4px;cursor:pointer}
 .kcard.sm .kmsg,.kcard.sm .kchips{display:none}.kcard.sm .kf{margin-top:7px}
 .tag.humano{color:var(--warn);border-color:#f6d9a8;background:#fff7ea}
@@ -331,6 +332,26 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .mdl>button:hover{background:#e3f6fa;border-style:solid;transform:translateY(-1px)}
 .mdl>button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0891b2;color:#fff;font-size:15px;line-height:1}
 @media(max-width:700px){.mdr{grid-template-columns:minmax(0,1fr) 54px 30px}.mdr .th2{grid-column:1/-1}}
+.agm{display:flex;flex-direction:column;gap:8px}
+.agm .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.agm .mj{display:inline-flex;align-items:center;gap:7px;border:0;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font:inherit;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.25);transition:.25s var(--ease)}
+.agm .mj:hover{transform:translateY(-1px)}.agm .mj[disabled]{opacity:.7;cursor:wait;transform:none}
+.agm .mj svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.agm .mj.ld svg{animation:spin 1s linear infinite}
+.agm small{color:#8b7bb5;font-size:11.5px}
+.agm .pv{border:1px solid #c9b6f5;background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;animation:agIn .3s var(--ease) both}
+.agm .pv b{font-size:11px;letter-spacing:.05em;color:#6d28d9}
+.agm .pv p{margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
+.agm .pv .vb{display:flex;gap:8px}
+.agm .pv .vb button{border:1px solid #ddd0fb;background:#faf7ff;color:#5b21b6;font:inherit;font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;cursor:pointer}
+.agm .pv .vb button.p{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.agm .er{color:#b42318;font-size:12.5px;font-weight:600}
+.kpais{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.kpais button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);background:#fff;color:#3b4a63;font:inherit;font-size:12.5px;font-weight:700;border-radius:20px;padding:7px 13px;cursor:pointer;transition:.25s var(--ease)}
+.kpais button:hover{border-color:#bcd0f5;transform:translateY(-1px)}
+.kpais button.on{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.kpais button i{font-style:normal;font-size:11px;font-weight:800;min-width:20px;text-align:center;padding:1px 6px;border-radius:20px;background:#eef3ff;color:#2563eb}
+.kpais button.on i{background:rgba(255,255,255,.25);color:#fff}
 .agadd{display:flex;flex-direction:column;gap:10px}
 .agadd>button{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #b79bf5;background:#faf7ff;color:#6d28d9;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:9px 14px;cursor:pointer;transition:.25s var(--ease)}
 .agadd>button:hover{background:#f1e9ff;border-style:solid;transform:translateY(-1px);box-shadow:0 6px 16px rgba(124,58,237,.18)}
@@ -639,7 +660,8 @@ function agentesHTML(donde){
     <div class="ah"><span class="ico">${I.spark}</span><input class="t" value="${esc(a.nombre)}" maxlength="${T.agente_nombre}" placeholder="Nombre del agente" oninput="ccAg('${esc(a.id)}','nombre',this.value)"><span class="tg">AGENTE</span>
       <label class="sw" title="Activar o apagar este agente"><input type="checkbox" ${a.activo?'checked':''} onchange="ccAgSw('${esc(a.id)}',this.checked)"><i></i></label>
       <button onclick="ccAgDel('${esc(a.id)}')" title="Quitar este agente">✕</button></div>
-    <div><label>QUÉ DEBE HACER ESTE AGENTE<i id="na-${esc(a.id)}"></i></label><textarea class="t" rows="5" spellcheck="false" oninput="ccAg('${esc(a.id)}','instrucciones',this.value)">${esc(a.instrucciones)}</textarea></div></div>`).join('');
+    <div><label>QUÉ DEBE HACER ESTE AGENTE<i id="na-${esc(a.id)}"></i></label><textarea class="t" rows="5" spellcheck="false" oninput="ccAg('${esc(a.id)}','instrucciones',this.value)">${esc(a.instrucciones)}</textarea>
+      <div class="agm">${(()=>{const m=agMej[a.id]||{};return `<div class="row2"><button class="mj ${m.cargando?'ld':''}" ${m.cargando?'disabled':''} onclick="ccAgMej('${esc(a.id)}')">${I.spark}${m.cargando?'Mejorando…':'Mejorar con IA'}</button><small>Escribe lo que quieres con tus palabras y la IA lo deja claro y completo.</small></div>${m.error?`<div class="er">${esc(m.error)}</div>`:''}${m.texto?`<div class="pv"><b>ASÍ QUEDARÍA · REVÍSALO ANTES DE USARLO</b><p>${esc(m.texto)}</p><div class="vb"><button class="p" onclick="ccAgMejUsar('${esc(a.id)}')">Reemplazar mi texto</button><button onclick="ccAgMejNo('${esc(a.id)}')">Descartar</button></div></div>`:''}`})()}</div></div></div>`).join('');
   const pick=ccPick===donde?`<div class="agpick"><span>ELIGE QUÉ TIPO DE AGENTE QUIERES AGREGAR</span>${Object.entries(P).map(([k,v])=>`<button onclick="ccAgAdd('${donde}','${k}')">${esc(k==='personalizado'?'＋ Personalizado':v.nombre)}</button>`).join('')}</div>`:'';
   return `<div class="agadd">${cards}${pick}<button onclick="ccAgPick('${donde}')"><b>+</b> Agregar agente</button></div>`;
 }
@@ -724,9 +746,12 @@ function render(){
     D.comentarios.forEach(c=>{if(c.autor_id&&!uc.has(c.autor_id))uc.set(c.autor_id,c)});
     const qq=($('#q').value||'').toLowerCase();
     const cards=Object.keys(T.col).map(id=>{const m=um.get(id),c=uc.get(id);
-      return{id,col:T.col[id],m,c,nombre:nomCli(id,c&&c.autor),ts:Math.max(m?+new Date(m.ts):0,c?+new Date(c.ts):0),canal:m?'messenger':'comentario'}})
-      .filter(k=>(kbCanal==='todos'||k.canal===kbCanal)&&(!qq||(k.nombre+' '+k.id+' '+(k.m?prevMsg(k.m):'')+' '+(k.c?k.c.texto:'')).toLowerCase().includes(qq)))
+      return{id,col:T.col[id],paisId:(T.paisId||{})[id]||'',m,c,nombre:nomCli(id,c&&c.autor),ts:Math.max(m?+new Date(m.ts):0,c?+new Date(c.ts):0),canal:m?'messenger':'comentario'}})
+      .filter(k=>(kbCanal==='todos'||k.canal===kbCanal)&&(kbPais==='todos'||(kbPais==='sin'?!k.paisId:k.paisId===kbPais))&&(!qq||(k.nombre+' '+k.id+' '+(k.m?prevMsg(k.m):'')+' '+(k.c?k.c.texto:'')).toLowerCase().includes(qq)))
       .sort((a,b)=>b.ts-a.ts);
+    const todosK=Object.keys(T.col).map(id=>(T.paisId||{})[id]||''),nPais=pid=>todosK.filter(x=>x===pid).length,nSin=todosK.filter(x=>!x).length;
+    const paisTabs=`<div class="kpais"><button class="${kbPais==='todos'?'on':''}" onclick="kbPais='todos';render()">🌎 Todos <i>${todosK.length}</i></button>${(T.paises||[]).map(p=>`<button class="${kbPais===p.id?'on':''}" onclick="kbPais='${esc(p.id)}';render()">${esc(p.bandera)} ${esc(p.nombre)} <i>${nPais(p.id)}</i></button>`).join('')}<button class="${kbPais==='sin'?'on':''}" onclick="kbPais='sin';render()" title="Clientes que aún no dicen de dónde son">❔ Sin país <i>${nSin}</i></button></div>`;
+    const optsP=`<option value="">País…</option>${(T.paises||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.bandera)} ${esc(p.nombre)}</option>`).join('')}<option value="auto">↺ País automático</option>`;
     const opts=`<option value="">Mover a…</option>${T.columnas.map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}<option value="auto">↺ Automático</option>`;
     const card=(k,i)=>{const pa=T.pais[k.id],pau=!!D.pausas[k.id],ven=k.col==='venta';
       const txt=k.m?(k.m.rol==='bot'?'Bot: ':k.m.rol==='humano'?'Tú: ':'')+prevMsg(k.m):'💬 '+((k.c&&k.c.texto)||'');
@@ -734,13 +759,13 @@ function render(){
         <div class="kt">${avImg(k.id,k.c&&k.c.autor,'<em class="ch"></em>')}<div class="kn"><b>${esc(k.nombre)}</b><small>${esc(String(k.id).slice(-12))}</small></div><time>${hora(k.ts?new Date(k.ts).toISOString():'')}</time></div>
         <div class="kmsg ${k.m?k.m.rol:'cliente'}">${esc(txt)}</div>
         <div class="kchips">${pa?`<span>${esc(pa.bandera)} ${esc(pa.texto)}</span>`:''}${pau?'<span class="w">● Espera humano</span>':''}${ven?'<span class="v">✓ Compró</span>':''}<span>${k.canal==='messenger'?'Messenger':'Comentario'}</span>${T.manual[k.id]?'<span title="La moviste tú">📌 Manual</span>':''}</div>
-        <div class="kf"><button class="abrir" onclick="abrirCli('${esc(k.id)}')">Abrir</button><select class="mv" onchange="moverCli('${esc(k.id)}',this.value);this.value=''">${opts}</select></div></div>`};
-    b+=`<div class="kbar"><select class="t" onchange="kbCanal=this.value;render()"><option value="todos" ${kbCanal==='todos'?'selected':''}>Todos los canales</option><option value="messenger" ${kbCanal==='messenger'?'selected':''}>Solo Messenger</option><option value="comentario" ${kbCanal==='comentario'?'selected':''}>Solo comentarios</option></select>
+        <div class="kf"><button class="abrir" onclick="abrirCli('${esc(k.id)}')">Abrir</button><select class="mv" onchange="moverCli('${esc(k.id)}',this.value);this.value=''">${opts}</select><select class="mv" title="Cambiar el tablero de país de este cliente" onchange="moverPais('${esc(k.id)}',this.value);this.value=''">${optsP}</select></div></div>`};
+    b+=paisTabs+`<div class="kbar"><select class="t" onchange="kbCanal=this.value;render()"><option value="todos" ${kbCanal==='todos'?'selected':''}>Todos los canales</option><option value="messenger" ${kbCanal==='messenger'?'selected':''}>Solo Messenger</option><option value="comentario" ${kbCanal==='comentario'?'selected':''}>Solo comentarios</option></select>
       <label class="sw"><input type="checkbox" ${kbSmall?'checked':''} onchange="kbSmall=this.checked;render()"><i></i>Pequeño</label><span style="flex:1"></span>${ADM?'<button class="g" onclick="nuevaCol()">+ Nueva columna</button>':''}</div>
       <div class="kb">${T.columnas.map(col=>{const lst=cards.filter(k=>k.col===col.id);return `<div class="kcol" ondragover="kbOver(event)" ondragleave="kbLeave(event)" ondrop="kbDrop(event,'${esc(col.id)}')">
         <div class="kh"><b>${esc(col.nombre)}</b><span class="kn2">${lst.length}</span>${ADM?`<span class="ka"><button title="Renombrar" onclick="renCol('${esc(col.id)}')">✎</button><button title="Eliminar columna" onclick="delCol('${esc(col.id)}')">✕</button></span>`:''}</div>
         <div class="kl">${lst.length?lst.map(card).join(''):'<div class="kvacio">Arrastra aquí</div>'}</div></div>`}).join('')}</div>
-      <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
+      <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. El <b>país</b> se asigna solo cuando el cliente responde de dónde es (segunda interacción): ahí pasa a la pestaña de su país, por ejemplo Colombia. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
   }
   if(tab==='flujos'){
     if(FL===null)FL=JSON.parse(JSON.stringify(D.flujos||[]));
@@ -880,12 +905,13 @@ function usoHTML(p){const u=p.uso||{},m=u.mes||{};
 
 async function refrescarPerfiles(btn){if(btn){btn.disabled=true;btn.textContent='Buscando…'}try{await api('POST',{accion:'refrescar_perfiles'});toast('Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);if(btn){btn.disabled=false;btn.textContent='Reintentar ahora'}}}
 
-let kbCanal='todos',kbSmall=false,kbDrag=false;
+let kbCanal='todos',kbSmall=false,kbDrag=false,kbPais='todos';
 function kbStart(e,el){kbDrag=true;e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';el.classList.add('drag')}
 function kbEnd(e,el){kbDrag=false;el.classList.remove('drag');document.querySelectorAll('.kcol.over').forEach(c=>c.classList.remove('over'))}
 function kbOver(e){e.preventDefault();e.currentTarget.classList.add('over')}
 function kbLeave(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove('over')}
 function kbDrop(e,col){e.preventDefault();kbDrag=false;moverCli(e.dataTransfer.getData('text/plain'),col)}
+async function moverPais(id,pais){if(!id||!pais)return;try{await api('POST',{accion:'mover_pais',id,pais});toast('País cambiado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 async function moverCli(id,col){if(!id||!col)return;if(col!=='auto')D.tablero.col[id]=col;animar=false;render();try{await api('POST',{accion:'mover_cliente',id,col});toast('Movido ✓');await cargar()}catch(err){toast('No se pudo: '+err.message,true);await cargar()}}
 function abrirCli(id){if(D.mensajes.some(x=>x.psid===id)){sel=id;ir('mensajes')}else{$('#q').value=nomCli(id);ir('comentarios')}}
 async function guardarCols(cols,ok){try{await api('POST',{accion:'guardar_columnas',columnas:cols});toast(ok||'Guardado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
@@ -900,6 +926,7 @@ function delFlujo(i){leerFlujos();if(!confirm('¿Eliminar este flujo?'))return;F
 function movFlujo(i,dir){leerFlujos();const j=i+dir;if(j<0||j>=FL.length)return;[FL[i],FL[j]]=[FL[j],FL[i]];render()}
 async function guardarFlujos(){leerFlujos();try{await api('POST',{accion:'guardar_flujos',flujos:FL});FL=null;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 
+let agMej={};
 let CC=null,ccSec='negocio',ccDirty=false,ccPick=null,ccVar={bienvenida:{lista:[],cargando:false,error:''},publica:{lista:[],cargando:false,error:''}};
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
 const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-pub_texto':['publica','texto'],'cc-prompt_segunda':['venta','segunda_prompt']};
@@ -924,6 +951,14 @@ function ccMdAdd(){CC.venta.medios=CC.venta.medios||[];if(CC.venta.medios.length
   CC.venta.medios.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
 function ccMd(id,k,v){const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}
 function ccMdDel(id){CC.venta.medios=(CC.venta.medios||[]).filter(x=>x.id!==id);ccMarca();render()}
+async function ccAgMej(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)return;
+  if(!(a.instrucciones||'').trim())return toast('Escribe primero lo que quieres que haga el agente',true);
+  agMej[id]={cargando:true};render();
+  try{const r=await api('POST',{accion:'mejorar_instrucciones',texto:a.instrucciones,nombre:a.nombre,donde:a.donde});agMej[id]={texto:r.texto}}
+  catch(e){agMej[id]={error:'No se pudo mejorar: '+e.message}}
+  render()}
+function ccAgMejUsar(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),m=agMej[id];if(!a||!m||!m.texto)return;a.instrucciones=m.texto.slice(0,D.cfgComentarios.topes.agente_instr);delete agMej[id];ccMarca();render()}
+function ccAgMejNo(id){delete agMej[id];render()}
 function ccAgPick(d){ccPick=ccPick===d?null:d;render()}
 function ccAgAdd(d,k){const P=D.cfgComentarios.plantillas[k];if(!P)return;if((CC.venta.agentes||[]).length>=D.cfgComentarios.topes.agentes)return toast('Puedes tener hasta '+D.cfgComentarios.topes.agentes+' agentes',true);
   CC.venta.agentes=CC.venta.agentes||[];CC.venta.agentes.push({id:'a'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),nombre:P.nombre,donde:d,instrucciones:P.instrucciones,activo:true});ccPick=null;ccMarca();render()}

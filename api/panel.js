@@ -97,9 +97,13 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
+      if (b.accion === 'mover_pais') {
+        try { await tablero.moverPais(b.id, b.pais); return res.status(200).json({ ok: true }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
       if (b.accion === 'mover_cliente') {
         try { await tablero.mover(b.id, b.col); return res.status(200).json({ ok: true }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
@@ -133,6 +137,13 @@ module.exports = async function handler(req, res) {
         const max = Math.min(500, Math.max(50, Math.round(Number(b.max)) || 500));
         if (t.length > max) return res.status(400).json({ error: `El mensaje es muy largo (maximo ${max} caracteres)` });
         try { return res.status(200).json({ ok: true, variaciones: await ai.variaciones(t, b.cantidad, max) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'mejorar_instrucciones') {
+        const t = String(b.texto || '').trim();
+        if (!t) return res.status(400).json({ error: 'Escribe primero lo que quieres que haga el agente' });
+        if (t.length > 3000) return res.status(400).json({ error: 'El texto es muy largo' });
+        try { return res.status(200).json({ ok: true, texto: await ai.mejorar(t, { nombre: String(b.nombre || '').slice(0, 80), donde: String(b.donde || ''), max: 1500 }) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_cfg_comentarios') {

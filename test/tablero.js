@@ -39,6 +39,27 @@ const t = (min) => new Date(Date.now() - min * 60000).toISOString();
   assert.deepEqual([g.col.C1, g.col.C2, g.col.C3, g.col.C4, g.col.C5], ['comentario', 'ia', 'potencial', 'noauto', 'venta']);
   assert.equal(g.pais.C3.texto, 'Lima, Perú'); assert.equal(g.pais.C3.bandera, '🇵🇪');
 
+  // tablero por pais: el pais sale de la ubicacion; Colombia no esta en ciudades.json y se reconoce por nombre
+  await store.set('ubic:C2', { nombre: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, 3600);
+  g = (await call('GET', undefined, ag)).data.tablero;
+  assert.equal(g.paisId.C3, 'peru'); assert.equal(g.paisId.C2, 'colombia'); assert.equal(g.paisId.C1, '', 'sin ubicacion no tiene pais');
+  assert.deepEqual(g.paises.map((x) => x.id).slice(0, 6).sort(), ['colombia', 'ecuador', 'guatemala', 'mexico', 'panama', 'peru']);
+  assert.equal(g.paises.find((x) => x.id === 'colombia').bandera, '🇨🇴');
+  await store.borrar('ubic:C2');
+  // cambiar el pais a mano (un agente puede) y volver al automatico
+  assert.equal((await call('POST', { accion: 'mover_pais', id: 'C3', pais: 'colombia' }, ag)).status, 200);
+  g = (await call('GET', undefined, ag)).data.tablero;
+  assert.equal(g.paisId.C3, 'colombia'); assert(g.paisManual.C3);
+  assert.equal((await call('POST', { accion: 'mover_pais', id: 'C3', pais: 'Pais Raro!' }, ag)).status, 400);
+  assert.equal((await call('POST', { accion: 'mover_pais', id: '../x', pais: 'peru' }, ag)).status, 400);
+  await call('POST', { accion: 'mover_pais', id: 'C3', pais: 'auto' }, ag);
+  assert.equal((await call('GET', undefined, ag)).data.tablero.paisId.C3, 'peru');
+  // un pais nuevo que dice la IA aparece como tablero
+  await store.set('ubic:C1', { nombre: 'Chile', pais: 'chile', ciudad: 'Santiago' }, 3600);
+  g = (await call('GET', undefined, ag)).data.tablero;
+  assert(g.paises.some((x) => x.id === 'chile' && x.bandera === '🇨🇱'), 'aparece el tablero de un pais nuevo');
+  await store.borrar('ubic:C1');
+
   // mover a mano (un agente puede)
   assert.equal((await call('POST', { accion: 'mover_cliente', id: 'C2', col: 'potencial' }, ag)).status, 200);
   g = (await call('GET', undefined, ag)).data.tablero;

@@ -181,5 +181,46 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
     const adm2 = (await llamar({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' }, 'x')).data.token;
     assert.equal((await llamar({ accion: 'generar_variaciones', texto: 'y'.repeat(120), max: 100 }, adm2)).status, 400, 'respeta el maximo del campo');
   }
+  // pais validado por el agente: Colombia no esta en ciudades.json, queda con pais normalizado para el tablero por pais
+  {
+    await cfg.guardar({ venta: { segunda_ia: true, agentes: [{ id: 'p1', nombre: 'Validar ciudad, departamento y país', donde: 'segunda', instrucciones: 'VALIDA-CIUDAD-DEPARTAMENTO-Y-PAIS' }], medios: [] } }, 't');
+    await bot.procesar(m('K1', 'k1', 'hola'));
+    systems = [];
+    respIA = JSON.stringify({ ubicacion: { pais: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, accion: 'responder', mensaje: 'Medellín 🇨🇴 te cuento.' });
+    await bot.procesar(m('K1', 'k2', 'Medellín'));
+    const u = await store.get('ubic:K1');
+    assert.equal(u.pais, 'colombia'); assert.equal(u.bandera, '🇨🇴'); assert.equal(u.nombre, 'Colombia'); assert.equal(u.departamento, 'Antioquia');
+    assert(systems[0].includes('VALIDA-CIUDAD-DEPARTAMENTO-Y-PAIS'), 'la instruccion del agente llega a la IA');
+    assert(systems[0].includes('mas de un pais') && systems[0].includes('De que pais eres'), 'regla de ciudades en varios paises');
+    // ciudad ambigua: el agente pregunta el pais y no se da por hecha la segunda respuesta
+    await bot.procesar(m('K2', 'k3', 'hola'));
+    respIA = JSON.stringify({ ubicacion: null, accion: 'responder', mensaje: 'Cuenca existe en varios países 😊 ¿De qué país eres?' });
+    await bot.procesar(m('K2', 'k4', 'Cuenca'));
+    assert(enviados[enviados.length - 1].includes('¿De qué país eres?'));
+    assert(!(await store.get('seg:K2')) && !(await store.get('ubic:K2')), 'sin pais no hay ubicacion ni tablero');
+    respIA = JSON.stringify({ ubicacion: { pais: 'Ecuador', ciudad: 'Cuenca', departamento: 'Azuay' }, accion: 'responder', mensaje: 'Cuenca 🇪🇨 llegamos en 2 a 4 días.' });
+    await bot.procesar(m('K2', 'k5', 'de Ecuador'));
+    assert.equal((await store.get('ubic:K2')).pais, 'ecuador');
+    assert(cfg.AGENTES_PLANTILLA.pais && cfg.AGENTES_PLANTILLA.pais.instrucciones.includes('¿De qué país eres?'), 'plantilla de validar pais');
+  }
+  // Mejorar con IA las instrucciones de un agente
+  {
+    const ai = require('../lib/ai');
+    respIA = JSON.stringify({ texto: 'Objetivo: validar ubicación.\n1. Pregunta el país si hay varias ciudades iguales.' });
+    assert.equal(await ai.mejorar('valida la ciudad', { nombre: 'Validar', donde: 'segunda' }), 'Objetivo: validar ubicación.\n1. Pregunta el país si hay varias ciudades iguales.');
+    assert(systems[systems.length - 1].includes('tablero de un pais'), 'el prompt conserva lo del tablero por pais');
+    respIA = JSON.stringify({ texto: 'a\n' + 'b'.repeat(900) + '\n' + 'c'.repeat(900) });
+    assert((await ai.mejorar('x', { max: 1500 })).length <= 1500, 'respeta el maximo');
+    respIA = '{"texto":""}';
+    await assert.rejects(() => ai.mejorar('x'), /no devolvio/);
+    await assert.rejects(() => ai.mejorar('  '), /Escribe primero/);
+    const llamar = async (body, token) => { let status = 200, data; const res = { setHeader() {}, status(c) { status = c; return res; }, json(o) { data = o; return res; }, end() { return res; } }; await require('../api/panel')({ method: 'POST', headers: { authorization: 'Bearer ' + token }, body }, res); return { status, data }; };
+    const adm3 = (await llamar({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' }, 'x')).data.token;
+    const ag3 = (await llamar({ accion: 'login', usuario: 'zoe', password: 'secreta123' }, 'x')).data.token;
+    respIA = JSON.stringify({ texto: 'Mejorado' });
+    assert.equal((await llamar({ accion: 'mejorar_instrucciones', texto: 'hola' }, ag3)).status, 403);
+    assert.equal((await llamar({ accion: 'mejorar_instrucciones', texto: '' }, adm3)).status, 400);
+    assert.equal((await llamar({ accion: 'mejorar_instrucciones', texto: 'valida' , nombre: 'A', donde: 'segunda' }, adm3)).data.texto, 'Mejorado');
+  }
   console.log('OK: bienvenida y segunda respuesta');
 })().catch((e) => { console.error(e); process.exit(1); });
