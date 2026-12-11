@@ -11,7 +11,8 @@ const cfg = require('../lib/comentarios');
 const enviados = [];
 meta.enviarMensaje = async (id, t) => enviados.push(t);
 meta.mensajePrivadoDesdeComentario = async (id, t) => enviados.push('PRIV:' + t);
-meta.responderComentario = async () => ({});
+const pubs = [];
+meta.responderComentario = async (id, t) => { pubs.push(t); return {}; };
 meta.darMeGusta = async () => ({});
 const adjuntos = [];
 meta.enviarAdjunto = async (id, tipo, url) => { if (url.includes('roto')) throw new Error('no abre'); adjuntos.push([id, tipo, url]); };
@@ -159,6 +160,26 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
     await bot.procesar(m('R1', 'rr1', 'hola'));
     Math.random = real;
     assert.equal(enviados[0], 'Var B', 'el bot envia la variacion elegida');
+  }
+  // respuesta publica fija editable, con variaciones
+  assert.throws(() => cfg.normalizar({ publica: { texto: 'x'.repeat(301) } }), /pública|publica/i);
+  assert.throws(() => cfg.normalizar({ publica: { texto_variantes: ['x'.repeat(301)] } }), /Variacion 1/);
+  assert.throws(() => cfg.normalizar({ publica: { texto_variantes: Array.from({ length: 9 }, (_, i) => 'v' + i) } }), /hasta 8/);
+  await cfg.guardar({ publica: { automatica: true, ia: false, texto: 'Principal pública ✨', texto_variantes: ['Variación P1 😊', 'Variación P2 📩'] }, venta: { activa: false } }, 't');
+  const c2 = await cfg.leer(); const real2 = Math.random; const vp = new Set();
+  for (const r of [0, 0.5, 0.99]) { Math.random = () => r; vp.add(cfg.elegirPublica(c2, 'defecto')); }
+  Math.random = real2;
+  assert.deepEqual([...vp].sort(), ['Principal pública ✨', 'Variación P1 😊', 'Variación P2 📩'].sort());
+  assert.equal(cfg.elegirPublica({ publica: { texto: '', texto_variantes: [] } }, 'defecto'), 'defecto');
+  pubs.length = 0; Math.random = () => 0.99;
+  await bot.procesar(com('PB1', 'UP1', 'precio?'));
+  Math.random = real2;
+  assert.deepEqual(pubs, ['Variación P2 📩'], 'el comentario se responde con la variacion elegida');
+  // el panel la entrega al administrador y respeta el maximo al generar
+  {
+    const llamar = async (body, token) => { let status = 200, data; const res = { setHeader() {}, status(c) { status = c; return res; }, json(o) { data = o; return res; }, end() { return res; } }; await require('../api/panel')({ method: 'POST', headers: { authorization: 'Bearer ' + token }, body }, res); return { status, data }; };
+    const adm2 = (await llamar({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' }, 'x')).data.token;
+    assert.equal((await llamar({ accion: 'generar_variaciones', texto: 'y'.repeat(120), max: 100 }, adm2)).status, 400, 'respeta el maximo del campo');
   }
   console.log('OK: bienvenida y segunda respuesta');
 })().catch((e) => { console.error(e); process.exit(1); });

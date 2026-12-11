@@ -10,7 +10,7 @@ const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 
 function leerGuion() {
-  try { const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'config', 'guion.json'), 'utf8')); return { saludo_messenger: g.saludo_messenger || '', comentario_privado: g.comentario_privado || '' }; }
+  try { const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'config', 'guion.json'), 'utf8')); return { saludo_messenger: g.saludo_messenger || '', comentario_privado: g.comentario_privado || '', comentario_publico: g.comentario_publico || '' }; }
   catch { return {}; }
 }
 const ahora = () => new Date().toISOString();
@@ -130,8 +130,9 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'generar_variaciones') {
         const t = String(b.texto || '').trim();
         if (!t) return res.status(400).json({ error: 'Escribe primero el mensaje' });
-        if (t.length > 500) return res.status(400).json({ error: 'El mensaje es muy largo (maximo 500 caracteres)' });
-        try { return res.status(200).json({ ok: true, variaciones: await ai.variaciones(t, b.cantidad, 500) }); }
+        const max = Math.min(500, Math.max(50, Math.round(Number(b.max)) || 500));
+        if (t.length > max) return res.status(400).json({ error: `El mensaje es muy largo (maximo ${max} caracteres)` });
+        try { return res.status(200).json({ ok: true, variaciones: await ai.variaciones(t, b.cantidad, max) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_cfg_comentarios') {
