@@ -1,12 +1,13 @@
 // Sirve un archivo que mando un cliente (enlace firmado, ver lib/foto.js). Soporta Range para que el audio funcione en Safari.
 const foto = require('../lib/foto');
 const media = require('../lib/media');
+const paginas = require('../lib/paginas');
 
 module.exports = async (req, res) => {
   try {
-    const id = String((req.query && req.query.id) || '');
-    if (!/^[a-f0-9]{16}$/.test(id) || !foto.verificarMedia(id, req.query && req.query.s)) return res.status(403).end();
-    const m = await media.cargar(id);
+    const id = String((req.query && req.query.id) || ''), pg = String((req.query && req.query.p) || '').slice(0, 40);
+    if (!/^[a-f0-9]{16}$/.test(id) || !foto.verificarMedia(id, req.query && req.query.s, pg)) return res.status(403).end();
+    const m = await paginas.correr(pg, () => media.cargar(id));
     if (!m) return res.status(404).end();
     const buf = Buffer.from(m.b64, 'base64');
     const seguro = /^(image\/(png|jpe?g|gif|webp)|audio\/|video\/|application\/pdf)/i.test(m.mime);

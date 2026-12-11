@@ -2,11 +2,18 @@
 const store = require('../lib/store');
 const meta = require('../lib/meta');
 const foto = require('../lib/foto');
+const paginas = require('../lib/paginas');
 
 module.exports = async (req, res) => {
   try {
-    const id = String((req.query && req.query.id) || '');
-    if (!id || id.length > 64 || !foto.verificar(id, req.query && req.query.s)) return res.status(403).end();
+    const id = String((req.query && req.query.id) || ''), pg = String((req.query && req.query.p) || '').slice(0, 40);
+    if (!id || id.length > 64 || !foto.verificar(id, req.query && req.query.s, pg)) return res.status(403).end();
+    return await paginas.correr(pg, () => servir(id, res));
+  } catch (e) { console.error('foto', e.message); return res.status(500).end(); }
+};
+
+async function servir(id, res) {
+  try {
     const p = await store.get(`perfil:${id}`);
     const img = await meta.fotoBytes(id, p && p.foto);
     if (!img) return res.status(404).end();

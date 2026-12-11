@@ -357,6 +357,48 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .agm .pv .vb button{border:1px solid #ddd0fb;background:#faf7ff;color:#5b21b6;font:inherit;font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;cursor:pointer}
 .agm .pv .vb button.p{background:#7c3aed;color:#fff;border-color:#7c3aed}
 .agm .er{color:#b42318;font-size:12.5px;font-weight:600}
+.pgwrap{position:relative}
+.pgb{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;padding:3px 8px;border-radius:10px;max-width:200px}
+.pgb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgb em{font-style:normal;font-size:11px;opacity:.7}
+.pgb:hover,.pgb.multi{background:#eef3ff;color:#1d4ed8}
+.pgm{position:absolute;top:calc(100% + 6px);left:0;min-width:260px;background:#fff;border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.16);padding:6px;z-index:60;animation:agIn .18s var(--ease) both}
+.pgm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer}
+.pgm button:hover,.pgm button.on{background:#eef3ff}.pgm button span:not(.av2){display:flex;flex-direction:column;min-width:0;flex:1}
+.pgm button b{font-size:13.5px;color:var(--tx)}.pgm button small{font-size:11.5px;color:var(--mut)}.pgm button em{font-style:normal;color:#2563eb;font-weight:800}
+.pgm hr{border:0;border-top:1px solid var(--bd);margin:6px 4px}.pgm .add b{color:#1877f2}
+.av2{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;overflow:hidden}
+.av2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pgs .pgl{display:flex;flex-direction:column;gap:8px}
+.pgr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:#fff}.pgr.cur{border-color:#93b4f8;background:#f5f8ff}
+.pgr .pgi{flex:1;min-width:200px}.pgr .pgi small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.chip.bm{background:#e8f0fe;color:#1d4ed8}
+.fbb{background:linear-gradient(135deg,#1877f2,#2563eb)!important}
+.fbw{margin-top:14px;border:1px solid #cfe0ff;border-radius:16px;background:linear-gradient(180deg,#f7faff,#eef4ff);padding:14px 16px;display:flex;flex-direction:column;gap:12px;animation:agIn .3s var(--ease) both}
+.fbn{display:flex;gap:6px;flex-wrap:wrap}
+.fbn button{display:inline-flex;align-items:center;gap:7px;border:1px solid #d3e1fb;background:#fff;color:#6b7fa5;font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px 5px 6px;border-radius:20px;cursor:default}
+.fbn button i{width:22px;height:22px;border-radius:50%;background:#e3ecfd;color:#6b7fa5;display:grid;place-items:center;font-style:normal;font-size:11px}
+.fbn button.on{border-color:#1877f2;color:#1d4ed8;background:#fff}.fbn button.on i{background:#1877f2;color:#fff}
+.fbn button.done{cursor:pointer;color:#047857}.fbn button.done i{background:#10b981;color:#fff}
+.fbe{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:9px 12px;font-size:13px;white-space:pre-wrap}
+.fbs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.fbs li{background:#fff;border:1px solid #dbe7ff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.fbs li.ok{border-color:#a7e3c4;background:#f3fcf7}.fbs li.no{border-color:#fcd0d0;background:#fff7f7}
+.fbs li>b{font-size:13.5px}.fbs li span{color:#475a80}.fbs li.ok span{color:#047857}.fbs li.no span{color:#b45309}
+.fbs textarea.t{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.fbs code,.fbu code{background:#eef3ff;border-radius:6px;padding:1px 6px;font-size:12px;word-break:break-all}
+.fbu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f4f8ff;border:1px dashed #9db9f0;border-radius:10px;padding:8px 10px}.fbu code{flex:1;min-width:200px;background:transparent}
+.fbl{align-self:flex-start;text-decoration:none;display:inline-flex}
+.fbbtn{display:inline-flex;align-items:center;gap:10px;border:0;background:#1877f2;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 22px;border-radius:12px;cursor:pointer;box-shadow:0 8px 22px rgba(24,119,242,.35);transition:transform .15s}
+.fbbtn:hover{transform:translateY(-1px)}.fbbtn[disabled]{opacity:.7;cursor:wait}.fbbtn svg{width:22px;height:22px;fill:#fff}
+.fbg{display:flex;flex-direction:column;gap:6px}.fbh{font-size:12px;font-weight:800;letter-spacing:.04em;color:#1d4ed8}
+.fbp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe7ff;border-radius:12px;padding:8px 12px;cursor:pointer}
+.fbp:hover{border-color:#93b4f8}.fbp.ya{opacity:.6;cursor:default}.fbp input{width:18px;height:18px;accent-color:#1877f2}
+.fbp span:not(.av2){display:flex;flex-direction:column}.fbp small{color:var(--mut);font-size:11.5px}
+.fbr{display:flex;flex-direction:column;gap:8px}.fbr div{background:#fff;border:1px solid #dbe7ff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.fbr .ok{border-color:#a7e3c4;background:#f3fcf7}.fbr .ok b{color:#047857}.fbr .no{border-color:#fcd0d0;background:#fff7f7}.fbr .no b{color:#b91c1c}
+.fbt{background:#fff;border:1px solid #dbe7ff;border-radius:12px;padding:10px 14px;font-size:13px}.fbt ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+#app .pgm b{letter-spacing:0;font-size:13.5px;color:var(--tx);text-transform:none}
+@media(max-width:560px){#app .aviso{flex-direction:column;align-items:stretch}#app .aviso code{white-space:normal;word-break:break-word}.pgb{max-width:130px}#app .crumb #crumb,#app .crumb>i{display:none}.pgm{position:fixed;left:12px;right:12px;top:58px;min-width:0}}
 .cst .rl i.gl{background:linear-gradient(135deg,#059669,#10b981);font-size:15px}
 .pais{display:flex;flex-direction:column;gap:12px}
 .pais .pprb,.pais .pask{border:1px solid #c6ecd9;background:linear-gradient(180deg,#f7fffb,#effbf5);border-radius:14px;padding:12px 14px}
@@ -515,7 +557,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   #app .rail-foot{margin:0;width:auto}
   #app .mainwrap{height:auto;overflow:visible;padding-bottom:70px}
   #app .top{padding:0 14px;gap:10px;position:sticky;top:0;z-index:10}
-  #app .crumb b,#app .crumb i:first-of-type,#app .crumb span:nth-of-type(1),#app .top .live,#app .top .search{display:none}
+  #app .crumb b,#app .crumb i:first-of-type,#app .top .live,#app .top .search{display:none}
   #app .crumb{min-width:0;flex:1;overflow:hidden}#app .crumb #crumb{overflow:hidden;text-overflow:ellipsis}#app .topr{gap:8px;flex:none}#app .me>div{display:none}#app .botsw{padding:6px 10px;font-size:12px}
   #app .content{overflow:visible;padding:16px 12px}
   #app .inbox{grid-template-columns:1fr;height:auto}
@@ -583,7 +625,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   </aside>
   <div class="mainwrap">
     <header class="top">
-      <div class="crumb"><b>MILCHATS</b><i>›</i><span>MilStore</span><i>›</i><span id="crumb">Comentarios</span></div>
+      <div class="crumb"><b>MILCHATS</b><i>›</i><div class="pgwrap"><button class="pgb" id="pgb" onclick="pgMenu(event)" title="Cambiar de página"><span id="pgn">MilStore</span><em>▾</em></button><div class="pgm" id="pgm" hidden></div></div><i>›</i><span id="crumb">Comentarios</span></div>
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
       <div class="topr">
         <button class="botsw" id="botsw" onclick="toggleBot()" title="Encender o apagar las respuestas automáticas"><span class="tk"></span><span id="botlbl">Bot encendido</span></button>
@@ -599,7 +641,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 <div id="toast"></div>
 
 <script>
-let mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+let PG=localStorage.getItem('pg')||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -623,9 +665,9 @@ const I={
 function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},3000)}
 
 async function api(m,body){
-  const r=await fetch('/api/panel',{method:m,headers:{authorization:'Bearer '+KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const r=await fetch('/api/panel',{method:m,headers:{authorization:'Bearer '+KEY,'content-type':'application/json',...(PG?{'x-pagina':PG}:{})},body:body?JSON.stringify(body):undefined});
   if(r.status===401){const e=new Error('401');e.auth=true;throw e}
-  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Error');
+  if(!r.ok){const j=await r.json().catch(()=>({}));if(j.paginaInvalida&&PG){localStorage.removeItem('pg');PG='';location.reload()}throw new Error(j.error||'Error')}
   return r.json();
 }
 async function entrar(){
@@ -634,7 +676,7 @@ async function entrar(){
     const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error||'Error');e.msg=j.error;throw e}
-    KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();
+    KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();fbInit();
   }catch(e){KEY='';$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load');
 }
@@ -769,7 +811,7 @@ function render(){
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes IA',I.gear,'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
@@ -786,11 +828,11 @@ function render(){
     producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
     cfgcom:['Asistente de comentarios',I.gear,'Configura cómo la IA modera, responde en público y vende por privado a quien comenta','Configuración','se aplica al instante al guardar'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
-  $('#crumb').textContent=meta[0];$('#main').dataset.tab=tab;
+  $('#crumb').textContent=meta[0];pgActualizar();$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<div class="aviso"><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook.</b><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" style="margin-left:auto;flex:none" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'de IA':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='cfgcom'?'con IA':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'y páginas':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='cfgcom'?'con IA':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -937,7 +979,7 @@ function render(){
   }
   if(tab==='ajustes'&&D.ia){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
-    b+=ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
+    b+=pgsHTML()+ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
       <div class="row"><div class="pname">${esc(p.nombre)} ${p.tieneKey?`<span class="chip ok">✓ clave ${esc(p.keyFin)} · ${p.fuente==='env'?'del servidor':'del panel'}</span>`:'<span class="chip no">sin clave</span>'}</div>
       <div class="act" style="margin:0">${p.saldoUrl?`<a class="g" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}<button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
       <div class="prov" style="margin-top:12px">
@@ -975,7 +1017,86 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
-async function cargar(){D=await api('GET');$('#login').hidden=true;$('#app').hidden=false;render()}
+// ===== Varias paginas y Business Managers =====
+const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:false,error:'',res:null};
+const PGR={};let _pn=false;
+const esAdm=()=>!!(D&&D.yo&&D.yo.rol==='admin');
+function pgNombre(){const p=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);return p?p.nombre:'MilStore'}
+function pgActualizar(){const n=$('#pgn');if(n)n.textContent=pgNombre();const b=$('#pgb');if(b)b.classList.toggle('multi',((D&&D.paginas)||[]).length>1)}
+const pgAv=p=>`<span class="av2">${p.foto?`<img src="${esc(p.foto)}" alt="" onerror="this.remove()">`:''}${esc((p.nombre||'?').trim()[0]||'?')}</span>`;
+function pgMenu(e){e.stopPropagation();const m=$('#pgm');if(!m.hidden){m.hidden=true;return}
+  m.innerHTML=D.paginas.map(p=>`<button class="${p.id===D.paginaActual?'on':''}" onclick="pgIr('${esc(p.id)}')">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>${p.principal?'Página principal':esc((p.bm&&p.bm.nombre)||'Otro BM')}</small></span>${p.id===D.paginaActual?'<em>✓</em>':''}</button>`).join('')+(esAdm()?`<hr><button class="add" onclick="fbAbrir()"><span><b>＋ Agregar otro BM o página</b><small>Inicia sesión con Facebook y elige</small></span></button>`:'');
+  m.hidden=false}
+document.addEventListener('click',()=>{const m=$('#pgm');if(m)m.hidden=true});
+function pgIr(id){if(id===D.paginaActual)return;PG=id;localStorage.setItem('pg',id);location.reload()}
+async function pgNombrePrincipal(){if(_pn||!esAdm())return;const p=(D.paginas||[])[0];if(!p||p.nombre!=='Página principal'||!p.id)return;_pn=true;
+  try{await api('POST',{accion:'pagina_revisar',id:p.id});D=await api('GET');render()}catch{}}
+function fbAbrir(){FB.abierto=true;FB.paso=1;FB.error='';FB.res=null;tab='ajustes';const m=$('#pgm');if(m)m.hidden=true;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function fbCerrar(){FB.abierto=false;FB.cand=null;FB.res=null;FB.error='';render()}
+function fbPaso(n){FB.paso=n;FB.error='';render()}
+async function fbLogin(){FB.cargando=true;FB.error='';render();
+  try{const r=await api('POST',{accion:'fb_login_url'});location.href=r.url}catch(e){FB.cargando=false;FB.error=e.message;render()}}
+async function fbInit(){const q=new URLSearchParams(location.search),f=q.get('fb');if(!f)return;history.replaceState(null,'',location.pathname);
+  if(!esAdm())return;tab='ajustes';FB.abierto=true;
+  if(f==='error'){FB.paso=2;FB.error=q.get('m')||'No se pudo conectar con Facebook';render();return}
+  FB.paso=3;FB.nonce=f;FB.cargando=true;render();
+  try{const r=await api('POST',{accion:'fb_candidatas',nonce:f});FB.cand=r;FB.persona=r.persona||'';FB.sel={}}catch(e){FB.error=e.message;FB.paso=2}
+  FB.cargando=false;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({block:'start'})},60)}
+function fbMarca(id,v){FB.sel[id]=v;const n=Object.values(FB.sel).filter(Boolean).length,b=$('#fbgo');if(b){b.disabled=!n;b.textContent=n?'Conectar '+n+(n===1?' página':' páginas'):'Marca al menos una página'}}
+async function fbConectar(){const ids=Object.keys(FB.sel).filter(k=>FB.sel[k]);if(!ids.length)return;FB.cargando=true;FB.error='';render();
+  try{const r=await api('POST',{accion:'fb_conectar',nonce:FB.nonce,ids});FB.res=r.resultados;FB.paso=4;await cargar()}
+  catch(e){FB.error=e.message}
+  FB.cargando=false;render()}
+function copiar(t){navigator.clipboard.writeText(t).then(()=>toast('Copiado ✓'),()=>toast('No se pudo copiar',true))}
+async function pgRevisar(id,reparar){PGR[id]={cargando:true};render();
+  try{PGR[id]=await api('POST',{accion:'pagina_revisar',id,reparar:!!reparar});if(reparar&&PGR[id].suscrita)toast('Suscripción reparada ✓')}catch(e){PGR[id]={error:e.message}}render()}
+async function pgRenombrar(id){const n=prompt('Nombre de la página en el panel:');n&&accion({accion:'pagina_renombrar',id,nombre:n},'Nombre cambiado ✓')}
+async function pgQuitar(id){if(!confirm('¿Desconectar esta página? El bot deja de responderle y se borra su token. Sus chats y su configuración se conservan por si la vuelves a conectar.'))return;
+  if(id===D.paginaActual){localStorage.removeItem('pg');PG=''}
+  await accion({accion:'pagina_quitar',id},'Página desconectada');}
+function pgsHTML(){if(!D.paginas)return '';
+  const F=D.fb||{},filas=D.paginas.map((p,i)=>{const r=PGR[p.id]||{};
+    const est=r.cargando?'<span class="chip">Revisando…</span>':r.error?`<span class="chip no">${esc(r.error)}</span>`:r.tokenOk===false?`<span class="chip no">Token no válido: ${esc(r.error||'')}</span>`:r.tokenOk?(r.suscrita?'<span class="chip ok">✓ Conectada y recibiendo mensajes</span>':`<span class="chip no">Conectada, pero sin suscripción al webhook${r.error?': '+esc(r.error):''}</span>`):'';
+    return `<div class="pgr ${p.id===D.paginaActual?'cur':''}">${pgAv(p)}<div class="pgi"><b>${esc(p.nombre)}</b> ${p.principal?'<span class="chip">Principal</span>':`<span class="chip bm">${esc((p.bm&&p.bm.nombre)||'Otro BM')}</span>`}${p.id===D.paginaActual?'<span class="chip ok">Viendo esta</span>':''}
+      <small>ID ${esc(p.id)}${p.por?' · conectada por '+esc(p.por):''}${p.desde?' · '+esc(new Date(p.desde).toLocaleDateString('es')):''}</small>${est?`<div style="margin-top:4px">${est}</div>`:''}</div>
+      <div class="act" style="margin:0">${p.id!==D.paginaActual?`<button class="g" onclick="pgIr('${esc(p.id)}')">Abrir</button>`:''}<button class="g" onclick="pgRevisar('${esc(p.id)}')">Revisar conexión</button>${r.tokenOk&&!r.suscrita?`<button class="b" onclick="pgRevisar('${esc(p.id)}',true)">Reparar</button>`:''}<button class="g" onclick="pgRenombrar('${esc(p.id)}')">Renombrar</button>${p.principal?'':`<button class="g" onclick="pgQuitar('${esc(p.id)}')">Desconectar</button>`}</div></div>`}).join('');
+  return `<div class="card pgs ${cls()}"><div class="row"><div class="pname">🔗 Páginas y Business Managers <span class="chip">${D.paginas.length} ${D.paginas.length===1?'página':'páginas'}</span></div>
+    <div class="act" style="margin:0"><button class="b fbb" onclick="${FB.abierto?'fbCerrar()':'fbAbrir()'}">${FB.abierto?'Cerrar':'＋ Agregar otro BM o página'}</button></div></div>
+    <p class="help" style="margin:6px 0 10px">Cada página tiene sus propios chats, comentarios, pedidos, tablero, producto y configuración. La IA, el equipo y el panel son los mismos. Cambia de página con el selector de arriba.</p>
+    <div class="pgl">${filas}</div>${FB.abierto?fbWizard():''}</div>`}
+function fbWizard(){const F=D.fb||{},pasos=['Prepara tu app','Inicia sesión','Elige las páginas','Listo'];
+  const nav=`<div class="fbn">${pasos.map((t,i)=>`<button class="${FB.paso===i+1?'on':''} ${FB.paso>i+1?'done':''}" ${FB.paso>i+1&&FB.paso<4?`onclick="fbPaso(${i+1})"`:'disabled'}><i>${FB.paso>i+1?'✓':i+1}</i>${t}</button>`).join('')}</div>`;
+  const err=FB.error?`<div class="fbe">${esc(FB.error)}</div>`:'';let c='';
+  if(FB.paso===1){
+    const ok=(v,t,d)=>`<li class="${v?'ok':'no'}"><b>${t}</b>${d}</li>`;
+    c=`<ol class="fbs">
+      ${ok(F.listo,'Las claves de tu app están en Vercel',F.listo?' <span>✓ META_APP_ID y META_APP_SECRET listos</span>':` <span>✗ faltan: <b>${esc((F.faltan||[]).join(', '))}</b>. Ponlas en Vercel → Settings → Environment Variables y haz Redeploy. Las sacas de Meta → Configuración de la app → Básica.</span>`)}
+      ${ok(F.bd,'La base de datos está lista para varias páginas',F.bd?' <span>✓ lista</span>':` <span>✗ corre este SQL una vez en Supabase → SQL Editor → Run:</span><textarea class="t" readonly rows="6" onclick="this.select()">${esc(F.sql||'')}</textarea><button class="g" onclick="copiar(${JSON.stringify(F.sql||'').replace(/"/g,'&quot;')})">Copiar SQL</button>`)}
+      <li class="paso"><b>Activa el inicio de sesión con Facebook en tu app de Meta</b>
+        <span>1. Abre tu app en Meta for Developers. &nbsp;2. En el menú de la izquierda entra a <b>Casos de uso</b> y abre <b>Autenticar y solicitar datos de los usuarios con el inicio de sesión con Facebook</b> (si no aparece, entra a <b>Agregar productos</b> y agrega <b>Inicio de sesión con Facebook</b>). &nbsp;3. En <b>URI de redireccionamiento de OAuth válidos</b> pega esta dirección y guarda:</span>
+        <div class="fbu"><code>${esc(F.redirect||'')}</code><button class="g" onclick="copiar('${esc(F.redirect||'')}')">Copiar</button></div>
+        <span>4. Deja en <b>Sí</b> «Inicio de sesión de cliente de OAuth» e «Inicio de sesión de OAuth web». ${F.loginEmpresas?'Ya tienes META_LOGIN_CONFIG_ID: se usará «Inicio de sesión con Facebook para empresas».':'Si tu app solo trae <b>Inicio de sesión con Facebook para empresas</b>, crea ahí una configuración con los permisos de abajo y pon su ID en Vercel como <b>META_LOGIN_CONFIG_ID</b>.'}</span>
+        ${F.appId?`<a class="g fbl" target="_blank" rel="noopener" href="https://developers.facebook.com/apps/${esc(F.appId)}/use_cases/">Abrir mi app en Meta ↗</a>`:''}</li>
+      <li class="paso"><b>Da un rol en tu app a quien administra el otro BM</b>
+        <span>Mientras Meta no apruebe los permisos, solo funcionan las cuentas con un rol en la app. En Meta → <b>Roles de la app</b> → <b>Agregar personas</b> → <b>Evaluador</b> (o Administrador), y que esa persona acepte la invitación. Además debe ser <b>administradora de la página</b> (acceso total).</span>
+        ${F.appId?`<a class="g fbl" target="_blank" rel="noopener" href="https://developers.facebook.com/apps/${esc(F.appId)}/roles/roles/">Abrir roles de la app ↗</a>`:''}</li>
+      <li class="paso"><b>Permisos que se piden al iniciar sesión</b><span>${(F.permisos||[]).map(x=>`<code>${esc(x)}</code>`).join(' ')}</span></li>
+    </ol><div class="act"><button class="b" onclick="fbPaso(2)" ${F.listo&&F.bd?'':'disabled title="Completa los dos primeros puntos"'}>Ya lo hice, seguir →</button></div>`}
+  if(FB.paso===2)c=`<p class="help" style="margin:0">Se abre la ventana de Facebook. <b>Inicia sesión con la cuenta que administra el otro Business Manager</b>, elige ese BM, marca las páginas que quieres conectar y acepta los permisos. Facebook te trae de vuelta aquí.</p>
+    <div class="act"><button class="fbbtn" onclick="fbLogin()" ${FB.cargando?'disabled':''}><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>${FB.cargando?'Abriendo Facebook…':'Continuar con Facebook'}</button><button class="g" onclick="fbPaso(1)">← Volver</button></div>`;
+  if(FB.paso===3){
+    if(FB.cargando&&!FB.cand)c='<p class="help">Cargando tus páginas…</p>';
+    else if(!FB.cand)c='<p class="help">La sesión de Facebook caducó.</p><div class="act"><button class="b" onclick="fbPaso(2)">Iniciar sesión otra vez</button></div>';
+    else{const bms={};FB.cand.paginas.forEach(p=>{const k=(p.bm&&p.bm.nombre)||'Páginas sin Business Manager';(bms[k]=bms[k]||[]).push(p)});
+      const n=Object.values(FB.sel).filter(Boolean).length;
+      c=`<p class="help" style="margin:0">Sesión iniciada${FB.persona?' como <b>'+esc(FB.persona)+'</b>':''}. Marca las páginas que quieres conectar:</p>`+Object.entries(bms).map(([bm,l])=>`<div class="fbg"><div class="fbh">🏢 ${esc(bm)}</div>${l.map(p=>`<label class="fbp ${p.ya?'ya':''}"><input type="checkbox" ${p.ya?'disabled':''} ${FB.sel[p.id]?'checked':''} onchange="fbMarca('${esc(p.id)}',this.checked)">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>ID ${esc(p.id)}${p.ya?' · ya está conectada':''}</small></span></label>`).join('')}</div>`).join('')+
+        `<div class="act"><button class="b" id="fbgo" onclick="fbConectar()" ${n&&!FB.cargando?'':'disabled'}>${FB.cargando?'Conectando…':n?'Conectar '+n+(n===1?' página':' páginas'):'Marca al menos una página'}</button><button class="g" onclick="fbPaso(2)">Elegir otra cuenta</button></div>`}}
+  if(FB.paso===4){const ok=(FB.res||[]).filter(x=>x.ok);
+    c=`<div class="fbr">${(FB.res||[]).map(x=>`<div class="${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'} ${esc(x.nombre||x.id)}</b><span>${x.ok?(x.suscrita?'Conectada y recibiendo mensajes y comentarios':'Conectada, pero Facebook no confirmó todos los eventos: usa «Revisar conexión» y «Reparar»'):esc(x.error||'No se pudo')}</span></div>`).join('')}</div>
+      ${ok.length?`<div class="fbt"><b>Y ahora, ¿qué sigue?</b><ol><li>Cambia a la página nueva con el selector de arriba (nombre de la página ▾).</li><li>Esa página empieza vacía: configura su <b>Producto</b>, <b>Comentarios IA</b> (bienvenida, flujos por país) y <b>Flujos</b>.</li><li>Haz una prueba: escríbele a esa página desde otra cuenta con rol en la app y mira que llegue aquí.</li></ol></div>
+      <div class="act"><button class="b" onclick="pgIr('${esc(ok[0].id)}')">Abrir ${esc(ok[0].nombre)}</button><button class="g" onclick="fbCerrar()">Cerrar</button></div>`:`<div class="act"><button class="g" onclick="fbPaso(3)">← Volver</button></div>`}`}
+  return `<div class="fbw" id="fbw">${nav}${err}${c}</div>`}
+async function cargar(){D=await api('GET');$('#login').hidden=true;$('#app').hidden=false;render();pgNombrePrincipal()}
 async function accion(b,ok){try{await api('POST',b);toast(ok||'Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 const respC=id=>{const t=document.getElementById('r-'+id).value.trim();t&&accion({accion:'responder_comentario',comment_id:id,texto:t},'Respuesta enviada ✓')};
 const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'ocultar_comentario',comment_id:id},'Comentario oculto');
@@ -1150,7 +1271,7 @@ async function probarIA(id,btn){
 document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),650)});
 
 $('#us').value=localStorage.getItem('pu')||'';
-if(KEY)cargar().catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
+if(KEY)cargar().then(fbInit).catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
 setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
 </script>
 </body>

@@ -9,11 +9,15 @@ const tablero = require('../lib/tablero');
 const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 const storage = require('../lib/storage');
+const paginas = require('../lib/paginas');
+const ctx = require('../lib/ctx');
+const fb = require('../lib/fblogin');
 const ubicacion = require('../lib/ubicacion');
 
 const ahora = () => new Date().toISOString();
+const origenDe = (req) => `https://${(req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || 'localhost'}`;
 
-module.exports = async function handler(req, res) {
+async function inner(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const b = req.method === 'POST' ? (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}) : {};
@@ -65,6 +69,12 @@ module.exports = async function handler(req, res) {
       const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
       const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
       if (admin) { out.flujos = await flujos.listar(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() }; out.equipo = (await auth.listar()).map(auth.publico); }
+      out.paginas = await paginas.resumen();
+      out.paginaActual = ctx.pagina() || paginas.principalId();
+      if (admin) {
+        const bd = await store.soportaPaginas();
+        out.fb = { appId: process.env.META_APP_ID || '', listo: fb.listo(), faltan: [!process.env.META_APP_ID && 'META_APP_ID', !process.env.META_APP_SECRET && 'META_APP_SECRET'].filter(Boolean), redirect: `${origenDe(req)}/api/fb/callback`, bd: bd.ok, sql: bd.ok ? '' : store.SQL_PAGINAS, permisos: fb.PERMISOS, loginEmpresas: !!process.env.META_LOGIN_CONFIG_ID };
+      }
       return res.status(200).json(out);
     }
 
@@ -95,7 +105,7 @@ module.exports = async function handler(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -128,6 +138,62 @@ module.exports = async function handler(req, res) {
         if (t.length > 60000) return res.status(400).json({ error: 'Es demasiado largo (maximo 60.000 caracteres)' });
         await store.set('config:producto', { texto: t, por: yo.nombre, ts: ahora() }, 0);
         return res.status(200).json({ ok: true });
+      }
+      // ---- Paginas y Business Managers ----
+      if (b.accion === 'fb_login_url') {
+        if (!fb.listo()) return res.status(400).json({ error: 'Faltan META_APP_ID y META_APP_SECRET en Vercel' });
+        const state = fb.nonce(), origin = origenDe(req);
+        await store.set(`fb:state:${state}`, { usuario: yo.usuario, origin }, 600);
+        return res.status(200).json({ ok: true, url: fb.urlLogin({ origin, state }) });
+      }
+      if (b.accion === 'fb_candidatas') {
+        const c = await store.get(`fb:cand:${String(b.nonce || '')}`);
+        if (!c || c.usuario !== yo.usuario) return res.status(400).json({ error: 'La sesion de Facebook caduco. Pulsa Conectar con Facebook otra vez.' });
+        const ya = new Set([paginas.principalId(), ...(await paginas.listar()).map((x) => x.id)]);
+        return res.status(200).json({ ok: true, persona: c.persona, paginas: c.paginas.map(({ token, ...x }) => ({ ...x, ya: ya.has(x.id) })) });
+      }
+      if (b.accion === 'fb_conectar') {
+        const c = await store.get(`fb:cand:${String(b.nonce || '')}`);
+        if (!c || c.usuario !== yo.usuario) return res.status(400).json({ error: 'La sesion de Facebook caduco. Pulsa Conectar con Facebook otra vez.' });
+        const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String))].slice(0, 20);
+        if (!ids.length) return res.status(400).json({ error: 'Marca al menos una pagina' });
+        const bd = await store.soportaPaginas();
+        if (!bd.ok) return res.status(400).json({ error: 'Antes de conectar otra pagina, corre este SQL en Supabase (SQL Editor):\n' + store.SQL_PAGINAS, sql: store.SQL_PAGINAS });
+        const resultados = [];
+        for (const id of ids) {
+          const cand = c.paginas.find((x) => x.id === id);
+          if (!cand) { resultados.push({ id, ok: false, error: 'No esta en la lista' }); continue; }
+          if (id === paginas.principalId()) { resultados.push({ id, nombre: cand.nombre, ok: false, error: 'Es tu pagina principal: ya esta conectada con las variables de Vercel' }); continue; }
+          try {
+            const v = await fb.verificar(id, cand.token);
+            const sus = await fb.suscribir(id, cand.token);
+            await paginas.agregar({ id, nombre: v.nombre || cand.nombre, token: cand.token, foto: v.foto || cand.foto, bm: cand.bm, por: yo.nombre });
+            resultados.push({ id, nombre: v.nombre || cand.nombre, ok: true, suscrita: sus.suscrita, campos: sus.campos });
+          } catch (e) { resultados.push({ id, nombre: cand.nombre, ok: false, error: e.message }); }
+        }
+        if (resultados.every((r) => r.ok || /principal/.test(r.error || ''))) await store.borrar(`fb:cand:${String(b.nonce)}`);
+        return res.status(200).json({ ok: true, resultados });
+      }
+      if (b.accion === 'pagina_quitar') {
+        if (String(b.id) === paginas.principalId()) return res.status(400).json({ error: 'La pagina principal se quita cambiando las variables de Vercel' });
+        try { await paginas.quitar(b.id); } catch (e) { return res.status(400).json({ error: e.message }); }
+        return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'pagina_renombrar') {
+        try { await paginas.renombrar(b.id, b.nombre); } catch (e) { return res.status(400).json({ error: e.message }); }
+        return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'pagina_revisar') {
+        const lista = await paginas.listar(), p = lista.find((x) => x.id === String(b.id));
+        const token = p ? p.token : (String(b.id) === paginas.principalId() ? process.env.PAGE_ACCESS_TOKEN : '');
+        if (!token) return res.status(400).json({ error: 'Esa pagina no esta conectada' });
+        try {
+          const v = await fb.verificar(String(b.id), token);
+          let sus = { suscrita: false, campos: [] };
+          try { sus = b.reparar ? await fb.suscribir(String(b.id), token) : await fb.revisarSuscripcion(String(b.id), token); } catch (e) { sus.error = e.message; }
+          if (String(b.id) === paginas.principalId()) await paginas.guardarPrincipal({ nombre: v.nombre, foto: v.foto });
+          return res.status(200).json({ ok: true, tokenOk: true, nombre: v.nombre, suscrita: sus.suscrita, campos: sus.campos, error: sus.error || '' });
+        } catch (e) { return res.status(200).json({ ok: true, tokenOk: false, error: e.message }); }
       }
       if (b.accion === 'probar_ubicacion') {
         const g = ubicacion.geo(String(b.texto || '').slice(0, 200));
@@ -183,5 +249,19 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     console.error(e);
     return res.status(500).json({ error: 'Error interno' });
+  }
+}
+
+// Cada peticion trabaja con la pagina elegida arriba (cabecera x-pagina); sin ella, la pagina principal.
+module.exports = async function handler(req, res) {
+  let pg = String((req.headers && req.headers['x-pagina']) || '').slice(0, 40);
+  try {
+    const b0 = req.body && typeof req.body === 'object' ? req.body : (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : {});
+    if (req.method === 'POST' && b0.accion === 'login') pg = '';
+  } catch { /* cuerpo no valido: lo resuelve el manejador */ }
+  try { return await paginas.correr(pg, () => inner(req, res)); }
+  catch (e) {
+    if (e && e.codigo === 'pagina') { res.setHeader('Cache-Control', 'no-store'); return res.status(400).json({ error: 'Esa pagina ya no esta conectada', paginaInvalida: true }); }
+    console.error(e); return res.status(500).json({ error: 'Error interno' });
   }
 };
