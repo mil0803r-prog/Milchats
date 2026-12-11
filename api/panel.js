@@ -38,6 +38,7 @@ module.exports = async function handler(req, res) {
       ]);
       // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
       const mensajes = mensajesRaw.map((m) => {
+        if (m.rol === 'bot') { const u = mediaLib.leerUrl(m.texto); return u ? { ...m, texto: u.texto, media: { tipo: u.tipo, url: u.url } } : m; }
         if (m.rol !== 'cliente') return m;
         const x = mediaLib.leer(m.texto);
         return x ? { ...m, texto: x.texto, media: { tipo: x.tipo, url: fotoLib.urlMedia(x.id) } } : m;

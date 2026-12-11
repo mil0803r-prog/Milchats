@@ -305,6 +305,18 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .ag label{color:#6d4fb3}
 .ag textarea.t{border-color:#e3d8fc;background:#fff}
 .ag .sw input:checked+i{background:#7c3aed}
+.mdl{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid #bfe6ee;border-left:4px solid #0891b2;border-radius:14px;background:linear-gradient(180deg,#f4fcfd,#ecf8fb)}
+.mdl .mh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#0e7490}
+.mdr{display:grid;grid-template-columns:132px minmax(0,1fr) 54px 30px;gap:8px;align-items:center}
+.mdr .t{background:#fff;border-color:#cfeaf0}
+.mdr .th2{grid-column:2/-1;display:flex;gap:8px;align-items:center}.mdr .th2 input{flex:1}
+.mdr img,.mdr .pv{width:54px;height:40px;border-radius:8px;object-fit:cover;background:#dff3f7;display:grid;place-items:center;font-size:18px}
+.mdr .sw input:checked+i{background:#0891b2}
+.mdr button.x{border:0;background:transparent;color:#7fa9b4;font-size:17px;cursor:pointer;border-radius:8px}.mdr button.x:hover{background:#d9f0f5;color:#0e7490}
+.mdl>button{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #6cc3d5;background:#f4fcfd;color:#0e7490;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:8px 14px;cursor:pointer;transition:.25s var(--ease)}
+.mdl>button:hover{background:#e3f6fa;border-style:solid;transform:translateY(-1px)}
+.mdl>button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0891b2;color:#fff;font-size:15px;line-height:1}
+@media(max-width:700px){.mdr{grid-template-columns:minmax(0,1fr) 54px 30px}.mdr .th2{grid-column:1/-1}}
 .agadd{display:flex;flex-direction:column;gap:10px}
 .agadd>button{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #b79bf5;background:#faf7ff;color:#6d28d9;font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:9px 14px;cursor:pointer;transition:.25s var(--ease)}
 .agadd>button:hover{background:#f1e9ff;border-style:solid;transform:translateY(-1px);box-shadow:0 6px 16px rgba(124,58,237,.18)}
@@ -585,6 +597,18 @@ const vacio=t=>`<div class="vacio">${I.empty}<div>${t}</div></div>`;
 const d=i=>animar?`style="animation-delay:${Math.min(i,12)*55}ms"`:'';
 const cls=()=>animar?'in':'';
 
+function mediosHTML(){
+  const l=CC.venta.medios||[];
+  const rows=l.map(m=>`<div class="mdr" id="md-${esc(m.id)}">
+    <select class="t" onchange="ccMd('${esc(m.id)}','tipo',this.value)"><option value="imagen" ${m.tipo==='imagen'?'selected':''}>🖼 Imagen</option><option value="video" ${m.tipo==='video'?'selected':''}>🎬 Video</option></select>
+    <input class="t" value="${esc(m.url)}" placeholder="https://... enlace directo al archivo (.jpg, .png, .mp4)" oninput="ccMd('${esc(m.id)}','url',this.value)">
+    ${m.tipo==='imagen'&&/^https:\/\//.test(m.url)?`<img src="${esc(m.url)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="pv">${m.tipo==='video'?'🎬':'🖼'}</span>`}
+    <button class="x" onclick="ccMdDel('${esc(m.id)}')" title="Quitar">✕</button>
+    <div class="th2"><input class="t" value="${esc(m.texto)}" maxlength="${D.cfgComentarios.topes.medio_texto}" placeholder="Texto que acompaña (opcional)" oninput="ccMd('${esc(m.id)}','texto',this.value)"><label class="sw" title="Activar o apagar"><input type="checkbox" ${m.activo?'checked':''} onchange="ccMd('${esc(m.id)}','activo',this.checked)"><i></i></label></div></div>`).join('');
+  return `<div class="mdl"><div class="mh">🖼 IMÁGENES O VIDEOS QUE SE ENVÍAN CON LA SEGUNDA RESPUESTA</div>${rows||'<p class="help" style="margin:0">Aún no hay ninguno.</p>'}
+    <button onclick="ccMdAdd()"><b>+</b> Agregar imagen o video</button>
+    <p class="help" style="margin:0">Se envían justo después del texto, cuando ya se entendió de dónde es el cliente. Pega un enlace <b>público y directo</b> al archivo (https, que termine en .jpg, .png o .mp4), por ejemplo de Shopify o Cloudinary. Hasta ${D.cfgComentarios.topes.medios}. Si Messenger no puede abrir el enlace, el bot lo salta y sigue.</p></div>`;
+}
 function agentesHTML(donde){
   const l=(CC.venta.agentes||[]).filter(a=>a.donde===donde),T=D.cfgComentarios.topes,P=D.cfgComentarios.plantillas||{};
   const cards=l.map(a=>`<div class="ag ${a.activo?'':'off'}" id="ag-${esc(a.id)}">
@@ -752,7 +776,7 @@ function render(){
       paso(2,'Segunda respuesta','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente de IA lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.',
         sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: solo se reconoce el país y se envía el texto fijo de config/ciudades.json.',c.venta.segunda_ia)+
         campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
-        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`,'segunda')+
+        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+mediosHTML(),'segunda')+
       paso(3,'Conversación de venta','IA','Después de la segunda respuesta, la IA sigue conversando, presenta el producto y resuelve dudas.',
         campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta')),'conversacion')+
       paso(4,'Cierre del pedido','IA','Cuando el cliente quiere comprar, la IA pide los datos de envío y deja el pedido listo.',
@@ -858,6 +882,10 @@ function ccIn(id,max){const el=$('#'+id),r=CCM[id];if(!el||!r)return;CC[r[0]][r[
 function ccCont(){Object.keys(CCM).forEach(id=>{const el=$('#'+id),n=$('#n-'+id);if(!el||!n)return;const T=D.cfgComentarios.topes,mx={ 'cc-contacto':T.contacto,'cc-t_envio':T.t_envio,'cc-info_extra':T.info_extra,'cc-prompt_neg':T.prompt_neg,'cc-ej_eliminar':T.ej_eliminar,'cc-ej_no_eliminar':T.ej_no_eliminar,'cc-prompt_pub':T.prompt_pub,'cc-prompt_venta':T.prompt_venta,'cc-datos_req':T.datos_req,'cc-bienvenida':T.bienvenida,'cc-prompt_segunda':T.prompt_segunda}[id];if(!mx)return;const l=el.value.length,q=mx-l;n.textContent=q<=Math.max(2,mx*.02)?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):l+' / '+mx;n.className=q<0?'x':q<=Math.max(2,mx*.02)?'w':''})}
 function ccSw(k,v){const g={moderar:'negativos',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta'}[k];CC[g][k]=v;ccMarca()}
 function ccIr(k){ccSec=k;ccPick=null;render()}
+function ccMdAdd(){CC.venta.medios=CC.venta.medios||[];if(CC.venta.medios.length>=D.cfgComentarios.topes.medios)return toast('Puedes enviar hasta '+D.cfgComentarios.topes.medios+' imágenes o videos',true);
+  CC.venta.medios.push({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),tipo:'imagen',url:'',texto:'',activo:true});ccMarca();render()}
+function ccMd(id,k,v){const m=(CC.venta.medios||[]).find(x=>x.id===id);if(!m)return;m[k]=v;ccMarca();if(k==='tipo')render()}
+function ccMdDel(id){CC.venta.medios=(CC.venta.medios||[]).filter(x=>x.id!==id);ccMarca();render()}
 function ccAgPick(d){ccPick=ccPick===d?null:d;render()}
 function ccAgAdd(d,k){const P=D.cfgComentarios.plantillas[k];if(!P)return;if((CC.venta.agentes||[]).length>=D.cfgComentarios.topes.agentes)return toast('Puedes tener hasta '+D.cfgComentarios.topes.agentes+' agentes',true);
   CC.venta.agentes=CC.venta.agentes||[];CC.venta.agentes.push({id:'a'+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),nombre:P.nombre,donde:d,instrucciones:P.instrucciones,activo:true});ccPick=null;ccMarca();render()}

@@ -13,6 +13,8 @@ meta.enviarMensaje = async (id, t) => enviados.push(t);
 meta.mensajePrivadoDesdeComentario = async (id, t) => enviados.push('PRIV:' + t);
 meta.responderComentario = async () => ({});
 meta.darMeGusta = async () => ({});
+const adjuntos = [];
+meta.enviarAdjunto = async (id, tipo, url) => { if (url.includes('roto')) throw new Error('no abre'); adjuntos.push([id, tipo, url]); };
 meta.perfil = async () => ({ nombre: 'Luis', foto: '' });
 let respIA = '', systems = [];
 global.fetch = async (u, o) => {
@@ -98,5 +100,32 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   assert(systems[0].includes('REVISA-QUE-LA-DIRECCION-TENGA-REFERENCIA') && systems[0].includes('Validar dirección'), 'el agente de cierre llega a la IA de venta');
   assert(!systems[0].includes('NO-DEBE-SALIR') && !systems[0].includes('PIDE-EL-BARRIO'), 'agentes apagados o de otro paso no se mezclan');
   assert(cfg.AGENTES_PLANTILLA.direccion.instrucciones.length > 50 && Object.keys(cfg.AGENTES_PLANTILLA).length >= 5, 'hay plantillas');
+  // imagenes o videos con la segunda respuesta
+  assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'http://sinhttps.com/a.jpg' }] } }), /https/);
+  assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'javascript:alert(1)' }] } }), /https/);
+  assert.throws(() => cfg.normalizar({ venta: { medios: Array.from({ length: 6 }, () => ({ url: 'https://a.com/x.jpg' })) } }), /hasta 5/);
+  await cfg.guardar({ venta: { segunda_ia: true, agentes: [], medios: [
+    { id: 'i1', tipo: 'imagen', url: 'https://cdn.ejemplo.com/producto.jpg', texto: 'Así luce 😍' },
+    { id: 'i2', tipo: 'video', url: 'https://cdn.ejemplo.com/roto.mp4' },
+    { id: 'i3', tipo: 'video', url: 'https://cdn.ejemplo.com/uso.mp4', activo: false },
+    { id: 'i4', tipo: 'video', url: 'https://cdn.ejemplo.com/demo.mp4' },
+  ] } }, 't');
+  await bot.procesar(m('M1', 'x1', 'hola'));
+  adjuntos.length = 0; enviados.length = 0;
+  respIA = JSON.stringify({ ubicacion: null, accion: 'responder', mensaje: '¿De qué ciudad?' });
+  await bot.procesar(m('M1', 'x2', 'precio?'));
+  assert.equal(adjuntos.length, 0, 'sin entender la zona no se envian archivos');
+  respIA = JSON.stringify({ ubicacion: { pais: 'Perú', ciudad: 'Lima', departamento: 'Lima' }, accion: 'responder', mensaje: 'Lima 🇵🇪 llegamos en 3 días.' });
+  await bot.procesar(m('M1', 'x3', 'Lima'));
+  assert.deepEqual(adjuntos.map((a) => a[2]), ['https://cdn.ejemplo.com/producto.jpg', 'https://cdn.ejemplo.com/demo.mp4'], 'envia los activos y salta el que falla y el apagado');
+  assert(enviados.includes('Así luce 😍'), 'texto que acompaña');
+  const log = (await store.lista('log:mensajes')).filter((x) => x.psid === 'M1' && x.rol === 'bot').map((x) => x.texto);
+  assert(log.some((t) => t.startsWith('[[u:imagen:https://cdn.ejemplo.com/producto.jpg]]')), 'queda en el chat del panel');
+  // el panel lo entrega como media
+  const panel = require('../api/panel');
+  const call = async (method, body, token) => { let data; const res = { setHeader() {}, status() { return res; }, json(o) { data = o; return res; }, end() { return res; } }; await panel({ method, headers: token ? { authorization: 'Bearer ' + token } : {}, body }, res); return data; };
+  const tk = (await call('POST', { accion: 'login', usuario: 'admin', password: 'clave-dueno-123' })).token;
+  const ms = (await call('GET', undefined, tk)).mensajes.filter((x) => x.psid === 'M1' && x.media);
+  assert(ms.length >= 1 && ms[0].media.tipo && ms[0].media.url.startsWith('https://cdn.ejemplo.com/'), 'el panel muestra la imagen enviada');
   console.log('OK: bienvenida y segunda respuesta');
 })().catch((e) => { console.error(e); process.exit(1); });
