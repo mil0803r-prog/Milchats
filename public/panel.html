@@ -549,13 +549,16 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .ib-empty svg{width:150px;height:auto;animation:float3 6s ease-in-out infinite}
 #app .ib-empty p{margin:0;font-size:14px}
 @media(max-width:900px){
-  #app{grid-template-columns:1fr}
-  #app .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;padding:4px;z-index:20;border-right:0;border-top:1px solid var(--bd)}
-  #app .rlogo,#app .rail-foot .out span{display:none}
-  #app .rail .navwrap{width:auto;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#app .rail .navwrap::-webkit-scrollbar{display:none}#app .rail nav{flex-direction:row;padding:0;width:max-content;min-width:100%}
-  #app .rail nav button{padding:7px 2px;font-size:9.5px}#app .rail nav button.on{box-shadow:none}
-  #app .rail-foot{margin:0;width:auto}
-  #app .mainwrap{height:auto;overflow:visible;padding-bottom:70px}
+  /* Celular: el menu se queda a la IZQUIERDA, igual que en la PC (columna angosta) */
+  #app{grid-template-columns:62px minmax(0,1fr)}
+  #app .rail{width:62px;position:sticky;left:auto;right:auto;bottom:auto;top:0;height:100vh;flex-direction:column;justify-content:flex-start;align-items:center;padding:8px 0;z-index:20;border:0;border-right:1px solid var(--bd);box-shadow:none;overflow:visible}
+  #app .rlogo{display:block;padding:2px 0 8px}#app .rail .logo{width:36px;height:36px;border-radius:11px}
+  #app .rail .navwrap{display:block;width:100%;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+  #app .rail nav{flex-direction:column;gap:2px;padding:0 3px;width:100%;min-width:0}
+  #app .rail nav button{padding:8px 0 6px;font-size:9px;gap:3px;letter-spacing:-.1px}#app .rail nav button svg{width:20px;height:20px}
+  #app .rail nav .n{top:2px;right:3px;font-size:9px;padding:0 4px;min-width:15px}
+  #app .rail-foot{padding:0 3px;margin-top:auto;width:100%}#app .rail .out{font-size:9px;padding:8px 0;flex-direction:column;width:100%;justify-content:center}#app .rail .out span{display:block}
+  #app .mainwrap{height:auto;overflow:visible;padding-bottom:24px;min-width:0}
   #app .top{padding:0 14px;gap:10px;position:sticky;top:0;z-index:10}
   #app .crumb b,#app .crumb i:first-of-type,#app .top .live,#app .top .search{display:none}
   #app .crumb{min-width:0;flex:1;overflow:hidden}#app .crumb #crumb{overflow:hidden;text-overflow:ellipsis}#app .topr{gap:8px;flex:none}#app .me>div{display:none}#app .botsw{padding:6px 10px;font-size:12px}
@@ -645,7 +648,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .psr{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#app .psr .sp{flex:1}
 @media(max-width:900px){#app .fx{grid-template-columns:1fr}#app .fxs{position:static;max-height:210px}#app .fxnm{width:100%}#app .fxcs{width:auto;flex:1}
  #app .fxc{height:62vh;min-height:380px}
- #app .fxd.on{position:fixed;left:8px;right:8px;top:auto;bottom:76px;width:auto;max-height:55vh;z-index:70}}
+ #app .fxd.on{position:fixed;left:70px;right:8px;top:auto;bottom:8px;width:auto;max-height:55vh;z-index:70}}
 
 #app .fxbia,.fxbia{width:100%;margin:0 0 10px;border:0;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(90deg,#7c3aed,#9333ea 55%,#c026d3);box-shadow:0 6px 16px rgba(147,51,234,.3);transition:.25s}
 #app .fxbia:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(147,51,234,.38)}
@@ -1308,7 +1311,7 @@ function fxLienzo(){
     <div class="fxay">Arrastra el fondo para moverte · rueda del mouse para acercar · arrastra el punto de un paso hasta otro para conectarlos</div></div><div class="fxd" id="fxd"></div></div>`}
 function fxPintar(){
   const r=document.getElementById('fxroot');if(!r)return;fxIni();
-  r.innerHTML=`<div class="fx"><aside class="fxs">${fxLado()}</aside><section class="fxm">${fxLienzo()}</section></div>`;
+  r.innerHTML=`<div class="fx"><div class="fxs">${fxLado()}</div><section class="fxm">${fxLienzo()}</section></div>`;
   const c=document.getElementById('fxc');
   if(c){c.addEventListener('pointerdown',fxDown);c.addEventListener('pointermove',fxMove);c.addEventListener('pointerup',fxUp);c.addEventListener('pointercancel',fxUp);c.addEventListener('wheel',fxRueda,{passive:false});
     const v=FXview[FXsel];if(v&&v.nuevo){delete v.nuevo;fxAjustar(true)}fxLineas();fxDrawer()}
