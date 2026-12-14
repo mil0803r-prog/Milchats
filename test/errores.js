@@ -35,6 +35,7 @@ async function call(method, body, token) {
 
 (async () => {
   // --- 1) el traductor de errores
+  assert(/no deja responder/i.test(errores.explicar('(#10903/1893049) This user cant reply to this activity').titulo), 'el 10903 se explica solo');
   assert(/permiso/i.test(errores.explicar('(#200) Requires pages_manage_engagement permission').titulo));
   assert(/venció|válido/i.test(errores.explicar('(#190) Error validating access token').titulo));
   assert(/ya no existe/i.test(errores.explicar('(#100) Unsupported post request. Object with ID does not exist').titulo));
