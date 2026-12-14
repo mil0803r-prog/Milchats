@@ -85,6 +85,24 @@ const msg = (id, mid, t) => ({ object: 'page', entry: [{ messaging: [{ sender: {
   assert(await store.get('humano:C4'), 'tras muchas vueltas sin lograrlo, pasa a una persona');
   assert(enviados.length <= exec.MAX_VUELTAS_AGENTE + 2, 'no se queda mandando mensajes sin fin');
 
+  // 8) un enlace del Agente de vuelta al Inicio se guarda y NO da vueltas sin fin
+  const FB = JSON.parse(JSON.stringify(F));
+  const fb = FB.flujos[0] || FB;
+  const lista = Array.isArray(FB.flujos) ? FB.flujos : [FB];
+  const flu = lista[0];
+  const nIa = flu.nodos.find((x) => x.tipo === 'ia');
+  const nIni = flu.nodos.find((x) => x.tipo === 'inicio');
+  if (nIa && nIni) {
+    flu.enlaces = flu.enlaces.filter((e) => !(e.de === nIa.id));
+    flu.enlaces.push({ de: nIa.id, puerto: '', a: nIni.id });
+    const r8 = await flujos.guardarSeguro(FB, 'test');
+    assert(!r8.error, 'un enlace hacia el Inicio es valido');
+    enviados.length = 0;
+    respuestasIA = Array.from({ length: 12 }, () => JSON.stringify({ listo: true, accion: 'responder', mensaje: 'Direccion validada ✅' }));
+    await bot.procesar(msg('C8', 'w1', 'quiero comprar'));
+    assert(enviados.length <= 3, 'volver al Inicio no repite pasos sin fin (' + enviados.length + ' mensajes)');
+  }
+
   // 7) si la IA falla: pasa a una persona, no deja al cliente colgado en silencio absoluto ni rompe el bot
   global.fetch = async () => { throw new Error('sin red'); };
   await bot.procesar(msg('C5', 'z1', 'quiero comprar'));

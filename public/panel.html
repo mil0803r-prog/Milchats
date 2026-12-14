@@ -1651,7 +1651,7 @@ function fxNodoHTML(n){
   const fila=(p,tx,c)=>`<div class="fxr"><small>${tx}</small><span class="fxo ${c||''}" data-p="${p}" title="Arrastra hasta otro paso"></span></div>`;
   return `<div class="fxn ${FXnodo===n.id?'sel':''}" id="fn_${n.id}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">
     <div class="fxh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b></div>
-    <div class="fxb">${esc(fxResumen(n))}</div>${n.tipo==='inicio'?'':'<span class="fxin"></span>'}
+    <div class="fxb">${esc(fxResumen(n))}</div><span class="fxin"></span>
     ${n.tipo==='condicion'?fila('si','Si coincide','si')+fila('no','Si no coincide','no'):n.tipo==='humano'||n.tipo==='ir'?'':n.tipo==='ia'?fila('','Cuando termine su tarea, sigue'):fila('','Continuar con el siguiente paso')}</div>`}
 function fxLienzo(){
   const f=fxF();
@@ -1704,7 +1704,7 @@ function fxMove(e){
     if(g.mov){n.x=Math.round(g.ox+dx);n.y=Math.round(g.oy+dy);const el=document.getElementById('fn_'+n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';fxLineas()}}
   else if(g.t==='link'){const w=document.getElementById('fxw'),wr=w.getBoundingClientRect(),a=document.querySelector(`#fn_${g.de} .fxo[data-p="${g.p}"]`),[x1,y1]=fxPunto(a,wr,v.z),x2=(e.clientX-wr.left)/v.z,y2=(e.clientY-wr.top)/v.z,t=document.getElementById('fxtmp');
     t.style.display='';t.setAttribute('d',`M${x1} ${y1} C${x1+60} ${y1},${x2-60} ${y2},${x2} ${y2}`);
-    document.querySelectorAll('.fxn.oko').forEach(x=>x.classList.remove('oko'));const o=document.elementFromPoint(e.clientX,e.clientY),m=o&&o.closest('.fxn');if(m&&m.dataset.id!==g.de&&fxN(m.dataset.id).tipo!=='inicio')m.classList.add('oko')}
+    document.querySelectorAll('.fxn.oko').forEach(x=>x.classList.remove('oko'));const o=document.elementFromPoint(e.clientX,e.clientY),m=o&&o.closest('.fxn');if(m&&m.dataset.id!==g.de)m.classList.add('oko')}
 }
 function fxUp(e){
   const g=FXdrag;if(!g)return;FXdrag=null;const c=document.getElementById('fxc');c.classList.remove('pan');try{c.releasePointerCapture(e.pointerId)}catch(_){}
@@ -1712,7 +1712,7 @@ function fxUp(e){
   if(g.t==='nodo'){if(g.mov)fxMarca();else fxSel(g.id)}
   else if(g.t==='pan'){if(!g.mov&&FXnodo){FXnodo='';document.querySelectorAll('.fxn.sel').forEach(x=>x.classList.remove('sel'));fxDrawer()}}
   else if(g.t==='link'){const t=document.getElementById('fxtmp');if(t)t.style.display='none';const o=document.elementFromPoint(e.clientX,e.clientY),m=o&&o.closest('.fxn');
-    if(m&&m.dataset.id!==g.de&&fxN(m.dataset.id).tipo!=='inicio')fxEnlazar(g.de,g.p,m.dataset.id)}
+    if(m&&m.dataset.id!==g.de)fxEnlazar(g.de,g.p,m.dataset.id)}
 }
 function fxRueda(e){e.preventDefault();fxZoomEn(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}
 function fxZoomEn(k,cx,cy){const v=FXview[FXsel],c=document.getElementById('fxc'),r=c.getBoundingClientRect(),nz=Math.max(.35,Math.min(1.6,v.z*k)),px=cx-r.left,py=cy-r.top;
@@ -1731,7 +1731,7 @@ function fxEntradaHTML(n,f){
   const chips=entran.map(({e,o})=>`<span class="chip" style="margin:2px 4px 2px 0">${esc(nom(o))}${e.puerto==='si'?' (sí)':e.puerto==='no'?' (no)':''} <button class="mini" style="padding:0 6px;height:20px;min-width:0" title="Quitar esta unión" onclick="fxDesunir('${o.id}','${e.puerto||''}')">✕</button></span>`).join('');
   return `<div style="margin-top:10px"><label>🔗 UNIR DESDE OTRO PASO (por dónde llega)</label>${chips?`<div style="margin:4px 0">${chips}</div>`:'<p class="help" style="margin:2px 0 6px">Todavía no llega ningún paso aquí.</p>'}
     <select class="t" onchange="fxUnirDesde(this.value);this.value=''"><option value="">+ Unir un paso que llegue aquí…</option>${fuentes.map(([o,p,t])=>`<option value="${o.id}|${p}">${esc(nom(o)+t)}</option>`).join('')}</select>
-    <p class="help" style="margin:4px 0 0">Sirve para unir en cualquier dirección, incluso hacia atrás. Cada salida lleva a un solo paso: si ya llevaba a otro, se cambia a este.</p></div>`}
+    <p class="help" style="margin:4px 0 0">Sirve para unir en cualquier dirección, incluso hacia atrás. Cada salida lleva a un solo paso: si ya llevaba a otro, se cambia a este.${n.tipo==='inicio'?' Al unir un paso con el Inicio, el flujo vuelve al principio y sigue con el paso que sale del Inicio. Un mismo paso no se repite dos veces en la misma respuesta.':''}</p></div>`}
 function fxEnlazar(de,p,a){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===de&&(e.puerto||'')===p));if(a)f.enlaces.push({de,puerto:p,a});fxMarca();fxLineas();if(FXnodo===de)fxDrawer()}
 function fxQuitarEnlace(de,p){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===de&&(e.puerto||'')===p));fxMarca();fxLineas();fxDrawer()}
 const FXDK=()=>'fxdraft:'+(PG||'');
@@ -1814,8 +1814,8 @@ function fxDrawer(){
   const el=document.getElementById('fxd');if(!el)return;const n=fxN(FXnodo),f=fxF();
   if(!n){el.className='fxd';el.innerHTML='';return}
   const t=FXT[n.tipo],ta=(k,ph,rows=4)=>`<textarea class="t" rows="${rows}" placeholder="${esc(ph)}" oninput="fxSet('${k}',this.value)">${esc(n[k]||'')}</textarea>`;
-  const otros=f.nodos.filter(x=>x.id!==n.id&&x.tipo!=='inicio');
-  const sig=(p,tx)=>{const e=f.enlaces.find(x=>x.de===n.id&&(x.puerto||'')===p);return `<div><label>${tx}</label><select class="t" onchange="fxEnlazar('${n.id}','${p}',this.value)"><option value="">— Termina aquí —</option>${otros.map(o=>`<option value="${o.id}" ${e&&e.a===o.id?'selected':''}>${esc(FXT[o.tipo].n+': '+fxCut(fxResumen(o),34))}</option>`).join('')}</select></div>`};
+  const otros=f.nodos.filter(x=>x.id!==n.id);
+  const sig=(p,tx)=>{const e=f.enlaces.find(x=>x.de===n.id&&(x.puerto||'')===p);return `<div><label>${tx}</label><select class="t" onchange="fxEnlazar('${n.id}','${p}',this.value)"><option value="">— Termina aquí —</option>${otros.map(o=>`<option value="${o.id}" ${e&&e.a===o.id?'selected':''}>${esc(o.tipo==='inicio'?'↩ Volver al Inicio':FXT[o.tipo].n+': '+fxCut(fxResumen(o),34))}</option>`).join('')}</select></div>`};
   let c='';
   if(n.tipo==='inicio'){
     c=`<div><label>CUÁNDO ARRANCA</label><select class="t" onchange="fxSetR('modo',this.value)"><option value="palabra" ${n.modo==='palabra'?'selected':''}>El cliente menciona una palabra</option><option value="tablero" ${n.modo==='tablero'?'selected':''}>El cliente entra a un tablero de país</option><option value="manual" ${n.modo==='manual'?'selected':''}>Solo si otro flujo lo llama</option></select></div>`;
@@ -1843,7 +1843,7 @@ function fxDrawer(){
   else if(n.tipo==='humano'){c=`<div><label>MENSAJE AL CLIENTE (opcional)</label>${ta('texto','Dame un momento, una asesora te escribe enseguida 🙌',3)}</div>`}
   else if(n.tipo==='ir'){c=`<div><label>FLUJO</label><select class="t" onchange="fxSetR('flujo',this.value)"><option value="">— Elige el flujo —</option>${FX.flujos.filter(x=>x.id!==f.id).map(x=>`<option value="${x.id}" ${n.flujo===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`}
   el.className='fxd on';
-  el.innerHTML=`<div class="fxdh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b><span class="sp"></span><button class="mini" onclick="FXnodo='';fxPintar()">Cerrar</button></div>${FXHELP[n.tipo]?`<p class="help" style="margin:0 0 8px">${esc(FXHELP[n.tipo])}</p>`:''}${c}${n.tipo!=='inicio'?fxEntradaHTML(n,f):''}${n.tipo!=='inicio'?`<div class="act" style="margin:6px 0 0"><button class="g" onclick="fxDupNodo()">Duplicar paso</button><button class="mini del" onclick="fxBorrarNodo()">Eliminar paso</button></div>`:''}`}
+  el.innerHTML=`<div class="fxdh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b><span class="sp"></span><button class="mini" onclick="FXnodo='';fxPintar()">Cerrar</button></div>${FXHELP[n.tipo]?`<p class="help" style="margin:0 0 8px">${esc(FXHELP[n.tipo])}</p>`:''}${c}${fxEntradaHTML(n,f)}${n.tipo!=='inicio'?`<div class="act" style="margin:6px 0 0"><button class="g" onclick="fxDupNodo()">Duplicar paso</button><button class="mini del" onclick="fxBorrarNodo()">Eliminar paso</button></div>`:''}`}
 async function fxSubir(inp){
   const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;const n=fxN(FXnodo);if(!n)return;const id=n.id;
   const L=fxMed(n);let libres=FXMAXM-L.filter(x=>x.url).length;
