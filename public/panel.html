@@ -674,6 +674,12 @@ label i.er{color:#b91c1c}
 #app .fxd label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;margin:10px 0 5px}
 #app .fxd .t{width:100%}
 #app .fxdh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#app .fxdh b{font-size:14px}
+.fxml{display:flex;flex-direction:column;gap:8px}
+.fxmi{display:grid;grid-template-columns:22px 48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid #dbe4f7;border-radius:12px;background:#fafcff}
+.fxmnum{font-size:11px;font-weight:800;color:#1d4ed8;text-align:center}
+.fxmi img,.fxmv{width:48px;height:48px;border-radius:9px;object-fit:cover;background:#e8f0ff;display:grid;place-items:center;font-size:20px}
+.fxmf{display:flex;flex-direction:column;gap:5px;min-width:0}.fxmf .t,.fxmf select{width:100%;min-width:0;box-sizing:border-box;padding:7px 9px;font-size:12.5px}
+.fxmb{display:flex;flex-direction:column;gap:3px}.fxmb .mini{padding:3px 8px}.fxmb .mini[disabled]{opacity:.35;cursor:default}
 #app .fxd .upl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#e8f0ff;color:#1d4ed8;border:1px dashed #93b4f5;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;letter-spacing:0;margin:0}
 #app .fxd .upb{height:6px;background:#e3e9f5;border-radius:99px;overflow:hidden;margin-top:8px}#app .fxd .upb i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .2s}
 #app .fxvacio{background:#fff;border:1px dashed #b7c7e6;border-radius:18px;padding:40px 20px;text-align:center}
@@ -1549,7 +1555,7 @@ const FXT={
  tablero:{n:'Mover a tablero',c:'#65a30d',g:'🗂'},
  humano:{n:'Pasar a una persona',c:'#dc2626',g:'🙋'},
  ir:{n:'Ir a otro flujo',c:'#e11d9a',g:'↪'}};
-const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},ir:{flujo:''}};
+const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',items:[{medio:'imagen',url:''}],texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},ir:{flujo:''}};
 const FXHELP={mensaje:'Escribe lo que envía el bot. Una línea con --- parte el texto en varios mensajes. Puedes usar {nombre}, {ciudad}, {departamento}, {pais} y las variables de tus preguntas.',
  comentario:'Respuesta pública bajo el comentario del cliente. Solo funciona en flujos que arrancan por un comentario.',
  media:'Pega el enlace https de la imagen o el video, o súbelo desde tu PC o celular. En un comentario no se envía (el mensaje privado solo lleva texto).',
@@ -1571,7 +1577,9 @@ function fxResumen(n){
     case 'inicio':return n.modo==='tablero'?'Arranca cuando el cliente entra al tablero de '+fxPaisNom(n.tablero):n.modo==='manual'?'Solo arranca si otro flujo lo llama':'Arranca cuando escriba: '+(fxCut(fxPl(n.palabras),58)||'(sin palabras)')+' · '+({ambos:'Messenger y comentarios',mensajes:'Messenger',comentarios:'comentarios'}[n.canal]||'Messenger y comentarios');
     case 'mensaje':case 'comentario':case 'humano':return fxCut(n.texto)||(n.tipo==='humano'?'Pausa el bot y avisa al equipo':'(escribe el mensaje)');
     case 'pregunta':return fxCut(n.texto)||'(escribe la pregunta)';
-    case 'media':return (n.medio==='video'?'Video: ':'Imagen: ')+(fxCut(n.url,40)||'(sin enlace)');
+    case 'media':{const L=fxMed(n),im=L.filter(x=>x.medio!=='video').length,vd=L.length-im;
+      if(L.length>1)return L.length+' archivos: '+[im?im+(im===1?' imagen':' imágenes'):'',vd?vd+(vd===1?' video':' videos'):''].filter(Boolean).join(' y ');
+      return (L[0].medio==='video'?'Video: ':'Imagen: ')+(fxCut(L[0].url,40)||'(sin enlace)')}
     case 'espera':return 'Espera '+(n.seg||2)+' segundos';
     case 'condicion':return 'Si dice: '+(fxCut(fxPl(n.palabras),52)||'(sin palabras)');
     case 'ia':return fxCut(n.instrucciones)||'(escribe las instrucciones)';
@@ -1692,6 +1700,14 @@ function fxAgregar(tipo){
   FXnodo=id;fxMarca();fxPintar()}
 function fxBorrarNodo(){const f=fxF(),n=fxN(FXnodo);if(!n||n.tipo==='inicio')return;f.nodos=f.nodos.filter(x=>x.id!==n.id);f.enlaces=f.enlaces.filter(e=>e.de!==n.id&&e.a!==n.id);FXnodo='';fxMarca();fxPintar()}
 function fxDupNodo(){const f=fxF(),n=fxN(FXnodo);if(!n||n.tipo==='inicio'||f.nodos.length>=60)return;const c=JSON.parse(JSON.stringify(n));c.id='n'+fxRid().slice(0,5);c.x+=30;c.y+=40;f.nodos.push(c);FXnodo=c.id;fxMarca();fxPintar()}
+const FXMAXM=10;
+// El paso de imagenes guarda una lista (items); los pasos viejos traian uno solo (medio + url)
+function fxMed(n){if(!Array.isArray(n.items)||!n.items.length)n.items=[{medio:n.medio==='video'?'video':'imagen',url:n.url||''}];return n.items}
+function fxMedSet(i,k,v,quieto){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(!L[i])return;L[i][k]=v;n.medio=L[0].medio;n.url=L[0].url;fxMarca();
+  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);if(!quieto)fxDrawer()}
+function fxMedAdd(){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.length>=FXMAXM)return toast('Máximo '+FXMAXM+' por paso',true);L.push({medio:'imagen',url:''});fxMarca();fxDrawer()}
+function fxMedDel(i){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.length<=1)return;L.splice(i,1);n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
+function fxMedMov(i,d){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
 function fxSet(k,v){const n=fxN(FXnodo);n[k]=v;fxMarca();const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxLineas()}
 function fxSetR(k,v){fxSet(k,v);fxPintar()}
 function fxDrawer(){
@@ -1708,9 +1724,11 @@ function fxDrawer(){
     else c+='<p class="help">Este flujo no arranca solo: otro flujo lo abre con el paso «Ir a otro flujo».</p>';
     c+=sig('','SIGUIENTE PASO');
   }else if(n.tipo==='mensaje'||n.tipo==='comentario'){c=`<div><label>${n.tipo==='mensaje'?'MENSAJE':'RESPUESTA PÚBLICA'}</label>${ta('texto','Escribe aquí…',6)}</div>`+sig('','SIGUIENTE PASO')}
-  else if(n.tipo==='media'){const s=FXsub[n.id]||{};c=`<div><label>TIPO</label><select class="t" onchange="fxSet('medio',this.value)"><option value="imagen" ${n.medio!=='video'?'selected':''}>Imagen</option><option value="video" ${n.medio==='video'?'selected':''}>Video</option></select></div>
-    <div><label>ENLACE (https)</label><input class="t" value="${esc(n.url||'')}" placeholder="https://…" oninput="fxSet('url',this.value)"></div>
-    <div><label class="upl">⬆ Subir desde mi PC o celular<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="fxSubir(this)" hidden></label>${s.sub?`<div class="upb"><i style="width:${s.pct||0}%"></i></div><p class="help">Subiendo ${esc(s.nombre||'')}… ${s.pct||0}%</p>`:''}${s.error?`<div class="er">${esc(s.error)}</div>`:''}</div>
+  else if(n.tipo==='media'){const s=FXsub[n.id]||{},L=fxMed(n);c=`<div><label>IMÁGENES O VIDEOS · ${L.length} de ${FXMAXM}</label><div class="fxml">${L.map((x,i)=>`<div class="fxmi"><span class="fxmnum">${i+1}</span>${x.medio!=='video'&&/^https:\/\//i.test(x.url)?`<img src="${esc(x.url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="fxmv">${x.medio==='video'?'🎬':'🖼'}</span>`}
+      <div class="fxmf"><select class="t" onchange="fxMedSet(${i},'medio',this.value,false)"><option value="imagen" ${x.medio!=='video'?'selected':''}>Imagen</option><option value="video" ${x.medio==='video'?'selected':''}>Video</option></select><input class="t" value="${esc(x.url||'')}" placeholder="https://…" oninput="fxMedSet(${i},'url',this.value,true)"></div>
+      <div class="fxmb"><button class="mini" title="Subir" ${i?'':'disabled'} onclick="fxMedMov(${i},-1)">↑</button><button class="mini" title="Bajar" ${i<L.length-1?'':'disabled'} onclick="fxMedMov(${i},1)">↓</button><button class="mini" title="Quitar" ${L.length>1?'':'disabled'} onclick="fxMedDel(${i})">✕</button></div></div>`).join('')}</div>
+    <p class="help" style="margin:6px 0 0">Se envían en este orden, uno detrás de otro. Si pones texto abajo, sale después del último.</p>
+    <div class="act" style="margin:8px 0 0"><button class="g" onclick="fxMedAdd()" ${L.length>=FXMAXM?'disabled':''}>+ Agregar enlace</button><label class="upl">⬆ Subir desde mi PC o celular<input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm" onchange="fxSubir(this)" hidden></label></div>${s.sub?`<div class="upb"><i style="width:${s.pct||0}%"></i></div><p class="help">Subiendo ${esc(s.nombre||'')}… ${s.pct||0}%${s.total>1?' · archivo '+s.n+' de '+s.total:''}</p>`:''}${s.error?`<div class="er">${esc(s.error)}</div>`:''}</div>
     <div><label>TEXTO QUE LO ACOMPAÑA (opcional)</label>${ta('texto','Así luce 😍',2)}</div>`+sig('','SIGUIENTE PASO')}
   else if(n.tipo==='espera'){c=`<div><label>SEGUNDOS (1 a 8)</label><input class="t" type="number" min="1" max="8" value="${n.seg||2}" oninput="fxSet('seg',Math.max(1,Math.min(8,+this.value||2)))"></div>`+sig('','SIGUIENTE PASO')}
   else if(n.tipo==='pregunta'){c=`<div><label>PREGUNTA</label>${ta('texto','¿Qué producto te interesa?',4)}</div><div><label>GUARDAR LA RESPUESTA COMO (opcional)</label><input class="t" value="${esc(n.variable||'')}" placeholder="producto" maxlength="20" oninput="fxSet('variable',this.value.toLowerCase().replace(/[^a-z0-9_]/g,''))"><p class="help">Luego la usas en cualquier mensaje como <b>{${esc(n.variable||'producto')}}</b>.</p></div>`+sig('','CUANDO EL CLIENTE RESPONDA, SIGUE EN')}
@@ -1722,18 +1740,28 @@ function fxDrawer(){
   el.className='fxd on';
   el.innerHTML=`<div class="fxdh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b><span class="sp"></span><button class="mini" onclick="FXnodo='';fxPintar()">Cerrar</button></div>${FXHELP[n.tipo]?`<p class="help" style="margin:0 0 8px">${esc(FXHELP[n.tipo])}</p>`:''}${c}${n.tipo!=='inicio'?`<div class="act" style="margin:6px 0 0"><button class="g" onclick="fxDupNodo()">Duplicar paso</button><button class="mini del" onclick="fxBorrarNodo()">Eliminar paso</button></div>`:''}`}
 async function fxSubir(inp){
-  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const n=fxN(FXnodo);if(!n)return;const id=n.id;
-  const mime=(f.type||TMIME[(f.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase(),esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
-  if(!Object.values(TMIME).includes(mime)){FXsub[id]={error:'Formato no permitido. Usa JPG, PNG, GIF, WEBP, MP4, MOV o WEBM.'};return fxDrawer()}
-  if(f.size>max){FXsub[id]={error:'Pesa demasiado. Máximo '+(esV?'25 MB para videos':'8 MB para imágenes')+'.'};return fxDrawer()}
-  FXsub[id]={sub:true,pct:0,nombre:f.name.slice(0,30)};fxDrawer();
-  try{
-    const r=await api('POST',{accion:'subir_medio_url',nombre:f.name,mime,size:f.size});
-    await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.upload.onprogress=e=>{if(e.lengthComputable){FXsub[id].pct=Math.round(e.loaded*100/e.total);const b=document.querySelector('#fxd .upb i');if(b)b.style.width=FXsub[id].pct+'%'}};
-      x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión al subir. Intenta otra vez.'));
-      const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);x.send(fd)});
-    n.url=r.publicUrl;n.medio=r.tipo==='video'?'video':'imagen';FXsub[id]={};fxMarca();toast('Archivo subido ✓ — pulsa Guardar');
-  }catch(e){FXsub[id]={error:e.message}}
+  const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;const n=fxN(FXnodo);if(!n)return;const id=n.id;
+  const L=fxMed(n);let libres=FXMAXM-L.filter(x=>x.url).length;
+  // una fila vacia (la del paso nuevo) se aprovecha para el primer archivo
+  const errores=[];let hechos=0;
+  for(let k=0;k<fs.length;k++){
+    const f=fs[k];
+    if(L.filter(x=>x.url).length>=FXMAXM){errores.push('Máximo '+FXMAXM+' archivos por paso');break}
+    const mime=(f.type||TMIME[(f.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase(),esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
+    if(!Object.values(TMIME).includes(mime)){errores.push(f.name.slice(0,24)+': formato no permitido (usa JPG, PNG, GIF, WEBP, MP4, MOV o WEBM)');continue}
+    if(f.size>max){errores.push(f.name.slice(0,24)+': pesa demasiado (máximo '+(esV?'25 MB para videos':'8 MB para imágenes')+')');continue}
+    FXsub[id]={sub:true,pct:0,nombre:f.name.slice(0,30),n:k+1,total:fs.length};if(FXnodo===id)fxDrawer();
+    try{
+      const r=await api('POST',{accion:'subir_medio_url',nombre:f.name,mime,size:f.size});
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.upload.onprogress=e=>{if(e.lengthComputable){FXsub[id].pct=Math.round(e.loaded*100/e.total);const b=document.querySelector('#fxd .upb i');if(b)b.style.width=FXsub[id].pct+'%'}};
+        x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión al subir. Intenta otra vez.'));
+        const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);x.send(fd)});
+      const vacia=L.findIndex(x=>!x.url),item={medio:r.tipo==='video'?'video':'imagen',url:r.publicUrl};
+      if(vacia>=0)L[vacia]=item;else L.push(item);hechos++;fxMarca();
+    }catch(e){errores.push(f.name.slice(0,24)+': '+e.message)}
+  }
+  FXsub[id]=errores.length?{error:errores.join(' · ')}:{};
+  if(hechos)toast((hechos===1?'Archivo subido':hechos+' archivos subidos')+' ✓ — pulsa Guardar');
   if(FXnodo===id)fxPintar()}
 async function fxGuardar(){
   try{await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos}});FX=null;FXdirty=false;toast('Flujos guardados ✓');await cargar()}catch(e){toast('No se pudo guardar: '+e.message,true)}}
