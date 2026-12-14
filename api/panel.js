@@ -10,6 +10,7 @@ const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 const storage = require('../lib/storage');
 const paginas = require('../lib/paginas');
+const limiteMeta = require('../lib/limite');
 const ctx = require('../lib/ctx');
 const fb = require('../lib/fblogin');
 const ubicacion = require('../lib/ubicacion');
@@ -57,15 +58,16 @@ async function inner(req, res) {
       ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
-      const [tb, perr, apagado, adminDatos, resumenPag, bd] = await Promise.all([
+      const [tb, perr, apagado, adminDatos, resumenPag, bd, lim] = await Promise.all([
         tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas }),
         sinDatos ? store.get('perfil:error') : null,
         store.get('bot:apagado'),
         admin ? Promise.all([flujos.leerTodo(), tablero.columnas(), ai.producto(), ai.estado(), comentariosCfg.leer(), comentariosCfg.meta(), auth.listar()]) : null,
         paginas.resumen(),
         admin ? store.soportaPaginas() : null,
+        admin ? limiteMeta.estado().catch(() => null) : null,
       ]);
-      const out = { version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq] = adminDatos;
         out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst;
@@ -161,7 +163,11 @@ async function inner(req, res) {
           const nonce = fb.nonce();
           await store.set(`fb:cand:${nonce}`, { usuario: yo.usuario, persona: await fb.persona(largo), paginas: lista, ts: Date.now() }, 900);
           return res.status(200).json({ ok: true, nonce });
-        } catch (e) { return res.status(400).json({ error: 'Facebook no acepto ese token: ' + String(e.message || e).slice(0, 200) }); }
+        } catch (e) {
+          const msg = String(e.message || e);
+          if (/\(#(4|17|32|613)\)|request limit/i.test(msg)) return res.status(429).json({ error: 'Facebook limitó tu app por exceso de consultas por hora (#4). No es culpa del token. Espera unos 30 a 60 minutos y vuelve a pulsar Buscar mis páginas.' });
+          return res.status(400).json({ error: 'Facebook no acepto ese token: ' + msg.slice(0, 200) });
+        }
       }
       if (b.accion === 'fb_candidatas') {
         const c = await store.get(`fb:cand:${String(b.nonce || '')}`);

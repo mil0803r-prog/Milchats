@@ -3,6 +3,7 @@ const store = require('../lib/store');
 const meta = require('../lib/meta');
 const foto = require('../lib/foto');
 const paginas = require('../lib/paginas');
+const limite = require('../lib/limite');
 
 module.exports = async (req, res) => {
   try {
@@ -17,6 +18,7 @@ async function servir(id, res) {
     const p = await store.get(`perfil:${id}`);
     const img = await meta.fotoBytes(id, p && p.foto);
     if (!img) {
+      if (await limite.activo()) { res.setHeader('Cache-Control', 'private, max-age=300'); return res.status(404).end(); } // limite de Facebook: no se marca la foto como mala
       // Facebook no entrego la imagen (permiso o enlace vencido): se marca para que el panel no la siga pidiendo en cada refresco.
       if (p && !p.fotoMala) await store.set(`perfil:${id}`, { ...p, fotoMala: true }, 30 * 86400).catch(() => {});
       res.setHeader('Cache-Control', 'private, max-age=900');
