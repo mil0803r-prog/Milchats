@@ -373,6 +373,10 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .pgr .pgi{flex:1;min-width:200px}.pgr .pgi small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
 .chip.bm{background:#e8f0fe;color:#1d4ed8}
 .fbb{background:linear-gradient(135deg,#1877f2,#2563eb)!important}
+.fbalt{margin-top:14px;border:1px dashed #bfdbfe;border-radius:12px;padding:10px 14px;background:#f8fbff}
+.fbalt summary{cursor:pointer;font-weight:700;font-size:13px;color:#1d4ed8}
+.fbalt textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+.fbal{margin:10px 0 0;padding-left:20px;font-size:13px;line-height:1.7}
 .fbw{margin-top:14px;border:1px solid #cfe0ff;border-radius:16px;background:linear-gradient(180deg,#f7faff,#eef4ff);padding:14px 16px;display:flex;flex-direction:column;gap:12px;animation:agIn .3s var(--ease) both}
 .fbn{display:flex;gap:6px;flex-wrap:wrap}
 .fbn button{display:inline-flex;align-items:center;gap:7px;border:1px solid #d3e1fb;background:#fff;color:#6b7fa5;font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px 5px 6px;border-radius:20px;cursor:default}
@@ -1311,7 +1315,7 @@ function irChat(id){
   mf='todo';RG.mensajes={on:false,d:'',h:''};const q=$('#q');if(q)q.value='';
   sel=id;tab='mensajes';animar=true;render()}
 // ===== Varias paginas y Business Managers =====
-const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:false,error:'',res:null};
+const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:false,error:'',res:null,tok:''};
 const PGR={};let _pn=false;
 const esAdm=()=>!!(D&&D.yo&&D.yo.rol==='admin');
 function pgNombre(){const p=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);return p?p.nombre:'MilStore'}
@@ -1335,6 +1339,12 @@ async function fbInit(){const q=new URLSearchParams(location.search),f=q.get('fb
   FB.paso=3;FB.nonce=f;FB.cargando=true;render();
   try{const r=await api('POST',{accion:'fb_candidatas',nonce:f});FB.cand=r;FB.persona=r.persona||'';FB.sel={}}catch(e){FB.error=e.message;FB.paso=2}
   FB.cargando=false;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({block:'start'})},60)}
+async function fbToken(){const t=($('#fbtk')||{}).value||FB.tok||'';FB.tok=t;if(!t.trim()){FB.error='Pega el token primero';render();return}
+  FB.cargando=true;FB.error='';render();
+  try{const r=await api('POST',{accion:'fb_token',token:t});FB.tok='';FB.nonce=r.nonce;FB.paso=3;
+    const c=await api('POST',{accion:'fb_candidatas',nonce:r.nonce});FB.cand=c;FB.persona=c.persona||'';FB.sel={}}
+  catch(e){FB.error=e.message}
+  FB.cargando=false;render()}
 function fbMarca(id,v){FB.sel[id]=v;const n=Object.values(FB.sel).filter(Boolean).length,b=$('#fbgo');if(b){b.disabled=!n;b.textContent=n?'Conectar '+n+(n===1?' página':' páginas'):'Marca al menos una página'}}
 async function fbConectar(){const ids=Object.keys(FB.sel).filter(k=>FB.sel[k]);if(!ids.length)return;FB.cargando=true;FB.error='';render();
   try{const r=await api('POST',{accion:'fb_conectar',nonce:FB.nonce,ids});FB.res=r.resultados;FB.paso=4;await cargar()}
@@ -1376,7 +1386,16 @@ function fbWizard(){const F=D.fb||{},pasos=['Prepara tu app','Inicia sesión','E
       <li class="paso"><b>Permisos que se piden al iniciar sesión</b><span>${(F.permisos||[]).map(x=>`<code>${esc(x)}</code>`).join(' ')}</span></li>
     </ol><div class="act"><button class="b" onclick="fbPaso(2)" ${F.listo&&F.bd?'':'disabled title="Completa los dos primeros puntos"'}>Ya lo hice, seguir →</button></div>`}
   if(FB.paso===2)c=`<p class="help" style="margin:0">Se abre la ventana de Facebook. <b>Inicia sesión con la cuenta que administra el otro Business Manager</b>, elige ese BM, marca las páginas que quieres conectar y acepta los permisos. Facebook te trae de vuelta aquí.</p>
-    <div class="act"><button class="fbbtn" onclick="fbLogin()" ${FB.cargando?'disabled':''}><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>${FB.cargando?'Abriendo Facebook…':'Continuar con Facebook'}</button><button class="g" onclick="fbPaso(1)">← Volver</button></div>`;
+    <div class="act"><button class="fbbtn" onclick="fbLogin()" ${FB.cargando?'disabled':''}><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>${FB.cargando?'Abriendo Facebook…':'Continuar con Facebook'}</button><button class="g" onclick="fbPaso(1)">← Volver</button></div>
+    <details class="fbalt" ${FB.tok||FB.error?'open':''}><summary>¿Facebook muestra «No se puede cargar la URL»? Conecta pegando un token</summary>
+      <ol class="fbal"><li>Abre el <a target="_blank" rel="noopener" href="https://developers.facebook.com/tools/explorer/">Explorador de la API ↗</a> con la cuenta que administra la página.</li>
+        <li>Arriba a la derecha elige tu app <b>MILCHATS</b>. En <b>Usuario o página</b> deja «Token del usuario».</li>
+        <li>En <b>Permisos</b> agrega: ${(F.permisos||[]).map(x=>'<code>'+esc(x)+'</code>').join(' ')}.</li>
+        <li>Pulsa <b>Generate Access Token</b>. En la ventana de Facebook elige el Business Manager, marca la página y acepta.</li>
+        <li>Copia el token (empieza con <code>EAA</code>) y pégalo aquí:</li></ol>
+      <textarea id="fbtk" rows="3" autocomplete="off" spellcheck="false" placeholder="EAA…" oninput="FB.tok=this.value">${esc(FB.tok)}</textarea>
+      <p class="help" style="margin:6px 0">Este token solo se usa para traer tus páginas. <b>No se guarda</b>: cada página conectada guarda su propio token.</p>
+      <div class="act"><button class="b" onclick="fbToken()" ${FB.cargando?'disabled':''}>${FB.cargando?'Buscando tus páginas…':'Buscar mis páginas'}</button></div></details>`;
   if(FB.paso===3){
     if(FB.cargando&&!FB.cand)c='<p class="help">Cargando tus páginas…</p>';
     else if(!FB.cand)c='<p class="help">La sesión de Facebook caducó.</p><div class="act"><button class="b" onclick="fbPaso(2)">Iniciar sesión otra vez</button></div>';

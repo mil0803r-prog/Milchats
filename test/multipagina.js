@@ -164,6 +164,19 @@ const ultimoToken = () => { const l = llamadas.filter((x) => x.ruta === '/me/mes
   assert.strictEqual((await call('POST', { accion: 'fb_candidatas', nonce }, undefined)).status, 401);
   assert.strictEqual((await call('POST', { accion: 'fb_candidatas', nonce: 'b'.repeat(36) }, adm)).status, 400);
 
+  // ---- conectar pegando un token (sin la ventana de inicio de sesion)
+  llamadas.length = 0;
+  r = await call('POST', { accion: 'fb_token', token: 'EAAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }, adm);
+  assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert(/^[a-f0-9]{36}$/.test(r.data.nonce));
+  assert(llamadas.some((x) => x.ruta === '/oauth/access_token'), 'cambia el token por uno largo');
+  assert(!JSON.stringify(r.data).includes('EAAxxx'), 'no devuelve el token');
+  const nonceTk = r.data.nonce;
+  r = await call('POST', { accion: 'fb_candidatas', nonce: nonceTk }, adm);
+  assert.deepStrictEqual(r.data.paginas.map((p) => p.id).sort(), ['P2', 'P3', 'PRINCIPAL']);
+  assert.strictEqual((await call('POST', { accion: 'fb_token', token: 'corto' }, adm)).status, 400, 'token invalido');
+  assert.strictEqual((await call('POST', { accion: 'fb_token', token: 'EAA con espacios dentro del texto que no es un token valido nada' }, adm)).status, 400);
+  assert.strictEqual((await call('POST', { accion: 'fb_token', token: 'EAAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }, undefined)).status, 401);
+
   llamadas.length = 0;
   r = await call('POST', { accion: 'fb_conectar', nonce, ids: ['P3', 'PRINCIPAL', 'NOESTA'] }, adm);
   const res3 = r.data.resultados.find((x) => x.id === 'P3');
@@ -196,6 +209,7 @@ const ultimoToken = () => { const l = llamadas.filter((x) => x.ruta === '/me/mes
   assert.strictEqual((await call('POST', { accion: 'equipo_agregar', nombre: 'Ana', usuario: 'ana', password: 'secreta123', rol: 'agente' }, adm)).status, 200);
   const ag = (await call('POST', { accion: 'login', usuario: 'ana', password: 'secreta123' })).data.token;
   assert.strictEqual((await call('POST', { accion: 'fb_login_url' }, ag)).status, 403);
+  assert.strictEqual((await call('POST', { accion: 'fb_token', token: 'EAAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }, ag)).status, 403, 'solo el administrador');
   assert.strictEqual((await call('POST', { accion: 'pagina_quitar', id: 'P2' }, ag)).status, 403);
   assert(!('fb' in (await call('GET', undefined, ag)).data));
   assert.strictEqual((await call('GET', undefined, ag, 'P2')).data.paginaActual, 'P2', 'un agente si puede cambiar de pagina');

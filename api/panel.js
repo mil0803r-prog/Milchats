@@ -107,7 +107,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -147,6 +147,21 @@ async function inner(req, res) {
         const state = fb.nonce(), origin = origenDe(req);
         await store.set(`fb:state:${state}`, { usuario: yo.usuario, origin }, 600);
         return res.status(200).json({ ok: true, url: fb.urlLogin({ origin, state }) });
+      }
+      if (b.accion === 'fb_token') {
+        // Otra forma de conectar: se pega un token de usuario (del Explorador de la API). No se guarda: solo se usa
+        // para traer las paginas de esa persona; despues se elige igual que con "Continuar con Facebook".
+        if (!fb.listo()) return res.status(400).json({ error: 'Faltan META_APP_ID y META_APP_SECRET en Vercel' });
+        const tk = String(b.token || '').trim();
+        if (tk.length < 30 || tk.length > 1500 || /\s/.test(tk)) return res.status(400).json({ error: 'Ese no parece un token. Copia el texto largo que empieza con EAA… completo, sin espacios.' });
+        try {
+          const largo = await fb.tokenLargo(tk);
+          const lista = await fb.paginasDe(largo);
+          if (!lista.length) return res.status(400).json({ error: 'Facebook no devolvio ninguna pagina con ese token. Al generarlo, marca los permisos, y en la ventana de Facebook elige tu Business Manager y marca la pagina. Revisa tambien que esa cuenta tenga un rol en la app.' });
+          const nonce = fb.nonce();
+          await store.set(`fb:cand:${nonce}`, { usuario: yo.usuario, persona: await fb.persona(largo), paginas: lista, ts: Date.now() }, 900);
+          return res.status(200).json({ ok: true, nonce });
+        } catch (e) { return res.status(400).json({ error: 'Facebook no acepto ese token: ' + String(e.message || e).slice(0, 200) }); }
       }
       if (b.accion === 'fb_candidatas') {
         const c = await store.get(`fb:cand:${String(b.nonce || '')}`);
