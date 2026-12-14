@@ -713,6 +713,11 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .avd summary::before{content:'⚠';flex:none}#app .avd summary b{flex:1;min-width:0}#app .avd summary em{font-style:normal;font-size:12px;font-weight:700;color:#8a5a00;background:#fdecc8;border-radius:99px;padding:3px 10px;flex:none}
 #app .avd summary em::after{content:' ▾'}#app .avd[open] summary em::after{content:' ▴'}
 #app .avd .avb{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;animation:rise .3s var(--ease) both}#app .avd .avb code{white-space:normal;word-break:break-word}#app .avd .avb button{align-self:flex-start}
+#app .crg{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;background:#f5f8ff;border:1px solid #dbe4f3;border-radius:14px;padding:10px 12px;margin-bottom:14px;animation:rise .3s var(--ease) both}
+#app .crg label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7a95}
+#app .crg input[type=date]{border:1px solid #cdd9ee;border-radius:10px;padding:8px 10px;font:600 14px inherit;font-family:inherit;color:#0f1b33;background:#fff;min-width:150px}#app .crg input[type=date]:focus{outline:2px solid #93b4ff;border-color:#2563eb}
+#app .crq{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}#app .crq button{border:1px solid #cdd9ee;background:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#41516c;cursor:pointer;font-family:inherit}#app .crq button:hover{background:#eaf1ff;color:#1d4ed8}
+@media(max-width:700px){#app .crg label{flex:1 1 130px}#app .crg input[type=date]{min-width:0;width:100%}#app .crq{margin-left:0}}
 #app .cs-top{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center}
 #app .cs-big{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(37,99,235,.25)}
 #app .cs-big span{font-size:12px;font-weight:700;opacity:.9}#app .cs-big b{font-size:44px;line-height:1.05}#app .cs-big small{font-size:12px;opacity:.85}
@@ -853,9 +858,22 @@ function comentarios(){
   return [...m.values()].sort((a,b)=>b.ts<a.ts?-1:1);
 }
 // ===== Comentarios: estadisticas y acciones masivas =====
-let CPER='7d';
+let CPER='7d',CDESDE='',CHASTA='';
+const ymd=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const delYmd=(y,fin)=>{if(!y)return null;const[a,m,d]=y.split('-').map(Number);return fin?new Date(a,m-1,d,23,59,59,999).getTime():new Date(a,m-1,d,0,0,0,0).getTime()};
+const fcorta=y=>{if(!y)return '';const[a,m,d]=y.split('-').map(Number);return new Date(a,m-1,d).toLocaleDateString('es',{day:'numeric',month:'short'})};
+function cRango(k){const h=new Date(),d=n=>{const x=new Date(h);x.setDate(x.getDate()-n);return ymd(x)};
+  if(k==='ayer'){CDESDE=CHASTA=d(1)}else if(k==='30'){CDESDE=d(29);CHASTA=ymd(h)}
+  else if(k==='mes'){CDESDE=ymd(new Date(h.getFullYear(),h.getMonth(),1));CHASTA=ymd(h)}
+  else if(k==='mespasado'){CDESDE=ymd(new Date(h.getFullYear(),h.getMonth()-1,1));CHASTA=ymd(new Date(h.getFullYear(),h.getMonth(),0))}
+  else{CDESDE=CHASTA=''}
+  CPER='rango';animar=false;render()}
+function cFecha(cual,v){if(cual==='d')CDESDE=v;else CHASTA=v;
+  if(CDESDE&&CHASTA&&CDESDE>CHASTA){const t=CDESDE;CDESDE=CHASTA;CHASTA=t}
+  CPER='rango';animar=false;render()}
 const MS={on:false,sel:new Set(),vis:[],map:{},modal:'',texto:'',vars:[],conLike:false,gen:false,err:'',prog:null};
 function comPer(c){if(CPER==='todo')return true;const t=new Date(c.ts).getTime();if(!t)return true;
+  if(CPER==='rango'){const a=delYmd(CDESDE,false),b=delYmd(CHASTA,true);return (a===null||t>=a)&&(b===null||t<=b)}
   if(CPER==='hoy'){const h=new Date();h.setHours(0,0,0,0);return t>=h.getTime()}
   return t>=Date.now()-7*86400000}
 const comRes=c=>!!(c.respuesta||c.privado);
@@ -881,8 +899,9 @@ function comEstHTML(Cp,ADM){
   const chip=(f,ic,v,t,cl)=>v?`<button class="chp ${cl||''}" onclick="filtro='${f}';animar=true;render()"><i>${ic}</i><b>${v}</b><span>${t}</span></button>`:'';
   const lkBar=(v,cl)=>v?`<div class="sg ${cl}" style="flex:${v}"></div>`:'';
   const chips=[chip('error','⚠',nE,'con error','er'),chip('humano','🙋',nH,'esperan a una persona'),chip('ignorar','🚫',nI,'ignorados'),chip('apagado','⏸',nA,'con el bot apagado'),nX>0?`<span class="chp"><i>•</i><b>${nX}</b><span>otros</span></span>`:''].join('');
-  return `<div class="cest"><div class="cesth"><b>Resumen de comentarios</b><div class="cper">${[['hoy','Hoy'],['7d','7 días'],['todo','Todo']].map(([k,l])=>`<button class="${CPER===k?'on':''}" onclick="CPER='${k}';animar=true;render()">${l}</button>`).join('')}</div>${ADM?`<button class="${MS.on?'b':'g'}" onclick="msModo()">${MS.on?'✓ Selección activa':'☑ Seleccionar comentarios'}</button>`:''}</div>
-    <div class="cs-top"><div class="cs-big"><span>Comentarios que llegaron</span><b>${n}</b><small>${CPER==='hoy'?'hoy':CPER==='7d'?'en los últimos 7 días':'en total'}</small></div>
+  return `<div class="cest"><div class="cesth"><b>Resumen de comentarios</b><div class="cper">${[['hoy','Hoy'],['7d','7 días'],['todo','Todo'],['rango','📅 Fechas']].map(([k,l])=>`<button class="${CPER===k?'on':''}" onclick="CPER='${k}';animar=true;render()">${l}</button>`).join('')}</div>${ADM?`<button class="${MS.on?'b':'g'}" onclick="msModo()">${MS.on?'✓ Selección activa':'☑ Seleccionar comentarios'}</button>`:''}</div>
+    ${CPER==='rango'?`<div class="crg"><label>Desde<input type="date" id="cdesde" value="${CDESDE}" max="${CHASTA||ymd(new Date())}" onchange="cFecha('d',this.value)"></label><label>Hasta<input type="date" id="chasta" value="${CHASTA}" min="${CDESDE}" max="${ymd(new Date())}" onchange="cFecha('h',this.value)"></label><div class="crq"><button onclick="cRango('ayer')">Ayer</button><button onclick="cRango('30')">Últimos 30 días</button><button onclick="cRango('mes')">Este mes</button><button onclick="cRango('mespasado')">Mes pasado</button><button onclick="cRango('')">Borrar fechas</button></div></div>`:''}
+    <div class="cs-top"><div class="cs-big"><span>Comentarios que llegaron</span><b>${n}</b><small>${CPER==='hoy'?'hoy':CPER==='7d'?'en los últimos 7 días':CPER==='rango'?(CDESDE||CHASTA?(CDESDE===CHASTA?'el '+fcorta(CDESDE):(CDESDE?'del '+fcorta(CDESDE):'hasta')+(CHASTA?' al '+fcorta(CHASTA):' hoy')):'elige las fechas'):'en total'}</small></div>
       <div class="cs-flow"><div class="cs-seg">${seg(nB,'g','Respondió el bot')}${seg(nP,'p','Respondió una persona')}${seg(nF,'o','Faltan por responder')}${seg(nO,'x','Ocultos')}${n?'':'<div class="sg" style="flex:1"></div>'}</div>
         <div class="cs-leg"><span><i class="dg"></i>Bot ${nB} · ${pc(nB,n)}%</span><span><i class="dp"></i>Persona ${nP} · ${pc(nP,n)}%</span><span><i class="do"></i>Faltan ${nF} · ${pc(nF,n)}%</span><span><i class="dx"></i>Ocultos ${nO}</span></div></div></div>
     <div class="cs-sec"><div class="cs-t">Respuestas</div><div class="cs-g4">${card('c2','🤖',nB,'Respondió el bot',n?pc(nB,n)+'% del total':'')}${card('c3','🧑',nP,'Respondió una persona',n?pc(nP,n)+'% del total':'')}${card('c1','✅',res,'Total respondidos',pub+' públicas · '+priv+' privados')}${card(nE?'c4 cerr':'c4','⏳',nF,'Faltan por responder',nE?nE+' con error, mira abajo':(nF?'ver el motivo abajo':'¡al día!'))}</div></div>
