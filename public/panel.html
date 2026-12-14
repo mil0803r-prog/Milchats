@@ -446,6 +446,18 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;z-index:1}
 .av>.ini{position:relative;z-index:0}
 .av>.ch{z-index:2}
+.alr{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.alr label{margin:0}
+.seg{display:inline-flex;border:1px solid #cddcff;border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:8px 16px;font-weight:700;font-size:13px;color:#51607a;cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:#2563eb;color:#fff}.seg button:not(.on):hover{background:#eef4ff}
+.gst{margin-top:16px;padding-top:14px;border-top:1px dashed #c3d4fb}
+.gst .gh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#1e3a8a}.gst .gh span{color:#6b83b5}
+.gst .gt{font-size:24px;font-weight:800;color:#0f2a6b;margin:2px 0 10px}.gst .gt small{font-size:13px;font-weight:500;color:#6b83b5}
+.gb{display:flex;align-items:flex-end;gap:4px;height:92px}
+.gc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.gc i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#60a5fa,#2563eb);transform-origin:bottom;animation:gbar .7s cubic-bezier(.2,.8,.2,1) both}
+.gc small{font-size:9.5px;color:#8aa0cf}
+@keyframes gbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .uso{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
 .uso.c3{grid-template-columns:repeat(3,1fr);margin-top:10px}
 .crd{margin-top:16px;padding:14px;border:1px solid #dbe7ff;border-radius:14px;background:linear-gradient(180deg,#f8fbff,#f1f6ff)}
@@ -1278,10 +1290,10 @@ function render(){
       <div class="act" style="margin:0">${p.saldoUrl?`<a class="g" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}<button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
       <div class="prov" style="margin-top:12px">
         <div><label>CLAVE DE API</label><input class="t" id="k-${id}" type="password" autocomplete="off" placeholder="${p.tieneKey?'Pegar nueva para reemplazar':'Pegar clave aquí'}"></div>
-        <div><label>MODELO</label><input class="t" id="m-${id}" value="${esc(p.modelo)}" placeholder="${esc(p.modeloDefecto)}"></div>
+        ${modeloHTML(id,p)}
         ${p.pideBase?`<div><label>URL BASE (https)</label><input class="t" id="u-${id}" value="${esc(p.base)}" placeholder="https://.../v1"></div>`:'<div></div>'}
         <div><label>PRIORIDAD</label><select class="t" id="p-${id}"><option value="0">No usar</option>${ids.map((_,n)=>`<option value="${n+1}" ${pos===n+1?'selected':''}>${n+1}º</option>`).join('')}</select></div>
-      </div>${p.tieneKey?usoHTML(p)+creditoHTML(id,p):''}<div class="res" id="res-${id}"></div></div>`}).join('')+
+      </div>${p.tieneKey?consumoHTML(id,p)+usoHTML(p)+creditoHTML(id,p):''}<div class="res" id="res-${id}"></div></div>`}).join('')+
     `<div class="act"><button class="b" onclick="guardarIA()">Guardar cambios</button></div>
      <p class="help">La clave se guarda en tu base de datos (Upstash) y el panel nunca la vuelve a mostrar completa: solo los últimos 4 dígitos. El bot prueba la IA con prioridad 1º; si falla o se queda sin saldo, pasa a la 2º, y así. "Otro" sirve para cualquier servicio con API compatible con OpenAI (pon su URL base, modelo y clave).</p>`;
   }
@@ -1456,7 +1468,7 @@ function creditoHTML(id,p){const c=p.credito||{},pr=c.precio,nm=p.nombre.split('
     <div class="cf"><span>Saldo estimado desde ${c.desde?esc(new Date(c.desde).toLocaleDateString('es')):'—'}</span>${bajo?'<b class="bj">⚠ Saldo bajo: recarga pronto</b>':''}</div></div>`
     :`<p class="help" style="margin:0 0 8px">Escribe abajo cuánto saldo tienes ahora en ${esc(nm)} y el panel irá restando lo que gasta el bot, con una barra que avanza.</p>`;
   return `<div class="crd"><div class="mh">💳 CRÉDITOS Y GASTO <small>(estimado)</small></div>${barra}
-    <div class="uso c3"><div><b>${usd(c.gastoMes)}</b><span>gasto este mes</span></div><div><b>${usd(c.gastoTotal)}</b><span>gasto total registrado</span></div><div><b>${resp?usd(prom):'—'}</b><span>costo por respuesta</span></div></div>
+    ${resp?`<p class="help" style="margin:8px 0 0">Costo medio por respuesta: <b>${usd(prom)}</b></p>`:''}
     <div class="cset"><div><label>SALDO QUE TIENES AHORA EN ${esc(nm.toUpperCase())} (USD)</label><input class="t" id="sd-${id}" inputmode="decimal" placeholder="${c.tieneSaldo?'Escribe tu saldo nuevo, por ejemplo 10.00':'Por ejemplo 10.00'}"></div>
       <button class="b" onclick="guardarSaldo('${id}')">Guardar saldo</button>${c.tieneSaldo?`<button class="g" onclick="quitarSaldo('${id}')">Quitar</button>`:''}</div>
     ${c.sinPrecio?`<p class="help" style="color:#b45309;margin:6px 0 0">No conozco el precio del modelo «${esc(p.modelo)}», así que el gasto no se está calculando. Escribe su precio abajo.</p>`:''}
@@ -1464,6 +1476,36 @@ function creditoHTML(id,p){const c=p.credito||{},pr=c.precio,nm=p.nombre.split('
       <div class="cset"><div><label>ENTRADA (USD)</label><input class="t" id="pi-${id}" inputmode="decimal" value="${pr?pr.in:''}"></div><div><label>SALIDA (USD)</label><input class="t" id="po-${id}" inputmode="decimal" value="${pr?pr.out:''}"></div>
       <button class="g" onclick="guardarPrecio('${id}')">Guardar precio</button>${pr&&pr.fuente==='panel'?`<button class="g" onclick="quitarPrecio('${id}')">Usar el estimado</button>`:''}</div></details>
     <p class="help" style="margin:8px 0 0">Es un cálculo del panel con los tokens que usa el bot: no incluye lo que gastes fuera de MILCHATS. El saldo real y exacto lo ves con <b>Ver saldo ↗</b>; cuando recargues, vuelve a escribir tu saldo.</p></div>`}
+function modeloHTML(id,p){const L=p.modelos||[];
+  if(!L.length)return `<div><label>MODELO</label><input class="t" id="m-${id}" value="${esc(p.modelo)}" placeholder="${esc(p.modeloDefecto)}"></div>`;
+  const en=L.some(m=>m.id===p.modelo);
+  const op=L.map(m=>`<option value="${esc(m.id)}" title="${esc(m.nota||'')}" ${m.id===p.modelo?'selected':''}>${esc(m.nombre)}${m.precio?' · $'+m.precio[0]+' / $'+m.precio[1]:''}</option>`).join('');
+  return `<div><label>MODELO</label><select class="t" id="ms-${id}" onchange="modeloSel('${id}')">${op}<option value="__otro" ${en?'':'selected'}>Otro modelo (escribir el ID)…</option></select>
+    <input class="t" id="m-${id}" value="${esc(p.modelo)}" placeholder="${esc(p.modeloDefecto)}" style="margin-top:6px;${en?'display:none':''}"></div>`}
+function modeloSel(id){const s=$('#ms-'+id),i=$('#m-'+id);
+  if(s.value==='__otro'){i.style.display='';i.value='';i.focus();return}
+  i.style.display='none';i.value=s.value;accion({accion:'guardar_ia',proveedores:{[id]:{model:s.value}}},'Modelo guardado ✓')}
+function consumoHTML(id,p){const k=p.consumo||{dias:[],meses:[]},lim=k.limite,pct=k.pct;
+  const col=pct==null?'':pct>=100?'r':pct>=lim.alerta?'a':'';
+  const head=lim?`<div class="cred"><div class="ch"><b>${usd(k.gastoMes)}</b><span>de ${usd(lim.usd)} este mes</span></div>
+      <div class="cbar ${col}"><i style="width:${Math.min(100,pct)}%"></i></div>
+      <div class="cf"><span>${pct}% usado</span><span>${nt(k.tokensMes)} tokens este mes</span></div>
+      ${pct>=100?'<p class="bj" style="margin:6px 0 0"><b>🚨 Pasaste tu límite mensual</b></p>':pct>=lim.alerta?'<p class="bj" style="margin:6px 0 0"><b>⚠ Ya llegaste al '+lim.alerta+'% de tu límite</b></p>':''}</div>`
+    :`<div class="cred"><div class="ch"><b>${usd(k.gastoMes)}</b><span>gastados este mes · ${nt(k.tokensMes)} tokens</span></div>
+      <p class="help" style="margin:6px 0 0">Pon un límite mensual: verás una barra que avanza y recibirás un aviso al acercarte.</p></div>`;
+  const set=`<div class="cset"><div><label>LÍMITE MENSUAL (USD)</label><input class="t" id="lm-${id}" inputmode="decimal" value="${lim?lim.usd:''}" placeholder="Por ejemplo 5"></div>
+      <button class="b" onclick="guardarLimite('${id}')">Guardar</button>${lim?`<button class="g" onclick="quitarLimite('${id}')">Quitar</button>`:''}</div>`;
+  const alr=lim?`<div class="alr"><label>AVISARME AL LLEGAR A</label><div class="seg">${[80,90,100].map(n=>`<button class="${lim.alerta===n?'on':''}" onclick="setAlerta('${id}',${n})">${n}%</button>`).join('')}</div></div>`:'';
+  const max=Math.max(...(k.dias||[]).map(x=>x.g),1e-6),tot=(p.credito&&p.credito.gastoTotal)||0;
+  const graf=`<div class="gst"><div class="gh"><b>Gastado con MILCHATS</b><span>${k.desde?'desde el '+esc(new Date(k.desde).toLocaleDateString('es',{day:'numeric',month:'short'})):'todavía sin uso'}</span></div>
+      <div class="gt">${usd(tot)} <small>en total</small></div>
+      <div class="gb">${(k.dias||[]).map(x=>`<div class="gc" title="${esc(x.d)}: ${usd(x.g)} · ${x.n} respuestas"><i style="height:${Math.max(3,Math.round(x.g/max*100))}%"></i><small>${esc(x.d.slice(8))}</small></div>`).join('')}</div>
+      <p class="help" style="margin:4px 0 0">Gasto por día de los últimos 14 días, estimado con el precio del modelo.</p></div>`;
+  return `<div class="crd cons"><div class="mh">📊 CONSUMO DE LA API <small>(estimado)</small></div>${head}${set}${alr}${graf}</div>`}
+function guardarLimite(id){const n=num($('#lm-'+id).value);if(!(n>0))return toast('Escribe el límite en dólares, por ejemplo 5',true);
+  const l=(D.ia.proveedores[id].consumo||{}).limite;accion({accion:'guardar_ia',proveedores:{[id]:{limite:{usd:n,alerta:l?l.alerta:80}}}},'Límite guardado ✓')}
+const quitarLimite=id=>confirm('¿Quitar el límite mensual de esta IA?')&&accion({accion:'guardar_ia',proveedores:{[id]:{limite:null}}},'Límite quitado');
+const setAlerta=(id,n)=>accion({accion:'guardar_ia',proveedores:{[id]:{alerta:n}}},'Te avisaré al '+n+'% ✓');
 function usoHTML(p){const u=p.uso||{},m=u.mes||{};
   return `<div class="uso"><div><b>${nt(m.llamadas)}</b><span>respuestas este mes</span></div>
   <div><b>${nt((m.entrada||0)+(m.salida||0))}</b><span>tokens este mes</span></div>
