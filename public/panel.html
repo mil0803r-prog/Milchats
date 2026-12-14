@@ -374,6 +374,8 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .chip.bm{background:#e8f0fe;color:#1d4ed8}
 .fbb{background:linear-gradient(135deg,#1877f2,#2563eb)!important}
 .fbalt{margin-top:14px;border:1px dashed #bfdbfe;border-radius:12px;padding:10px 14px;background:#f8fbff}
+.fbalt.abierto{border:2px solid #2563eb;background:#f0f6ff}
+.fbt1{display:block;font-size:14px;color:#1d4ed8}
 .fbalt summary{cursor:pointer;font-weight:700;font-size:13px;color:#1d4ed8}
 .fbalt textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
 .fbal{margin:10px 0 0;padding-left:20px;font-size:13px;line-height:1.7}
@@ -1126,7 +1128,7 @@ function render(){
     flujos:['Flujos',I.bolt,'Dibuja paso a paso cómo conversa el bot: cuando el cliente escribe una palabra o cuando entra al tablero de un país','Pizarra de flujos','arrastra los pasos y conéctalos'],
     producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
     cfgcom:['Asistente de comentarios',I.gear,'Configura cómo la IA modera, responde en público y vende por privado a quien comenta','Configuración','se aplica al instante al guardar'],
-    ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
+    ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API'+(D&&D.version?' · versión '+D.version:''),'Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   $('#crumb').textContent=meta[0];pgActualizar();$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<details class="aviso avd" ${PERR_OPEN?'open':''} ontoggle="PERR_OPEN=this.open"><summary><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook</b><em>Ver detalle</em></summary><div class="avb"><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div></details>`:'';
@@ -1385,17 +1387,17 @@ function fbWizard(){const F=D.fb||{},pasos=['Prepara tu app','Inicia sesión','E
         ${F.appId?`<a class="g fbl" target="_blank" rel="noopener" href="https://developers.facebook.com/apps/${esc(F.appId)}/roles/roles/">Abrir roles de la app ↗</a>`:''}</li>
       <li class="paso"><b>Permisos que se piden al iniciar sesión</b><span>${(F.permisos||[]).map(x=>`<code>${esc(x)}</code>`).join(' ')}</span></li>
     </ol><div class="act"><button class="b" onclick="fbPaso(2)" ${F.listo&&F.bd?'':'disabled title="Completa los dos primeros puntos"'}>Ya lo hice, seguir →</button></div>`}
-  if(FB.paso===2)c=`<p class="help" style="margin:0">Se abre la ventana de Facebook. <b>Inicia sesión con la cuenta que administra el otro Business Manager</b>, elige ese BM, marca las páginas que quieres conectar y acepta los permisos. Facebook te trae de vuelta aquí.</p>
-    <div class="act"><button class="fbbtn" onclick="fbLogin()" ${FB.cargando?'disabled':''}><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>${FB.cargando?'Abriendo Facebook…':'Continuar con Facebook'}</button><button class="g" onclick="fbPaso(1)">← Volver</button></div>
-    <details class="fbalt" ${FB.tok||FB.error?'open':''}><summary>¿Facebook muestra «No se puede cargar la URL»? Conecta pegando un token</summary>
+  if(FB.paso===2)c=`<div class="fbalt abierto"><b class="fbt1">⭐ Forma recomendada: pegar un token</b>
       <ol class="fbal"><li>Abre el <a target="_blank" rel="noopener" href="https://developers.facebook.com/tools/explorer/">Explorador de la API ↗</a> con la cuenta que administra la página.</li>
         <li>Arriba a la derecha elige tu app <b>MILCHATS</b>. En <b>Usuario o página</b> deja «Token del usuario».</li>
         <li>En <b>Permisos</b> agrega: ${(F.permisos||[]).map(x=>'<code>'+esc(x)+'</code>').join(' ')}.</li>
         <li>Pulsa <b>Generate Access Token</b>. En la ventana de Facebook elige el Business Manager, marca la página y acepta.</li>
         <li>Copia el token (empieza con <code>EAA</code>) y pégalo aquí:</li></ol>
-      <textarea id="fbtk" rows="3" autocomplete="off" spellcheck="false" placeholder="EAA…" oninput="FB.tok=this.value">${esc(FB.tok)}</textarea>
+      <textarea id="fbtk" rows="3" autocomplete="off" spellcheck="false" placeholder="EAA… (pega aquí el token)" oninput="FB.tok=this.value">${esc(FB.tok)}</textarea>
       <p class="help" style="margin:6px 0">Este token solo se usa para traer tus páginas. <b>No se guarda</b>: cada página conectada guarda su propio token.</p>
-      <div class="act"><button class="b" onclick="fbToken()" ${FB.cargando?'disabled':''}>${FB.cargando?'Buscando tus páginas…':'Buscar mis páginas'}</button></div></details>`;
+      <div class="act"><button class="b" onclick="fbToken()" ${FB.cargando?'disabled':''}>${FB.cargando?'Buscando tus páginas…':'Buscar mis páginas'}</button><button class="g" onclick="fbPaso(1)">← Volver</button></div></div>
+    <p class="help" style="margin:12px 0 6px">Otra forma (si en tu app ya está activo el inicio de sesión con Facebook):</p>
+    <div class="act"><button class="fbbtn" onclick="fbLogin()" ${FB.cargando?'disabled':''}><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>${FB.cargando?'Abriendo Facebook…':'Continuar con Facebook'}</button></div>`;
   if(FB.paso===3){
     if(FB.cargando&&!FB.cand)c='<p class="help">Cargando tus páginas…</p>';
     else if(!FB.cand)c='<p class="help">La sesión de Facebook caducó.</p><div class="act"><button class="b" onclick="fbPaso(2)">Iniciar sesión otra vez</button></div>';
