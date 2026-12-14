@@ -713,6 +713,19 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .avd summary::before{content:'⚠';flex:none}#app .avd summary b{flex:1;min-width:0}#app .avd summary em{font-style:normal;font-size:12px;font-weight:700;color:#8a5a00;background:#fdecc8;border-radius:99px;padding:3px 10px;flex:none}
 #app .avd summary em::after{content:' ▾'}#app .avd[open] summary em::after{content:' ▴'}
 #app .avd .avb{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;animation:rise .3s var(--ease) both}#app .avd .avb code{white-space:normal;word-break:break-word}#app .avd .avb button{align-self:flex-start}
+#app .cs-top{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center}
+#app .cs-big{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(37,99,235,.25)}
+#app .cs-big span{font-size:12px;font-weight:700;opacity:.9}#app .cs-big b{font-size:44px;line-height:1.05}#app .cs-big small{font-size:12px;opacity:.85}
+#app .cs-seg{display:flex;gap:3px;height:18px;border-radius:99px;overflow:hidden;background:#e8eef9}#app .cs-seg.thin{height:10px;margin-top:10px}
+#app .sg{min-width:6px;transition:flex .6s var(--ease)}#app .sg.g{background:linear-gradient(90deg,#16a34a,#4ade80)}#app .sg.p{background:linear-gradient(90deg,#7c3aed,#a78bfa)}#app .sg.o{background:linear-gradient(90deg,#f59e0b,#fbbf24)}#app .sg.x{background:#98a2b3}#app .sg.b{background:linear-gradient(90deg,#2563eb,#60a5fa)}#app .sg.e{background:#d92d20}
+#app .cs-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:12px;color:#41516c;font-weight:600}#app .cs-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#app .cs-leg i.dg{background:#22c55e}#app .cs-leg i.dp{background:#8b5cf6}#app .cs-leg i.do{background:#f59e0b}#app .cs-leg i.dx{background:#98a2b3}
+#app .cs-sec{margin-top:16px}#app .cs-t{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#6b7a95;font-weight:800;margin-bottom:8px}#app .cs-t em{text-transform:none;letter-spacing:0;font-style:normal;font-weight:600;color:#93a1b8}
+#app .cs-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#app .chps{display:flex;flex-wrap:wrap;gap:8px}#app .chp{display:inline-flex;align-items:center;gap:7px;border:1px solid #fbe3b4;background:#fff6e6;color:#7a4b00;border-radius:99px;padding:6px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+#app .chp i{font-style:normal}#app .chp b{font-size:15px}#app .chp.er{background:#fff1f0;border-color:#f4b4ad;color:#8a1c12}#app button.chp:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,27,51,.1)}
+@media(max-width:1100px){#app .cs-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#app .cs-top{grid-template-columns:1fr}#app .cs-big b{font-size:38px}}
 #app .lkt{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;margin-right:4px}#app .lkt.ok{background:#e6f6ff;color:#0369a1}#app .lkt.bad{background:#fdeeee;color:#b42318}
 .msn{margin:0;font-size:13.5px;color:#41516c}
 .msv{display:flex;flex-direction:column;gap:6px}.msv small{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:#7b8aa5}
@@ -854,14 +867,28 @@ function motivoHTML(c){
   const t=c.accion==='ocultar'?'Por qué se ocultó':'Por qué no respondió';
   return `<div class="bot nr"><small>${t}</small>${esc(c.motivo)}</div>`}
 function comEstHTML(Cp,ADM){
-  const nE=Cp.filter(c=>c.accion==='error').length,n=Cp.length,bot=Cp.filter(c=>comRes(c)&&!c.manual).length,per=Cp.filter(c=>comRes(c)&&c.manual).length,sin=n-bot-per;
-  const lk=Cp.filter(c=>c.me_gusta==='si').length,lkE=Cp.filter(c=>/^error/.test(c.me_gusta||'')).length,sinLk=n-lk;
-  const pc=(a,b)=>b?Math.round(a*100/b):0,res=bot+per;
+  const esOc=c=>!!c.oculto;
+  const oc=Cp.filter(esOc),act=Cp.filter(c=>!esOc(c));
+  const bot=act.filter(c=>comRes(c)&&!c.manual),per=act.filter(c=>comRes(c)&&c.manual),falta=act.filter(c=>!comRes(c));
+  const n=Cp.length,nB=bot.length,nP=per.length,nF=falta.length,nO=oc.length,res=nB+nP;
+  const nE=falta.filter(c=>c.accion==='error').length,nH=falta.filter(c=>c.accion==='humano').length,nI=falta.filter(c=>c.accion==='ignorar').length,nA=falta.filter(c=>c.accion==='apagado').length;
+  const nX=nF-nE-nH-nI-nA;
+  const pub=act.filter(c=>c.respuesta).length,priv=act.filter(c=>c.privado).length;
+  const lk=act.filter(c=>c.me_gusta==='si').length,lkE=act.filter(c=>/^error/.test(c.me_gusta||'')).length,lkF=act.length-lk-lkE;
+  const pc=(a,b)=>b?Math.round(a*100/b):0;
   const card=(cl,ic,v,t,sub)=>`<div class="ce ${cl}"><i>${ic}</i><b>${v}</b><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  const barra=(t,a,b,cl)=>`<div class="cb"><div class="cbh"><span>${t}</span><b>${a} de ${b} · ${pc(a,b)}%</b></div><div class="cbt"><div class="cbf ${cl}" style="width:${pc(a,b)}%"></div></div></div>`;
+  const seg=(v,cl,t)=>v?`<div class="sg ${cl}" style="flex:${v}" title="${t}: ${v}"></div>`:'';
+  const chip=(f,ic,v,t,cl)=>v?`<button class="chp ${cl||''}" onclick="filtro='${f}';animar=true;render()"><i>${ic}</i><b>${v}</b><span>${t}</span></button>`:'';
+  const lkBar=(v,cl)=>v?`<div class="sg ${cl}" style="flex:${v}"></div>`:'';
+  const chips=[chip('error','⚠',nE,'con error','er'),chip('humano','🙋',nH,'esperan a una persona'),chip('ignorar','🚫',nI,'ignorados'),chip('apagado','⏸',nA,'con el bot apagado'),nX>0?`<span class="chp"><i>•</i><b>${nX}</b><span>otros</span></span>`:''].join('');
   return `<div class="cest"><div class="cesth"><b>Resumen de comentarios</b><div class="cper">${[['hoy','Hoy'],['7d','7 días'],['todo','Todo']].map(([k,l])=>`<button class="${CPER===k?'on':''}" onclick="CPER='${k}';animar=true;render()">${l}</button>`).join('')}</div>${ADM?`<button class="${MS.on?'b':'g'}" onclick="msModo()">${MS.on?'✓ Selección activa':'☑ Seleccionar comentarios'}</button>`:''}</div>
-    <div class="ceg">${card('c1','📥',n,'Llegaron')}${card('c2','🤖',bot,'Respondió el bot',n?pc(bot,n)+'% del total':'')}${card('c3','🧑',per,'Respondió una persona')}${card(nE?'c4 cerr':'c4','⏳',sin,'Sin responder',nE?nE+' con error, mira abajo':'ocultos o ignorados incluidos')}${card('c5','👍',lk,'Con me gusta',n?pc(lk,n)+'% del total':'')}${card('c6','🚫',sinLk,'Sin me gusta',lkE?lkE+' fallaron al enviarse':'')}</div>
-    <div class="cbs">${barra('Respondidos',res,n,'g')}${barra('Con me gusta',lk,n,'b')}</div></div>`}
+    <div class="cs-top"><div class="cs-big"><span>Comentarios que llegaron</span><b>${n}</b><small>${CPER==='hoy'?'hoy':CPER==='7d'?'en los últimos 7 días':'en total'}</small></div>
+      <div class="cs-flow"><div class="cs-seg">${seg(nB,'g','Respondió el bot')}${seg(nP,'p','Respondió una persona')}${seg(nF,'o','Faltan por responder')}${seg(nO,'x','Ocultos')}${n?'':'<div class="sg" style="flex:1"></div>'}</div>
+        <div class="cs-leg"><span><i class="dg"></i>Bot ${nB} · ${pc(nB,n)}%</span><span><i class="dp"></i>Persona ${nP} · ${pc(nP,n)}%</span><span><i class="do"></i>Faltan ${nF} · ${pc(nF,n)}%</span><span><i class="dx"></i>Ocultos ${nO}</span></div></div></div>
+    <div class="cs-sec"><div class="cs-t">Respuestas</div><div class="cs-g4">${card('c2','🤖',nB,'Respondió el bot',n?pc(nB,n)+'% del total':'')}${card('c3','🧑',nP,'Respondió una persona',n?pc(nP,n)+'% del total':'')}${card('c1','✅',res,'Total respondidos',pub+' públicas · '+priv+' privados')}${card(nE?'c4 cerr':'c4','⏳',nF,'Faltan por responder',nE?nE+' con error, mira abajo':(nF?'ver el motivo abajo':'¡al día!'))}</div></div>
+    ${nF?`<div class="cs-sec"><div class="cs-t">Por qué faltan <em>(toca uno para verlos)</em></div><div class="chps">${chips}</div></div>`:''}
+    <div class="cs-sec"><div class="cs-t">Me gusta</div><div class="cs-g4">${card('c5','👍',lk,'Puso el bot',act.length?pc(lk,act.length)+' % de los '+act.length+' sin ocultar':'')}${card('c6','➖',lkF,'Faltan por dar','comentarios sin me gusta')}${card(lkE?'c4 cerr':'c1','⚠',lkE,'Fallaron',lkE?'Facebook los rechazó':'ninguno falló')}${card('c3','🙈',nO,'Ocultos','no se les da me gusta')}</div>
+      <div class="cs-seg thin">${lkBar(lk,'b')}${lkBar(lkF,'o')}${lkBar(lkE,'e')}${act.length?'':'<div class="sg" style="flex:1"></div>'}</div></div></div>`}
 function msModo(){MS.on=!MS.on;if(!MS.on)MS.sel=new Set();animar=false;render()}
 function msBarraHTML(){const n=MS.sel.size;
   return `<div class="msb"><b>${n} seleccionado${n===1?'':'s'}</b><span class="msq">Elegir:<button onclick="msElegir('todos')">Todos los visibles</button><button onclick="msElegir('sinlike')">Sin me gusta</button><button onclick="msElegir('sinresp')">Sin responder</button><button onclick="msElegir('ninguno')">Ninguno</button></span><span class="sp"></span>
@@ -1060,7 +1087,7 @@ function render(){
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
-    pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar','error'].map(f=>`<button class="${filtro===f?'on':''}${f==='error'?' pe':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
+    pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar','apagado','error'].map(f=>`<button class="${filtro===f?'on':''}${f==='error'?' pe':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
     const Cp=C.filter(comPer);
     const L=Cp.filter(c=>(filtro==='todos'||c.accion===filtro)&&(!q||[c.autor,c.texto,c.respuesta,c.privado].join(' ').toLowerCase().includes(q)));
     MS.vis=L.map(c=>c.comment_id);MS.map=Object.fromEntries(C.map(c=>[c.comment_id,c]));
@@ -1208,7 +1235,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','comentarios'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;el.focus()}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
