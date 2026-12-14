@@ -709,6 +709,10 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .aviso.er{background:#fff1f0;border-color:#f4b4ad;color:#8a1c12}#app .aviso.er button{margin-left:auto;border:0;border-radius:10px;background:#d92d20;color:#fff;font-weight:700;padding:7px 12px;cursor:pointer}
 #app .pills button.pe.on{background:#d92d20;color:#fff}#app .pills button.pe i{background:#fdd;color:#b42318}#app .pills button.pe.on i{background:rgba(255,255,255,.28);color:#fff}#app .aviso.er div b{display:block;margin-bottom:2px}
 #app .ce.cerr small{color:#b42318;font-weight:700}
+#app .aviso.avd{display:block;padding:0}#app .avd summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 14px}#app .avd summary::-webkit-details-marker{display:none}
+#app .avd summary::before{content:'⚠';flex:none}#app .avd summary b{flex:1;min-width:0}#app .avd summary em{font-style:normal;font-size:12px;font-weight:700;color:#8a5a00;background:#fdecc8;border-radius:99px;padding:3px 10px;flex:none}
+#app .avd summary em::after{content:' ▾'}#app .avd[open] summary em::after{content:' ▴'}
+#app .avd .avb{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;animation:rise .3s var(--ease) both}#app .avd .avb code{white-space:normal;word-break:break-word}#app .avd .avb button{align-self:flex-start}
 #app .lkt{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;margin-right:4px}#app .lkt.ok{background:#e6f6ff;color:#0369a1}#app .lkt.bad{background:#fdeeee;color:#b42318}
 .msn{margin:0;font-size:13.5px;color:#41516c}
 .msv{display:flex;flex-direction:column;gap:6px}.msv small{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:#7b8aa5}
@@ -1050,7 +1054,7 @@ function render(){
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API','Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   $('#crumb').textContent=meta[0];pgActualizar();$('#main').dataset.tab=tab;
   const stats=[['s1',I.chat,nHoy,'comentarios hoy'],['s2',I.msg,V.length,'conversaciones'],['s3',I.clock,esperan,'esperan humano'],['s4',I.bag,D.pedidos.length,'pedidos tomados']];
-  const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<div class="aviso"><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook.</b><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" style="margin-left:auto;flex:none" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div>`:'';
+  const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<details class="aviso avd" ${PERR_OPEN?'open':''} ontoggle="PERR_OPEN=this.open"><summary><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook</b><em>Ver detalle</em></summary><div class="avb"><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div></details>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
   let h=alm+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'y páginas':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='cfgcom'?'con IA':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
@@ -1628,6 +1632,7 @@ function fxIrFlujo(fid){fxIni();FXsel=fid;FXnodo='';ir('flujos')}
 
 let agMej={};
 const SUB={};
+let PERR_OPEN=false;
 let CC=null,ccSec='negocio',ccDirty=false,ccPick=null,ccVar={bienvenida:{lista:[],cargando:false,error:''},publica:{lista:[],cargando:false,error:''}};
 function ccIni(){if(!CC||!ccDirty)CC=JSON.parse(JSON.stringify(D.cfgComentarios.cfg))}
 const CCM={'cc-contacto':['negocio','contacto'],'cc-t_envio':['negocio','t_envio'],'cc-info_extra':['negocio','info_extra'],'cc-pais':['negocio','pais'],'cc-prompt_neg':['negativos','prompt'],'cc-ej_eliminar':['negativos','ej_eliminar'],'cc-ej_no_eliminar':['negativos','ej_no_eliminar'],'cc-prompt_pub':['publica','prompt'],'cc-max_palabras':['publica','max_palabras'],'cc-prompt_venta':['venta','prompt'],'cc-datos_req':['venta','datos_req'],'cc-bienvenida':['venta','bienvenida'],'cc-pub_texto':['publica','texto'],'cc-prompt_segunda':['venta','segunda_prompt']};
