@@ -50,6 +50,16 @@ const llamar = async (llave, name, args) => (await rpc(llave, 'tools/call', { na
   const guardado = JSON.stringify(await store.get('config:apikeys'));
   assert(!guardado.includes(L.llave), 'en la base solo queda la huella');
 
+  // las llaves son de todo el panel: se ven igual desde cualquier pagina conectada
+  const paginasLib = require('../lib/paginas');
+  await paginasLib.agregar({ id: 'P2', nombre: 'Otra pagina', token: 't2', por: 'test' });
+  assert.equal((await paginasLib.correr('P2', () => keys.listar())).length, 3, 'desde otra pagina se ven las mismas llaves');
+  const gP2 = (await http(panel, 'GET', undefined, { authorization: 'Bearer ' + adm, 'x-pagina': 'P2' })).data;
+  assert.equal(gP2.mcp.llaves.length, 3);
+  const nuevaP2 = (await http(panel, 'POST', { accion: 'mcp_crear', nombre: 'Creada desde P2', permisos: ['leer_config'] }, { authorization: 'Bearer ' + adm, 'x-pagina': 'P2' })).data.llave;
+  assert((await rpc(nuevaP2.llave, 'ping')).data.result, 'una llave creada desde otra pagina tambien entra al MCP');
+  await P({ accion: 'mcp_revocar', id: nuevaP2.id }, adm);
+
   // ---- MCP: sin llave / llave mala
   assert.equal((await http(mcp, 'POST', { jsonrpc: '2.0', id: 1, method: 'ping' }, {})).status, 401);
   assert.equal((await rpc('mc_' + 'a'.repeat(48), 'ping')).status, 401);

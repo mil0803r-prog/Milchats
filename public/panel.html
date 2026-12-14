@@ -867,7 +867,8 @@ label i.er{color:#b91c1c}
 <div id="toast"></div>
 
 <script>
-let PG=localStorage.getItem('pg')||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+let PG=(sessionStorage.getItem('pg')!==null?sessionStorage.getItem('pg'):localStorage.getItem('pg'))||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+sessionStorage.setItem('pg',PG); // cada pestaña se queda con SU página, aunque en otra pestaña elijas otra
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hora=t=>t?new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -888,7 +889,7 @@ const I={
  empty:'<svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>'
 };
 
-function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},3000)}
+function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},bad?9000:3000)}
 
 async function api(m,body){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),m==='GET'?25000:60000);
@@ -897,7 +898,7 @@ async function api(m,body){
   catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'El servidor tardó demasiado en responder':'Sin conexión con el servidor')}
   clearTimeout(to);
   if(r.status===401){const e=new Error('401');e.auth=true;throw e}
-  if(!r.ok){const j=await r.json().catch(()=>({}));if(j.paginaInvalida&&PG){localStorage.removeItem('pg');PG='';location.reload()}throw new Error(j.error||'Error')}
+  if(!r.ok){const j=await r.json().catch(()=>({}));if(j.paginaInvalida&&PG){localStorage.removeItem('pg');sessionStorage.removeItem('pg');PG='';toast('Esa página ya no está conectada. Vuelvo a la página principal…',true);setTimeout(()=>location.reload(),4000)}throw new Error(j.error||'Error')}
   return r.json();
 }
 async function entrar(){
@@ -1363,7 +1364,7 @@ function pgMenu(e){e.stopPropagation();const m=$('#pgm');if(!m.hidden){m.hidden=
   m.innerHTML=D.paginas.map(p=>`<button class="${p.id===D.paginaActual?'on':''}" onclick="pgIr('${esc(p.id)}')">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>${p.principal?'Página principal':esc((p.bm&&p.bm.nombre)||'Otro BM')}</small></span>${p.id===D.paginaActual?'<em>✓</em>':''}</button>`).join('')+(esAdm()?`<hr><button class="add" onclick="fbAbrir()"><span><b>＋ Agregar otro BM o página</b><small>Inicia sesión con Facebook y elige</small></span></button>`:'');
   m.hidden=false}
 document.addEventListener('click',()=>{const m=$('#pgm');if(m)m.hidden=true});
-function pgIr(id){if(id===D.paginaActual)return;PG=id;localStorage.setItem('pg',id);location.reload()}
+function pgIr(id){if(id===D.paginaActual)return;PG=id;sessionStorage.setItem('pg',id);localStorage.setItem('pg',id);location.reload()}
 async function pgNombrePrincipal(){if(_pn||!esAdm())return;const p=(D.paginas||[])[0];if(!p||p.nombre!=='Página principal'||!p.id)return;_pn=true;
   try{await api('POST',{accion:'pagina_revisar',id:p.id});D=await api('GET');render()}catch{}}
 function fbAbrir(){FB.abierto=true;FB.paso=1;FB.error='';FB.res=null;tab='ajustes';const m=$('#pgm');if(m)m.hidden=true;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
@@ -1393,7 +1394,7 @@ async function pgRevisar(id,reparar){PGR[id]={cargando:true};render();
   try{PGR[id]=await api('POST',{accion:'pagina_revisar',id,reparar:!!reparar});if(reparar&&PGR[id].suscrita)toast('Suscripción reparada ✓')}catch(e){PGR[id]={error:e.message}}render()}
 async function pgRenombrar(id){const n=prompt('Nombre de la página en el panel:');n&&accion({accion:'pagina_renombrar',id,nombre:n},'Nombre cambiado ✓')}
 async function pgQuitar(id){if(!confirm('¿Desconectar esta página? El bot deja de responderle y se borra su token. Sus chats y su configuración se conservan por si la vuelves a conectar.'))return;
-  if(id===D.paginaActual){localStorage.removeItem('pg');PG=''}
+  if(id===D.paginaActual){localStorage.removeItem('pg');sessionStorage.removeItem('pg');PG=''}
   await accion({accion:'pagina_quitar',id},'Página desconectada');}
 let MCPf={nombre:'',perm:{leer_config:1,leer_comentarios:1,leer_pedidos:1},dias:'90'},MCPnueva=null,MCPbusy=false;
 function mcpPerm(k,v){MCPf.perm[k]=v?1:0;render()}
@@ -1486,7 +1487,7 @@ async function cargar(silencioso){
     const sig=silencioso?JSON.stringify({...nuevo,ahora:0}):'';
     const igual=silencioso&&sig===_sig&&D;
     if(silencioso)_sig=sig;else _sig='';
-    D=nuevo;$('#login').hidden=true;$('#app').hidden=false;
+    D=nuevo;try{const pa=(D.paginas||[]).find(x=>x.id===D.paginaActual);document.title='MILCHATS · '+(pa?pa.nombre:'Panel')}catch{}$('#login').hidden=true;$('#app').hidden=false;
     if(!igual)render();
     pgNombrePrincipal();perfilesEnSegundoPlano();
   }finally{_cargando=false}
@@ -1945,7 +1946,7 @@ function ccAgSw(id,v){const a=(CC.venta.agentes||[]).find(x=>x.id===id);if(!a)re
 function ccAgDel(id){if(!confirm('¿Quitar este agente?'))return;CC.venta.agentes=(CC.venta.agentes||[]).filter(x=>x.id!==id);ccMarca();render()}
 function ccAgCont(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),n=document.getElementById('na-'+id);if(!a||!n)return;const mx=D.cfgComentarios.topes.agente_instr,q=mx-a.instrucciones.length;n.textContent=q<=30?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):a.instrucciones.length+' / '+mx;n.className=q<0?'x':q<=30?'w':''}
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
-async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
+async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);const el=$('#ccst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 // ===== Productos (catalogo, secciones y prompt completo) =====
 let PR=null,PRsel=null,PRsec='basico',PRdirty=false;
 const PRT=()=>D.productos.topes;
@@ -1973,7 +1974,7 @@ function PRqaSet(k,i,c,v){const it=PRit();if(it&&it[k]&&it[k][i]){it[k][i][c]=v;
 function PRqaDel(k,i){const it=PRit();if(it&&it[k]){it[k].splice(i,1);PRmarca();render()}}
 function PRplantilla(){const it=PRit();if(!it||it.prompt.trim())return;
   it.prompt=['PRODUCTO: '+it.nombre,'PARA QUIÉN ES:','PROBLEMA QUE RESUELVE:','BENEFICIOS CLAVE:','CÓMO SE USA:','QUÉ INCLUYE:','OFERTA (precio, combos y promociones por país):','RESPALDO / PRUEBA SOCIAL:','GARANTÍA:','OBJECIONES FRECUENTES Y CÓMO RESPONDERLAS:','CÓMO CIERRAS LA VENTA (qué datos pides para el pedido):','LO QUE NUNCA DEBES DECIR:'].join('\n\n');PRmarca();render()}
-async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta});PRdirty=false;toast('Productos guardados ✓');await cargar()}catch(e){toast(e.message,true)}}
+async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta});PRdirty=false;toast('Productos guardados ✓');await cargar()}catch(e){toast(e.message,true);const el=$('#prst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 function prodHTML(){
   const T=PRT(),R=PR.respuesta,it=PRit(),pais=D.productos.paises;
   const fld=(k,rot,rows,ph)=>`<div><label>${rot}<i id="prn-${k}"></i></label><textarea class="t" rows="${rows}" spellcheck="false" placeholder="${esc(ph||'')}" oninput="PRf('${k}',this.value)">${esc(it[k]||'')}</textarea></div>`;
@@ -2045,7 +2046,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)r
 
 $('#us').value=localStorage.getItem('pu')||'';
 function falloCarga(e){
-  if(!e||e.auth){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;return}
+  if(!e||e.auth){if(localStorage.getItem('pk')===KEY)localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;return}
   // el servidor tardo o fallo: NO se muestra el login; se avisa y se reintenta solo
   $('#login').hidden=true;$('#app').hidden=false;
   let b=$('#cargaerr');if(!b){b=document.createElement('div');b.id='cargaerr';b.className='cargaerr';document.body.appendChild(b)}
