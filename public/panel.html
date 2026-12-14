@@ -1161,7 +1161,7 @@ function render(){
       campo('cc-ej_eliminar','EJEMPLOS QUE SÍ SE OCULTAN (uno por línea)',c.negativos.ej_eliminar,T.ej_eliminar,4)+
       campo('cc-ej_no_eliminar','EJEMPLOS QUE NO SE OCULTAN (uno por línea)',c.negativos.ej_no_eliminar,T.ej_no_eliminar,4)+
       `<p class="help">Si lo dejas vacío usa el criterio recomendado. Un cliente que pregunta por su problema nunca se oculta.</p>`;
-    if(ccSec==='pub')f=sw('automatica','Respuesta pública automática','Si la apagas, el bot solo modera y no responde ningún comentario.',c.publica.automatica)+
+    if(ccSec==='pub')f=(c.publica.automatica&&!c.publica.ia&&!c.publica.texto?`<div class="aviso"><b>La respuesta está activa pero no tiene texto.</b><span>El bot solo dará Me gusta. Para que también responda, escribe el texto fijo más abajo o enciende <b>Responder con IA</b>, y pulsa Guardar configuración.</span></div>`:'')+sw('automatica','Respuesta pública automática','Si la apagas, el bot solo modera y no responde ningún comentario.',c.publica.automatica)+
       sw('ia','Responder con IA','Apagado: solo se envía el texto fijo que escribas abajo (y tus Flujos). Encendido: la IA escribe una respuesta distinta cada vez, lo que ayuda a no repetir la misma frase.',c.publica.ia)+
       sw('me_gusta','Poner Me gusta al comentario','La página le da Me gusta al comentario del cliente cuando le responde.',c.publica.me_gusta)+
       sw('aut_precio','Permitir decir el precio en público','Solo aplica cuando responde la IA.',c.publica.aut_precio)+
@@ -1635,8 +1635,8 @@ function ccResumen(){const c=CC;
   const on=(t)=>`<span class="rs on">✓ ${t}</span>`,off=(t)=>`<span class="rs off">✕ ${t}</span>`;
   const nVar=(x)=>(x&&x.length)?` (+${x.length} variaciones)`:'';
   return `<div class="rsm" id="rsm"><b>Qué enviará el bot ahora</b><div>${[
-      !c.publica.automatica?off('Respuesta pública: apagada'):c.publica.ia?on('Respuesta pública: con IA'):c.publica.texto?on('Respuesta pública: texto fijo'+nVar(c.publica.texto_variantes)):off('Respuesta pública: sin texto'),
-      c.publica.automatica&&c.publica.me_gusta&&(c.publica.ia||c.publica.texto)?on('Me gusta al comentario'):off('Me gusta'),
+      !c.publica.automatica?off('Respuesta pública: apagada'):c.publica.ia?on('Respuesta pública: con IA'):c.publica.texto?on('Respuesta pública: texto fijo'+nVar(c.publica.texto_variantes)):off('Respuesta pública: activa pero SIN TEXTO (escríbelo o enciende Responder con IA)'),
+      c.publica.automatica&&c.publica.me_gusta?on('Me gusta al comentario'):off('Me gusta'),
       c.venta.bienvenida_activa&&c.venta.bienvenida?on('Bienvenida'+nVar(c.venta.bienvenida_variantes)):off(c.venta.bienvenida_activa?'Bienvenida: sin texto':'Bienvenida: apagada'),
       c.venta.segunda_ia&&c.venta.activa&&c.venta.bienvenida_activa&&c.venta.bienvenida?on('Segunda respuesta con IA'):off('Segunda respuesta: apagada'),
       (c.venta.medios||[]).some(m=>m.activo&&m.url)?on('Imágenes/videos: '+(c.venta.medios||[]).filter(m=>m.activo&&m.url).length):off('Imágenes/videos: ninguno'),
