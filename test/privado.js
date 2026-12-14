@@ -1,0 +1,32 @@
+// El mensaje privado de bienvenida SIEMPRE sale al comentar, aunque la IA decida solo responder en publico.
+const assert = require('assert');
+process.env.PAGE_ID = 'PAGE'; process.env.PAGE_ACCESS_TOKEN = 'x'; process.env.OPENAI_API_KEY = 'sk-test';
+const meta = require('../lib/meta');
+const privados = [], publicas = [];
+meta.responderComentario = async (id, t) => { publicas.push([id, t]); return {}; };
+meta.mensajePrivadoDesdeComentario = async (id, t) => { privados.push([id, t]); return {}; };
+meta.darMeGusta = async () => ({}); meta.ocultarComentario = async () => ({}); meta.perfil = async () => ({ nombre: 'X', foto: '' });
+// la IA decide SOLO responder en publico (sin privado)
+global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"responder","mensaje":"Hola, mira tu privado"}' } }], usage: {} }), text: async () => '' });
+const comentarios = require('../lib/comentarios');
+const bot = require('../lib/bot');
+const com = (id, n) => ({ object: 'page', entry: [{ id: 'PAGE', changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: id, post_id: 'P', message: 'precio', from: { id: 'U' + id, name: n } } }] }] });
+(async () => {
+  // con IA + bienvenida activa: el privado sale con el nombre
+  await comentarios.guardar({ publica: { automatica: true, ia: true, me_gusta: true }, venta: { activa: true, bienvenida_activa: true, bienvenida: 'Hola {nombre}, ¿desde qué país nos escribes?' } }, 't');
+  await bot.procesar(com('p1', 'Milner Rojas'));
+  assert.equal(publicas.length, 1, 'respuesta publica de la IA');
+  assert.deepEqual(privados, [['p1', 'Hola Milner, ¿desde qué país nos escribes?']], 'el privado sale aunque la IA no lo pidio');
+  // con texto fijo igual
+  privados.length = 0; publicas.length = 0;
+  await comentarios.guardar({ publica: { automatica: true, ia: false, texto: 'Te escribimos 📩', me_gusta: true }, venta: { activa: true, bienvenida_activa: true, bienvenida: 'Hola {nombre}, ¿de dónde nos escribes?' } }, 't');
+  await bot.procesar(com('p2', 'Ana Perez'));
+  assert.deepEqual(publicas, [['p2', 'Te escribimos 📩']]);
+  assert.deepEqual(privados, [['p2', 'Hola Ana, ¿de dónde nos escribes?']]);
+  // bienvenida apagada: no se manda ningun privado
+  privados.length = 0;
+  await comentarios.guardar({ venta: { activa: true, bienvenida_activa: false } }, 't');
+  await bot.procesar(com('p3', 'Luis'));
+  assert.equal(privados.length, 0, 'con la bienvenida apagada no sale privado');
+  console.log('OK: el mensaje privado de bienvenida siempre sale al comentar');
+})().catch((e) => { console.error(e); process.exit(1); });
