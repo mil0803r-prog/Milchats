@@ -24,6 +24,17 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
     ['u55555', 'cliente', 'Buenas, ¿tienen el set en rosado?', 12],
     ['u99887', 'cliente', 'Quiero devolución, llegó roto', 30], ['u99887', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
   ];
+  C.push(
+    { comment_id: 'c5', autor_id: 'u30005', autor: 'Ana Torres', texto: 'Quiero uno, ¿cómo pago?', accion: 'responder', respuesta: 'Hola Ana 😊 Pagas al recibir. Te escribo por privado.', ts: t(300) },
+    { comment_id: 'c6', autor_id: 'u30006', autor: 'Pedro Ruiz', texto: 'info', accion: 'ignorar', motivo: 'Respuesta automatica apagada', ts: t(320) },
+    { comment_id: 'c7', autor_id: 'u30007', autor: 'Sofía Vega', texto: 'Me encanta 😍', accion: 'ignorar', ts: t(400) },
+    { comment_id: 'c8', autor_id: 'u30008', autor: 'Diego Paz', texto: '¿Hay en color negro?', accion: 'manual', respuesta: 'Sí, Diego, en negro y rosado 😊', manual: true, por: 'Ana', ts: t(500) });
+  const likes = { c1: 'si', c4: 'si', c5: 'si', c3: 'error: (#200) Permissions error' };
+  for (const c of C) if (likes[c.comment_id]) c.me_gusta = likes[c.comment_id];
+  const meta = require('../lib/meta');
+  meta.darMeGusta = async () => { await new Promise((r) => setTimeout(r, 120)); };
+  meta.responderComentario = async () => { await new Promise((r) => setTimeout(r, 120)); };
+  meta.mensajePrivadoDesdeComentario = async () => { await new Promise((r) => setTimeout(r, 120)); };
   for (const c of C.reverse()) await store.push('log:comentarios', c);
   for (const [psid, rol, texto, m] of M) await store.push('log:mensajes', { psid, rol, texto, ts: t(m) });
   // audio y foto de ejemplo (un tono y un degradado generados aqui)

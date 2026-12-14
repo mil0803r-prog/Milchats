@@ -13,6 +13,7 @@ create table if not exists comentarios (
   motivo      text,
   oculto      boolean,
   manual      boolean,
+  me_gusta    text,
   ts          timestamptz not null default now()
 );
 create index if not exists comentarios_ts on comentarios (ts desc);
@@ -86,3 +87,6 @@ create index if not exists mensajes_pagina    on mensajes (pagina, ts desc);
 create index if not exists comentarios_pagina on comentarios (pagina, ts desc);
 create index if not exists pedidos_pagina     on pedidos (pagina, ts desc);
 create index if not exists avisos_pagina      on avisos (pagina, ts desc);
+
+-- Me gusta dados a los comentarios (para las estadisticas del panel). Ejecutalo una vez:
+alter table comentarios add column if not exists me_gusta text;

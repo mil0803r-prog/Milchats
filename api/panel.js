@@ -105,7 +105,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -206,6 +206,53 @@ async function inner(req, res) {
       if (b.accion === 'subir_medio_url') {
         try { return res.status(200).json({ ok: true, ...(await storage.firmarSubida({ nombre: b.nombre, mime: b.mime, size: b.size })) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'masivo_comentarios') {
+        // Me gusta o respuesta (publica o privada) a varios comentarios. El panel manda de a pocos para no pasar el tiempo limite.
+        const tipo = ['like', 'responder', 'privado'].includes(b.tipo) ? b.tipo : '';
+        if (!tipo) return res.status(400).json({ error: 'Acción no válida' });
+        const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String))].slice(0, 6);
+        if (!ids.length) return res.status(400).json({ error: 'No hay comentarios seleccionados' });
+        const textos = (Array.isArray(b.textos) ? b.textos : []).map((t) => String(t || '').replace(/\r\n/g, '\n').trim()).filter(Boolean).slice(0, 8);
+        if (tipo !== 'like' && !textos.length) return res.status(400).json({ error: 'Escribe el mensaje que se enviará' });
+        if (textos.some((t) => t.length > 1900)) return res.status(400).json({ error: 'Un mensaje supera 1900 caracteres' });
+        // solo comentarios que de verdad llegaron a esta pagina
+        const conocidos = {};
+        for (const c of (await store.lista('log:comentarios', 500)).reverse()) conocidos[c.comment_id] = { ...(conocidos[c.comment_id] || {}), ...Object.fromEntries(Object.entries(c).filter(([k, v]) => v != null && (k !== 'ts' || !conocidos[c.comment_id]))) };
+        const out = [];
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i], c = conocidos[id];
+          if (!c) { out.push({ id, ok: false, error: 'No es un comentario de esta página' }); continue; }
+          if (!(await store.primeraVez(`mas:${tipo}:${id}`, 600))) { out.push({ id, ok: false, saltado: true, error: 'Ya se hizo hace un momento' }); continue; }
+          try {
+            if (tipo === 'like') {
+              await meta.darMeGusta(id);
+              await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre });
+            } else {
+              const t = flujos.rellenar(textos[Math.floor(Math.random() * textos.length)], { nombre: c.autor });
+              if (!t) throw new Error('El mensaje quedó vacío');
+              if (tipo === 'responder') {
+                await meta.responderComentario(id, t);
+                await store.push('log:comentarios', { comment_id: id, accion: 'manual', respuesta: t, manual: true, por: yo.nombre });
+                if (b.conLike) { try { await meta.darMeGusta(id); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
+              } else {
+                await meta.mensajePrivadoDesdeComentario(id, t);
+                await store.push('log:comentarios', { comment_id: id, accion: 'privado', privado: t, manual: true, por: yo.nombre });
+                if (c.autor_id) {
+                  const hist = (await store.get(`hist:${c.autor_id}`)) || [];
+                  bot.agregar(hist, 'user', `[Comento en la publicacion]: ${c.texto || ''}`); bot.agregar(hist, 'assistant', t);
+                  await store.set(`hist:${c.autor_id}`, hist, 30 * 86400);
+                }
+              }
+            }
+            out.push({ id, ok: true });
+          } catch (e) {
+            if (tipo === 'like') await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }).catch(() => {});
+            out.push({ id, ok: false, error: String(e.message).slice(0, 160) });
+          }
+          if (i < ids.length - 1) await new Promise((r) => setTimeout(r, 450)); // sin prisa: Facebook no quiere rafagas
+        }
+        return res.status(200).json({ ok: true, resultados: out });
       }
       if (b.accion === 'generar_flujo') {
         try { const r = await require('../lib/flujoia').generar(b.descripcion); return res.status(200).json({ ok: true, ...r }); }
