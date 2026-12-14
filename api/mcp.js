@@ -4,6 +4,7 @@ const store = require('../lib/store');
 const keys = require('../lib/apikeys');
 const flujos = require('../lib/flujos');
 const productos = require('../lib/productos');
+const flujoia = require('../lib/flujoia');
 
 const VERSIONES = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const hoyIni = () => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); };
@@ -11,6 +12,16 @@ const lim = (v, def, max) => Math.max(1, Math.min(max, parseInt(v, 10) || def));
 const copia = (o) => JSON.parse(JSON.stringify(o)); // nunca se cambia el objeto leido: si el guardado falla, no queda nada a medias
 const corto = (s, n) => String(s == null ? '' : s).slice(0, n);
 
+const FORMATO_FLUJO = `Crea un flujo nuevo de la pizarra. SIEMPRE queda APAGADO: para encenderlo usa flujo_activar. Tipos de paso (campo "tipo"):
+- inicio {modo:"palabra"|"tablero", palabras:[..], canal:"mensajes"|"comentarios"|"ambos", tablero:"<id de pais>"}: UNO solo. "palabra" arranca cuando el cliente nombra esas palabras; "tablero" cuando entra al tablero de un pais.
+- mensaje {texto}: lo que envia el bot (admite {nombre}, {ciudad}, {pais} y {variable}); una linea con --- parte en varios mensajes.
+- comentario {texto}: respuesta publica bajo un comentario.
+- media {items:[{medio:"imagen"|"video", url:"https://..."}], texto}: hasta 10 archivos con enlace https.
+- espera {seg}: 1 a 8 segundos.
+- pregunta {texto, variable}: pregunta y guarda la respuesta del cliente en "variable".
+- condicion {palabras:[..]}: dos salidas, puerto "si" y puerto "no".
+- ia {instrucciones}: termina y deja que la IA converse. - tablero {destino:"pais:<id>"|"col:<id>"}: mueve al cliente. - humano {texto}: pasa a una persona. - ir {flujo:"<id>"}: sigue en otro flujo.
+Maximo 60 pasos. No inventes precios, promociones ni datos que el dueno no dio.`;
 const TOOLS = [
   { name: 'estado', permiso: 'leer_config', description: 'Estado general: si el bot esta encendido, cuantos comentarios, mensajes y pedidos hay hoy, y cuantos flujos y productos activos.', inputSchema: { type: 'object', properties: {} } },
   { name: 'listar_comentarios', permiso: 'leer_comentarios', description: 'Ultimos comentarios recibidos y que hizo el bot con cada uno.', inputSchema: { type: 'object', properties: { limite: { type: 'integer', description: 'Cuantos (1 a 50, por defecto 20)' }, solo_hoy: { type: 'boolean' } } } },
@@ -18,6 +29,13 @@ const TOOLS = [
   { name: 'listar_pedidos', permiso: 'leer_pedidos', description: 'Ultimos pedidos tomados por el bot (producto, cantidad, total, pais).', inputSchema: { type: 'object', properties: { limite: { type: 'integer', description: '1 a 50, por defecto 20' } } } },
   { name: 'ver_flujos', permiso: 'leer_config', description: 'Lista los flujos: id, nombre, si estan activos y cuando arrancan.', inputSchema: { type: 'object', properties: {} } },
   { name: 'ver_productos', permiso: 'leer_config', description: 'Lista los productos: id, nombre, si estan activos. Con incluir_prompt=true trae tambien el prompt de un producto.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, incluir_prompt: { type: 'boolean' } } } },
+  { name: 'ver_flujo', permiso: 'leer_config', description: 'Trae un flujo completo (pasos y conexiones). Sirve para ver el formato antes de crear uno parecido.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'flujo_crear', permiso: 'flujos_crear', description: FORMATO_FLUJO, inputSchema: { type: 'object', properties: {
+      nombre: { type: 'string', description: 'Titulo corto del flujo (maximo 80 caracteres)' },
+      carpeta: { type: 'string', description: 'Opcional: nombre o id de una carpeta. Si no existe, se crea.' },
+      nodos: { type: 'array', description: 'Los pasos. Cada uno: {id, tipo, ...campos del tipo}. Exactamente UN paso tipo "inicio". x e y son opcionales (se acomodan solos).', items: { type: 'object' } },
+      enlaces: { type: 'array', description: 'Conexiones: {de, puerto, a}. puerto es "" salvo en "condicion" ("si" o "no").', items: { type: 'object' } } }, required: ['nombre', 'nodos', 'enlaces'] } },
+  { name: 'flujo_crear_con_ia', permiso: 'flujos_crear', description: 'Pide a la IA del panel que arme un flujo a partir de una descripcion en espanol (gasta un poco de saldo de la IA). Queda apagado para revisarlo.', inputSchema: { type: 'object', properties: { descripcion: { type: 'string', description: 'Como quieres que converse el bot (8 a 2000 caracteres)' }, carpeta: { type: 'string' } }, required: ['descripcion'] } },
   { name: 'bot_encender_apagar', permiso: 'bot', description: 'Enciende o apaga el bot. Apagado, sigue guardando todo pero no responde a nadie.', inputSchema: { type: 'object', properties: { activo: { type: 'boolean', description: 'true = encender, false = apagar' } }, required: ['activo'] } },
   { name: 'flujo_activar', permiso: 'flujos', description: 'Activa o apaga un flujo por su id (usa ver_flujos para ver los ids).', inputSchema: { type: 'object', properties: { id: { type: 'string' }, activo: { type: 'boolean' } }, required: ['id', 'activo'] } },
   { name: 'producto_activar', permiso: 'producto', description: 'Activa o apaga un producto por su id.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, activo: { type: 'boolean' } }, required: ['id', 'activo'] } },
@@ -63,6 +81,24 @@ const HERR = {
     }
     return items.map((p) => ({ id: p.id, nombre: p.nombre, activo: p.activo !== false, caracteres_prompt: (p.prompt || '').length }));
   },
+  async ver_flujo(a) {
+    const f = (await flujos.listar()).find((x) => x.id === a.id);
+    if (!f) throw new Error('No existe un flujo con ese id (mira ver_flujos)');
+    return f;
+  },
+  async flujo_crear(a, k) {
+    if (!Array.isArray(a.nodos) || !a.nodos.length) throw new Error('Faltan los pasos (nodos)');
+    if (!Array.isArray(a.enlaces)) throw new Error('Faltan las conexiones (enlaces)');
+    if (a.nodos.length > 60) throw new Error('Maximo 60 pasos');
+    const nodos = a.nodos.map((n) => ({ ...n, x: Number(n && n.x), y: Number(n && n.y) }));
+    if (nodos.some((n) => !Number.isFinite(n.x) || !Number.isFinite(n.y))) { nodos.forEach((n) => { n.x = 0; n.y = 0; }); flujoia.acomodar(nodos, a.enlaces); }
+    return agregarFlujo({ nombre: String(a.nombre || '').trim() || 'Flujo nuevo', nodos, enlaces: a.enlaces }, a.carpeta, k);
+  },
+  async flujo_crear_con_ia(a, k) {
+    const r = await flujoia.generar(a.descripcion);
+    const out = await agregarFlujo(r.flujo, a.carpeta, k);
+    return { ...out, nota: r.nota };
+  },
   async bot_encender_apagar(a, k) {
     if (typeof a.activo !== 'boolean') throw new Error('Falta "activo" (true o false)');
     if (a.activo) await store.borrar('bot:apagado'); else await store.set('bot:apagado', { por: 'MCP: ' + k.nombre, ts: new Date().toISOString() }, 0);
@@ -97,6 +133,26 @@ const HERR = {
   },
 };
 
+// Agrega un flujo nuevo (siempre apagado) al final, en la carpeta indicada (se crea si no existe).
+async function agregarFlujo(f, carpeta, k) {
+  const t = copia(await flujos.leerTodo());
+  t.carpetas = t.carpetas || []; t.flujos = t.flujos || [];
+  if (t.flujos.length >= 60) throw new Error('Ya hay 60 flujos (el maximo). Borra alguno desde el panel.');
+  let cid = '';
+  const nom = String(carpeta || '').trim().slice(0, 40);
+  if (nom) {
+    let c = t.carpetas.find((x) => x.id === nom || String(x.nombre).toLowerCase() === nom.toLowerCase());
+    if (!c) { if (t.carpetas.length >= 20) throw new Error('Ya hay 20 carpetas (el maximo)'); c = { id: require('crypto').randomBytes(4).toString('hex'), nombre: nom }; t.carpetas.push(c); }
+    cid = c.id;
+  }
+  const id = require('crypto').randomBytes(4).toString('hex');
+  t.flujos.push({ ...f, id, activo: false, carpeta: cid });
+  const v = await flujos.guardar(t, 'MCP: ' + k.nombre);
+  const g = v.flujos.find((x) => x.id === id);
+  if (!g) throw new Error('No se pudo guardar el flujo');
+  return { id: g.id, nombre: g.nombre, activo: false, pasos: g.nodos.length, carpeta: nom || null, aviso: 'Quedo APAGADO. Revisalo en el panel y activalo con flujo_activar.' };
+}
+
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
 const err = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
@@ -122,7 +178,7 @@ async function mensaje(m, k) {
     const a = (m.params && m.params.arguments) || {};
     try {
       const r = await HERR[nombre](a, k);
-      await keys.registrar(k, nombre, true, t.permiso === 'bot' || t.permiso === 'flujos' || t.permiso === 'producto' ? JSON.stringify(r) : '').catch(() => {});
+      await keys.registrar(k, nombre, true, ['bot', 'flujos', 'flujos_crear', 'producto'].includes(t.permiso) ? JSON.stringify(r) : '').catch(() => {});
       return ok(id, { content: [{ type: 'text', text: JSON.stringify(r) }] });
     } catch (e) {
       await keys.registrar(k, nombre, false, e.message).catch(() => {});

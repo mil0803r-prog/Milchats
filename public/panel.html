@@ -1401,6 +1401,7 @@ function mcpPerm(k,v){MCPf.perm[k]=v?1:0;render()}
 function mcpNom(v){MCPf.nombre=v}
 function mcpDias(v){MCPf.dias=v}
 async function mcpCrear(){if(MCPbusy)return;const permisos=Object.keys(MCPf.perm).filter(k=>MCPf.perm[k]);
+  const campo=document.querySelector('.mcp input[name=etiqueta_llave]');if(campo)MCPf.nombre=campo.value;
   if(!MCPf.nombre.trim())return toast('Ponle un nombre a la llave',true);if(!permisos.length)return toast('Marca al menos un permiso',true);
   MCPbusy=true;try{const r=await api('POST',{accion:'mcp_crear',nombre:MCPf.nombre,permisos,dias:MCPf.dias==='0'?'':MCPf.dias});MCPnueva=r.llave;MCPf.nombre='';toast('Llave creada ✓ Cópiala ahora');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}MCPbusy=false;render()}
 async function mcpRevocar(id){if(!confirm('¿Revocar esta llave? Quien la use dejará de tener acceso al instante.'))return;await accion({accion:'mcp_revocar',id},'Llave revocada');}
@@ -1420,7 +1421,7 @@ function mcpHTML(){const M=D.mcp;if(!M)return '';
     <div style="font-size:12.5px;color:#64748b">Dirección del MCP</div><code>${esc(M.url)}</code>
     ${nueva}
     <div style="margin-top:10px"><b>Crear una llave nueva</b>
-      <div class="mf" style="margin-top:6px"><input class="t" type="text" maxlength="40" placeholder="Nombre, por ejemplo: Claude de la oficina" value="${esc(MCPf.nombre)}" oninput="mcpNom(this.value)">
+      <div class="mf" style="margin-top:6px"><input class="t" type="text" name="etiqueta_llave" autocomplete="off" data-lpignore="true" maxlength="40" placeholder="Nombre, por ejemplo: Claude de la oficina" value="${esc(MCPf.nombre)}" oninput="mcpNom(this.value)">
         <select class="t" onchange="mcpDias(this.value)" style="max-width:190px">${[['30','Vence en 30 días'],['90','Vence en 90 días'],['365','Vence en 1 año'],['0','No vence']].map(([v,t])=>`<option value="${v}" ${MCPf.dias===v?'selected':''}>${t}</option>`).join('')}</select></div>
       <div class="mp">${perms}</div>
       <button class="b" ${MCPbusy?'disabled':''} onclick="mcpCrear()">${MCPbusy?'Creando…':'Crear llave'}</button></div>

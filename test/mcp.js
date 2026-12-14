@@ -2,6 +2,9 @@ const assert = require('assert');
 process.env.DASHBOARD_PASSWORD = 'clave-dueno-123';
 process.env.PAGE_ID = 'PAGE';
 process.env.PAGE_ACCESS_TOKEN = 'x';
+process.env.OPENAI_API_KEY = 'sk-test';
+let cuerpoIA = '';
+global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: cuerpoIA } }], usage: {} }), text: async () => cuerpoIA });
 const store = require('../lib/store');
 const keys = require('../lib/apikeys');
 const flujos = require('../lib/flujos');
@@ -71,7 +74,7 @@ const llamar = async (llave, name, args) => (await rpc(llave, 'tools/call', { na
   assert.equal((await http(mcp, 'POST', { jsonrpc: '2.0', method: 'notifications/initialized' }, { authorization: 'Bearer ' + L.llave })).status, 202);
   // cada llave ve solo las herramientas que le tocan
   const nombres = async (k) => (await rpc(k, 'tools/list')).data.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(await nombres(L.llave), ['estado', 'listar_comentarios', 'listar_pedidos', 'ver_flujos', 'ver_productos']);
+  assert.deepEqual(await nombres(L.llave), ['estado', 'listar_comentarios', 'listar_pedidos', 'ver_flujo', 'ver_flujos', 'ver_productos']);
   assert(!(await nombres(L.llave)).includes('bot_encender_apagar'));
   assert((await nombres(C.llave)).includes('flujo_activar'));
 
@@ -112,6 +115,54 @@ const llamar = async (llave, name, args) => (await rpc(llave, 'tools/call', { na
   const reg = await keys.registro(100);
   assert(reg.some((r) => r.herramienta === 'bot_encender_apagar' && r.ok === false && r.nombre === 'Solo lectura'));
   assert(reg.some((r) => r.herramienta === 'bot_encender_apagar' && r.ok === true && r.nombre === 'Configurador'));
+
+  // ---- crear flujos (permiso aparte)
+  const F = (await P({ accion: 'mcp_crear', nombre: 'Creador de flujos', permisos: ['leer_config', 'flujos_crear', 'flujos'] }, adm)).data.llave;
+  assert((await nombres(F.llave)).includes('flujo_crear') && (await nombres(F.llave)).includes('flujo_crear_con_ia'));
+  assert(!(await nombres(C.llave)).includes('flujo_crear'), 'sin el permiso la herramienta ni aparece');
+  const sinPerm = await llamar(C.llave, 'flujo_crear', { nombre: 'x', nodos: [], enlaces: [] });
+  assert(sinPerm.isError && /permiso/.test(sinPerm.content[0].text), 'sin permiso no crea flujos');
+
+  const antes = (await flujos.listar()).length;
+  // sin x/y y con el Inicio llamado distinto de n1: se acomodan solos
+  const nuevo = JSON.parse((await llamar(F.llave, 'flujo_crear', { nombre: 'Bienvenida Colombia', carpeta: 'Colombia',
+    nodos: [{ id: 'a', tipo: 'inicio', modo: 'tablero', tablero: 'colombia', canal: 'mensajes' }, { id: 'b', tipo: 'mensaje', texto: 'Hola {nombre} 😊' },
+            { id: 'c', tipo: 'pregunta', texto: '¿Cuántas unidades quieres?', variable: 'cantidad' }, { id: 'd', tipo: 'ia', instrucciones: 'Sigue con los datos del negocio' }],
+    enlaces: [{ de: 'a', puerto: '', a: 'b' }, { de: 'b', puerto: '', a: 'c' }, { de: 'c', puerto: '', a: 'd' }] })).content[0].text);
+  assert.equal(nuevo.activo, false); assert.equal(nuevo.pasos, 4); assert(/APAGADO/.test(nuevo.aviso));
+  const fNuevo = (await flujos.listar()).find((f) => f.id === nuevo.id);
+  assert.equal((await flujos.listar()).length, antes + 1);
+  assert.equal(fNuevo.activo, false, 'un flujo creado por MCP nunca queda encendido');
+  const xs = fNuevo.nodos.map((n) => n.x); assert(new Set(xs).size === 4 && xs[0] < xs[1] && xs[1] < xs[2], 'los pasos se acomodaron en columnas');
+  const carp = (await flujos.leerTodo()).carpetas.find((c) => c.nombre === 'Colombia');
+  assert(carp && fNuevo.carpeta === carp.id, 'la carpeta se creo y se uso');
+  const otro = JSON.parse((await llamar(F.llave, 'flujo_crear', { nombre: 'Otro', carpeta: 'colombia', nodos: [{ id: 'n1', tipo: 'inicio', modo: 'palabra', palabras: ['hola'], canal: 'ambos' }], enlaces: [] })).content[0].text);
+  assert.equal((await flujos.leerTodo()).carpetas.filter((c) => /colombia/i.test(c.nombre)).length, 1, 'no repite la carpeta aunque cambie la mayuscula');
+  assert.equal((await flujos.listar()).find((f) => f.id === otro.id).carpeta, carp.id);
+
+  // mal formados: no se guarda nada
+  const n0 = (await flujos.listar()).length;
+  assert((await llamar(F.llave, 'flujo_crear', { nombre: 'Sin inicio', nodos: [{ id: 'a', tipo: 'mensaje', texto: 'x' }], enlaces: [] })).isError);
+  assert((await llamar(F.llave, 'flujo_crear', { nombre: 'Dos inicios', nodos: [{ id: 'a', tipo: 'inicio', modo: 'palabra', palabras: ['x'], canal: 'ambos' }, { id: 'b', tipo: 'inicio', modo: 'palabra', palabras: ['y'], canal: 'ambos' }], enlaces: [] })).isError);
+  assert((await llamar(F.llave, 'flujo_crear', { nombre: 'Vacio', nodos: [], enlaces: [] })).isError);
+  assert((await llamar(F.llave, 'flujo_crear', { nombre: 'Sin enlaces' , nodos: [{ id: 'a', tipo: 'inicio', modo: 'palabra', palabras: ['x'], canal: 'ambos' }] })).isError);
+  assert.equal((await flujos.listar()).length, n0, 'lo mal formado no deja nada a medias');
+  // ver_flujo trae el formato completo
+  const ver = JSON.parse((await llamar(F.llave, 'ver_flujo', { id: nuevo.id })).content[0].text);
+  assert.equal(ver.nodos.length, 4); assert(ver.enlaces.length === 3);
+  assert((await llamar(F.llave, 'ver_flujo', { id: 'nada' })).isError);
+  // y se puede encender despues con el otro permiso (valida que este completo)
+  await llamar(F.llave, 'flujo_activar', { id: nuevo.id, activo: true });
+  assert.equal((await flujos.listar()).find((f) => f.id === nuevo.id).activo, true);
+
+  // con IA: queda apagado y en su carpeta
+  cuerpoIA = JSON.stringify({ nombre: 'Precio por IA', nota: 'Pregunta la ciudad', nodos: [{ id: 'n1', tipo: 'inicio', modo: 'palabra', palabras: ['precio'], canal: 'mensajes' }, { id: 'n2', tipo: 'mensaje', texto: '¿Desde qué ciudad nos escribes?' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] });
+  const ia = JSON.parse((await llamar(F.llave, 'flujo_crear_con_ia', { descripcion: 'Cuando pregunten precio, pregunta la ciudad', carpeta: 'Con IA' })).content[0].text);
+  assert.equal(ia.activo, false); assert.equal(ia.nota, 'Pregunta la ciudad'); assert.equal(ia.pasos, 2);
+  assert.equal((await flujos.listar()).find((f) => f.id === ia.id).activo, false);
+  assert((await llamar(F.llave, 'flujo_crear_con_ia', { descripcion: 'corto' })).isError, 'descripcion muy corta');
+  const regF = await keys.registro(100);
+  assert(regF.some((r) => r.herramienta === 'flujo_crear' && r.ok && /Bienvenida Colombia/.test(r.detalle)), 'queda en el registro');
 
   // ---- revocar y vencer
   await P({ accion: 'mcp_revocar', id: g.mcp.llaves.find((x) => x.nombre === 'Solo lectura').id }, adm);
