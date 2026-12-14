@@ -369,6 +369,19 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .av2{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;overflow:hidden}
 .av2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pgs .pgl{display:flex;flex-direction:column;gap:8px}
+.mcp .mk{border:1px solid #dbe4f7;border-radius:12px;padding:10px 12px;background:#fafcff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mcp .mk .mi{flex:1;min-width:200px}.mcp .mk small{display:block;color:#64748b;margin-top:2px}
+.mcp .mk.off{opacity:.55}
+.mcp .mp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin:8px 0}
+.mcp .mp label{display:flex;gap:8px;align-items:flex-start;border:1px solid #e1e8f5;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;background:#fff}
+.mcp .mp label.on{border-color:#2563eb;background:#eff5ff}
+.mcp .mp label.dp{border-color:#f59e0b}.mcp .mp label.dp.on{background:#fffbeb}
+.mcp .mp input{margin-top:2px;flex:none}
+.mcp .nueva{border:2px solid #16a34a;background:#f0fdf4;border-radius:12px;padding:12px;margin:10px 0}
+.mcp code,.mcp pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:8px 10px;font-size:12px;display:block;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+.mcp .mf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mcp .mf input[type=text]{flex:1;min-width:180px}
+.mcp .mreg{max-height:260px;overflow:auto;font-size:12.5px}.mcp .mreg div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #eef2f9;flex-wrap:wrap}
+
 .pgr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:#fff}.pgr.cur{border-color:#93b4f8;background:#f5f8ff}
 .pgr .pgi{flex:1;min-width:200px}.pgr .pgi small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
 .chip.bm{background:#e8f0fe;color:#1d4ed8}
@@ -1295,7 +1308,7 @@ function render(){
   }
   if(tab==='ajustes'&&D.ia){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
-    b+=pgsHTML()+ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
+    b+=pgsHTML()+mcpHTML()+ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
       <div class="row"><div class="pname">${esc(p.nombre)} ${p.tieneKey?`<span class="chip ok">✓ clave ${esc(p.keyFin)} · ${p.fuente==='env'?'del servidor':'del panel'}</span>`:'<span class="chip no">sin clave</span>'}</div>
       <div class="act" style="margin:0">${p.saldoUrl?`<a class="g" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}<button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
       <div class="prov" style="margin-top:12px">
@@ -1382,6 +1395,37 @@ async function pgRenombrar(id){const n=prompt('Nombre de la página en el panel:
 async function pgQuitar(id){if(!confirm('¿Desconectar esta página? El bot deja de responderle y se borra su token. Sus chats y su configuración se conservan por si la vuelves a conectar.'))return;
   if(id===D.paginaActual){localStorage.removeItem('pg');PG=''}
   await accion({accion:'pagina_quitar',id},'Página desconectada');}
+let MCPf={nombre:'',perm:{leer_config:1,leer_comentarios:1,leer_pedidos:1},dias:'90'},MCPnueva=null,MCPbusy=false;
+function mcpPerm(k,v){MCPf.perm[k]=v?1:0;render()}
+function mcpNom(v){MCPf.nombre=v}
+function mcpDias(v){MCPf.dias=v}
+async function mcpCrear(){if(MCPbusy)return;const permisos=Object.keys(MCPf.perm).filter(k=>MCPf.perm[k]);
+  if(!MCPf.nombre.trim())return toast('Ponle un nombre a la llave',true);if(!permisos.length)return toast('Marca al menos un permiso',true);
+  MCPbusy=true;try{const r=await api('POST',{accion:'mcp_crear',nombre:MCPf.nombre,permisos,dias:MCPf.dias==='0'?'':MCPf.dias});MCPnueva=r.llave;MCPf.nombre='';toast('Llave creada ✓ Cópiala ahora');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}MCPbusy=false;render()}
+async function mcpRevocar(id){if(!confirm('¿Revocar esta llave? Quien la use dejará de tener acceso al instante.'))return;await accion({accion:'mcp_revocar',id},'Llave revocada');}
+function mcpCerrarNueva(){MCPnueva=null;render()}
+function mcpHTML(){const M=D.mcp;if(!M)return '';
+  const cmd=k=>`claude mcp add --transport http milchats ${M.url} --header "Authorization: Bearer ${k}"`;
+  const fecha=x=>x?new Date(x).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nunca';
+  const llaves=M.llaves.map(k=>`<div class="mk ${k.activa&&!k.vencida?'':'off'}"><div class="mi"><b>${esc(k.nombre)}</b> <span class="chip">${esc(k.prefijo)}…</span> ${k.vencida?'<span class="chip no">Vencida</span>':k.vence?`<span class="chip">Vence ${esc(new Date(k.vence).toLocaleDateString('es'))}</span>`:'<span class="chip">No vence</span>'}
+    <small>${k.permisos.map(p=>esc(M.permisos[p]||p)).join(' · ')}</small><small>Último uso: ${esc(fecha(k.ultimoUso))} · ${k.usos} ${k.usos===1?'uso':'usos'} · creada por ${esc(k.por||'—')}</small></div>
+    <button class="g" onclick="mcpRevocar('${esc(k.id)}')">Revocar</button></div>`).join('');
+  const nueva=MCPnueva?`<div class="nueva"><b>✓ Llave creada: ${esc(MCPnueva.nombre)}</b><p style="margin:6px 0">Cópiala ahora. <b>Por seguridad no se vuelve a mostrar</b>; si la pierdes, revócala y crea otra.</p>
+    <code>${esc(MCPnueva.llave)}</code><div class="mf"><button class="b" onclick="copiar('${esc(MCPnueva.llave)}')">Copiar llave</button><button class="g" onclick="copiar(${esc(JSON.stringify(cmd(MCPnueva.llave)))})">Copiar comando para Claude Code</button><button class="g" onclick="mcpCerrarNueva()">Ya la guardé</button></div></div>`:'';
+  const perms=M.orden.map(k=>`<label class="${MCPf.perm[k]?'on':''} ${k==='datos_personales'?'dp':''}"><input type="checkbox" ${MCPf.perm[k]?'checked':''} onchange="mcpPerm('${k}',this.checked)"><span>${esc(M.permisos[k])}${k==='datos_personales'?'<br><small style="color:#b45309">Más delicado: datos personales de tus clientes</small>':''}</span></label>`).join('');
+  const reg=(M.registro||[]).length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Registro: qué hizo cada llave (${M.registro.length} últimos)</summary><div class="mreg">${M.registro.map(r=>`<div><span style="color:#64748b">${esc(fecha(r.ts))}</span><b>${esc(r.nombre)}</b><span>${esc(r.herramienta)}</span><span class="chip ${r.ok?'ok':'no'}">${r.ok?'hecho':'rechazado'}</span><span style="color:#64748b">${esc(r.detalle||'')}</span></div>`).join('')}</div></details>`:'';
+  return `<div class="card mcp ${cls()}"><div class="row"><div class="pname">🔌 Conectar Claude u otra IA (MCP) <span class="chip">${M.llaves.length} ${M.llaves.length===1?'llave':'llaves'}</span></div></div>
+    <p style="margin:6px 0;color:#475569">Con una llave, Claude puede leer tus comentarios y pedidos y <b>cambiar tu configuración</b> (apagar el bot, activar flujos, editar productos) desde su chat. Tú decides qué puede hacer cada llave y cuándo vence.</p>
+    <div style="font-size:12.5px;color:#64748b">Dirección del MCP</div><code>${esc(M.url)}</code>
+    ${nueva}
+    <div style="margin-top:10px"><b>Crear una llave nueva</b>
+      <div class="mf" style="margin-top:6px"><input class="t" type="text" maxlength="40" placeholder="Nombre, por ejemplo: Claude de la oficina" value="${esc(MCPf.nombre)}" oninput="mcpNom(this.value)">
+        <select class="t" onchange="mcpDias(this.value)" style="max-width:190px">${[['30','Vence en 30 días'],['90','Vence en 90 días'],['365','Vence en 1 año'],['0','No vence']].map(([v,t])=>`<option value="${v}" ${MCPf.dias===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="mp">${perms}</div>
+      <button class="b" ${MCPbusy?'disabled':''} onclick="mcpCrear()">${MCPbusy?'Creando…':'Crear llave'}</button></div>
+    ${llaves?`<div style="margin-top:14px"><b>Llaves activas</b>${llaves}</div>`:''}
+    ${reg}
+    <p style="margin:12px 0 0;font-size:12.5px;color:#64748b">Máximo ${M.max} llaves. Cada llave solo ve las herramientas de sus permisos, tiene tope de 60 llamadas por minuto y todo lo que hace queda en el registro. La llave se guarda cifrada (solo queda su huella). Trátala como una contraseña.</p></div>`}
 function pgsHTML(){if(!D.paginas)return '';
   const F=D.fb||{},filas=D.paginas.map((p,i)=>{const r=PGR[p.id]||{};
     const est=r.cargando?'<span class="chip">Revisando…</span>':r.error?`<span class="chip no">${esc(r.error)}</span>`:r.tokenOk===false?`<span class="chip no">Token no válido: ${esc(r.error||'')}</span>`:r.tokenOk?(r.suscrita?'<span class="chip ok">✓ Conectada y recibiendo mensajes</span>':`<span class="chip no">Conectada, pero sin suscripción al webhook${r.error?': '+esc(r.error):''}</span>`):'';

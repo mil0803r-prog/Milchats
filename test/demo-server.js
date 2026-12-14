@@ -52,6 +52,11 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.set('ubic:u30003', { nombre: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, 3600);
   await store.set('ubic:u12345', { pais: 'ecuador', nombre: 'Ecuador', bandera: '🇪🇨', ciudad: 'quito' }, 3600);
   const ini = (o) => ({ id: 'n1', tipo: 'inicio', x: 40, y: 150, modo: 'palabra', palabras: ['precio', 'cuánto cuesta'], canal: 'ambos', ...o });
+  const apik = require('../lib/apikeys');
+  const kd = await apik.crear({ nombre: 'Claude de la oficina', permisos: ['leer_config', 'leer_comentarios', 'bot', 'flujos'], dias: 90 }, 'Administrador');
+  await apik.crear({ nombre: 'Lectura para contador', permisos: ['leer_pedidos'], dias: 30 }, 'Administrador');
+  await store.push('log:mcp', { ts: new Date().toISOString(), llave: 'a', nombre: 'Claude de la oficina', herramienta: 'bot_encender_apagar', ok: true, detalle: '{"botActivo":false}' });
+  await store.push('log:mcp', { ts: new Date().toISOString(), llave: 'b', nombre: 'Lectura para contador', herramienta: 'bot_encender_apagar', ok: false, detalle: 'sin permiso: bot' });
   await store.set('config:flujos', { version: 2, carpetas: [{ id: 'k1', nombre: 'Colombia' }, { id: 'k2', nombre: 'Perú' }], flujos: [
     { id: 'col', nombre: 'Colombia: bienvenida', carpeta: 'k1', activo: true, nodos: [
       ini({ modo: 'tablero', tablero: 'colombia', palabras: [] }),
