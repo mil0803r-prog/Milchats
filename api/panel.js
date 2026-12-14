@@ -239,6 +239,7 @@ async function inner(req, res) {
                 if (b.conLike) { try { meta.comprobar(await meta.darMeGusta(id)); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
               } else {
                 meta.comprobar(await meta.mensajePrivadoDesdeComentario(id, t));
+                if (c.autor_id) await store.push('log:mensajes', { psid: c.autor_id, rol: 'bot', texto: t, ts: ahora() }).catch(() => {});
                 await store.push('log:comentarios', { comment_id: id, accion: 'privado', privado: t, manual: true, por: yo.nombre });
                 if (c.autor_id) {
                   const hist = (await store.get(`hist:${c.autor_id}`)) || [];

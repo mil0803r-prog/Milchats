@@ -720,6 +720,9 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 @media(max-width:700px){#app .crg label{flex:1 1 130px}#app .crg input[type=date]{min-width:0;width:100%}#app .crq{margin-left:0}}
 .cargaerr{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:500;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:min(560px,calc(100vw - 24px));background:#fff1f0;border:1px solid #f4b4ad;color:#8a1c12;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(15,27,51,.25);font-size:14px}
 .cargaerr[hidden]{display:none}.cargaerr b{flex:none}.cargaerr span{flex:1;min-width:160px}.cargaerr button{border:0;border-radius:10px;background:#d92d20;color:#fff;font-weight:700;padding:8px 12px;cursor:pointer}
+#app .bot.pv{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#app .bot.pv>div{min-width:0;flex:1}#app .bot.pv small{display:block}
+#app .irc{flex:none;white-space:nowrap;border:1px solid #93b4ff;background:#fff;color:#1d4ed8;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}#app .irc:hover{background:#eaf1ff}
+@media(max-width:560px){#app .bot.pv{flex-direction:column}#app .irc{align-self:flex-start}}
 #app .rgw{margin-bottom:12px}#app .rgt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}#app .rgt>button{border:1px solid #cdd9ee;background:#fff;border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;color:#41516c;cursor:pointer;font-family:inherit}
 #app .rgt>button.on{background:#eaf1ff;border-color:#93b4ff;color:#1d4ed8}#app .rgt>span{font-size:13px;color:#41516c;font-weight:600}
 #app .cs-top{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center}
@@ -1137,7 +1140,7 @@ function render(){
     b+=(nErr?`<div class="aviso er"><span>⚠</span><div><b>El bot no pudo responder ${nErr} ${nErr===1?'comentario':'comentarios'}.</b><span>Abajo te digo por qué y qué hacer en cada uno.</span></div><button onclick="filtro='error';animar=true;render()">Ver errores</button></div>`:'')+comEstHTML(Cp,ADM)+(ADM&&MS.on?msBarraHTML():'')+(L.length?L.map((c,i)=>`<div class="card ${cls()} ${MS.on&&MS.sel.has(c.comment_id)?'msel':''}" ${d(i)}><div class="row">${ADM&&MS.on?`<label class="mck" title="Seleccionar"><input type="checkbox" ${MS.sel.has(c.comment_id)?'checked':''} ${c.oculto?'disabled':''} onchange="msTog('${esc(c.comment_id)}',this.checked)"><i></i></label>`:''}<span class="who">${avImg(c.autor_id,c.autor)}${esc(nomCli(c.autor_id,c.autor))}</span><span>${lk(c)} <span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span>
       <div class="txt">${esc(c.texto)}</div>
       ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
-      ${c.privado?`<div class="bot"><small>Mensaje privado</small>${esc(c.privado)}</div>`:''}
+      ${c.privado?`<div class="bot pv"><div><small>Mensaje privado</small>${esc(c.privado)}</div>${c.autor_id?`<button class="g irc" title="Abrir la conversación de Messenger con esta persona" onclick="irChat('${esc(c.autor_id)}')">💬 Ir al chat</button>`:''}</div>`:''}
       ${motivoHTML(c)}
       ${c.oculto?'<div class="time" style="margin-top:8px">Comentario oculto</div>':''}
       <div class="act"><input class="t" id="r-${esc(c.comment_id)}" placeholder="Responder tú mismo..." onkeydown="if(event.key==='Enter')respC('${esc(c.comment_id)}')"><button class="b" onclick="respC('${esc(c.comment_id)}')">Responder</button>${c.oculto?'':`<button class="g" onclick="ocultarC('${esc(c.comment_id)}')">Ocultar</button>`}${ADM?`<button class="g" title="Lo quita solo del panel; en Facebook no se borra" onclick="quitarC('${esc(c.comment_id)}')">Quitar del panel</button>`:''}</div></div></div>`).join(''):vacio(Cp.length?'No hay comentarios con ese filtro':'Aún no hay comentarios en este período'));
@@ -1302,6 +1305,11 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
+// Desde un comentario: abre el chat de Messenger de esa persona.
+function irChat(id){
+  if(!convs().some(v=>v.psid===id)){toast('Todavía no hay un chat de Messenger con esta persona. Aparece cuando ella responda.',true);return}
+  mf='todo';RG.mensajes={on:false,d:'',h:''};const q=$('#q');if(q)q.value='';
+  sel=id;tab='mensajes';animar=true;render()}
 // ===== Varias paginas y Business Managers =====
 const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:false,error:'',res:null};
 const PGR={};let _pn=false;

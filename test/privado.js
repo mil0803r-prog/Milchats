@@ -23,6 +23,10 @@ const com = (id, n) => ({ object: 'page', entry: [{ id: 'PAGE', changes: [{ fiel
   await bot.procesar(com('p2', 'Ana Perez'));
   assert.deepEqual(publicas, [['p2', 'Te escribimos 📩']]);
   assert.deepEqual(privados, [['p2', 'Hola Ana, ¿de dónde nos escribes?']]);
+  // el privado enviado tambien queda en el chat de Messenger del panel (para poder abrirlo con "Ir al chat")
+  const store = require('../lib/store');
+  const chat = (await store.lista('log:mensajes', 50)).filter((m) => m.psid === 'Up2');
+  assert(chat.length === 1 && chat[0].rol === 'bot' && chat[0].texto === 'Hola Ana, ¿de dónde nos escribes?', 'el privado queda en el chat del panel');
   // bienvenida apagada: no se manda ningun privado
   privados.length = 0;
   await comentarios.guardar({ venta: { activa: true, bienvenida_activa: false } }, 't');
