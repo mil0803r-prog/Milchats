@@ -51,7 +51,8 @@ const oculto = (cid) => llamadas.some((l) => l.url.includes('/' + cid + '?') && 
 
   // sin configurar nada en el panel: no se envia ningun texto
   await bot.procesar(com('S0', 'precio?'));
-  assert(!publico('S0') && !llamadas.some((l) => l.url.includes('/S0/likes')), 'sin texto configurado no responde ni da Me gusta');
+  assert(!publico('S0'), 'sin texto configurado no responde nada en publico');
+  assert(llamadas.some((l) => l.url.includes('/S0/likes')), 'pero el Me gusta (activado por defecto) si se da');
   assert.equal(usoIA, 0);
   // con el texto fijo del panel: responde y da Me gusta (activo por defecto)
   await call('POST', { accion: 'guardar_cfg_comentarios', cfg: { publica: { automatica: true, texto: 'Hola, escríbenos al interno 📩' } } }, adm);

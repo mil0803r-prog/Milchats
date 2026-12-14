@@ -50,7 +50,7 @@ async function call(method, body, token) {
   const l1 = fusion(await store.lista('log:comentarios', 50));
   assert.equal(l1.e1.accion, 'error', 'queda marcado como error');
   assert.equal(l1.e1.respuesta, '', 'la respuesta NO sale como enviada');
-  assert.notEqual(l1.e1.me_gusta, 'si', 'si no se pudo responder, tampoco se da me gusta');
+  assert.equal(l1.e1.me_gusta, 'si', 'el me gusta se intenta aunque la respuesta falle');
   const p1 = String(l1.e1.motivo).split('||');
   assert(/permiso/i.test(p1[0]) && p1[1].length > 20 && /200/.test(p1[2]), 'explicacion + que hacer + detalle tecnico');
   assert((await store.lista('log:avisos', 20)).some((a) => /No se pudo responder un comentario \(e1\)/.test(a.texto)), 'tambien deja un aviso');

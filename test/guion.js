@@ -64,6 +64,6 @@ const publicas = (cid) => llamadas.filter((l) => l.url.includes('/' + cid + '/co
   reset();
   await procesar(com('G5', 'U15'));
   assert.deepEqual(publicas('G5'), []); assert.deepEqual(privados('G5'), ['Solo privado ✉️']);
-  assert(!llamadas.some((l) => l.url.includes('/G5/likes')), 'sin respuesta publica no hay Me gusta');
+  assert(llamadas.some((l) => l.url.includes('/G5/likes')), 'el Me gusta se da aunque solo salga el privado (si esta activado)');
   console.log('OK guion');
 })().catch((e) => { console.error(e); process.exit(1); });
