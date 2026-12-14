@@ -724,6 +724,7 @@ label i.er{color:#b91c1c}
 @keyframes fxlat{70%{box-shadow:0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
 .fxrec{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#dc2626}.fxrec i{width:9px;height:9px;border-radius:50%;background:#dc2626;animation:fxlat 1.2s infinite}
 .fxhint{font-size:12.5px;color:#7b8aa5}
+.fxmejb{border:2px solid #7c3aed;background:#f5f0ff;border-radius:12px;padding:10px 12px;margin-top:10px}.fxmejb pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:6px 0 10px;max-height:260px;overflow:auto;color:#1e1b4b}
 .fxeje{display:flex;flex-direction:column;gap:6px}.fxeje small{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:#7b8aa5}
 .fxeje button{text-align:left;border:1px solid #e3e9f5;background:#f8fafd;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#41516c;cursor:pointer;line-height:1.35;transition:.2s}
 .fxeje button:hover{border-color:#c4b5fd;background:#faf5ff;color:#4c1d95}
@@ -1771,6 +1772,17 @@ function fxMedSet(i,k,v,quieto){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n
 function fxMedAdd(){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.length>=FXMAXM)return toast('Máximo '+FXMAXM+' por paso',true);L.push({medio:'imagen',url:''});fxMarca();fxDrawer()}
 function fxMedDel(i){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.length<=1)return;L.splice(i,1);n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
 function fxMedMov(i,d){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
+let FXmej={};
+const fxMk=id=>(FXsel||'')+':'+id;
+async function fxMejorar(){const n=fxN(FXnodo);if(!n)return;const id=n.id,k=fxMk(id),t=String(n.instrucciones||'').trim();
+  if(t.length<8){FXmej[k]={error:'Escribe primero lo que quieres que haga el agente (al menos una frase) y luego pulsa Mejorar.'};return fxDrawer()}
+  FXmej[k]={cargando:true};fxDrawer();
+  try{const f=fxF(),r=await api('POST',{accion:'mejorar_instrucciones',texto:t,nombre:'Agente del flujo '+((f&&f.nombre)||''),donde:'flujo de ventas por Messenger'});FXmej[k]={texto:r.texto}}
+  catch(e){FXmej[k]={error:e.message}}
+  if(FXnodo===id)fxDrawer()}
+function fxMejUsar(){const n=fxN(FXnodo),k=n&&fxMk(n.id),m=k&&FXmej[k];if(!m||!m.texto)return;n.instrucciones=m.texto.slice(0,1900);delete FXmej[k];fxMarca();
+  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxDrawer();toast('Instrucciones mejoradas ✓ Pulsa Guardar para aplicarlas')}
+function fxMejDesc(){const n=fxN(FXnodo);if(n)delete FXmej[fxMk(n.id)];fxDrawer()}
 function fxSet(k,v){const n=fxN(FXnodo);n[k]=v;fxMarca();const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxLineas()}
 function fxSetR(k,v){fxSet(k,v);fxPintar()}
 function fxDrawer(){
@@ -1796,7 +1808,11 @@ function fxDrawer(){
   else if(n.tipo==='espera'){c=`<div><label>SEGUNDOS (1 a 8)</label><input class="t" type="number" min="1" max="8" value="${n.seg||2}" oninput="fxSet('seg',Math.max(1,Math.min(8,+this.value||2)))"></div>`+sig('','SIGUIENTE PASO')}
   else if(n.tipo==='pregunta'){c=`<div><label>PREGUNTA</label>${ta('texto','¿Qué producto te interesa?',4)}</div><div><label>GUARDAR LA RESPUESTA COMO (opcional)</label><input class="t" value="${esc(n.variable||'')}" placeholder="producto" maxlength="20" oninput="fxSet('variable',this.value.toLowerCase().replace(/[^a-z0-9_]/g,''))"><p class="help">Luego la usas en cualquier mensaje como <b>{${esc(n.variable||'producto')}}</b>.</p></div>`+sig('','CUANDO EL CLIENTE RESPONDA, SIGUE EN')}
   else if(n.tipo==='condicion'){c=`<div><label>PALABRAS (separadas por coma)</label><textarea class="t" rows="3" placeholder="dos, 2, doble" oninput="fxSet('palabras',this.value)">${esc(fxPl(n.palabras))}</textarea></div>`+sig('si','SI LA DICE → SIGUE EN')+sig('no','SI NO → SIGUE EN')}
-  else if(n.tipo==='ia'){c=`<div><label>INSTRUCCIONES PARA LA IA</label>${ta('instrucciones','Precios, moneda, tiempos de entrega, reglas y tono para este flujo…',8)}</div>`}
+  else if(n.tipo==='ia'){const m=FXmej[(FXsel||'')+':'+n.id]||{};
+    c=`<div><label>INSTRUCCIONES PARA LA IA</label>${ta('instrucciones','Precios, moneda, tiempos de entrega, reglas y tono para este flujo…',8)}</div>
+    <div class="fxiar"><button class="fxmic" style="background:linear-gradient(90deg,#7c3aed,#9333ea)" ${m.cargando?'disabled':''} onclick="fxMejorar()">${m.cargando?'Mejorando…':'✨ Mejorar con IA'}</button><span class="fxhint">Reescribe lo que pusiste con pasos claros, sin cambiar lo que pediste</span></div>
+    ${m.error?`<p class="help" style="color:#b91c1c;margin:6px 0 0">${esc(m.error)}</p>`:''}
+    ${m.texto?`<div class="fxmejb"><b>Versión mejorada</b><pre>${esc(m.texto)}</pre><div class="act" style="margin:0"><button class="b" onclick="fxMejUsar()">Usar esta versión</button><button class="g" onclick="fxMejDesc()">Descartar</button></div></div>`:''}`}
   else if(n.tipo==='tablero'){c=`<div><label>MOVER AL CLIENTE A</label><select class="t" onchange="fxSetR('destino',this.value)"><option value="">— Elige el destino —</option><optgroup label="Tableros por país">${((D&&D.paisesFlujo)||[]).map(p=>`<option value="pais:${p.id}" ${n.destino==='pais:'+p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</optgroup><optgroup label="Columnas del tablero">${((D&&D.columnasFlujo)||[]).map(x=>`<option value="col:${x.id}" ${n.destino==='col:'+x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</optgroup></select></div>`+sig('','SIGUIENTE PASO')}
   else if(n.tipo==='humano'){c=`<div><label>MENSAJE AL CLIENTE (opcional)</label>${ta('texto','Dame un momento, una asesora te escribe enseguida 🙌',3)}</div>`}
   else if(n.tipo==='ir'){c=`<div><label>FLUJO</label><select class="t" onchange="fxSetR('flujo',this.value)"><option value="">— Elige el flujo —</option>${FX.flujos.filter(x=>x.id!==f.id).map(x=>`<option value="${x.id}" ${n.flujo===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`}
