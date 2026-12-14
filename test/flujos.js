@@ -154,5 +154,23 @@ const com = (cid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', 
   assert.equal(voz.status, 200); assert.equal(voz.data.texto, 'quiero un flujo de precio');
   assert.equal((await call('POST', { accion: 'transcribir_audio', audio: '', mime: 'audio/webm' }, adm)).status, 400);
   assert.equal((await call('POST', { accion: 'transcribir_audio', audio: 'YWJj', mime: 'audio/webm' }, ag)).status, 403);
+  // ---- un flujo nuevo, encendido y sin completar, NO se pierde: se guarda apagado y se avisa
+  const ini0 = { id: 'n1', tipo: 'inicio', x: 0, y: 0, modo: 'palabra', palabras: '', canal: 'ambos' };
+  const R = { carpetas: [], flujos: [
+    { id: 'nuevo1', nombre: 'Nuevo flujo', carpeta: '', activo: true, nodos: [ini0], enlaces: [] },
+    { id: 'nuevo2', nombre: 'Sin texto', carpeta: '', activo: true, nodos: [{ ...ini0, palabras: ['hola'] }, { id: 'n2', tipo: 'mensaje', x: 300, y: 0, texto: '' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
+    { id: 'listo1', nombre: 'Completo', carpeta: '', activo: true, nodos: [{ ...ini0, palabras: ['gracias'] }, { id: 'n2', tipo: 'mensaje', x: 300, y: 0, texto: 'De nada' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
+  ] };
+  const rs = await call('POST', { accion: 'guardar_flujos', flujos: R }, adm);
+  assert.equal(rs.status, 200, 'guardar ya no rechaza un flujo incompleto');
+  assert.deepEqual(rs.data.apagados.map((x) => x.id).sort(), ['nuevo1', 'nuevo2']);
+  assert(rs.data.apagados.every((x) => x.motivo && !x.motivo.startsWith('"')), 'cada uno trae su motivo en claro');
+  const guard = await flujos.listar();
+  assert.equal(guard.length, 3, 'los tres quedaron guardados');
+  assert.equal(guard.find((f) => f.id === 'nuevo1').activo, false); assert.equal(guard.find((f) => f.id === 'nuevo2').activo, false);
+  assert.equal(guard.find((f) => f.id === 'listo1').activo, true, 'el completo sigue encendido');
+  // lo estructural si se rechaza (sin Inicio)
+  assert.equal((await call('POST', { accion: 'guardar_flujos', flujos: { flujos: [{ nombre: 'z', activo: true, nodos: [{ id: 'n2', tipo: 'mensaje', texto: 'x' }], enlaces: [] }] } }, adm)).status, 400);
+  assert.equal((await flujos.listar()).length, 3, 'un rechazo no borra lo guardado');
   console.log('OK: flujos');
 })().catch((e) => { console.error(e); process.exit(1); });

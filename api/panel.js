@@ -136,7 +136,7 @@ async function inner(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (b.accion === 'guardar_flujos') {
-        try { const f = await flujos.guardar(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: f }); }
+        try { const r = await flujos.guardarSeguro(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: r.flujos, apagados: r.apagados }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_productos') {
