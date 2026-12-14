@@ -77,7 +77,15 @@ async function api(handler, req) {
   await store.push('log:mensajes', { psid: 'U3', rol: 'cliente', texto: 'hola', ts: new Date().toISOString() });
   global.fetch = ((orig) => async (url) => String(url).includes('/U5?') ? { ok: true, status: 200, json: async () => ({ first_name: 'Rosa', last_name: 'Diaz', profile_pic: 'https://cdn.example/rosa.png' }) } : orig(url))(global.fetch);
   const login = await api(panel, { method: 'POST', headers: {}, body: { accion: 'login', usuario: 'admin', password: 'clave-dueno-123' } });
-  const get = await api(panel, { method: 'GET', headers: { authorization: 'Bearer ' + login.body.token } });
+  const auth = { authorization: 'Bearer ' + login.body.token };
+  // abrir el panel NO espera a Facebook: solo lee lo ya guardado (antes esto lo hacia tardar o fallar)
+  const antes = llamadas.length;
+  let get = await api(panel, { method: 'GET', headers: auth });
+  assert.equal(llamadas.length, antes, 'abrir el panel no llama a Facebook');
+  assert(!get.body.perfiles.U5, 'todavia no se buscó el perfil de U5');
+  // la busqueda se hace aparte
+  await api(panel, { method: 'POST', headers: auth, body: { accion: 'refrescar_perfiles' } });
+  get = await api(panel, { method: 'GET', headers: auth });
   const pr = get.body.perfiles.U5;
   assert.equal(pr.nombre, 'Rosa Diaz');
   assert(pr.foto.startsWith('/api/foto?id=U5&s='), 'la foto sale por nuestro servidor: ' + pr.foto);

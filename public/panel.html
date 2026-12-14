@@ -718,6 +718,8 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 #app .crg input[type=date]{border:1px solid #cdd9ee;border-radius:10px;padding:8px 10px;font:600 14px inherit;font-family:inherit;color:#0f1b33;background:#fff;min-width:150px}#app .crg input[type=date]:focus{outline:2px solid #93b4ff;border-color:#2563eb}
 #app .crq{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}#app .crq button{border:1px solid #cdd9ee;background:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#41516c;cursor:pointer;font-family:inherit}#app .crq button:hover{background:#eaf1ff;color:#1d4ed8}
 @media(max-width:700px){#app .crg label{flex:1 1 130px}#app .crg input[type=date]{min-width:0;width:100%}#app .crq{margin-left:0}}
+.cargaerr{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:500;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:min(560px,calc(100vw - 24px));background:#fff1f0;border:1px solid #f4b4ad;color:#8a1c12;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(15,27,51,.25);font-size:14px}
+.cargaerr[hidden]{display:none}.cargaerr b{flex:none}.cargaerr span{flex:1;min-width:160px}.cargaerr button{border:0;border-radius:10px;background:#d92d20;color:#fff;font-weight:700;padding:8px 12px;cursor:pointer}
 #app .rgw{margin-bottom:12px}#app .rgt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}#app .rgt>button{border:1px solid #cdd9ee;background:#fff;border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;color:#41516c;cursor:pointer;font-family:inherit}
 #app .rgt>button.on{background:#eaf1ff;border-color:#93b4ff;color:#1d4ed8}#app .rgt>span{font-size:13px;color:#41516c;font-weight:600}
 #app .cs-top{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center}
@@ -834,7 +836,11 @@ const I={
 function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},3000)}
 
 async function api(m,body){
-  const r=await fetch('/api/panel',{method:m,headers:{authorization:'Bearer '+KEY,'content-type':'application/json',...(PG?{'x-pagina':PG}:{})},body:body?JSON.stringify(body):undefined});
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),m==='GET'?25000:60000);
+  let r;
+  try{r=await fetch('/api/panel',{method:m,signal:ac.signal,headers:{authorization:'Bearer '+KEY,'content-type':'application/json',...(PG?{'x-pagina':PG}:{})},body:body?JSON.stringify(body):undefined})}
+  catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'El servidor tardó demasiado en responder':'Sin conexión con el servidor')}
+  clearTimeout(to);
   if(r.status===401){const e=new Error('401');e.auth=true;throw e}
   if(!r.ok){const j=await r.json().catch(()=>({}));if(j.paginaInvalida&&PG){localStorage.removeItem('pg');PG='';location.reload()}throw new Error(j.error||'Error')}
   return r.json();
@@ -1375,7 +1381,25 @@ function fbWizard(){const F=D.fb||{},pasos=['Prepara tu app','Inicia sesión','E
       ${ok.length?`<div class="fbt"><b>Y ahora, ¿qué sigue?</b><ol><li>Cambia a la página nueva con el selector de arriba (nombre de la página ▾).</li><li>Esa página empieza vacía: configura su <b>Producto</b>, <b>Comentarios IA</b> (bienvenida, flujos por país) y <b>Flujos</b>.</li><li>Haz una prueba: escríbele a esa página desde otra cuenta con rol en la app y mira que llegue aquí.</li></ol></div>
       <div class="act"><button class="b" onclick="pgIr('${esc(ok[0].id)}')">Abrir ${esc(ok[0].nombre)}</button><button class="g" onclick="fbCerrar()">Cerrar</button></div>`:`<div class="act"><button class="g" onclick="fbPaso(3)">← Volver</button></div>`}`}
   return `<div class="fbw" id="fbw">${nav}${err}${c}</div>`}
-async function cargar(){D=await api('GET');$('#login').hidden=true;$('#app').hidden=false;render();pgNombrePrincipal()}
+let _sig='',_cargando=false,_perfilTs=0;
+async function cargar(silencioso){
+  if(_cargando){if(silencioso)return;for(let i=0;i<300&&_cargando;i++)await new Promise(r=>setTimeout(r,100))}
+  _cargando=true;
+  try{
+    const nuevo=await api('GET');
+    const sig=silencioso?JSON.stringify({...nuevo,ahora:0}):'';
+    const igual=silencioso&&sig===_sig&&D;
+    if(silencioso)_sig=sig;else _sig='';
+    D=nuevo;$('#login').hidden=true;$('#app').hidden=false;
+    if(!igual)render();
+    pgNombrePrincipal();perfilesEnSegundoPlano();
+  }finally{_cargando=false}
+}
+// Nombres y fotos de Facebook: se buscan aparte y sin prisa, nunca al abrir el panel (cada 10 min como mucho).
+function perfilesEnSegundoPlano(){
+  if(!D||!D.sinPerfil||!esAdm()||Date.now()-_perfilTs<10*60*1000)return;
+  _perfilTs=Date.now();
+  setTimeout(async()=>{try{await api('POST',{accion:'refrescar_perfiles'});await cargar(true)}catch(e){}},2500)}
 async function accion(b,ok){try{await api('POST',b);toast(ok||'Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 const respC=id=>{const t=document.getElementById('r-'+id).value.trim();t&&accion({accion:'responder_comentario',comment_id:id,texto:t},'Respuesta enviada ✓')};
 const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'ocultar_comentario',comment_id:id},'Comentario oculto');
@@ -1803,8 +1827,17 @@ async function probarIA(id,btn){
 document.addEventListener('click',e=>{const b=e.target.closest('.b,.go');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),650)});
 
 $('#us').value=localStorage.getItem('pu')||'';
-if(KEY)cargar().then(fbInit).catch(()=>{$('#login').hidden=false});else $('#login').hidden=false;
-setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar().catch(()=>{})},15000);
+function falloCarga(e){
+  if(!e||e.auth){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;return}
+  // el servidor tardo o fallo: NO se muestra el login; se avisa y se reintenta solo
+  $('#login').hidden=true;$('#app').hidden=false;
+  let b=$('#cargaerr');if(!b){b=document.createElement('div');b.id='cargaerr';b.className='cargaerr';document.body.appendChild(b)}
+  b.innerHTML=`<b>No pude cargar el panel.</b><span>${esc((e&&e.message)||'Error')}. Reintentando…</span><button onclick="reintentarCarga()">Reintentar ahora</button>`;
+  b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
+function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
+if(KEY)cargar().then(fbInit).catch(falloCarga);else $('#login').hidden=false;
+setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar(true).catch(()=>{})},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
 </script>
 </body>
 </html>

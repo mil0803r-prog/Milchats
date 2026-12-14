@@ -47,32 +47,34 @@ async function inner(req, res) {
       });
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
-      await Promise.all(psids.map(async (p) => { pausas[p] = !!(await store.get(`humano:${p}`)); }));
+      const hum = await store.getMany(psids.map((p) => `humano:${p}`));
+      psids.forEach((p, i) => { pausas[p] = !!hum[i]; });
       const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
-      // Completa el perfil (nombre y foto) de los clientes que aun no lo tienen, hasta 6 por visita (con pausa entre reintentos).
-      const previos = await Promise.all(ids.map((p) => store.get(`perfil:${p}`)));
-      const faltan = [
-        ...ids.filter((p, i) => !previos[i]),                                   // sin ningun intento
-        ...ids.filter((p, i) => previos[i] && (!previos[i].nombre || !previos[i].foto)), // incompletos (se reintenta cada 10-60 min)
-      ];
-      if (faltan.length) {
-        const nombres = {}; for (const c of comentarios) if (c.autor_id && c.autor) nombres[c.autor_id] = c.autor;
-        await Promise.race([
-          Promise.all(faltan.slice(0, 6).map((p) => bot.asegurarPerfil(p, nombres[p]))),
-          new Promise((r) => setTimeout(r, 6000)),
-        ]);
-      }
+      // Perfiles (nombre y foto): solo se LEEN aqui. Buscarlos en Facebook se hace aparte (POST refrescar_perfiles),
+      // porque esperar a Meta aqui hacia que el panel tardara o ni abriera.
+      const previos = await store.getMany(ids.map((p) => `perfil:${p}`));
       const perfiles = {};
-      await Promise.all(ids.map(async (p) => { const v = await store.get(`perfil:${p}`); if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto ? fotoLib.url(p) : '' }; }));
+      ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
-      const perr = sinDatos ? await store.get('perfil:error') : null;
-      const tb = await tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas });
-      const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !(await store.get('bot:apagado')), yo, almacen: store.modo(), ahora: ahora() };
-      if (admin) { out.flujos = await flujos.leerTodo(); out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = await tablero.columnas(); out.producto = await ai.producto(); out.ia = await ai.estado(); out.cfgComentarios = { cfg: await comentariosCfg.leer(), meta: await comentariosCfg.meta(), recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() }; out.equipo = (await auth.listar()).map(auth.publico); }
-      out.paginas = await paginas.resumen();
+      // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
+      const [tb, perr, apagado, adminDatos, resumenPag, bd] = await Promise.all([
+        tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas }),
+        sinDatos ? store.get('perfil:error') : null,
+        store.get('bot:apagado'),
+        admin ? Promise.all([flujos.leerTodo(), tablero.columnas(), ai.producto(), ai.estado(), comentariosCfg.leer(), comentariosCfg.meta(), auth.listar()]) : null,
+        paginas.resumen(),
+        admin ? store.soportaPaginas() : null,
+      ]);
+      const out = { tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      if (admin) {
+        const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq] = adminDatos;
+        out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst;
+        out.cfgComentarios = { cfg: cfgC, meta: cfgMeta, recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() };
+        out.equipo = eq.map(auth.publico);
+      }
+      out.paginas = resumenPag;
       out.paginaActual = ctx.pagina() || paginas.principalId();
       if (admin) {
-        const bd = await store.soportaPaginas();
         out.fb = { appId: process.env.META_APP_ID || '', listo: fb.listo(), faltan: [!process.env.META_APP_ID && 'META_APP_ID', !process.env.META_APP_SECRET && 'META_APP_SECRET'].filter(Boolean), redirect: `${origenDe(req)}/api/fb/callback`, bd: bd.ok, sql: bd.ok ? '' : store.SQL_PAGINAS, permisos: fb.PERMISOS, loginEmpresas: !!process.env.META_LOGIN_CONFIG_ID };
       }
       return res.status(200).json(out);

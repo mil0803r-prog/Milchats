@@ -16,7 +16,12 @@ async function servir(id, res) {
   try {
     const p = await store.get(`perfil:${id}`);
     const img = await meta.fotoBytes(id, p && p.foto);
-    if (!img) return res.status(404).end();
+    if (!img) {
+      // Facebook no entrego la imagen (permiso o enlace vencido): se marca para que el panel no la siga pidiendo en cada refresco.
+      if (p && !p.fotoMala) await store.set(`perfil:${id}`, { ...p, fotoMala: true }, 30 * 86400).catch(() => {});
+      res.setHeader('Cache-Control', 'private, max-age=900');
+      return res.status(404).end();
+    }
     if (p && img.url && img.url !== p.foto) await store.set(`perfil:${id}`, { ...p, foto: img.url }, 30 * 86400);
     res.setHeader('Content-Type', img.tipo);
     res.setHeader('Cache-Control', 'private, max-age=43200');
