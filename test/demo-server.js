@@ -70,6 +70,10 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.set('perfil:u12345', { nombre: 'María Fernanda Quispe', foto: foto('#f59e0b') }, 3600);
   await store.set('perfil:u99887', { nombre: 'Carlos Mendoza', foto: foto('#10b981') }, 3600);
   const mes = new Date().toISOString().slice(0, 7);
+  await store.set('config:productos', { items: [
+    { id: 'p_aaaaaaaaaa', nombre: 'Set Llave & Corazón', activo: true, alias: ['cajita', 'set llave', 'regalo'], resumen: 'Pulsera con dije de llave y corazón, ideal para regalar a quien más quieres.', beneficios: '- Acero inoxidable\n- Ajustable', incluye: 'Pulsera + caja de regalo', uso: '', precios: [{ pais: 'peru', texto: '1 unidad S/ 89 · 2 unidades S/ 150' }, { pais: 'ecuador', texto: '$19' }], envio: [{ pais: 'peru', texto: '2 a 4 días en Lima' }], pago: 'Pago contra entrega', garantia: '30 días', faq: [{ p: '¿Es de acero?', r: 'Sí, acero inoxidable.' }], objeciones: [], no_decir: '', enlace: '', prompt: 'PRODUCTO: Set Llave & Corazón\n\nBENEFICIOS CLAVE: ...', mensajes: null },
+    { id: 'p_bbbbbbbbbb', nombre: 'Reloj Lunar', activo: false, alias: ['reloj'], resumen: 'Reloj elegante con fase lunar.', beneficios: '', incluye: '', uso: '', precios: [{ pais: 'mexico', texto: '$699 MXN' }], envio: [], pago: '', garantia: '', faq: [], objeciones: [], no_decir: '', enlace: '', prompt: '', mensajes: 1 },
+  ], respuesta: { mensajes: 3, max_chars: 280, modo: 'hasta' }, por: 'Administrador', ts: new Date().toISOString() }, 0);
   await store.set('uso:ia', { deepseek: { llamadas: 342, errores: 2, entrada: 410500, salida: 61200, ultimo: new Date().toISOString(), meses: { [mes]: { llamadas: 128, errores: 1, entrada: 152000, salida: 23400 } }, ultimoError: { msg: 'DeepSeek 402: Insufficient Balance', ts: new Date().toISOString() } } }, 0);
   process.env.PAGE_ID = 'DEMO-PRINCIPAL'; process.env.META_APP_ID = '1134139459228899'; process.env.META_APP_SECRET = 'demo';
   const paginasLib = require('../lib/paginas');

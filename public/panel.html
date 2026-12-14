@@ -437,6 +437,21 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .agpick span{width:100%;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#6d4fb3}
 .agpick button{border:1px solid #ddd0fb;background:#faf7ff;color:#5b21b6;font:inherit;font-size:12.5px;font-weight:700;border-radius:20px;padding:6px 12px;cursor:pointer;transition:.2s}
 .agpick button:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.prr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.prl{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pri{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;background:#fff;transition:box-shadow .2s,border-color .2s,opacity .2s}
+.pri:hover{border-color:#bcd0f5;box-shadow:0 6px 18px rgba(37,99,235,.08)}.pri.on{border-color:#2563eb;box-shadow:0 8px 22px rgba(37,99,235,.15)}.pri.off{opacity:.62}
+.pri .pa{display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0}
+.pav{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;font-weight:800;display:grid;place-items:center}
+.pn{min-width:0}.pn b{display:block;font-size:14px;color:#0f2a6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pri .pm{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pri .pb{display:flex;align-items:center;gap:6px}
+.pet{font-size:13px;color:#51607a;padding:2px 2px 0}.pet b{color:#0f2a6b}
+.prg{display:flex;flex-direction:column;gap:8px;margin-top:6px}.prp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}.prp span{font-weight:700;font-size:13px;color:#1e3a8a}
+.prq{display:flex;flex-direction:column;gap:8px}.pqh{display:flex;justify-content:space-between;align-items:center}
+.pqi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--bd);border-radius:12px;background:#fafbfe}
+.prmono{width:100%;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+label i.er{color:#b91c1c}
+@media(max-width:760px){.prr{grid-template-columns:1fr}.pri{grid-template-columns:1fr}.pri .pm{justify-content:flex-start}.pqi{grid-template-columns:1fr}.prp{grid-template-columns:1fr}}
 .ccb{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--bd);box-shadow:0 -6px 24px rgba(15,27,51,.06)}
 .ccb span{font-size:12.5px;font-weight:700;color:#15803d}.ccb span.d{color:#d97706}
 @media(max-width:900px){.cc{grid-template-columns:minmax(0,1fr)}.ccm{position:static;flex-direction:row;overflow:auto}.ccm button{flex:none}}
@@ -1138,7 +1153,7 @@ function render(){
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     tablero:['Tablero',I.board,'Mira en qué etapa va cada cliente. Arrastra las tarjetas para cambiarlas de columna','Etapas de tus clientes','arrastra una tarjeta para moverla'],
     flujos:['Flujos',I.bolt,'Dibuja paso a paso cómo conversa el bot: cuando el cliente escribe una palabra o cuando entra al tablero de un país','Pizarra de flujos','arrastra los pasos y conéctalos'],
-    producto:['Producto',I.bag,'Pega aquí el prompt completo de tu producto: es lo que el bot sabe y puede decir','Prompt del producto','lo lee la IA en cada respuesta'],
+    producto:['Producto',I.bag,'Cada producto con sus datos por secciones, precios por país y su prompt completo','Prompt del producto','lo lee la IA en cada respuesta'],
     cfgcom:['Asistente de comentarios',I.gear,'Configura cómo la IA modera, responde en público y vende por privado a quien comenta','Configuración','se aplica al instante al guardar'],
     ajustes:['Ajustes',I.gear,'Elige qué IA responde y pega tus claves de API'+(D&&D.version?' · versión '+D.version:''),'Proveedores de IA','si una falla, se usa la siguiente']}[tab];
   $('#crumb').textContent=meta[0];pgActualizar();$('#main').dataset.tab=tab;
@@ -1228,18 +1243,7 @@ function render(){
       <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. El <b>país</b> se asigna solo cuando el cliente responde de dónde es (segunda interacción): ahí pasa a la pestaña de su país, por ejemplo Colombia. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
   }
   if(tab==='flujos'){ if(!esAdm()){b+=vacio('Solo el administrador edita los flujos.')} else {fxIni();b+='<div id="fxroot"></div>'} }
-  if(tab==='producto'){
-    const pr=D.producto||{},tx=pr.texto||'';
-    b+=`<div class="card ${cls()}">
-      <div class="row"><div class="pname">Prompt del producto ${tx?'<span class="chip ok">✓ en uso</span>':'<span class="chip no">sin completar · el bot usa la plantilla vacía</span>'}</div>
-      <div class="act" style="margin:0">${tx?'<button class="g" onclick="borrarProducto()">Quitar y volver a la plantilla</button>':''}</div></div>
-      <textarea class="t" id="prod" spellcheck="false" style="margin-top:12px;width:100%;min-height:380px;resize:vertical;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace" placeholder="Pega aquí todo: nombre del producto, beneficios, cómo se usa, qué incluye, garantía, precios por país con su moneda, promociones, tiempos de entrega, cobertura, preguntas frecuentes, objeciones y cómo responderlas, tono..." oninput="contarProd()">${esc(tx)}</textarea>
-      <div class="row" style="margin-top:8px"><small id="prodn" style="color:var(--mut)"></small><small style="color:var(--mut)">${pr.ts?'Guardado por '+esc(pr.por||'—')+' · '+esc(new Date(pr.ts).toLocaleString('es')):''}</small></div>
-    </div>
-    <div class="act"><button class="b" onclick="guardarProducto()">Guardar prompt del producto</button></div>
-    <p class="help">El bot lee este texto en cada respuesta y solo afirma lo que esté aquí: precios, envíos, garantía, etc. Si algo falta, no lo inventa y pasa el chat a una persona. Mientras esté vacío usa la plantilla de <code>config/negocio.md</code>, que no tiene tu producto. Se aplica al instante, sin redesplegar. Máximo 60.000 caracteres.</p>`;
-    setTimeout(contarProd,0);
-  }
+  if(tab==='producto'&&D.productos){PRini();b+=prodHTML()}
   if(tab==='cfgcom'&&D.cfgComentarios){
     ccIni();const c=CC,T=D.cfgComentarios.topes,R=D.cfgComentarios.recomendado,m=D.cfgComentarios.meta;
     const secs=[['negocio','Información del negocio','País, contacto y envíos'],['neg','Comentarios negativos','Qué se oculta y qué no'],['pub','Respuesta pública','Cómo contesta en la publicación'],['venta','Venta conversacional','Qué hace por mensaje privado']];
@@ -1870,6 +1874,74 @@ function ccAgDel(id){if(!confirm('¿Quitar este agente?'))return;CC.venta.agente
 function ccAgCont(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),n=document.getElementById('na-'+id);if(!a||!n)return;const mx=D.cfgComentarios.topes.agente_instr,q=mx-a.instrucciones.length;n.textContent=q<=30?(q<0?'Te pasaste por '+(-q):'Te quedan '+q+' caracteres'):a.instrucciones.length+' / '+mx;n.className=q<0?'x':q<=30?'w':''}
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
+// ===== Productos (catalogo, secciones y prompt completo) =====
+let PR=null,PRsel=null,PRsec='basico',PRdirty=false;
+const PRT=()=>D.productos.topes;
+const PRit=()=>PR&&PR.items.find(x=>x.id===PRsel);
+function PRini(){if(PR&&PRdirty)return;PR={items:JSON.parse(JSON.stringify(D.productos.items||[])),respuesta:{...D.productos.respuesta}};if(PRsel&&!PR.items.some(x=>x.id===PRsel))PRsel=null}
+function PRmarca(){PRdirty=true;const e=$('#prst');if(e){e.className='d';e.textContent='Cambios sin guardar'}}
+const PRid=()=>'p_'+Math.random().toString(16).slice(2,12);
+function PRvacio(n){return {id:PRid(),nombre:n,activo:true,alias:[],resumen:'',beneficios:'',incluye:'',uso:'',precios:[],envio:[],pago:'',garantia:'',faq:[],objeciones:[],no_decir:'',enlace:'',prompt:'',mensajes:null}}
+function PRnombreLibre(base){let n=base,i=2;const usados=new Set(PR.items.map(x=>x.nombre.toLowerCase()));while(usados.has(n.toLowerCase()))n=base+' '+(i++);return n}
+function PRnuevo(){if(PR.items.length>=PRT().productos)return toast('Puedes tener hasta '+PRT().productos+' productos',true);const it=PRvacio(PRnombreLibre('Producto nuevo'));PR.items.push(it);PRsel=it.id;PRsec='basico';PRmarca();render()}
+function PRabrir(id){PRsel=PRsel===id?null:id;PRsec='basico';render()}
+function PRdup(id){const o=PR.items.find(x=>x.id===id);if(!o||PR.items.length>=PRT().productos)return;const c=JSON.parse(JSON.stringify(o));c.id=PRid();c.nombre=PRnombreLibre(o.nombre+' (copia)');PR.items.push(c);PRsel=c.id;PRmarca();render()}
+function PRdel(id){const o=PR.items.find(x=>x.id===id);if(!o||!confirm('¿Eliminar «'+o.nombre+'»? Se borra al guardar.'))return;PR.items=PR.items.filter(x=>x.id!==id);if(PRsel===id)PRsel=null;PRmarca();render()}
+function PRact(id,v){const o=PR.items.find(x=>x.id===id);if(o){o.activo=v;PRmarca();render()}}
+function PRresp(k,v){PR.respuesta[k]=v;PRmarca()}
+function PRsecIr(k){PRsec=k;render()}
+function PRf(k,v){const it=PRit();if(!it)return;it[k]=v;PRmarca();PRcont(k)}
+function PRal(v){const it=PRit();if(!it)return;it.alias=v.split(',').map(x=>x.trim()).filter(Boolean);PRmarca()}
+function PRcont(k){const it=PRit(),n=document.getElementById('prn-'+k);if(!it||!n)return;const mx=PRT()[k]||0,l=(it[k]||'').length;
+  n.textContent=l.toLocaleString('es')+(mx?' / '+mx.toLocaleString('es'):'');n.className=mx&&l>mx?'er':''}
+function PRpais(lista,pais,v){const it=PRit();if(!it)return;const L=it[lista]=it[lista]||[],i=L.findIndex(x=>x.pais===pais);v=v.trim();
+  if(!v){if(i>=0)L.splice(i,1)}else if(i>=0)L[i].texto=v;else L.push({pais,texto:v});PRmarca()}
+function PRqa(k){const it=PRit();if(!it)return;const mx=PRT()[k];it[k]=it[k]||[];if(it[k].length>=mx)return toast('Máximo '+mx,true);it[k].push({p:'',r:''});PRmarca();render()}
+function PRqaSet(k,i,c,v){const it=PRit();if(it&&it[k]&&it[k][i]){it[k][i][c]=v;PRmarca()}}
+function PRqaDel(k,i){const it=PRit();if(it&&it[k]){it[k].splice(i,1);PRmarca();render()}}
+function PRplantilla(){const it=PRit();if(!it||it.prompt.trim())return;
+  it.prompt=['PRODUCTO: '+it.nombre,'PARA QUIÉN ES:','PROBLEMA QUE RESUELVE:','BENEFICIOS CLAVE:','CÓMO SE USA:','QUÉ INCLUYE:','OFERTA (precio, combos y promociones por país):','RESPALDO / PRUEBA SOCIAL:','GARANTÍA:','OBJECIONES FRECUENTES Y CÓMO RESPONDERLAS:','CÓMO CIERRAS LA VENTA (qué datos pides para el pedido):','LO QUE NUNCA DEBES DECIR:'].join('\n\n');PRmarca();render()}
+async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta});PRdirty=false;toast('Productos guardados ✓');await cargar()}catch(e){toast(e.message,true)}}
+function prodHTML(){
+  const T=PRT(),R=PR.respuesta,it=PRit(),pais=D.productos.paises;
+  const fld=(k,rot,rows,ph)=>`<div><label>${rot}<i id="prn-${k}"></i></label><textarea class="t" rows="${rows}" spellcheck="false" placeholder="${esc(ph||'')}" oninput="PRf('${k}',this.value)">${esc(it[k]||'')}</textarea></div>`;
+  const filas=(lista,ph)=>pais.map(([id,nom])=>{const x=(it[lista]||[]).find(y=>y.pais===id);return `<div class="prp"><span>${esc(nom)}</span><input class="t" value="${esc(x?x.texto:'')}" placeholder="${esc(ph)}" oninput="PRpais('${lista}','${id}',this.value)"></div>`}).join('');
+  const qa=(k,tit,ph1,ph2)=>`<div class="prq"><div class="pqh"><b>${tit}</b><button class="g" onclick="PRqa('${k}')">+ Agregar</button></div>${(it[k]||[]).map((x,i)=>`<div class="pqi"><input class="t" value="${esc(x.p)}" placeholder="${esc(ph1)}" oninput="PRqaSet('${k}',${i},'p',this.value)"><textarea class="t" rows="2" placeholder="${esc(ph2)}" oninput="PRqaSet('${k}',${i},'r',this.value)">${esc(x.r)}</textarea><button class="g" title="Quitar" onclick="PRqaDel('${k}',${i})">✕</button></div>`).join('')||'<p class="help" style="margin:0">Aún no hay ninguna.</p>'}</div>`;
+  const ok={basico:it&&it.nombre&&it.resumen,precios:it&&((it.precios||[]).length||(it.envio||[]).length),pago:it&&(it.pago||it.garantia),faq:it&&((it.faq||[]).length||(it.objeciones||[]).length),reglas:it&&(it.no_decir||it.enlace||it.mensajes),prompt:it&&it.prompt};
+  const secs=[['basico','Datos básicos','Nombre, qué es y beneficios'],['precios','Precios y envío','Por país'],['pago','Pago y garantía','Cómo se paga y devoluciones'],['faq','Preguntas y objeciones','Lo que más preguntan'],['reglas','Reglas del producto','Qué no decir y mensajes'],['prompt','Prompt completo','Hasta '+T.prompt.toLocaleString('es')+' caracteres']];
+  let f='';
+  if(it){
+    if(PRsec==='basico')f=`<div><label>NOMBRE DEL PRODUCTO</label><input class="t" value="${esc(it.nombre)}" oninput="PRf('nombre',this.value)"></div>
+      <div><label>CON QUÉ NOMBRES LO LLAMAN LOS CLIENTES<i></i></label><input class="t" value="${esc((it.alias||[]).join(', '))}" placeholder="cajita, set llave, regalo para mamá" oninput="PRal(this.value)"><p class="help" style="margin:4px 0 0">Separados por coma. Cuando el cliente escribe una de estas palabras (o el nombre), la IA sabe de qué producto habla y carga sus datos.</p></div>`+
+      fld('resumen','QUÉ ES Y PARA QUÉ SIRVE (CORTO)',3,'Pulsera con dije en forma de llave y corazón, ideal para regalar…')+fld('beneficios','BENEFICIOS',5,'- …')+fld('incluye','QUÉ INCLUYE',3,'Pulsera + caja de regalo + tarjeta')+fld('uso','CÓMO SE USA',3,'');
+    if(PRsec==='precios')f=`<div><label>PRECIOS POR PAÍS (con su moneda; deja vacío donde no vendes)</label><div class="prg">${filas('precios','Por ejemplo: 1 unidad S/ 89 · 2 unidades S/ 150')}</div></div>
+      <div><label>ENVÍO Y COBERTURA POR PAÍS</label><div class="prg">${filas('envio','Por ejemplo: 2 a 4 días en Lima, 4 a 7 en provincias · envío gratis')}</div></div>`;
+    if(PRsec==='pago')f=fld('pago','FORMA DE PAGO',3,'Pago contra entrega: el cliente paga al recibir')+fld('garantia','GARANTÍA Y DEVOLUCIONES',4,'');
+    if(PRsec==='faq')f=qa('faq','Preguntas frecuentes','Pregunta del cliente','Respuesta')+qa('objeciones','Objeciones y cómo responderlas','Lo que dice el cliente ("está caro", "no confío")','Cómo debe responder la IA');
+    if(PRsec==='reglas')f=fld('no_decir','LO QUE LA IA NUNCA DEBE DECIR NI PROMETER',3,'No prometer resultados médicos, no inventar descuentos…')+`<div><label>ENLACE DEL PRODUCTO (OPCIONAL)</label><input class="t" value="${esc(it.enlace||'')}" placeholder="https://" oninput="PRf('enlace',this.value)"></div>
+      <div><label>MENSAJES POR RESPUESTA PARA ESTE PRODUCTO</label><select class="t" onchange="PRf('mensajes',this.value?+this.value:null);">${['','1','2','3','4','5'].map(v=>`<option value="${v}" ${String(it.mensajes||'')===v?'selected':''}>${v?v+(v==='1'?' mensaje':' mensajes'):'Igual que la regla general ('+R.mensajes+')'}</option>`).join('')}</select></div>`;
+    if(PRsec==='prompt')f=`<div><label>PROMPT COMPLETO DE ESTE PRODUCTO<i id="prn-prompt"></i></label><textarea class="t prmono" rows="16" spellcheck="false" placeholder="Pega aquí todo lo que la IA debe saber y cómo debe vender este producto…" oninput="PRf('prompt',this.value)">${esc(it.prompt||'')}</textarea></div>
+      <p class="help" style="margin:0">Máximo ${T.prompt.toLocaleString('es')} caracteres. La IA solo lee este texto cuando el cliente habla de este producto. ${it.prompt.trim()?'':'<button class="g" onclick="PRplantilla()">Cargar estructura sugerida</button>'}</p>`;
+  }
+  const lista=PR.items.map(x=>`<div class="pri ${x.id===PRsel?'on':''} ${x.activo?'':'off'}"><div class="pa" onclick="PRabrir('${x.id}')"><span class="pav">${esc((x.nombre||'?')[0].toUpperCase())}</span><span class="pn"><b>${esc(x.nombre)}</b><small>${esc((x.resumen||'Sin descripción corta').slice(0,90))}</small></span></div>
+    <div class="pm"><span class="chip ${x.activo?'ok':'no'}">${x.activo?'Activo':'Apagado'}</span><span class="chip">${(x.precios||[]).length} ${(x.precios||[]).length===1?'país':'países'}</span><span class="chip ${x.prompt?'ok':''}">prompt ${(x.prompt||'').length.toLocaleString('es')}</span></div>
+    <div class="pb"><label class="sw"><input type="checkbox" ${x.activo?'checked':''} onchange="PRact('${x.id}',this.checked)"><i></i></label><button class="g" onclick="PRabrir('${x.id}')">${x.id===PRsel?'Cerrar':'Editar'}</button><button class="g" title="Duplicar" onclick="PRdup('${x.id}')">⧉</button><button class="g" title="Eliminar" onclick="PRdel('${x.id}')">✕</button></div></div>`).join('');
+  const prod=D.producto||{},tx=prod.texto||'';
+  setTimeout(()=>{['resumen','beneficios','incluye','uso','pago','garantia','no_decir','prompt'].forEach(PRcont);contarProd()},0);
+  return `<div class="card ${cls()}"><div class="row"><div class="pname">🧠 Cómo responde la IA <small style="color:var(--mut);font-weight:500">(en Messenger)</small></div></div>
+      <div class="prr"><div><label>MENSAJES POR RESPUESTA</label><select class="t" onchange="PRresp('mensajes',+this.value)">${[1,2,3,4,5].map(n=>`<option value="${n}" ${R.mensajes===n?'selected':''}>${n} ${n===1?'mensaje':'mensajes'}</option>`).join('')}</select></div>
+      <div><label>CÓMO LOS USA</label><select class="t" onchange="PRresp('modo',this.value)"><option value="hasta" ${R.modo==='hasta'?'selected':''}>Hasta ese número</option><option value="exacto" ${R.modo==='exacto'?'selected':''}>Siempre ese número</option></select></div>
+      <div><label>MÁXIMO DE CARACTERES POR MENSAJE</label><input class="t" type="number" min="${T.max_chars_min}" max="${T.max_chars_max}" value="${R.max_chars}" oninput="PRresp('max_chars',+this.value)"></div></div>
+      <p class="help" style="margin:8px 0 0">La IA divide cada respuesta en ese número de mensajes cortos y los manda uno detrás de otro. Cada producto puede cambiarlo. Los comentarios públicos siempre van en un solo mensaje.</p></div>
+    <div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
+      <div class="prl">${lista||'<p class="help" style="margin:12px 0 0">Aún no tienes productos. Pulsa <b>+ Agregar producto</b>: cada uno lleva sus datos, precios por país, preguntas frecuentes y su prompt completo. Mientras no agregues ninguno, la IA usa el texto general de abajo.</p>'}</div></div>
+    ${it?`<div class="cc ${cls()}"><div class="ccm">${secs.map(([k,t,sb])=>`<button class="${PRsec===k?'on':''}" onclick="PRsecIr('${k}')"><span>${ok[k]?'✓ ':''}${t}<small>${sb}</small></span></button>`).join('')}</div><div class="ccf"><div class="pet">Editando: <b>${esc(it.nombre)}</b></div>${f}</div></div>`:''}
+    <div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar productos</button></div>
+    <p class="help">${D.productos.ts?'Última vez guardado por '+esc(D.productos.por||'—')+' · '+esc(new Date(D.productos.ts).toLocaleString('es'))+'. ':''}Se aplica al instante, sin redesplegar. La IA solo afirma lo que esté escrito aquí: si falta un dato, no lo inventa y pasa el chat a una persona.</p>
+    <details class="card ${cls()}" style="margin-top:14px" ${tx&&!PR.items.length?'open':''}><summary style="cursor:pointer;font-weight:700">Información general del negocio <span class="chip ${tx?'ok':'no'}">${tx?'✓ en uso':'vacío'}</span> <small style="color:var(--mut);font-weight:500">· aplica a todos los productos</small></summary>
+      <textarea class="t" id="prod" spellcheck="false" oninput="contarProd()" style="margin-top:12px;width:100%;min-height:220px;resize:vertical;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace" placeholder="Datos que valen para todos los productos: nombre de la marca, formas de pago, políticas generales, tono de voz…">${esc(tx)}</textarea>
+      <div class="row" style="margin-top:8px"><small id="prodn" style="color:var(--mut)"></small><small style="color:var(--mut)">${prod.ts?'Guardado por '+esc(prod.por||'—')+' · '+esc(new Date(prod.ts).toLocaleString('es')):''}</small></div>
+      <div class="act"><button class="b" onclick="guardarProducto()">Guardar información general</button>${tx?'<button class="g" onclick="borrarProducto()">Quitar</button>':''}</div></details>`}
 function contarProd(){const t=$('#prod'),n=$('#prodn');if(t&&n)n.textContent=t.value.length.toLocaleString('es')+' caracteres'}
 function guardarProducto(){const t=$('#prod').value.trim();if(!t)return toast('Pega primero el texto del producto',true);accion({accion:'guardar_producto',texto:t},'Prompt del producto guardado ✓')}
 function borrarProducto(){if(confirm('¿Quitar el prompt guardado? El bot volverá a usar la plantilla vacía.'))accion({accion:'borrar_producto'},'Prompt quitado')}
