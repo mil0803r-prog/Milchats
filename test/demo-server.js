@@ -28,7 +28,10 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
     { comment_id: 'c5', autor_id: 'u30005', autor: 'Ana Torres', texto: 'Quiero uno, ¿cómo pago?', accion: 'responder', respuesta: 'Hola Ana 😊 Pagas al recibir. Te escribo por privado.', ts: t(300) },
     { comment_id: 'c6', autor_id: 'u30006', autor: 'Pedro Ruiz', texto: 'info', accion: 'ignorar', motivo: 'Respuesta automatica apagada', ts: t(320) },
     { comment_id: 'c7', autor_id: 'u30007', autor: 'Sofía Vega', texto: 'Me encanta 😍', accion: 'ignorar', ts: t(400) },
-    { comment_id: 'c8', autor_id: 'u30008', autor: 'Diego Paz', texto: '¿Hay en color negro?', accion: 'manual', respuesta: 'Sí, Diego, en negro y rosado 😊', manual: true, por: 'Ana', ts: t(500) });
+    { comment_id: 'c8', autor_id: 'u30008', autor: 'Diego Paz', texto: '¿Hay en color negro?', accion: 'manual', respuesta: 'Sí, Diego, en negro y rosado 😊', manual: true, por: 'Ana', ts: t(500) },
+    { comment_id: 'c9', autor_id: 'u30009', autor: 'Rosa Quispe', texto: '¿Cuánto cuesta el set?', accion: 'error', respuesta: '', motivo: 'Meta no le da permiso a la app para esta acción||Falta aprobar el permiso (pages_manage_engagement para responder, pages_read_user_content para leer comentarios). Revisa la sección Revisión de la app en Meta.||(#200) Requires pages_manage_engagement permission', ts: t(15) },
+    { comment_id: 'c10', autor_id: 'u30010', autor: 'Marco Rivas', texto: 'precio', accion: 'error', respuesta: '', motivo: 'El acceso de la página a Facebook venció o no es válido||Genera otro token de la página en Meta y pégalo en Vercel como PAGE_ACCESS_TOKEN. Después haz Redeploy.||(#190) Error validating access token: Session has expired', ts: t(9) },
+    { comment_id: 'c11', autor_id: 'u30011', autor: 'Lucía Torres', texto: '(comentario sin texto: foto, sticker o gif)', accion: 'ignorar', motivo: 'El comentario no trae texto (foto, sticker o gif), así que el bot no lo contesta.', ts: t(5) });
   const likes = { c1: 'si', c4: 'si', c5: 'si', c3: 'error: (#200) Permissions error' };
   for (const c of C) if (likes[c.comment_id]) c.me_gusta = likes[c.comment_id];
   const meta = require('../lib/meta');

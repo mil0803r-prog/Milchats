@@ -82,17 +82,17 @@ async function inner(req, res) {
       const texto = String(b.texto || '').slice(0, 2000);
 
       if (b.accion === 'responder_comentario' && b.comment_id && texto) {
-        await meta.responderComentario(b.comment_id, texto);
+        meta.comprobar(await meta.responderComentario(b.comment_id, texto));
         await store.push('log:comentarios', { comment_id: b.comment_id, accion: 'manual', respuesta: texto, manual: true, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
       }
       if (b.accion === 'ocultar_comentario' && b.comment_id) {
-        await meta.ocultarComentario(b.comment_id);
+        meta.comprobar(await meta.ocultarComentario(b.comment_id));
         await store.push('log:comentarios', { comment_id: b.comment_id, accion: 'ocultar', oculto: true, manual: true, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
       }
       if (b.accion === 'enviar_mensaje' && b.psid && texto) {
-        await meta.enviarMensaje(b.psid, texto);
+        meta.comprobar(await meta.enviarMensaje(b.psid, texto));
         await store.set(`humano:${b.psid}`, 1, 24 * 3600);
         await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
@@ -226,17 +226,17 @@ async function inner(req, res) {
           if (!(await store.primeraVez(`mas:${tipo}:${id}`, 600))) { out.push({ id, ok: false, saltado: true, error: 'Ya se hizo hace un momento' }); continue; }
           try {
             if (tipo === 'like') {
-              await meta.darMeGusta(id);
+              meta.comprobar(await meta.darMeGusta(id));
               await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre });
             } else {
               const t = flujos.rellenar(textos[Math.floor(Math.random() * textos.length)], { nombre: c.autor });
               if (!t) throw new Error('El mensaje quedó vacío');
               if (tipo === 'responder') {
-                await meta.responderComentario(id, t);
+                meta.comprobar(await meta.responderComentario(id, t));
                 await store.push('log:comentarios', { comment_id: id, accion: 'manual', respuesta: t, manual: true, por: yo.nombre });
-                if (b.conLike) { try { await meta.darMeGusta(id); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
+                if (b.conLike) { try { meta.comprobar(await meta.darMeGusta(id)); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
               } else {
-                await meta.mensajePrivadoDesdeComentario(id, t);
+                meta.comprobar(await meta.mensajePrivadoDesdeComentario(id, t));
                 await store.push('log:comentarios', { comment_id: id, accion: 'privado', privado: t, manual: true, por: yo.nombre });
                 if (c.autor_id) {
                   const hist = (await store.get(`hist:${c.autor_id}`)) || [];
@@ -248,7 +248,8 @@ async function inner(req, res) {
             out.push({ id, ok: true });
           } catch (e) {
             if (tipo === 'like') await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }).catch(() => {});
-            out.push({ id, ok: false, error: String(e.message).slice(0, 160) });
+            const ex = e && e.meta ? require('../lib/errores').explicar(e.message) : null;
+            out.push({ id, ok: false, error: ex ? ex.titulo : String(e.message).slice(0, 160), detalle: ex ? ex.detalle : undefined });
           }
           if (i < ids.length - 1) await new Promise((r) => setTimeout(r, 450)); // sin prisa: Facebook no quiere rafagas
         }
@@ -306,6 +307,7 @@ async function inner(req, res) {
     return res.status(405).end();
   } catch (e) {
     console.error(e);
+    if (e && e.meta) { const x = require('../lib/errores').explicar(e.message); return res.status(502).json({ error: `${x.titulo}. ${x.solucion}`, detalle: x.detalle }); }
     return res.status(500).json({ error: 'Error interno' });
   }
 }
