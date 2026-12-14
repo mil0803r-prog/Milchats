@@ -20,7 +20,7 @@ const FORMATO_FLUJO = `Crea un flujo nuevo de la pizarra. SIEMPRE queda APAGADO:
 - espera {seg}: 1 a 8 segundos.
 - pregunta {texto, variable}: pregunta y guarda la respuesta del cliente en "variable".
 - condicion {palabras:[..]}: dos salidas, puerto "si" y puerto "no".
-- ia {instrucciones}: termina y deja que la IA converse. - tablero {destino:"pais:<id>"|"col:<id>"}: mueve al cliente. - humano {texto}: pasa a una persona. - ir {flujo:"<id>"}: sigue en otro flujo.
+- ia {instrucciones}: agente de IA. Sin enlace de salida termina y la IA sigue conversando; con enlace de salida la IA cumple su tarea (ej. validar la direccion) y luego el flujo sigue en el paso unido. - tablero {destino:"pais:<id>"|"col:<id>"}: mueve al cliente. - humano {texto}: pasa a una persona. - ir {flujo:"<id>"}: sigue en otro flujo.
 Maximo 60 pasos. No inventes precios, promociones ni datos que el dueno no dio.`;
 const TOOLS = [
   { name: 'estado', permiso: 'leer_config', description: 'Estado general: si el bot esta encendido, cuantos comentarios, mensajes y pedidos hay hoy, y cuantos flujos y productos activos.', inputSchema: { type: 'object', properties: {} } },
