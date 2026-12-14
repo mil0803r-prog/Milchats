@@ -1140,7 +1140,7 @@ function render(){
       ${c.privado?`<div class="bot"><small>Mensaje privado</small>${esc(c.privado)}</div>`:''}
       ${motivoHTML(c)}
       ${c.oculto?'<div class="time" style="margin-top:8px">Comentario oculto</div>':''}
-      <div class="act"><input class="t" id="r-${esc(c.comment_id)}" placeholder="Responder tú mismo..." onkeydown="if(event.key==='Enter')respC('${esc(c.comment_id)}')"><button class="b" onclick="respC('${esc(c.comment_id)}')">Responder</button>${c.oculto?'':`<button class="g" onclick="ocultarC('${esc(c.comment_id)}')">Ocultar</button>`}</div></div></div>`).join(''):vacio(Cp.length?'No hay comentarios con ese filtro':'Aún no hay comentarios en este período'));
+      <div class="act"><input class="t" id="r-${esc(c.comment_id)}" placeholder="Responder tú mismo..." onkeydown="if(event.key==='Enter')respC('${esc(c.comment_id)}')"><button class="b" onclick="respC('${esc(c.comment_id)}')">Responder</button>${c.oculto?'':`<button class="g" onclick="ocultarC('${esc(c.comment_id)}')">Ocultar</button>`}${ADM?`<button class="g" title="Lo quita solo del panel; en Facebook no se borra" onclick="quitarC('${esc(c.comment_id)}')">Quitar del panel</button>`:''}</div></div></div>`).join(''):vacio(Cp.length?'No hay comentarios con ese filtro':'Aún no hay comentarios en este período'));
   }
   if(tab==='mensajes'){
     const cur=V.find(v=>v.psid===sel);
@@ -1402,6 +1402,7 @@ function perfilesEnSegundoPlano(){
   setTimeout(async()=>{try{await api('POST',{accion:'refrescar_perfiles'});await cargar(true)}catch(e){}},2500)}
 async function accion(b,ok){try{await api('POST',b);toast(ok||'Listo ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 const respC=id=>{const t=document.getElementById('r-'+id).value.trim();t&&accion({accion:'responder_comentario',comment_id:id,texto:t},'Respuesta enviada ✓')};
+const quitarC=id=>confirm('¿Quitar este comentario del panel? En Facebook no se borra; solo deja de verse aquí y de contarse.')&&accion({accion:'quitar_comentarios',ids:[id]},'Comentario quitado del panel');
 const ocultarC=id=>confirm('¿Ocultar este comentario?')&&accion({accion:'ocultar_comentario',comment_id:id},'Comentario oculto');
 const enviar=()=>{const t=$('#msgx').value.trim();t&&accion({accion:'enviar_mensaje',psid:sel,texto:t},'Mensaje enviado ✓')};
 const pausa=a=>accion({accion:a,psid:sel},a==='pausar'?'Bot pausado':'Bot reactivado');

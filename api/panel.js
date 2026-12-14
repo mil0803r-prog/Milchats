@@ -107,7 +107,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
+      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -256,6 +256,13 @@ async function inner(req, res) {
           if (i < ids.length - 1) await new Promise((r) => setTimeout(r, 450)); // sin prisa: Facebook no quiere rafagas
         }
         return res.status(200).json({ ok: true, resultados: out });
+      }
+      if (b.accion === 'quitar_comentarios') {
+        const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String))].filter((x) => x && x.length <= 80).slice(0, 100);
+        if (!ids.length) return res.status(400).json({ error: 'Elige al menos un comentario' });
+        let n = 0;
+        for (const id of ids) n += await store.quitarLog('log:comentarios', 'comment_id', id);
+        return res.status(200).json({ ok: true, quitados: n });
       }
       if (b.accion === 'generar_flujo') {
         try { const r = await require('../lib/flujoia').generar(b.descripcion); return res.status(200).json({ ok: true, ...r }); }
