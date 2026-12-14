@@ -635,8 +635,8 @@ label i.er{color:#b91c1c}
 #app .fxgh:hover{background:#f1f5fc}#app .fxgh em{font-style:normal;width:12px;color:#94a3b8}
 #app .fxgh span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app .fxgh u{text-decoration:none;font-size:10.5px;background:#e8effb;color:#41516c;border-radius:99px;padding:1px 7px}
-#app .fxga{display:none;gap:2px}#app .fxgh:hover .fxga{display:flex}
-#app .fxga button{border:0;background:transparent;color:#64748b;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:6px}#app .fxga button:hover{background:#e2e8f0}
+#app .fxga{display:flex;gap:2px;opacity:.6;transition:.2s}#app .fxgh:hover .fxga{opacity:1}
+#app .fxga button{border:0;background:transparent;color:#64748b;cursor:pointer;font-size:13px;padding:3px 6px;border-radius:6px}#app .fxga button:hover{background:#e2e8f0;color:#0f1b33}#app .fxga button.del:hover{background:#fee2e2;color:#b91c1c}
 #app .fxgl{margin:0 0 6px 10px;padding-left:8px;border-left:2px solid #e3e9f5}
 #app .fxv{font-size:11.5px;color:#94a3b8;margin:4px 6px}
 #app .fxfi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:8px;border-radius:10px;cursor:pointer;color:#0f1b33;transition:.2s}
@@ -1641,7 +1641,7 @@ function fxTrig(f){const i=(f.nodos||[]).find(n=>n.tipo==='inicio');if(!i)return
 function fxLado(){
   const item=f=>`<button class="fxfi ${f.id===FXsel?'on':''}" onclick="fxAbrir('${f.id}')"><i class="${f.activo===false?'off':'on'}"></i><span><b>${esc(f.nombre||'Sin nombre')}</b><small>${esc(fxTrig(f))}</small></span></button>`;
   const grupo=(id,nombre)=>{const fl=FX.flujos.filter(f=>(f.carpeta||'')===id),ab=!FXcarp[id||'_'];
-    return `<div class="fxg"><div class="fxgh" onclick="FXcarp['${id||'_'}']=${ab};fxPintar()"><em>${ab?'▾':'▸'}</em><span>📁 ${esc(nombre)}</span><u>${fl.length}</u>${id?`<span class="fxga"><button title="Renombrar carpeta" onclick="event.stopPropagation();fxRenCarpeta('${id}')">✎</button><button title="Eliminar carpeta" onclick="event.stopPropagation();fxDelCarpeta('${id}')">✕</button></span>`:''}</div>${ab?`<div class="fxgl">${fl.map(item).join('')||'<p class="fxv">Vacía</p>'}</div>`:''}</div>`};
+    return `<div class="fxg"><div class="fxgh" onclick="FXcarp['${id||'_'}']=${ab};fxPintar()"><em>${ab?'▾':'▸'}</em><span>📁 ${esc(nombre)}</span><u>${fl.length}</u>${id?`<span class="fxga"><button title="Cambiar el nombre de la carpeta" onclick="event.stopPropagation();fxRenCarpeta('${id}')">✎</button><button title="Duplicar la carpeta con todos sus flujos" onclick="event.stopPropagation();fxDupCarpeta('${id}')">⧉</button><button class="del" title="Eliminar la carpeta" onclick="event.stopPropagation();fxDelCarpeta('${id}')">🗑</button></span>`:''}</div>${ab?`<div class="fxgl">${fl.map(item).join('')||'<p class="fxv">Vacía</p>'}</div>`:''}</div>`};
   return `<div class="fxsh"><b>Flujos</b><span><button class="g" onclick="fxNuevaCarpeta()">+ Carpeta</button><button class="b" onclick="fxNuevo('')">+ Flujo</button></span></div><button class="fxbia" onclick="fxIAAbrir()">✨ Crear flujo con IA</button><div class="fxsl">${grupo('','Sin carpeta')}${FX.carpetas.map(c=>grupo(c.id,c.nombre)).join('')}</div>`}
 function fxNodoHTML(n){
   const t=FXT[n.tipo];
@@ -1725,7 +1725,24 @@ function fxSetF(k,v){const f=fxF();f[k]=v;fxMarca();if(k==='nombre'||k==='activo
 function fxAbrir(id){FXnota='';FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
 function fxNuevaCarpeta(){const n=(prompt('Nombre de la carpeta (por ejemplo: Colombia)')||'').trim();if(!n)return;if(FX.carpetas.length>=20)return toast('Máximo 20 carpetas',true);FX.carpetas.push({id:fxRid(),nombre:n.slice(0,40)});fxMarca();fxPintar()}
 function fxRenCarpeta(id){const c=FX.carpetas.find(x=>x.id===id),n=(prompt('Nuevo nombre',c.nombre)||'').trim();if(!n)return;c.nombre=n.slice(0,40);fxMarca();fxPintar()}
-function fxDelCarpeta(id){if(!confirm('¿Eliminar esta carpeta? Sus flujos NO se borran: pasan a «Sin carpeta».'))return;FX.carpetas=FX.carpetas.filter(c=>c.id!==id);FX.flujos.forEach(f=>{if(f.carpeta===id)f.carpeta=''});fxMarca();fxPintar()}
+function fxDupCarpeta(id){const c=FX.carpetas.find(x=>x.id===id);if(!c)return;
+  if(FX.carpetas.length>=20)return toast('Máximo 20 carpetas',true);
+  const origen=FX.flujos.filter(f=>f.carpeta===id);
+  if(FX.flujos.length+origen.length>60)return toast('Con la copia pasarías de 60 flujos. Borra alguno primero.',true);
+  const nc={id:fxRid(),nombre:(c.nombre+' (copia)').slice(0,40)};FX.carpetas.push(nc);
+  const mapa={},copias=origen.map(f=>{const k=JSON.parse(JSON.stringify(f));k.id=fxRid();mapa[f.id]=k.id;k.carpeta=nc.id;k.activo=false;return k});
+  copias.forEach(k=>k.nodos.forEach(n=>{if(n.tipo==='ir'&&mapa[n.flujo])n.flujo=mapa[n.flujo]}));
+  FX.flujos.push(...copias);fxMarca();fxPintar();
+  toast(copias.length?`Carpeta duplicada con ${copias.length} ${copias.length===1?'flujo':'flujos'}. Quedan apagados para que no respondan dos veces: enciéndelos cuando los revises.`:'Carpeta duplicada (estaba vacía)')}
+function fxDelCarpeta(id){const c=FX.carpetas.find(x=>x.id===id);if(!c)return;
+  const n=FX.flujos.filter(f=>f.carpeta===id).length;
+  if(!confirm(`¿Eliminar la carpeta «${c.nombre}»?`+(n?` Tiene ${n} ${n===1?'flujo':'flujos'}.`:'')))return;
+  const borrar=n?confirm(`¿Qué hago con ${n===1?'su flujo':'sus '+n+' flujos'}?\n\nAceptar = BORRAR también ${n===1?'el flujo':'los flujos'}.\nCancelar = conservar${n===1?'lo':'los'} en «Sin carpeta».`):false;
+  if(borrar){const ids=new Set(FX.flujos.filter(f=>f.carpeta===id).map(f=>f.id));
+    FX.flujos=FX.flujos.filter(f=>!ids.has(f.id));FX.flujos.forEach(o=>o.nodos.forEach(x=>{if(x.tipo==='ir'&&ids.has(x.flujo))x.flujo=''}));
+    if(ids.has(FXsel)){FXsel='';FXnodo=''}}
+  else FX.flujos.forEach(f=>{if(f.carpeta===id)f.carpeta=''});
+  FX.carpetas=FX.carpetas.filter(x=>x.id!==id);fxMarca();fxPintar()}
 function fxNuevo(carpeta,plantilla,pais){
   if(FX.flujos.length>=60)return toast('Máximo 60 flujos',true);
   const id=fxRid(),ini={id:'n1',tipo:'inicio',x:40,y:120,modo:plantilla==='pais'?'tablero':'palabra',palabras:'',canal:'ambos',tablero:pais||(plantilla==='pais'?'colombia':'')};
