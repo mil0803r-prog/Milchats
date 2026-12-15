@@ -93,6 +93,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u12345. Motivo: devolución', ts: t(29) });
+  await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u12345. Motivo: pregunta por la garantía. Ultimo mensaje: ¿Cuánto dura la garantía?\u2063{"tipo":"humano","psid":"u12345","donde":"faq","pregunta":"¿Cuánto dura la garantía?"}', ts: t(25) });
   await store.push('log:avisos', { texto: 'Nuevo pedido: {"producto":"Set Llave y Corazón","cantidad":2}\u2063{"tipo":"pedido","psid":"u12345"}', ts: t(20) });
   await store.push('log:avisos', { texto: 'No se pudo responder un comentario (123_456): Facebook no deja responder a esta persona o a este comentario\u2063{"tipo":"error","comment_id":"123_456"}', ts: t(15) });
   await store.push('log:avisos', { texto: 'El cliente u12345 envió una foto. Revísalo en el panel (Messenger).\u2063{"tipo":"archivo","psid":"u12345"}', ts: t(10) });

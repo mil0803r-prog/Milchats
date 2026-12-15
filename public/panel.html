@@ -151,6 +151,8 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .avc .chp{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#fff;border:1px solid #dbe3ef;color:#334155}
 .avc .chp.est{background:var(--b);border-color:var(--c);color:var(--c)}
 .avc .avx{font-size:14px;color:#1e293b;line-height:1.45;word-break:break-word}
+.avc .avd{margin-top:10px;background:#fff;border:1px dashed var(--c);border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;line-height:1.45}
+.avc .avd b{color:var(--c)}.avc .avd .avdb{margin-top:8px}
 .avc .avb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .avc .avb a,.avc .avb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;transition:.2s}
 .avc .avb a:hover,.avc .avb button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(30,58,138,.4)}
@@ -1426,6 +1428,26 @@ function avisoInfo(a){
   if(!info.comment_id){const m=t.match(/\(([\w-]+_[\w-]+)\)/);if(m)info.comment_id=m[1]}
   if(!info.psid&&info.comment_id){const c=(D.comentarios||[]).find(x=>x.comment_id===info.comment_id&&x.autor_id);if(c)info.psid=c.autor_id}
   return{t,info}}
+const DONDE_AV={
+  faq:['La IA no tenía la respuesta.','Escríbela en <b>Producto → Preguntas y objeciones</b> y la próxima vez la responderá sola. Si es un dato general del negocio (horarios, contacto), va en <b>Información general del negocio</b>, abajo en la misma pantalla.','➕ Agregar esta pregunta'],
+  zona:['Falta información de esa zona.','Agrega la cobertura, el precio y el tiempo de entrega de ese lugar en <b>Producto → Precios y envío</b>.','📍 Ir a Precios y envío'],
+  flujo:['Este flujo pasó el chat a una persona.','Revisa o completa los pasos en <b>Flujos</b> para que la IA pueda seguir sin ayuda.','⚡ Ir a Flujos'],
+  ia:['La IA no pudo responder.','Revisa la clave y el saldo en <b>Ajustes IA</b>.','🔑 Ir a Ajustes IA']};
+const AV_P={};
+function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
+  if(!esAdm())return toast('Pídele a un administrador que agregue esta información.',true);
+  if(donde==='flujo'){tab='flujos';animar=true;return render()}
+  if(donde==='ia'){tab='ajustes';animar=true;return render()}
+  if(!D.productos)return toast('No se pudo abrir Producto',true);
+  PRini();
+  const it=PR.items.find(x=>x.activo)||PR.items[0];
+  if(!it){tab='producto';animar=true;render();return toast('Primero crea un producto y luego agrega la información.',true)}
+  PRsel=it.id;
+  if(donde==='zona')PRsec='precios';
+  else{PRsec='faq';it.faq=it.faq||[];const ya=pregunta&&it.faq.some(x=>(x.p||'')===pregunta);
+    if(pregunta&&!ya&&it.faq.length<PRT().faq){it.faq.push({p:pregunta,r:''});PRmarca()}}
+  tab='producto';animar=true;render();
+  toast(donde==='zona'?'Agrega la zona y guarda.':'Escribe la respuesta y pulsa Guardar productos.')}
 function avisoVer(psid){sel=psid;mf='todo';tab='mensajes';animar=true;render()}
 function avisoHTML(a,i,d,cls){
   const{t,info}=avisoInfo(a),ps=info.psid,T=D.tablero||{},tipo=info.tipo;
@@ -1441,8 +1463,9 @@ function avisoHTML(a,i,d,cls){
   const bm=pag&&pag.bm&&pag.bm.id?`&business_id=${encodeURIComponent(pag.bm.id)}`:'';
   const conv=ps&&(D.mensajes||[]).some(m=>m.psid===ps);
   const urlBS=tipo==='error'&&info.comment_id&&!conv?`https://business.facebook.com/latest/comments?asset_id=${asset}${bm}`:`https://business.facebook.com/latest/inbox/messenger?asset_id=${asset}${bm}`;
+  AV_P[i]=String(info.pregunta||'');const dn=DONDE_AV[info.donde],hint=dn?`<div class="avd"><b>💡 ${dn[0]}</b> ${dn[1]}${(esAdm()||info.donde==="flujo")?`<div class="avdb"><button class="pri" onclick="avisoEnsenar('${info.donde}',${i})">${dn[2]}</button></div>`:''}</div>`:'';
   const bts=`<div class="avb">${conv?`<button class="pri" onclick="avisoVer('${esc(ps)}')">💬 Ver chat</button>`:info.comment_id?`<button class="pri" onclick="ir('comentarios')">💬 Ver comentario</button>`:''}<a href="${urlBS}" target="_blank" rel="noopener">🏢 Ver en Business Suite</a></div>`;
-  return `<div class="card avc ${tipo} ${cls()}" ${d(i)}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${bts}</div></div>`}
+  return `<div class="card avc ${tipo} ${cls()}" ${d(i)}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${hint}${bts}</div></div>`}
 // Desde un comentario: abre el chat de Messenger de esa persona.
 function irChat(id){
   if(!convs().some(v=>v.psid===id)){toast('Todavía no hay un chat de Messenger con esta persona. Aparece cuando ella responda.',true);return}
