@@ -135,6 +135,21 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .stat span{color:var(--mut);font-size:13px}
 .panel{background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:26px;padding:24px;backdrop-filter:blur(6px);box-shadow:0 10px 40px rgba(37,99,235,.06)}
 .panel>h3{margin:0 0 16px;font-size:22px;letter-spacing:-.01em}.panel>h3 small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:8px}
+.avc{display:flex;gap:14px;align-items:flex-start;border-left:5px solid var(--c);background:linear-gradient(90deg,var(--b) 0%,#fff 42%)}
+.avc .avi{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 12px -4px var(--c)}
+.avc .avm{flex:1;min-width:0}.avc .avt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.avc .avk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.avc .avc2{font-size:12px;color:#64748b;margin-left:auto}
+.avc .avq{display:flex;align-items:center;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.avc .avq b{font-size:15px}
+.avc .avq img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.avc .chp{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#fff;border:1px solid #dbe3ef;color:#334155}
+.avc .chp.est{background:var(--b);border-color:var(--c);color:var(--c)}
+.avc .avx{font-size:14px;color:#1e293b;line-height:1.45;word-break:break-word}
+.avc .avb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.avc .avb a,.avc .avb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;transition:.2s}
+.avc .avb a:hover,.avc .avb button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(30,58,138,.4)}
+.avc .avb .pri{background:var(--c);border-color:var(--c);color:#fff}
+.avc.humano{--c:#f59e0b;--b:#fffbeb}.avc.pedido{--c:#16a34a;--b:#f0fdf4}.avc.error{--c:#dc2626;--b:#fef2f2}.avc.archivo{--c:#2563eb;--b:#eff6ff}
 .card{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:16px 18px;margin-bottom:14px;transition:.3s var(--ease);box-shadow:0 3px 12px rgba(15,27,51,.04)}
 .card:hover{border-color:#bcd2ff;transform:translateY(-2px);box-shadow:0 12px 28px rgba(37,99,235,.1)}
 .in{animation:rise .55s var(--ease) both}
@@ -1215,7 +1230,7 @@ function render(){
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
   if(tab==='pedidos')b+=rgBarra('pedidos',D.pedidos.length,Pd.length,'pedidos')+(Pd.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${Pd.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio(D.pedidos.length?'No hay pedidos en esas fechas':'Aún no hay pedidos'));
-  if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>`<div class="card ${cls()}" ${d(i)}><div class="time">${hora(a.ts)}</div><div class="txt">${esc(a.texto)}</div></div>`).join(''):vacio('Sin avisos');
+  if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos');
 
   if(tab==='equipo'&&D.equipo){
     b+=(CRED?`<div class="card in" style="border-color:#86efac;background:#f0fdf4"><div class="pname">✓ ${esc(CRED.nombre)} ya puede entrar</div>
@@ -1349,6 +1364,32 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
+// ===== Avisos: color por tipo, cliente con foto, pais, estado y botones =====
+function avisoInfo(a){
+  let t=String(a.texto||''),info={};const i=t.indexOf('\u2063');
+  if(i>=0){try{info=JSON.parse(t.slice(i+1))||{}}catch(_){}t=t.slice(0,i)}
+  if(!info.tipo){info.tipo=/^Nuevo pedido/.test(t)?'pedido':/No se pudo responder/.test(t)?'error':/envió (una|un|\d)|envió /.test(t)&&/Revísalo en el panel/.test(t)?'archivo':'humano'}
+  if(!info.psid){const m=t.match(/PSID ([\w-]+)/)||t.match(/El cliente ([\w-]+) envió/);if(m)info.psid=m[1]}
+  if(!info.comment_id){const m=t.match(/\(([\w-]+_[\w-]+)\)/);if(m)info.comment_id=m[1]}
+  if(!info.psid&&info.comment_id){const c=(D.comentarios||[]).find(x=>x.comment_id===info.comment_id&&x.autor_id);if(c)info.psid=c.autor_id}
+  return{t,info}}
+function avisoVer(psid){sel=psid;mf='todo';tab='mensajes';animar=true;render()}
+function avisoHTML(a,i,d,cls){
+  const{t,info}=avisoInfo(a),ps=info.psid,T=D.tablero||{},tipo=info.tipo;
+  const K={humano:['🙋','Necesita una persona'],pedido:['🛍','Nuevo pedido'],error:['⚠','No se pudo responder'],archivo:['📎','Envió un archivo']}[tipo]||['🔔','Aviso'];
+  let cli='';
+  if(ps){
+    const pid=(T.paisId||{})[ps]||'',pi=(T.paises||[]).find(x=>x.id===pid),pa=(T.pais||{})[ps];
+    const pais=pa?`${pa.bandera||''} ${esc(pa.texto)}`:pi?`${esc(pi.bandera)} ${esc(pi.nombre)}`:'';
+    const col=(T.columnas||[]).find(c=>c.id===(T.col||{})[ps]);
+    const esp=D.pausas&&D.pausas[ps];
+    cli=`<div class="avq">${avImg(ps,'','')}<b>${esc(nomCli(ps))}</b>${pais?`<span class="chp">${pais}</span>`:'<span class="chp">🌎 País sin definir</span>'}${col?`<span class="chp est">${esc(col.nombre)}</span>`:''}${esp?'<span class="chp est">⏸ Esperando a una persona</span>':''}</div>`}
+  const pag=(D.paginas||[]).find(x=>x.id===D.paginaActual),asset=encodeURIComponent(D.paginaActual||'');
+  const bm=pag&&pag.bm&&pag.bm.id?`&business_id=${encodeURIComponent(pag.bm.id)}`:'';
+  const conv=ps&&(D.mensajes||[]).some(m=>m.psid===ps);
+  const urlBS=tipo==='error'&&info.comment_id&&!conv?`https://business.facebook.com/latest/comments?asset_id=${asset}${bm}`:`https://business.facebook.com/latest/inbox/messenger?asset_id=${asset}${bm}`;
+  const bts=`<div class="avb">${conv?`<button class="pri" onclick="avisoVer('${esc(ps)}')">💬 Ver chat</button>`:info.comment_id?`<button class="pri" onclick="ir('comentarios')">💬 Ver comentario</button>`:''}<a href="${urlBS}" target="_blank" rel="noopener">🏢 Ver en Business Suite</a></div>`;
+  return `<div class="card avc ${tipo} ${cls()}" ${d(i)}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${bts}</div></div>`}
 // Desde un comentario: abre el chat de Messenger de esa persona.
 function irChat(id){
   if(!convs().some(v=>v.psid===id)){toast('Todavía no hay un chat de Messenger con esta persona. Aparece cuando ella responda.',true);return}

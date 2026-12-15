@@ -22,7 +22,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
     ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
     ['u12345', 'cliente', 'De Ecuador', 58], ['u12345', 'bot', 'Perfecto! En Ecuador el precio es $29 con envío gratis y pagas al recibir 🙌 ¿Te separo uno?', 57],
     ['u55555', 'cliente', 'Buenas, ¿tienen el set en rosado?', 12],
-    ['u99887', 'cliente', 'Quiero devolución, llegó roto', 30], ['u99887', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
+    ['u12345', 'cliente', 'Quiero devolución, llegó roto', 30], ['u12345', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
   ];
   C.push(
     { comment_id: 'c5', autor_id: 'u30005', autor: 'Ana Torres', texto: 'Quiero uno, ¿cómo pago?', accion: 'responder', respuesta: 'Hola Ana 😊 Pagas al recibir. Te escribo por privado.', ts: t(300) },
@@ -48,7 +48,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await store.push('log:mensajes', { psid: 'u12345', rol: 'cliente', texto: '[[m:audio:aaaaaaaaaaaaaaaa]] Hola, quiero el set de llave y corazón. Estoy en Lima, ¿cuánto cuesta el envío?', ts: t(5) });
   await store.push('log:mensajes', { psid: 'u12345', rol: 'bot', texto: 'Claro María 😊 En Lima el envío es gratis y pagas al recibir. ¿Me confirmas tu dirección?', ts: t(4) });
   await store.push('log:mensajes', { psid: 'u12345', rol: 'cliente', texto: '[[m:imagen:bbbbbbbbbbbbbbbb]]', ts: t(2) });
-  await store.set('humano:u99887', 1, 3600);
+  await store.set('humano:u12345', 1, 3600);
   await store.set('ubic:u30003', { nombre: 'Colombia', ciudad: 'Medellín', departamento: 'Antioquia' }, 3600);
   await store.set('ubic:u12345', { pais: 'ecuador', nombre: 'Ecuador', bandera: '🇪🇨', ciudad: 'quito' }, 3600);
   const ini = (o) => ({ id: 'n1', tipo: 'inicio', x: 40, y: 150, modo: 'palabra', palabras: ['precio', 'cuánto cuesta'], canal: 'ambos', ...o });
@@ -73,7 +73,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   // perfiles de ejemplo (foto de prueba generada en local)
   const foto = (c) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${c}"/><circle cx="40" cy="32" r="14" fill="#fff"/><path d="M12 80c4-22 20-30 28-30s24 8 28 30z" fill="#fff"/></svg>`);
   await store.set('perfil:u12345', { nombre: 'María Fernanda Quispe', foto: foto('#f59e0b') }, 3600);
-  await store.set('perfil:u99887', { nombre: 'Carlos Mendoza', foto: foto('#10b981') }, 3600);
+  await store.set('perfil:u12345', { nombre: 'Carlos Mendoza', foto: foto('#10b981') }, 3600);
   const mes = new Date().toISOString().slice(0, 7);
   await store.set('config:productos', { items: [
     { id: 'p_aaaaaaaaaa', nombre: 'Set Llave & Corazón', activo: true, alias: ['cajita', 'set llave', 'regalo'], resumen: 'Pulsera con dije de llave y corazón, ideal para regalar a quien más quieres.', beneficios: '- Acero inoxidable\n- Ajustable', incluye: 'Pulsera + caja de regalo', uso: '', precios: [{ pais: 'peru', texto: '1 unidad S/ 89 · 2 unidades S/ 150' }, { pais: 'ecuador', texto: '$19' }], envio: [{ pais: 'peru', texto: '2 a 4 días en Lima' }], pago: 'Pago contra entrega', garantia: '30 días', faq: [{ p: '¿Es de acero?', r: 'Sí, acero inoxidable.' }], objeciones: [], no_decir: '', enlace: '', prompt: 'PRODUCTO: Set Llave & Corazón\n\nBENEFICIOS CLAVE: ...', mensajes: null },
@@ -92,7 +92,10 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await auth.agregar({ nombre: 'Ana Pérez', usuario: 'ana', password: 'ana-clave-123', rol: 'agente' });
   await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
-  await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u99887. Motivo: devolución', ts: t(29) });
+  await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u12345. Motivo: devolución', ts: t(29) });
+  await store.push('log:avisos', { texto: 'Nuevo pedido: {"producto":"Set Llave y Corazón","cantidad":2}\u2063{"tipo":"pedido","psid":"u12345"}', ts: t(20) });
+  await store.push('log:avisos', { texto: 'No se pudo responder un comentario (123_456): Facebook no deja responder a esta persona o a este comentario\u2063{"tipo":"error","comment_id":"123_456"}', ts: t(15) });
+  await store.push('log:avisos', { texto: 'El cliente u12345 envió una foto. Revísalo en el panel (Messenger).\u2063{"tipo":"archivo","psid":"u12345"}', ts: t(10) });
   http.createServer(async (req, res) => {
     if (req.url.startsWith('/api/media')) {
       req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
