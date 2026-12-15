@@ -27,6 +27,12 @@ const com = (id, n) => ({ object: 'page', entry: [{ id: 'PAGE', changes: [{ fiel
   const store = require('../lib/store');
   const chat = (await store.lista('log:mensajes', 50)).filter((m) => m.psid === 'Up2');
   assert(chat.length === 1 && chat[0].rol === 'bot' && chat[0].texto === 'Hola Ana, ¿de dónde nos escribes?', 'el privado queda en el chat del panel');
+  // la misma persona comenta dos veces seguidas: la bienvenida privada sale UNA sola vez
+  privados.length = 0;
+  await bot.procesar({ object: 'page', entry: [{ id: 'PAGE', changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'dup1', post_id: 'P_1', message: 'precio', from: { id: 'U9', name: 'Ana Perez' } } }] }] });
+  await bot.procesar({ object: 'page', entry: [{ id: 'PAGE', changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'dup2', post_id: 'P_1', message: 'precio', from: { id: 'U9', name: 'Ana Perez' } } }] }] });
+  assert.equal(privados.length, 1, 'dos comentarios seguidos de la misma persona: un solo privado (' + privados.length + ')');
+
   // bienvenida apagada: no se manda ningun privado
   privados.length = 0;
   await comentarios.guardar({ venta: { activa: true, bienvenida_activa: false } }, 't');
