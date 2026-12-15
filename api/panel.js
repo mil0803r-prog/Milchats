@@ -38,7 +38,7 @@ async function inner(req, res) {
 
     if (req.method === 'GET') {
       const [comentarios, mensajesRaw, pedidos, avisos] = await Promise.all([
-        store.lista('log:comentarios', 500), store.lista('log:mensajes', 1000),
+        store.lista('log:comentarios', 500).then((c) => comentariosCfg.aplicarLikes(c)), store.lista('log:mensajes', 1000),
         store.lista('log:pedidos', 200), store.lista('log:avisos', 100),
       ]);
       // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
@@ -257,14 +257,15 @@ async function inner(req, res) {
           try {
             if (tipo === 'like') {
               meta.comprobar(await meta.darMeGusta(id));
-              await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre });
+              await comentariosCfg.anotarLike(id, 'si');
+              await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }).catch(() => {});
             } else {
               const t = flujos.rellenar(textos[Math.floor(Math.random() * textos.length)], { nombre: c.autor });
               if (!t) throw new Error('El mensaje quedó vacío');
               if (tipo === 'responder') {
                 meta.comprobar(await meta.responderComentario(id, t));
                 await store.push('log:comentarios', { comment_id: id, accion: 'manual', respuesta: t, manual: true, por: yo.nombre });
-                if (b.conLike) { try { meta.comprobar(await meta.darMeGusta(id)); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
+                if (b.conLike) { try { meta.comprobar(await meta.darMeGusta(id)); await comentariosCfg.anotarLike(id, 'si'); await store.push('log:comentarios', { comment_id: id, me_gusta: 'si', por: yo.nombre }).catch(() => {}); } catch (e) { await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }); } }
               } else {
                 meta.comprobar(await meta.mensajePrivadoDesdeComentario(id, t));
                 if (c.autor_id) await store.push('log:mensajes', { psid: c.autor_id, rol: 'bot', texto: t, ts: ahora() }).catch(() => {});
@@ -278,7 +279,7 @@ async function inner(req, res) {
             }
             out.push({ id, ok: true });
           } catch (e) {
-            if (tipo === 'like') await store.push('log:comentarios', { comment_id: id, me_gusta: 'error: ' + String(e.message).slice(0, 120) }).catch(() => {});
+            if (tipo === 'like') { const mg = 'error: ' + String(e.message).slice(0, 120); await comentariosCfg.anotarLike(id, mg); await store.push('log:comentarios', { comment_id: id, me_gusta: mg }).catch(() => {}); }
             const ex = e && e.meta ? require('../lib/errores').explicar(e.message) : null;
             out.push({ id, ok: false, error: ex ? ex.titulo : String(e.message).slice(0, 160), detalle: ex ? ex.detalle : undefined });
           }

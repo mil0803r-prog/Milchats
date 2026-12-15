@@ -27,6 +27,16 @@ const com = (id, n) => ({ object: 'page', entry: [{ id: 'PAGE', changes: [{ fiel
   const store = require('../lib/store');
   const chat = (await store.lista('log:mensajes', 50)).filter((m) => m.psid === 'Up2');
   assert(chat.length === 1 && chat[0].rol === 'bot' && chat[0].texto === 'Hola Ana, ¿de dónde nos escribes?', 'el privado queda en el chat del panel');
+  // el Me gusta queda anotado aparte (no depende de ninguna columna) y si Facebook lo rechaza se ve el motivo
+  let r = await comentarios.aplicarLikes([{ comment_id: 'p1' }, { comment_id: 'nada' }]);
+  assert.equal(r[0].me_gusta, 'si', 'el me gusta dado se cuenta');
+  assert.equal(r[1].me_gusta, undefined, 'sin registro: queda sin me gusta');
+  const dar = meta.darMeGusta; meta.darMeGusta = async () => { throw new Error('(#200) falta permiso'); };
+  await bot.procesar(com('lk9', 'Eva Lopez'));
+  meta.darMeGusta = dar;
+  r = await comentarios.aplicarLikes([{ comment_id: 'lk9' }]);
+  assert(/^error/.test(r[0].me_gusta), 'si falla, se anota el error: ' + r[0].me_gusta);
+
   // la misma persona comenta dos veces seguidas: la bienvenida privada sale UNA sola vez
   privados.length = 0;
   await bot.procesar({ object: 'page', entry: [{ id: 'PAGE', changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'dup1', post_id: 'P_1', message: 'precio', from: { id: 'U9', name: 'Ana Perez' } } }] }] });
