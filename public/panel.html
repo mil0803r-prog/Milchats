@@ -158,6 +158,15 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .avc .chp{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#fff;border:1px solid #dbe3ef;color:#334155}
 .avc .chp.est{background:var(--b);border-color:var(--c);color:var(--c)}
 .avc .avx{font-size:14px;color:#1e293b;line-height:1.45;word-break:break-word}
+.orc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.orc button{font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:8px 14px;border:2px solid #dbe3ef;background:#fff;color:#475569;cursor:pointer;transition:.2s}
+.orc button i{font-style:normal;opacity:.7;margin-left:4px}.orc button.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
+.orc button.ad.on{background:#9333ea;border-color:#9333ea}.orc button.og.on{background:#16a34a;border-color:#16a34a}
+.orst{font-size:12.5px;color:#64748b;margin:-4px 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.orst b{color:#334155}.orst button{font:inherit;font-size:12px;font-weight:700;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;border-radius:8px;padding:4px 10px;cursor:pointer}
+.orst.er{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 12px;display:block}
+.otg{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;margin-right:4px;white-space:nowrap}
+.otg.ad{background:#f3e8ff;color:#7e22ce}.otg.og{background:#dcfce7;color:#15803d}.otg.vd{background:#e0f2fe;color:#0369a1}
 .avc .avd{margin-top:10px;background:#fff;border:1px dashed var(--c);border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;line-height:1.45}
 .avc .avd b{color:var(--c)}.avc .avd .avdb{margin-top:8px}
 .avc .avb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -990,7 +999,15 @@ function cFecha(cual,v){if(document.activeElement&&document.activeElement.blur)d
     if(CDESDE&&CHASTA&&CDESDE>CHASTA){const t=CDESDE;CDESDE=CHASTA;CHASTA=t}
     CPER='rango';animar=false;render()},350)}
 const MS={on:false,sel:new Set(),vis:[],map:{},modal:'',texto:'',vars:[],conLike:false,gen:false,err:'',prog:null};
-function comPer(c){if(CPER==='todo')return true;const t=new Date(c.ts).getTime();if(!t)return true;
+let fOr='todos';
+const orK=c=>c.origen==='anuncio'&&c.medio==='video'?'adv':c.origen==='organico'&&c.medio==='video'?'orv':'otros';
+function orTag(c){if(!c.origen)return '';const ad=c.origen==='anuncio';return `<span class="otg ${ad?'ad':'og'}" title="${esc(c.post_txt||'')}">${ad?'📣 Anuncio':'🌿 Orgánico'}</span>${c.medio==='video'?'<span class="otg vd">🎬 Video</span>':''}${c.post_url?`<a class="otg vd" style="text-decoration:none" href="${esc(c.post_url)}" target="_blank" rel="noopener">Ver publicación ↗</a>`:''}`}
+async function syncAds(manual){
+  try{const r=await api('POST',{accion:'sync_anuncios',forzar:!!manual});
+    if(manual)toast(r.error?'No se pudo: '+(r.error.titulo||r.detalle):r.saltado?'Ya se revisó hace un momento.':`Listo: ${r.publicaciones||0} anuncios revisados, ${r.nuevos||0} comentarios nuevos.`,!!r.error);
+    if(!r.saltado||manual)await cargar(true)}catch(e){if(manual)toast(e.message,true)}}
+setInterval(()=>{if(KEY&&D&&!document.hidden)syncAds(false)},60000);
+function comPer(c){if(fOr!=='todos'&&orK(c)!==fOr)return false;if(CPER==='todo')return true;const t=new Date(c.ts).getTime();if(!t)return true;
   if(CPER==='rango'){const a=delYmd(CDESDE,false),b=delYmd(CHASTA,true);return (a===null||t>=a)&&(b===null||t<=b)}
   if(CPER==='hoy'){const h=new Date();h.setHours(0,0,0,0);return t>=h.getTime()}
   return t>=Date.now()-7*86400000}
@@ -1226,12 +1243,15 @@ function render(){
   let pills='',b='';
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar','apagado','error'].map(f=>`<button class="${filtro===f?'on':''}${f==='error'?' pe':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
+    const _o=k=>C.filter(c=>orK(c)===k).length;
+    const orBar=`<div class="orc">${[['todos','Todos',C.length,''],['orv','🎬 Videos orgánicos',_o('orv'),'og'],['adv','📣 Videos de publicidad',_o('adv'),'ad'],['otros','Otras publicaciones',_o('otros'),'']].map(([k,l,n,c])=>`<button class="${c} ${fOr===k?'on':''}" onclick="fOr='${k}';animar=true;render()">${l}<i>${n}</i></button>`).join('')}</div>`;
+    const A=D.anuncios,adSt=A?(A.ok===false?`<div class="orst er">📣 <b>No se pudieron leer los anuncios.</b> ${A.explicacion?esc(A.explicacion.titulo)+'. <i>'+esc(A.explicacion.solucion||'')+'</i>':esc(String(A.error||'').slice(0,160))} <button onclick="syncAds(true)">Reintentar</button></div>`:`<div class="orst">📣 Anuncios: <b>${A.publicaciones||0}</b> publicaciones revisadas · última revisión ${A.ts?hora(A.ts):'—'} <button onclick="syncAds(true)">Revisar ahora</button></div>`):`<div class="orst">📣 Anuncios: todavía no se han revisado <button onclick="syncAds(true)">Revisar ahora</button></div>`;
     const Cp=C.filter(comPer);
     const L=Cp.filter(c=>(filtro==='todos'||c.accion===filtro)&&(!q||[c.autor,c.texto,c.respuesta,c.privado].join(' ').toLowerCase().includes(q)));
     MS.vis=L.map(c=>c.comment_id);MS.map=Object.fromEntries(C.map(c=>[c.comment_id,c]));
     const lk=c=>c.me_gusta==='si'?'<span class="lkt ok">👍 Me gusta</span>':/^error/.test(c.me_gusta||'')?`<span class="lkt bad" title="${esc(c.me_gusta)}">👍 No se pudo</span>`:'';
     const nErr=Cp.filter(c=>c.accion==='error').length;
-    b+=(nErr?`<div class="aviso er"><span>⚠</span><div><b>El bot no pudo responder ${nErr} ${nErr===1?'comentario':'comentarios'}.</b><span>Abajo te digo por qué y qué hacer en cada uno.</span></div><button onclick="filtro='error';animar=true;render()">Ver errores</button></div>`:'')+comEstHTML(Cp,ADM)+(ADM&&MS.on?msBarraHTML():'')+(L.length?L.map((c,i)=>`<div class="card ${cls()} ${MS.on&&MS.sel.has(c.comment_id)?'msel':''}" ${d(i)}><div class="row">${ADM&&MS.on?`<label class="mck" title="Seleccionar"><input type="checkbox" ${MS.sel.has(c.comment_id)?'checked':''} ${c.oculto?'disabled':''} onchange="msTog('${esc(c.comment_id)}',this.checked)"><i></i></label>`:''}<span class="who">${avImg(c.autor_id,c.autor)}${esc(nomCli(c.autor_id,c.autor))}</span><span>${lk(c)} <span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span>
+    b+=(nErr?`<div class="aviso er"><span>⚠</span><div><b>El bot no pudo responder ${nErr} ${nErr===1?'comentario':'comentarios'}.</b><span>Abajo te digo por qué y qué hacer en cada uno.</span></div><button onclick="filtro='error';animar=true;render()">Ver errores</button></div>`:'')+orBar+adSt+comEstHTML(Cp,ADM)+(ADM&&MS.on?msBarraHTML():'')+(L.length?L.map((c,i)=>`<div class="card ${cls()} ${MS.on&&MS.sel.has(c.comment_id)?'msel':''}" ${d(i)}><div class="row">${ADM&&MS.on?`<label class="mck" title="Seleccionar"><input type="checkbox" ${MS.sel.has(c.comment_id)?'checked':''} ${c.oculto?'disabled':''} onchange="msTog('${esc(c.comment_id)}',this.checked)"><i></i></label>`:''}<span class="who">${avImg(c.autor_id,c.autor)}${esc(nomCli(c.autor_id,c.autor))}</span><span>${orTag(c)}${lk(c)} <span class="tag ${esc(c.accion)}">${esc(c.accion||'')}${c.manual?' · '+esc(c.por||'manual'):''}</span> <span class="time">${hora(c.ts)}</span></span>
       <div class="txt">${esc(c.texto)}</div>
       ${c.respuesta?`<div class="bot"><small>Respuesta pública</small>${esc(c.respuesta)}</div>`:''}
       ${c.privado?`<div class="bot pv"><div><small>Mensaje privado</small>${esc(c.privado)}</div>${c.autor_id?`<button class="g irc" title="Abrir la conversación de Messenger con esta persona" onclick="irChat('${esc(c.autor_id)}')">💬 Ir al chat</button>`:''}</div>`:''}

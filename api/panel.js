@@ -3,6 +3,7 @@ const meta = require('../lib/meta');
 const ai = require('../lib/ai');
 const comentariosCfg = require('../lib/comentarios');
 const push = require('../lib/push');
+const anuncios = require('../lib/anuncios');
 const notiPaises = require('../lib/notipaises');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
@@ -40,7 +41,7 @@ async function inner(req, res) {
 
     if (req.method === 'GET') {
       const [comentarios, mensajesRaw, pedidos, avisos] = await Promise.all([
-        store.lista('log:comentarios', 500).then((c) => comentariosCfg.aplicarLikes(c)), store.lista('log:mensajes', 1000),
+        store.lista('log:comentarios', 500).then((c) => comentariosCfg.aplicarLikes(c)).then((c) => anuncios.aplicarPosts(c)), store.lista('log:mensajes', 1000),
         store.lista('log:pedidos', 200), store.lista('log:avisos', 100),
       ]);
       // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
@@ -72,7 +73,8 @@ async function inner(req, res) {
         admin ? limiteMeta.estado().catch(() => null) : null,
         notiPaises.leer().catch(() => ({ activos: notiPaises.DEFECTO })),
       ]);
-      const out = { notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const adEst = await anuncios.estado().catch(() => null);
+      const out = { anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
         out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
@@ -106,6 +108,10 @@ async function inner(req, res) {
         await store.set(`humano:${b.psid}`, 1, 24 * 3600);
         await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'sync_anuncios') {
+        const r = await require('../lib/bot').sincronizarAnuncios({ forzar: !!b.forzar && admin });
+        return res.status(200).json({ ok: true, ...r, error: r.error ? require('../lib/errores').explicar(r.error) : undefined, detalle: r.error });
       }
       if (b.accion === 'push_info') {
         const ep = String(b.endpoint || '');

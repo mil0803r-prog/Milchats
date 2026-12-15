@@ -13,10 +13,10 @@ global.fetch = async (u, o) => String(o && o.body || '').includes('instruccion m
 const t = (m) => new Date(Date.now() - m * 60000).toISOString();
 (async () => {
   const C = [
-    { comment_id: 'c1', autor_id: 'u12345', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
+    { comment_id: 'c1', post_id: 'P_AD', autor_id: 'u12345', autor: 'María Gómez', texto: '¿Cuánto cuesta? ¿Hacen envíos a Lima?', accion: 'privado', respuesta: 'Hola María 😊 ¡Sí enviamos a Lima! Te escribo por privado con el precio.', privado: 'Hola María! Soy la asesora. El precio en Perú es S/ 129 con envío gratis y pagas al recibir 🙌', ts: t(5) },
     { comment_id: 'c2', autor: 'Carlos R.', texto: 'GANA DINERO DESDE CASA http://spam.xyz', accion: 'ocultar', oculto: true, ts: t(40) },
-    { comment_id: 'c3', autor_id: 'u30003', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
-    { comment_id: 'c4', autor_id: 'u30004', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
+    { comment_id: 'c3', post_id: 'P_FOTO', autor_id: 'u30003', autor: 'Lucía P.', texto: 'Me llegó dañado y nadie me responde!!', accion: 'humano', motivo: 'Reclamo de producto dañado', ts: t(90) },
+    { comment_id: 'c4', post_id: 'P_ORG', autor_id: 'u30004', autor: 'Jorge M.', texto: 'Precio en México?', accion: 'responder', respuesta: 'Hola Jorge 😊 En México está en $599 MXN, pagas al recibir. ¡Escríbenos al privado!', ts: t(200) },
   ];
   const M = [
     ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
@@ -93,6 +93,11 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });
   await store.push('log:pedidos', { nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u12345. Motivo: devolución', ts: t(29) });
+  // publicaciones de ejemplo: anuncio en video, video organico, foto organica
+  await store.set('post:P_AD', { origen: 'anuncio', medio: 'video', url: 'https://facebook.com/ad', texto: 'Video del set', ts: Date.now() }, 0);
+  await store.set('post:P_ORG', { origen: 'organico', medio: 'video', url: '', texto: 'Video organico', ts: Date.now() }, 0);
+  await store.set('post:P_FOTO', { origen: 'organico', medio: 'foto', url: '', texto: 'Foto', ts: Date.now() }, 0);
+  await store.set('ads:estado', { ok: true, ts: new Date().toISOString(), publicaciones: 3, leidos: 5, nuevos: 1 }, 0);
   await store.push('log:avisos', { texto: '🇵🇪 María Gómez entró al tablero de Perú (Lima).\u2063{"tipo":"pais","psid":"u12345","pais":"peru","titulo":"🇵🇪 Nuevo cliente de Perú"}', ts: t(40) });
   await store.push('log:avisos', { texto: '🇨🇴 Jorge M. entró al tablero de Colombia (Bogotá).\u2063{"tipo":"pais","psid":"u30004","pais":"colombia","titulo":"🇨🇴 Nuevo cliente de Colombia"}', ts: t(38) });
   await store.push('log:avisos', { texto: '🇬🇹 Lucía P. entró al tablero de Guatemala (Petén).\u2063{"tipo":"pais","psid":"u30003","pais":"guatemala","titulo":"🇬🇹 Nuevo cliente de Guatemala"}', ts: t(36) });
