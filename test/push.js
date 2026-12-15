@@ -30,6 +30,12 @@ const sub = (n) => ({ endpoint: 'https://push.example.com/' + n, keys: { p256dh:
   await bot.avisar('Cliente necesita humano. PSID 555.', { tipo: 'humano', psid: '555' });
   assert.equal(enviados.length, 1, 'un aviso del bot llega al celular');
   assert(/persona/.test(enviados[0][1].titulo));
+  // el nombre de la pagina aparece en la notificacion del celular
+  const pag = require('../lib/paginas');
+  await pag.guardarPrincipal({ nombre: 'MilStore', foto: '' });
+  enviados.length = 0;
+  await bot.avisar('Nuevo pedido: x', { tipo: 'pedido', psid: '1' });
+  assert(/^MilStore · /.test(enviados[0][1].titulo), 'la pagina va en el titulo: ' + enviados[0][1].titulo);
   // cliente de un pais que sigues (Peru por defecto): aviso con bandera, UNA sola vez por cliente
   const meta = require('../lib/meta'); meta.enviarMensaje = async () => ({}); meta.perfil = async () => ({ nombre: 'Rosa Quispe', foto: '' });
   global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"responder","mensaje":"Hola"}' } }] }), text: async () => '' });
