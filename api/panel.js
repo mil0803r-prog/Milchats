@@ -3,6 +3,7 @@ const meta = require('../lib/meta');
 const ai = require('../lib/ai');
 const comentariosCfg = require('../lib/comentarios');
 const push = require('../lib/push');
+const notiPaises = require('../lib/notipaises');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
 const mediaLib = require('../lib/media');
@@ -61,7 +62,7 @@ async function inner(req, res) {
       ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
-      const [tb, perr, apagado, adminDatos, resumenPag, bd, lim] = await Promise.all([
+      const [tb, perr, apagado, adminDatos, resumenPag, bd, lim, notiP] = await Promise.all([
         tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas }),
         sinDatos ? store.get('perfil:error') : null,
         store.get('bot:apagado'),
@@ -69,8 +70,9 @@ async function inner(req, res) {
         paginas.resumen(),
         admin ? store.soportaPaginas() : null,
         admin ? limiteMeta.estado().catch(() => null) : null,
+        notiPaises.leer().catch(() => ({ activos: notiPaises.DEFECTO })),
       ]);
-      const out = { limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
         out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
@@ -126,7 +128,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -136,6 +138,9 @@ async function inner(req, res) {
       if (b.accion === 'mover_cliente') {
         try { await tablero.mover(b.id, b.col); return res.status(200).json({ ok: true }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'guardar_noti_paises') {
+        return res.status(200).json({ ok: true, ...(await notiPaises.guardar(b.activos)) });
       }
       if (b.accion === 'guardar_columnas') {
         try { await tablero.guardarColumnas(b.columnas); return res.status(200).json({ ok: true }); }

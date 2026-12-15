@@ -30,5 +30,23 @@ const sub = (n) => ({ endpoint: 'https://push.example.com/' + n, keys: { p256dh:
   await bot.avisar('Cliente necesita humano. PSID 555.', { tipo: 'humano', psid: '555' });
   assert.equal(enviados.length, 1, 'un aviso del bot llega al celular');
   assert(/persona/.test(enviados[0][1].titulo));
+  // cliente de un pais que sigues (Peru por defecto): aviso con bandera, UNA sola vez por cliente
+  const meta = require('../lib/meta'); meta.enviarMensaje = async () => ({}); meta.perfil = async () => ({ nombre: 'Rosa Quispe', foto: '' });
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"responder","mensaje":"Hola"}' } }] }), text: async () => '' });
+  enviados.length = 0;
+  const msg = (mid, t) => ({ object: 'page', entry: [{ id: 'PAGE', messaging: [{ sender: { id: 'CP1' }, message: { mid, text: t } }] }] });
+  await bot.procesar(msg('m1', 'soy de Lima, Peru'));
+  const pe = enviados.filter((x) => x[1].tipo === 'pais');
+  assert.equal(pe.length, 1, 'aviso de pais enviado');
+  assert(/🇵🇪/.test(pe[0][1].titulo) && /Perú/.test(pe[0][1].titulo), 'titulo con bandera y pais: ' + pe[0][1].titulo);
+  enviados.length = 0;
+  await bot.procesar(msg('m2', 'vivo en Lima'));
+  assert.equal(enviados.filter((x) => x[1].tipo === 'pais').length, 0, 'no repite el aviso del mismo cliente y pais');
+  // pais que no sigues: sin aviso
+  const np = require('../lib/notipaises');
+  await np.guardar(['colombia']); enviados.length = 0;
+  await bot.procesar({ object: 'page', entry: [{ id: 'PAGE', messaging: [{ sender: { id: 'CP2' }, message: { mid: 'm3', text: 'soy de Lima, Peru' } }] }] });
+  assert.equal(enviados.filter((x) => x[1].tipo === 'pais').length, 0, 'pais apagado: sin aviso');
+  assert.deepEqual((await np.leer()).activos, ['colombia']);
   console.log('OK: notificaciones push');
 })().catch((e) => { console.error(e); process.exit(1); });

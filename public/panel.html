@@ -164,6 +164,15 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .avc .avb a,.avc .avb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;transition:.2s}
 .avc .avb a:hover,.avc .avb button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(30,58,138,.4)}
 .avc .avb .pri{background:var(--c);border-color:var(--c);color:#fff}
+.avc.paisav{position:relative;overflow:hidden;border-left:0;padding-left:26px}
+.avc.paisav::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--bar);box-shadow:inset -1px 0 0 rgba(15,27,51,.12)}
+.avc.paisav .avi{background:var(--b);color:#111;font-size:26px;border:2px solid var(--c);box-shadow:0 4px 12px -4px var(--c)}
+.avc.paisav .avb .pri{background:var(--p,var(--c));border-color:var(--p,var(--c))}.avc.paisav .avk{color:var(--p,var(--c))}
+.avc.paisav .chp.est{border-color:var(--p,var(--c));color:var(--p,var(--c));background:var(--b)}
+.npc .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.npc .ch2{font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:8px 14px;border:2px solid #dbe3ef;background:#fff;color:#64748b;cursor:pointer;transition:.2s;display:inline-flex;gap:6px;align-items:center}
+.npc .ch2 i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;opacity:.35}
+.npc .ch2.on{border-color:var(--c);background:var(--b);color:#0f172a}.npc .ch2.on i{opacity:1}
 .avc.humano{--c:#f59e0b;--b:#fffbeb}.avc.pedido{--c:#16a34a;--b:#f0fdf4}.avc.error{--c:#dc2626;--b:#fef2f2}.avc.archivo{--c:#2563eb;--b:#eff6ff}
 .card{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:16px 18px;margin-bottom:14px;transition:.3s var(--ease);box-shadow:0 3px 12px rgba(15,27,51,.04)}
 .card:hover{border-color:#bcd2ff;transform:translateY(-2px);box-shadow:0 12px 28px rgba(37,99,235,.1)}
@@ -1245,7 +1254,7 @@ function render(){
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
   if(tab==='pedidos')b+=rgBarra('pedidos',D.pedidos.length,Pd.length,'pedidos')+(Pd.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${Pd.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio(D.pedidos.length?'No hay pedidos en esas fechas':'Aún no hay pedidos'));
-  if(tab==='avisos')b+=pushHTML()+sndHTML()+(D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos'));
+  if(tab==='avisos')b+=pushHTML()+sndHTML()+notiPaisHTML()+(D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos'));
 
   if(tab==='equipo'&&D.equipo){
     b+=(CRED?`<div class="card in" style="border-color:#86efac;background:#f0fdf4"><div class="pname">✓ ${esc(CRED.nombre)} ya puede entrar</div>
@@ -1379,6 +1388,25 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
+// ===== Colores de cada pais (para los avisos de los tableros) =====
+const PAISC={
+  peru:{c:'#d91023',b:'#fef2f2',p:'#d91023',bar:'linear-gradient(#d91023 0 33%,#fff 33% 67%,#d91023 67%)'},
+  colombia:{c:'#f2b705',b:'#fffbe6',p:'#003893',bar:'linear-gradient(#fcd116 0 50%,#003893 50% 75%,#ce1126 75%)'},
+  guatemala:{c:'#4997d0',b:'#eff8ff',p:'#2f7fb8',bar:'linear-gradient(#4997d0 0 33%,#fff 33% 67%,#4997d0 67%)'},
+  ecuador:{c:'#f2b705',b:'#fffbe6',p:'#1e40af',bar:'linear-gradient(#fcd116 0 50%,#1e40af 50% 75%,#d52b1e 75%)'},
+  mexico:{c:'#16a34a',b:'#f0fdf4',p:'#006847',bar:'linear-gradient(#006847 0 33%,#fff 33% 67%,#ce1126 67%)'},
+  panama:{c:'#1d4ed8',b:'#eff6ff',p:'#1d4ed8',bar:'linear-gradient(#d21034 0 33%,#fff 33% 67%,#005293 67%)'}};
+const paisC=id=>PAISC[id]||{c:'#6366f1',b:'#eef2ff',p:'#4f46e5',bar:'linear-gradient(#6366f1,#6366f1)'};
+async function notiToggle(id){
+  if(!esAdm())return toast('Solo el administrador puede cambiarlo.',true);
+  const a=new Set(D.notiPaises||[]);a.has(id)?a.delete(id):a.add(id);
+  const l=[...a];D.notiPaises=l;animar=false;render();
+  try{await api('POST',{accion:'guardar_noti_paises',activos:l})}catch(e){toast('No se pudo guardar: '+e.message,true);await cargar()}}
+function notiPaisHTML(){
+  const P=((D.tablero||{}).paises||[]),act=new Set(D.notiPaises||[]);
+  if(!P.length)return '';
+  return `<div class="card npc"><div style="display:flex;gap:14px;align-items:flex-start"><span class="pi" style="width:42px;height:42px;border-radius:12px;background:#0ea5e9;color:#fff;display:grid;place-items:center;font-size:20px">🌎</span><div style="flex:1;min-width:0"><b style="font-size:15px">Avisos por país</b><div style="font-size:13px;color:#475569;margin-top:2px">Te avisa (con el color y la bandera del país) cuando un cliente nuevo entra al tablero de ese país. Toca un país para activarlo o apagarlo.</div>
+    <div class="chs">${P.map(p=>{const k=paisC(p.id);return `<button class="ch2 ${act.has(p.id)?'on':''}" style="--c:${k.c};--b:${k.b}" onclick="notiToggle('${esc(p.id)}')"><i></i>${esc(p.bandera||'')} ${esc(p.nombre)}</button>`}).join('')}</div></div></div></div>`}
 // ===== Sonido de los avisos (sonidos sintetizados: no hay archivos que descargar) =====
 const SONIDOS={
   campana:{n:'🔔 Campana',v:[[880,0,.5,'sine',.9],[1320,0,.5,'sine',.35],[1760,.02,.4,'sine',.15]]},
@@ -1388,7 +1416,7 @@ const SONIDOS={
   alerta:{n:'🚨 Alerta',v:[[880,0,.18,'square',.35],[660,.2,.18,'square',.35],[880,.4,.18,'square',.35],[660,.6,.25,'square',.35]]},
   caja:{n:'💰 Caja registradora',v:[[1568,0,.08,'square',.3],[2093,.09,.08,'square',.3],[1319,.2,.5,'sine',.9],[1976,.2,.5,'sine',.5]]},
   silencio:{n:'🔇 Sin sonido',v:[]}};
-let SND=(()=>{try{return {tono:'campana',vol:.7,pedidos:'caja',...JSON.parse(localStorage.getItem('snd')||'{}')}}catch(_){return{tono:'campana',vol:.7,pedidos:'caja'}}})();
+let SND=(()=>{try{return {tono:'campana',vol:.7,pedidos:'caja',paises:'arpa',...JSON.parse(localStorage.getItem('snd')||'{}')}}catch(_){return{tono:'campana',vol:.7,pedidos:'caja',paises:'arpa'}}})();
 let _ac=null;
 function sndCtx(){try{if(!_ac)_ac=new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();return _ac}catch(_){return null}}
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>sndCtx(),{once:true,passive:true}));
@@ -1399,21 +1427,23 @@ function sndTocar(k,vol){
     ga.gain.setValueAtTime(0,now+ini);ga.gain.linearRampToValueAtTime(Math.max(.0001,g*v*.5),now+ini+.01);ga.gain.exponentialRampToValueAtTime(.0001,now+ini+dur);
     o.connect(ga).connect(ac.destination);o.start(now+ini);o.stop(now+ini+dur+.05)});
   try{if(navigator.vibrate)navigator.vibrate(k==='alerta'?[120,60,120,60,120]:[120,60,120])}catch(_){}}
-function sndAviso(a){const tipo=(a&&typeof avisoInfo==='function'?avisoInfo(a).info.tipo:'')||'';sndTocar(tipo==='pedido'&&SND.pedidos?SND.pedidos:SND.tono)}
+function sndTipo(tipo){return tipo==='pedido'&&SND.pedidos?SND.pedidos:tipo==='pais'&&SND.paises?SND.paises:SND.tono}
+function sndAviso(a){const tipo=(a&&typeof avisoInfo==='function'?avisoInfo(a).info.tipo:'')||'';sndTocar(sndTipo(tipo))}
 function sndGuardar(){try{localStorage.setItem('snd',JSON.stringify(SND))}catch(_){}}
-function sndSet(k,v){SND[k]=k==='vol'?+v:v;sndGuardar();if(k==='tono'||k==='pedidos')sndTocar(v);}
+function sndSet(k,v){SND[k]=k==='vol'?+v:v;sndGuardar();if(k==='tono'||k==='pedidos'||k==='paises')sndTocar(v);}
 function sndHTML(){
   const opt=(sel)=>Object.entries(SONIDOS).map(([k,t])=>`<option value="${k}" ${sel===k?'selected':''}>${t.n}</option>`).join('');
   return `<div class="card snc"><span class="pi">🔊</span><div class="pm"><b>Sonido de los avisos</b><span>Suena cuando llega un aviso con el panel abierto. Se guarda en este dispositivo.</span>
     <div class="sf"><select onchange="sndSet('tono',this.value)" title="Sonido general">${opt(SND.tono)}</select>
     <select onchange="sndSet('pedidos',this.value)" title="Sonido de los pedidos nuevos">${Object.entries(SONIDOS).map(([k,t])=>`<option value="${k}" ${SND.pedidos===k?'selected':''}>Pedidos: ${t.n}</option>`).join('')}</select>
+     <select onchange="sndSet('paises',this.value)" title="Sonido de los clientes nuevos por país">${Object.entries(SONIDOS).map(([k,t])=>`<option value="${k}" ${SND.paises===k?'selected':''}>Países: ${t.n}</option>`).join('')}</select>
     <input type="range" min="0.1" max="1" step="0.1" value="${SND.vol}" oninput="sndSet('vol',this.value)" title="Volumen"><button onclick="sndTocar(SND.tono)">▶ Probar</button></div>
     <span style="display:block;margin-top:8px;font-size:12.5px;color:#64748b">Con el panel cerrado, el sonido de la notificación lo decide tu celular: en Android mantén pulsada la notificación → Ajustes → Sonido.</span></div></div>`}
 // ===== Notificaciones push en el celular =====
 let PUSH={listo:false,soporte:false,iosSinInstalar:false,permiso:'default',activo:false,total:0,clave:'',cargando:false,err:'',msg:''};
 const _ios=/iphone|ipad|ipod/i.test(navigator.userAgent),_standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 function _b64(s){const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='sonido')sndTocar(e.data.tipo==='pedido'&&SND.pedidos?SND.pedidos:SND.tono)});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='sonido')sndTocar(sndTipo(e.data.tipo))});
 async function pushRef(){
   PUSH.soporte='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
   PUSH.iosSinInstalar=_ios&&!_standalone;
@@ -1489,7 +1519,8 @@ function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
 function avisoVer(psid){sel=psid;mf='todo';tab='mensajes';animar=true;render()}
 function avisoHTML(a,i,d,cls){
   const{t,info}=avisoInfo(a),ps=info.psid,T=D.tablero||{},tipo=info.tipo;
-  const K={humano:['🙋','Necesita una persona'],pedido:['🛍','Nuevo pedido'],error:['⚠','No se pudo responder'],archivo:['📎','Envió un archivo']}[tipo]||['🔔','Aviso'];
+  const pk=tipo==='pais'?paisC(info.pais):null,pinf=tipo==='pais'?(((D.tablero||{}).paises||[]).find(x=>x.id===info.pais)||{}):{};
+  const K=tipo==='pais'?[pinf.bandera||'🌎','Nuevo cliente · '+(pinf.nombre||info.pais)]:{humano:['🙋','Necesita una persona'],pedido:['🛍','Nuevo pedido'],error:['⚠','No se pudo responder'],archivo:['📎','Envió un archivo']}[tipo]||['🔔','Aviso'];
   let cli='';
   if(ps){
     const pid=(T.paisId||{})[ps]||'',pi=(T.paises||[]).find(x=>x.id===pid),pa=(T.pais||{})[ps];
@@ -1503,7 +1534,8 @@ function avisoHTML(a,i,d,cls){
   const urlBS=tipo==='error'&&info.comment_id&&!conv?`https://business.facebook.com/latest/comments?asset_id=${asset}${bm}`:`https://business.facebook.com/latest/inbox/messenger?asset_id=${asset}${bm}`;
   AV_P[i]=String(info.pregunta||'');const dn=DONDE_AV[info.donde],hint=dn?`<div class="avd"><b>💡 ${dn[0]}</b> ${dn[1]}${(esAdm()||info.donde==="flujo")?`<div class="avdb"><button class="pri" onclick="avisoEnsenar('${info.donde}',${i})">${dn[2]}</button></div>`:''}</div>`:'';
   const bts=`<div class="avb">${conv?`<button class="pri" onclick="avisoVer('${esc(ps)}')">💬 Ver chat</button>`:info.comment_id?`<button class="pri" onclick="ir('comentarios')">💬 Ver comentario</button>`:''}<a href="${urlBS}" target="_blank" rel="noopener">🏢 Ver en Business Suite</a></div>`;
-  return `<div class="card avc ${tipo} ${cls()}" ${d(i)}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${hint}${bts}</div></div>`}
+  const ds=d(i).replace(/^style="|"$/g,'');
+  return `<div class="card avc ${tipo==='pais'?'paisav':tipo} ${cls()}" ${pk||ds?`style="${pk?`--c:${pk.c};--b:${pk.b};--p:${pk.p};--bar:${pk.bar};`:''}${ds}"`:''}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${hint}${bts}</div></div>`}
 // Desde un comentario: abre el chat de Messenger de esa persona.
 function irChat(id){
   if(!convs().some(v=>v.psid===id)){toast('Todavía no hay un chat de Messenger con esta persona. Aparece cuando ella responda.',true);return}
