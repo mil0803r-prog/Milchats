@@ -2,6 +2,7 @@ const store = require('../lib/store');
 const meta = require('../lib/meta');
 const ai = require('../lib/ai');
 const comentariosCfg = require('../lib/comentarios');
+const push = require('../lib/push');
 const flujos = require('../lib/flujos');
 const fotoLib = require('../lib/foto');
 const mediaLib = require('../lib/media');
@@ -103,6 +104,19 @@ async function inner(req, res) {
         await store.set(`humano:${b.psid}`, 1, 24 * 3600);
         await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'push_info') {
+        const ep = String(b.endpoint || '');
+        return res.status(200).json({ ok: true, clave: await push.clavePublica(), ...(await push.estado(ep)) });
+      }
+      if (b.accion === 'push_suscribir') {
+        try { const n = await push.suscribir(b.sub, yo.nombre, b.aparato); return res.status(200).json({ ok: true, total: n }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'push_quitar') { const n = await push.quitar(String(b.endpoint || '')); return res.status(200).json({ ok: true, total: n }); }
+      if (b.accion === 'push_probar') {
+        const r = await push.notificar({ titulo: '🔔 Notificaciones activas', cuerpo: 'Así te llegarán los avisos de MILCHATS al celular.', url: '/panel?tab=avisos', tag: 'prueba' });
+        return res.status(200).json({ ok: true, ...r });
       }
       if (b.accion === 'bot_estado') {
         if (b.activo) await store.borrar('bot:apagado'); else await store.set('bot:apagado', { por: yo.nombre, ts: ahora() }, 0);

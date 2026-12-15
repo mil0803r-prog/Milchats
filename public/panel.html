@@ -135,6 +135,12 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .stat span{color:var(--mut);font-size:13px}
 .panel{background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:26px;padding:24px;backdrop-filter:blur(6px);box-shadow:0 10px 40px rgba(37,99,235,.06)}
 .panel>h3{margin:0 0 16px;font-size:22px;letter-spacing:-.01em}.panel>h3 small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:8px}
+.pshc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-left:5px solid #2563eb;background:linear-gradient(90deg,#eff6ff,#fff 55%)}
+.pshc .pi{width:42px;height:42px;border-radius:12px;background:#2563eb;color:#fff;display:grid;place-items:center;font-size:20px}
+.pshc .pm{flex:1;min-width:220px}.pshc .pm b{display:block;font-size:15px}.pshc .pm span{font-size:13px;color:#475569;line-height:1.4}
+.pshc.on{border-left-color:#16a34a;background:linear-gradient(90deg,#f0fdf4,#fff 55%)}.pshc.on .pi{background:#16a34a}
+.pshc .pb{display:flex;gap:8px;flex-wrap:wrap}.pshc .pb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer}
+.pshc .pb .pri{background:#2563eb;border-color:#2563eb;color:#fff}.pshc .pm em{display:block;color:#b91c1c;font-style:normal;font-size:12.5px;margin-top:4px}
 .avc{display:flex;gap:14px;align-items:flex-start;border-left:5px solid var(--c);background:linear-gradient(90deg,var(--b) 0%,#fff 42%)}
 .avc .avi{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 12px -4px var(--c)}
 .avc .avm{flex:1;min-width:0}.avc .avt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
@@ -883,7 +889,7 @@ label i.er{color:#b91c1c}
 <div id="toast"></div>
 
 <script>
-let PG=(sessionStorage.getItem('pg')!==null?sessionStorage.getItem('pg'):localStorage.getItem('pg'))||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab='comentarios',sel=null,filtro='todos',animar=true,prev={};
+let PG=(sessionStorage.getItem('pg')!==null?sessionStorage.getItem('pg'):localStorage.getItem('pg'))||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab=(['avisos','mensajes','comentarios','pedidos','tablero'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'comentarios'),sel=null,filtro='todos',animar=true,prev={};
 sessionStorage.setItem('pg',PG); // cada pestaña se queda con SU página, aunque en otra pestaña elijas otra
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -923,7 +929,7 @@ async function entrar(){
     const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error||'Error');e.msg=j.error;throw e}
-    KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();fbInit();
+    KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();fbInit();pushRef();
   }catch(e){KEY='';$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load');
 }
@@ -1230,7 +1236,7 @@ function render(){
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
   if(tab==='pedidos')b+=rgBarra('pedidos',D.pedidos.length,Pd.length,'pedidos')+(Pd.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th></tr></thead><tbody>${Pd.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td></tr>`).join('')}</tbody></table></div>`:vacio(D.pedidos.length?'No hay pedidos en esas fechas':'Aún no hay pedidos'));
-  if(tab==='avisos')b+=D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos');
+  if(tab==='avisos')b+=pushHTML()+(D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos'));
 
   if(tab==='equipo'&&D.equipo){
     b+=(CRED?`<div class="card in" style="border-color:#86efac;background:#f0fdf4"><div class="pname">✓ ${esc(CRED.nombre)} ya puede entrar</div>
@@ -1364,6 +1370,53 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
+// ===== Notificaciones push en el celular =====
+let PUSH={listo:false,soporte:false,iosSinInstalar:false,permiso:'default',activo:false,total:0,clave:'',cargando:false,err:'',msg:''};
+const _ios=/iphone|ipad|ipod/i.test(navigator.userAgent),_standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+function _b64(s){const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function pushRef(){
+  PUSH.soporte='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  PUSH.iosSinInstalar=_ios&&!_standalone;
+  PUSH.permiso=PUSH.soporte?Notification.permission:'denied';
+  if(PUSH.soporte){try{
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    const r=await api('POST',{accion:'push_info',endpoint:sub?sub.endpoint:''});
+    PUSH.clave=r.clave;PUSH.total=r.total;PUSH.activo=!!sub&&r.esteAparato&&PUSH.permiso==='granted';
+  }catch(e){PUSH.err='No se pudo preparar las notificaciones: '+e.message}}
+  PUSH.listo=true;if(tab==='avisos'){animar=false;render()}}
+async function pushActivar(){
+  PUSH.err='';PUSH.msg='';PUSH.cargando=true;render();
+  try{
+    const p=await Notification.requestPermission();PUSH.permiso=p;
+    if(p!=='granted')throw new Error(p==='denied'?'Bloqueaste las notificaciones. Actívalas en los ajustes del navegador para este sitio y vuelve a intentar.':'No diste el permiso.');
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64(PUSH.clave)});
+    const j=sub.toJSON();
+    const r=await api('POST',{accion:'push_suscribir',sub:{endpoint:j.endpoint,keys:j.keys},aparato:(_ios?'iPhone':/android/i.test(navigator.userAgent)?'Android':'Computador')});
+    PUSH.activo=true;PUSH.total=r.total;PUSH.msg='¡Listo! Este dispositivo recibirá los avisos.';
+  }catch(e){PUSH.err=e.message||String(e)}
+  PUSH.cargando=false;animar=false;render()}
+async function pushQuitar(){
+  PUSH.cargando=true;render();
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub){await api('POST',{accion:'push_quitar',endpoint:sub.endpoint});await sub.unsubscribe()}
+    PUSH.activo=false;PUSH.msg='Notificaciones desactivadas en este dispositivo.'}catch(e){PUSH.err=e.message}
+  PUSH.cargando=false;animar=false;render()}
+async function pushProbar(){
+  PUSH.err='';PUSH.msg='';PUSH.cargando=true;render();
+  try{const r=await api('POST',{accion:'push_probar'});PUSH.msg=r.enviados?'Prueba enviada: debería llegarte en unos segundos.':'No se pudo enviar la prueba (no hay dispositivos activos).'}catch(e){PUSH.err=e.message}
+  PUSH.cargando=false;animar=false;render()}
+function pushHTML(){
+  if(!PUSH.listo)return '';
+  let t,x,btn='',on=false;
+  if(PUSH.iosSinInstalar){t='Notificaciones en el celular';x='En iPhone primero instala el panel: toca el botón Compartir de Safari y elige «Agregar a pantalla de inicio». Ábrelo desde ese icono y vuelve aquí para activarlas.'}
+  else if(!PUSH.soporte){t='Notificaciones en el celular';x='Este navegador no permite notificaciones. Prueba con Chrome (Android) o Safari instalado en la pantalla de inicio (iPhone).'}
+  else if(PUSH.permiso==='denied'){t='Notificaciones bloqueadas';x='Bloqueaste las notificaciones de este sitio. Actívalas en los ajustes del navegador (candado junto a la dirección) y recarga.'}
+  else if(PUSH.activo){on=true;t='Notificaciones activas en este dispositivo';x='Te llega un aviso al celular cuando un cliente necesita a una persona, hay un pedido nuevo o el bot no puede responder.'+(PUSH.total>1?` (${PUSH.total} dispositivos activos)`:'');btn=`<button class="pri" ${PUSH.cargando?'disabled':''} onclick="pushProbar()">Enviar prueba</button><button ${PUSH.cargando?'disabled':''} onclick="pushQuitar()">Desactivar</button>`}
+  else{t='Recibe los avisos en tu celular';x='Activa las notificaciones y te llegará un aviso directo al celular, aunque tengas el panel cerrado.';btn=`<button class="pri" ${PUSH.cargando?'disabled':''} onclick="pushActivar()">${PUSH.cargando?'Activando…':'🔔 Activar notificaciones'}</button>`}
+  return `<div class="card pshc ${on?'on':''}"><span class="pi">${on?'✅':'🔔'}</span><div class="pm"><b>${t}</b><span>${x}</span>${PUSH.msg?`<span style="color:#15803d;display:block;margin-top:4px">${esc(PUSH.msg)}</span>`:''}${PUSH.err?`<em>${esc(PUSH.err)}</em>`:''}</div><div class="pb">${btn}</div></div>`}
 // ===== Avisos: color por tipo, cliente con foto, pais, estado y botones =====
 function avisoInfo(a){
   let t=String(a.texto||''),info={};const i=t.indexOf('\u2063');
@@ -2158,7 +2211,7 @@ function falloCarga(e){
   b.innerHTML=`<b>No pude cargar el panel.</b><span>${esc((e&&e.message)||'Error')}. Reintentando…</span><button onclick="reintentarCarga()">Reintentar ahora</button>`;
   b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
 function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
-if(KEY)cargar().then(fbInit).catch(falloCarga);else $('#login').hidden=false;
+if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
 setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
 </script>
