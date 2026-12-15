@@ -12,7 +12,12 @@ self.addEventListener('push', (e) => {
     badge: '/favicon-48.png',
     tag: d.tag || 'milchats',
     renotify: true,
+    vibrate: [200, 100, 200],
     data: { url: d.url || '/panel?tab=avisos' },
+  }).then(async () => {
+    // Si el panel esta abierto, que suene el tono elegido en ese dispositivo
+    const todas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    todas.forEach((c) => c.postMessage({ t: 'sonido', tipo: d.tipo || '' }));
   }));
 });
 
