@@ -17,5 +17,22 @@ const productos = require('../lib/productos');
   // guardar de nuevo desde otra pantalla no borra el asistente
   await productos.guardar({ items: l.items, respuesta: l.respuesta, asistente: l.asistente }, 't');
   assert.strictEqual((await productos.leer()).asistente.rol, 'Eres Daniela, asesora cercana.');
+  // por pais: lo que escribes para un pais manda; lo vacio usa lo General
+  await productos.guardar({ items: l.items, respuesta: { mensajes: 3, modo: 'hasta', max_chars: 300 }, asistente: l.asistente, asistentePais: {
+    peru: { rol: 'Eres Lucía, asesora peruana.', analisis: false, respuesta: { mensajes: 1, max_chars: 200 } },
+    guatemala: { restricciones: 'No ofrecer envío gratis.' }, mexico: {} } }, 't');
+  const c = await productos.leer();
+  assert(c.asistentePais.peru && c.asistentePais.guatemala && !c.asistentePais.mexico, 'se guardan solo los paises con algo');
+  const pe = productos.efectivo(c, 'peru'), gt = productos.efectivo(c, 'guatemala'), co = productos.efectivo(c, 'colombia');
+  assert.strictEqual(pe.rol, 'Eres Lucía, asesora peruana.');
+  assert.strictEqual(pe.restricciones, 'No negociar precios.', 'hereda lo General');
+  assert.strictEqual(pe.analisis, false, 'Peru apaga el analisis');
+  assert.strictEqual(pe.respuesta.mensajes, 1); assert.strictEqual(pe.respuesta.max_chars, 200); assert.strictEqual(pe.respuesta.modo, 'hasta');
+  assert.strictEqual(gt.rol, 'Eres Daniela, asesora cercana.'); assert.strictEqual(gt.restricciones, 'No ofrecer envío gratis.'); assert.strictEqual(gt.analisis, true);
+  assert.strictEqual(co.rol, 'Eres Daniela, asesora cercana.'); assert.strictEqual(co.respuesta.mensajes, 3);
+  assert(/Lucía/.test(productos.bloqueAsistente(pe, c.items, null)) && !/ANÁLISIS/.test(productos.bloqueAsistente(pe, c.items, null)));
+  // guardar sin mandar la config del asistente no la borra
+  await productos.guardar({ items: c.items }, 't');
+  assert((await productos.leer()).asistentePais.peru.rol === 'Eres Lucía, asesora peruana.', 'se conserva');
   console.log('asistente_cfg OK');
 })().catch((e) => { console.error(e); process.exit(1); });
