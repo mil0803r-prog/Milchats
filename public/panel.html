@@ -1668,6 +1668,7 @@ function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
   const it=PR.items.find(x=>x.activo)||PR.items[0];
   if(!it){tab='producto';animar=true;render();return toast('Primero crea un producto y luego agrega la información.',true)}
   PRsel=it.id;
+  PRavz=true;
   if(donde==='zona')PRsec='precios';
   else{PRsec='faq';it.faq=it.faq||[];const ya=pregunta&&it.faq.some(x=>(x.p||'')===pregunta);
     if(pregunta&&!ya&&it.faq.length<PRT().faq){it.faq.push({p:pregunta,r:''});PRmarca()}}
@@ -2358,7 +2359,7 @@ function ccAgCont(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),n=docume
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);const el=$('#ccst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 // ===== Productos (catalogo, secciones y prompt completo) =====
-let PR=null,PRsel=null,PRsec='basico',PRdirty=false;
+let PR=null,PRsel=null,PRsec='entrada',PRdirty=false,PRavz=false;
 const PRT=()=>D.productos.topes;
 const PRit=()=>PR&&PR.items.find(x=>x.id===PRsel);
 function PRini(){if(PR&&PRdirty)return;PR={items:JSON.parse(JSON.stringify(D.productos.items||[])),respuesta:{...D.productos.respuesta}};if(PRsel&&!PR.items.some(x=>x.id===PRsel))PRsel=null}
@@ -2367,7 +2368,8 @@ const PRid=()=>'p_'+Math.random().toString(16).slice(2,12);
 function PRvacio(n){return {id:PRid(),nombre:n,activo:true,alias:[],resumen:'',beneficios:'',incluye:'',uso:'',precios:[],envio:[],pago:'',garantia:'',faq:[],objeciones:[],no_decir:'',enlace:'',prompt:'',mensajes:null,entrada:{}}}
 function PRnombreLibre(base){let n=base,i=2;const usados=new Set(PR.items.map(x=>x.nombre.toLowerCase()));while(usados.has(n.toLowerCase()))n=base+' '+(i++);return n}
 function PRnuevo(){if(PR.items.length>=PRT().productos)return toast('Puedes tener hasta '+PRT().productos+' productos',true);const it=PRvacio(PRnombreLibre('Producto nuevo'));PR.items.push(it);PRsel=it.id;PRsec='basico';PRmarca();render()}
-function PRabrir(id){PRsel=PRsel===id?null:id;PRsec='basico';render()}
+function PRabrir(id){PRsel=PRsel===id?null:id;PRsec='entrada';render()}
+function PRavzTog(){PRavz=!PRavz;if(!PRavz&&!['basico','entrada','prompt'].includes(PRsec))PRsec='entrada';render()}
 function PRdup(id){const o=PR.items.find(x=>x.id===id);if(!o||PR.items.length>=PRT().productos)return;const c=JSON.parse(JSON.stringify(o));c.id=PRid();c.nombre=PRnombreLibre(o.nombre+' (copia)');PR.items.push(c);PRsel=c.id;PRmarca();render()}
 function PRdel(id){const o=PR.items.find(x=>x.id===id);if(!o||!confirm('¿Eliminar «'+o.nombre+'»? Se borra al guardar.'))return;PR.items=PR.items.filter(x=>x.id!==id);if(PRsel===id)PRsel=null;PRmarca();render()}
 function PRact(id,v){const o=PR.items.find(x=>x.id===id);if(o){o.activo=v;PRmarca();render()}}
@@ -2443,12 +2445,12 @@ function prodHTML(){
   const filas=(lista,ph)=>pais.map(([id,nom])=>{const x=(it[lista]||[]).find(y=>y.pais===id);return `<div class="prp"><span>${esc(nom)}</span><input class="t" value="${esc(x?x.texto:'')}" placeholder="${esc(ph)}" oninput="PRpais('${lista}','${id}',this.value)"></div>`}).join('');
   const qa=(k,tit,ph1,ph2)=>`<div class="prq"><div class="pqh"><b>${tit}</b><button class="g" onclick="PRqa('${k}')">+ Agregar</button></div>${(it[k]||[]).map((x,i)=>`<div class="pqi"><input class="t" value="${esc(x.p)}" placeholder="${esc(ph1)}" oninput="PRqaSet('${k}',${i},'p',this.value)"><textarea class="t" rows="2" placeholder="${esc(ph2)}" oninput="PRqaSet('${k}',${i},'r',this.value)">${esc(x.r)}</textarea><button class="g" title="Quitar" onclick="PRqaDel('${k}',${i})">✕</button></div>`).join('')||'<p class="help" style="margin:0">Aún no hay ninguna.</p>'}</div>`;
   const ok={basico:it&&it.nombre&&it.resumen,precios:it&&((it.precios||[]).length||(it.envio||[]).length),pago:it&&(it.pago||it.garantia),faq:it&&((it.faq||[]).length||(it.objeciones||[]).length),reglas:it&&(it.no_decir||it.enlace||it.mensajes),prompt:it&&it.prompt,entrada:it&&Object.keys(it.entrada||{}).length};
-  const secs=[['basico','Datos básicos','Nombre, qué es y beneficios'],['precios','Precios y envío','Por país'],['pago','Pago y garantía','Cómo se paga y devoluciones'],['faq','Preguntas y objeciones','Lo que más preguntan'],['reglas','Reglas del producto','Qué no decir y mensajes'],['prompt','Prompt completo','Hasta '+T.prompt.toLocaleString('es')+' caracteres'],['entrada','Entrada por país','Bienvenida, fotos, pregunta y prompt']];
+  const secs=PRavz?[['basico','Datos básicos','Nombre, qué es y beneficios'],['precios','Precios y envío','Por país'],['pago','Pago y garantía','Cómo se paga y devoluciones'],['faq','Preguntas y objeciones','Lo que más preguntan'],['reglas','Reglas del producto','Qué no decir y mensajes'],['prompt','Prompt completo','Hasta '+T.prompt.toLocaleString('es')+' caracteres'],['entrada','Entrada por país','Bienvenida, fotos, pregunta y prompt']]:[['entrada','Entrada por país','Bienvenida, fotos, pregunta y prompt'],['prompt','Prompt completo','Hasta '+T.prompt.toLocaleString('es')+' caracteres'],['basico','Nombre del producto','Cómo lo llaman los clientes']];
   let f='';
   if(it){
     if(PRsec==='basico')f=`<div><label>NOMBRE DEL PRODUCTO</label><input class="t" value="${esc(it.nombre)}" oninput="PRf('nombre',this.value)"></div>
       <div><label>CON QUÉ NOMBRES LO LLAMAN LOS CLIENTES<i></i></label><input class="t" value="${esc((it.alias||[]).join(', '))}" placeholder="cajita, set llave, regalo para mamá" oninput="PRal(this.value)"><p class="help" style="margin:4px 0 0">Separados por coma. Cuando el cliente escribe una de estas palabras (o el nombre), la IA sabe de qué producto habla y carga sus datos.</p></div>`+
-      fld('resumen','QUÉ ES Y PARA QUÉ SIRVE (CORTO)',3,'Pulsera con dije en forma de llave y corazón, ideal para regalar…')+fld('beneficios','BENEFICIOS',5,'- …')+fld('incluye','QUÉ INCLUYE',3,'Pulsera + caja de regalo + tarjeta')+fld('uso','CÓMO SE USA',3,'');
+      (PRavz?fld('resumen','QUÉ ES Y PARA QUÉ SIRVE (CORTO)',3,'Pulsera con dije en forma de llave y corazón, ideal para regalar…')+fld('beneficios','BENEFICIOS',5,'- …')+fld('incluye','QUÉ INCLUYE',3,'Pulsera + caja de regalo + tarjeta')+fld('uso','CÓMO SE USA',3,''):'');
     if(PRsec==='precios')f=`<div><label>PRECIOS POR PAÍS (con su moneda; deja vacío donde no vendes)</label><div class="prg">${filas('precios','Por ejemplo: 1 unidad S/ 89 · 2 unidades S/ 150')}</div></div>
       <div><label>ENVÍO Y COBERTURA POR PAÍS</label><div class="prg">${filas('envio','Por ejemplo: 2 a 4 días en Lima, 4 a 7 en provincias · envío gratis')}</div></div>`;
     if(PRsec==='pago')f=fld('pago','FORMA DE PAGO',3,'Pago contra entrega: el cliente paga al recibir')+fld('garantia','GARANTÍA Y DEVOLUCIONES',4,'');
@@ -2471,7 +2473,7 @@ function prodHTML(){
       <p class="help" style="margin:8px 0 0">La IA divide cada respuesta en ese número de mensajes cortos y los manda uno detrás de otro. Cada producto puede cambiarlo. Los comentarios públicos siempre van en un solo mensaje.</p></div>
     <div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
       <div class="prl">${lista||'<p class="help" style="margin:12px 0 0">Aún no tienes productos. Pulsa <b>+ Agregar producto</b>: cada uno lleva sus datos, precios por país, preguntas frecuentes y su prompt completo. Mientras no agregues ninguno, la IA usa el texto general de abajo.</p>'}</div></div>
-    ${it?`<div class="cc ${cls()}"><div class="ccm">${secs.map(([k,t,sb])=>`<button class="${PRsec===k?'on':''}" onclick="PRsecIr('${k}')"><span>${ok[k]?'✓ ':''}${t}<small>${sb}</small></span></button>`).join('')}</div><div class="ccf"><div class="pet">Editando: <b>${esc(it.nombre)}</b></div>${f}</div></div>`:''}
+    ${it?`<div class="cc ${cls()}"><div class="ccm">${secs.map(([k,t,sb])=>`<button class="${PRsec===k?'on':''}" onclick="PRsecIr('${k}')"><span>${ok[k]?'✓ ':''}${t}<small>${sb}</small></span></button>`).join('')}</div><div class="ccf"><div class="pet">Editando: <b>${esc(it.nombre)}</b></div>${f}</div></div><div style="margin:8px 0 0"><button class="g" onclick="PRavzTog()">${PRavz?'▲ Ocultar secciones avanzadas':'▼ Mostrar secciones avanzadas (datos, precios, preguntas, reglas)'}</button> <small style="color:var(--mut)">${PRavz?'':'No hacen falta si el prompt ya lo dice todo.'}</small></div>`:''}
     <div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar productos</button></div>
     <p class="help">${D.productos.ts?'Última vez guardado por '+esc(D.productos.por||'—')+' · '+esc(new Date(D.productos.ts).toLocaleString('es'))+'. ':''}Se aplica al instante, sin redesplegar. La IA solo afirma lo que esté escrito aquí: si falta un dato, no lo inventa y pasa el chat a una persona.</p>
     <details class="card ${cls()}" style="margin-top:14px" ${tx&&!PR.items.length?'open':''}><summary style="cursor:pointer;font-weight:700">Información general del negocio <span class="chip ${tx?'ok':'no'}">${tx?'✓ en uso':'vacío'}</span> <small style="color:var(--mut);font-weight:500">· aplica a todos los productos</small></summary>
