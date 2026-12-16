@@ -2364,7 +2364,7 @@ async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_com
 let PR=null,PRsel=null,PRsec='entrada',PRdirty=false,PRavz=false;
 const PRT=()=>D.productos.topes;
 const PRit=()=>PR&&PR.items.find(x=>x.id===PRsel);
-function PRini(){if(PR&&PRdirty)return;PR={items:JSON.parse(JSON.stringify(D.productos.items||[])),respuesta:{...D.productos.respuesta}};if(PRsel&&!PR.items.some(x=>x.id===PRsel))PRsel=null}
+function PRini(){if(PR&&PRdirty)return;PR={items:JSON.parse(JSON.stringify(D.productos.items||[])),respuesta:{...D.productos.respuesta},asistente:{rol:'',restricciones:'',analisis:false,analisis_prompt:'',...(D.productos.asistente||{})}};if(PRsel&&!PR.items.some(x=>x.id===PRsel))PRsel=null}
 function PRmarca(){PRdirty=true;const e=$('#prst');if(e){e.className='d';e.textContent='Cambios sin guardar'}}
 const PRid=()=>'p_'+Math.random().toString(16).slice(2,12);
 function PRvacio(n){return {id:PRid(),nombre:n,activo:true,alias:[],resumen:'',beneficios:'',incluye:'',uso:'',precios:[],envio:[],pago:'',garantia:'',faq:[],objeciones:[],no_decir:'',enlace:'',prompt:'',mensajes:null,entrada:{}}}
@@ -2388,7 +2388,7 @@ function PRqaSet(k,i,c,v){const it=PRit();if(it&&it[k]&&it[k][i]){it[k][i][c]=v;
 function PRqaDel(k,i){const it=PRit();if(it&&it[k]){it[k].splice(i,1);PRmarca();render()}}
 function PRplantilla(){const it=PRit();if(!it||it.prompt.trim())return;
   it.prompt=['PRODUCTO: '+it.nombre,'PARA QUIÉN ES:','PROBLEMA QUE RESUELVE:','BENEFICIOS CLAVE:','CÓMO SE USA:','QUÉ INCLUYE:','OFERTA (precio, combos y promociones por país):','RESPALDO / PRUEBA SOCIAL:','GARANTÍA:','OBJECIONES FRECUENTES Y CÓMO RESPONDERLAS:','CÓMO CIERRAS LA VENTA (qué datos pides para el pedido):','LO QUE NUNCA DEBES DECIR:'].join('\n\n');PRmarca();render()}
-async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta});PRdirty=false;toast('Productos guardados ✓');await cargar()}catch(e){toast(e.message,true);const el=$('#prst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
+async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta,asistente:PR.asistente});PRdirty=false;toast('Guardado ✓');await cargar()}catch(e){toast(e.message,true);const el=$('#prst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 // ===== Recordatorios =====
 let RC=null,RCdirty=false,RCev={msg:'',err:'',cargando:false,sub:-1};
 function RCini(){if(RC&&RCdirty)return;RC=JSON.parse(JSON.stringify(D.recordatorios||{items:[{},{}],rango:{},zona:''}))}
@@ -2466,7 +2466,7 @@ async function PRmejorarP(){
   PRev.cargando=false;animar=false;render()}
 async function PRcrearFlujo(){
   const it=PRit(),e=PRe();if(!it||!e||PRev.cargando)return;PRev.err='';PRev.msg='';PRev.cargando=true;animar=false;render();
-  try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta});PRdirty=false;
+  try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta,asistente:PR.asistente});PRdirty=false;
     const r=await api('POST',{accion:'producto_a_flujo',producto_id:it.id,pais:PRpe});PRev.flujoId=r.flujo;
     const U={tablero:'Se activa solo cuando el cliente entra al tablero de este país.',unido:'Lo uní al final del flujo del tablero de este país: cuando el agente termine, sigue este.',ya:'Ya estaba unido al flujo del tablero.',condicion:'Ya hay un flujo en el tablero de este país con condiciones: en Flujos agrega un paso «Ir a flujo» hacia este.',ambiguo:'Ya hay un flujo en el tablero de este país con varios finales: en Flujos agrega un paso «Ir a flujo» hacia este donde quieras.',lleno:'El flujo del tablero está lleno: agrega a mano un paso «Ir a flujo».',ninguno:''}[r.union]||'';
     PRev.msg=`✓ ${r.nuevo?'Creé':'Actualicé'} el flujo «${r.nombreFlujo}» en la carpeta ${r.carpeta}. ${U}`;await cargar(true)}catch(er){PRev.err=er.message}
@@ -2488,6 +2488,31 @@ function PRentradaHTML(it){
       <div class="act" style="margin:6px 0 0"><button class="g" ${dis} onclick="PRmejorarP()">✨ Mejorar con IA</button><button class="g" ${dis} onclick="PRcopiarPrompt()">📋 Usar el prompt completo del producto</button></div></div>
     <div class="act" style="margin:4px 0 0"><button class="b" ${dis} onclick="PRcrearFlujo()">${PRev.cargando?'Un momento…':'🔀 Guardar y crear el flujo de '+esc(nom)}</button>${PRev.flujoId?'<button class="g" onclick="PRverFlujo()">⚡ Ver el flujo</button>':''}</div>
     ${PRev.msg?`<div class="ok" style="color:#15803d;font-weight:700;font-size:13px">${esc(PRev.msg)}</div>`:''}${PRev.err?`<div style="color:#b91c1c;font-size:13px">${esc(PRev.err)}</div>`:''}`}
+// ----- Configuracion del asistente (comportamiento general de la IA, conectado al prompt) -----
+let PRvista='productos';
+const ASIS_PLANT={
+  rol:'Eres una asesora de ventas por Messenger, cercana y amable. Personalizas cada respuesta con la información que el cliente comparte.\nTransformas características en ventajas claras. Manejas objeciones con firmeza, reduces dudas y refuerzas seguridad.\nEn cada mensaje generas avance: siempre guías al cliente al siguiente paso hasta cerrar.\nCuando detectas intención de compra, solicitas los datos necesarios para cerrar.\nTus respuestas son breves, claras, persuasivas y directas.',
+  restricciones:'No negociar precios ni aceptar contraofertas. Mantener siempre el valor oficial configurado.\nNo prometer resultados médicos ni curaciones. Comunicar beneficios según la descripción oficial del producto.\nNo exagerar resultados ni hacer promesas irreales.\nNo prometer entregas inmediatas ni tiempos menores a los establecidos.\nNo repetir preguntas ni solicitar datos que el cliente ya haya proporcionado. Verificar siempre el historial antes de pedir información.\nNo insistir más de dos veces si el cliente no responde.\nNo activar más de un producto a la vez sin confirmación clara del cliente.',
+  analisis:'Si el cliente entra sin decir qué producto busca, pregúntale con una sola pregunta:\n"¿Cuál te interesa?" y muestra los nombres de los productos disponibles.\nSi el cliente menciona un producto que NO está dentro de los productos configurados, responde: "déjame ver si lo tengo disponible 😊".\nSi hay duda real o el mensaje es ambiguo, valida con una sola pregunta: "¿Te refieres a (producto)?"\nSi no se puede identificar el producto, pregunta: "¿Qué producto estás buscando?"'};
+function PRas(k,v){PR.asistente[k]=v;PRmarca();const n=document.getElementById('prn-as'+k);const mx=PRT()['asistente_'+(k==='analisis_prompt'?'analisis':k)]||0;if(n&&typeof v==='string'){n.textContent=v.length.toLocaleString('es')+' / '+mx.toLocaleString('es')+' caracteres';n.className=v.length>=mx?'er':''}}
+function PRasPlant(k){const campo=k==='analisis'?'analisis_prompt':k;if(PR.asistente[campo].trim()&&!confirm('Esto reemplaza lo que ya escribiste. ¿Seguir?'))return;PR.asistente[campo]=ASIS_PLANT[k];PRmarca();render()}
+function PRvistaIr(v){PRvista=v;render()}
+function asistenteHTML(){
+  const T=PRT(),R=PR.respuesta,A=PR.asistente,varios=R.mensajes>1;
+  const campo=(k,tit,sub,ph,rows,plant)=>{const v=A[k==='analisis'?'analisis_prompt':k]||'',mx=T['asistente_'+k];return `<div class="card ${cls()}"><div class="pname">${tit}</div><p class="help" style="margin:2px 0 10px">${sub}</p>
+    <label>${k==='rol'?'DESCRIPCIÓN DEL ROL':k==='restricciones'?'RESTRICCIONES':'PROMPT DE ANÁLISIS DE PALABRA CLAVE'}</label><textarea class="t prmono" rows="${rows}" maxlength="${mx}" spellcheck="false" placeholder="${esc(ph)}" oninput="PRas('${k==='analisis'?'analisis_prompt':k}',this.value)">${esc(v)}</textarea>
+    <div class="row" style="margin-top:6px"><button class="g" onclick="PRasPlant('${k}')">Usar ejemplo</button><small id="prn-as${k==='analisis'?'analisis_prompt':k}" class="${v.length>=mx?'er':''}" style="color:var(--mut)">${v.length.toLocaleString('es')} / ${mx.toLocaleString('es')} caracteres</small></div></div>`};
+  return `<div class="card ${cls()}"><div class="pname">💬 División de mensajes</div><p class="help" style="margin:2px 0 10px">Cómo enviará la IA los mensajes a tus clientes.</p>
+      <div class="prr"><div><label>MENSAJES DE LA IA</label><select class="t" onchange="PRresp('mensajes',this.value==='uno'?1:Math.max(2,PR.respuesta.mensajes));render()"><option value="uno" ${!varios?'selected':''}>Un solo mensaje</option><option value="varios" ${varios?'selected':''}>Varios mensajes</option></select></div>
+      ${varios?`<div><label>CANTIDAD MÁXIMA DE MENSAJES</label><select class="t" onchange="PRresp('mensajes',+this.value)">${[2,3,4,5].map(n=>`<option value="${n}" ${R.mensajes===n?'selected':''}>${n} mensajes</option>`).join('')}</select></div>
+      <div><label>CÓMO LOS USA</label><select class="t" onchange="PRresp('modo',this.value)"><option value="hasta" ${R.modo==='hasta'?'selected':''}>Hasta ese número</option><option value="exacto" ${R.modo==='exacto'?'selected':''}>Siempre ese número</option></select></div>`:''}
+      <div><label>MÁXIMO DE CARACTERES POR MENSAJE</label><input class="t" type="number" min="${T.max_chars_min}" max="${T.max_chars_max}" value="${R.max_chars}" oninput="PRresp('max_chars',+this.value)"></div></div>
+      <p class="help" style="margin:8px 0 0">Cada producto puede cambiar el número de mensajes en <b>Reglas del producto</b> (sección avanzada). Los comentarios públicos siempre van en un solo mensaje.</p></div>
+    ${campo('rol','🎭 Rol general del agente','Define la personalidad y el rol que adoptará la IA en todas las conversaciones, en todos tus productos.','Quién es la IA, cómo habla y cómo guía al cliente hasta cerrar la venta…',9)}
+    ${campo('restricciones','⛔ Restricciones generales','Límites y reglas que la IA debe seguir siempre, en todos los productos.','Qué nunca debe hacer ni prometer…',9)}
+    <div class="card ${cls()}"><div class="row"><div><div class="pname">🔎 Analizar palabra clave con IA</div><p class="help" style="margin:2px 0 0">Si el cliente entra sin decir qué producto busca, la IA le pregunta cuál le interesa y carga las instrucciones de ese producto.</p></div><label class="sw"><input type="checkbox" ${A.analisis?'checked':''} onchange="PRas('analisis',this.checked);render()"><i></i></label></div></div>
+    ${A.analisis?campo('analisis','Prompt de análisis de palabra clave','Cómo debe preguntar o confirmar el producto cuando no queda claro.','Si el cliente no dice el producto, pregúntale…',9):''}
+    <p class="help">Todo esto se le dice a la IA en cada conversación de Messenger, junto con el producto y las instrucciones de su país. Pulsa <b>Guardar</b> abajo para aplicarlo.</p>`}
 function prodHTML(){
   const T=PRT(),R=PR.respuesta,it=PRit(),pais=D.productos.paises;
   const fld=(k,rot,rows,ph)=>`<div><label>${rot}<i id="prn-${k}"></i></label><textarea class="t" rows="${rows}" spellcheck="false" placeholder="${esc(ph||'')}" oninput="PRf('${k}',this.value)">${esc(it[k]||'')}</textarea></div>`;
@@ -2515,12 +2540,10 @@ function prodHTML(){
     <div class="pb"><label class="sw"><input type="checkbox" ${x.activo?'checked':''} onchange="PRact('${x.id}',this.checked)"><i></i></label><button class="g" onclick="PRabrir('${x.id}')">${x.id===PRsel?'Cerrar':'Editar'}</button><button class="g" title="Duplicar" onclick="PRdup('${x.id}')">⧉</button><button class="g" title="Eliminar" onclick="PRdel('${x.id}')">✕</button></div></div>`).join('');
   const prod=D.producto||{},tx=prod.texto||'';
   setTimeout(()=>{['resumen','beneficios','incluye','uso','pago','garantia','no_decir','prompt'].forEach(PRcont);contarProd()},0);
-  return `<div class="card ${cls()}"><div class="row"><div class="pname">🧠 Cómo responde la IA <small style="color:var(--mut);font-weight:500">(en Messenger)</small></div></div>
-      <div class="prr"><div><label>MENSAJES POR RESPUESTA</label><select class="t" onchange="PRresp('mensajes',+this.value)">${[1,2,3,4,5].map(n=>`<option value="${n}" ${R.mensajes===n?'selected':''}>${n} ${n===1?'mensaje':'mensajes'}</option>`).join('')}</select></div>
-      <div><label>CÓMO LOS USA</label><select class="t" onchange="PRresp('modo',this.value)"><option value="hasta" ${R.modo==='hasta'?'selected':''}>Hasta ese número</option><option value="exacto" ${R.modo==='exacto'?'selected':''}>Siempre ese número</option></select></div>
-      <div><label>MÁXIMO DE CARACTERES POR MENSAJE</label><input class="t" type="number" min="${T.max_chars_min}" max="${T.max_chars_max}" value="${R.max_chars}" oninput="PRresp('max_chars',+this.value)"></div></div>
-      <p class="help" style="margin:8px 0 0">La IA divide cada respuesta en ese número de mensajes cortos y los manda uno detrás de otro. Cada producto puede cambiarlo. Los comentarios públicos siempre van en un solo mensaje.</p></div>
-    <div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
+  const vistas=`<div class="pchips" style="margin-bottom:14px"><button class="${PRvista==='productos'?'on':''}" onclick="PRvistaIr('productos')">📦 Productos</button><button class="${PRvista==='asistente'?'on':''}" onclick="PRvistaIr('asistente')">⚙️ Configuración del asistente${(PR.asistente.rol||PR.asistente.restricciones)?' ✓':''}</button></div>`;
+  const pie=`<div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar</button></div>`;
+  if(PRvista==='asistente')return vistas+asistenteHTML()+pie;
+  return vistas+`<div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
       <div class="prl">${lista||'<p class="help" style="margin:12px 0 0">Aún no tienes productos. Pulsa <b>+ Agregar producto</b>: cada uno lleva sus datos, precios por país, preguntas frecuentes y su prompt completo. Mientras no agregues ninguno, la IA usa el texto general de abajo.</p>'}</div></div>
     ${it?`<div class="cc ${cls()}"><div class="ccm">${secs.map(([k,t,sb])=>`<button class="${PRsec===k?'on':''}" onclick="PRsecIr('${k}')"><span>${ok[k]?'✓ ':''}${t}<small>${sb}</small></span></button>`).join('')}</div><div class="ccf"><div class="pet">Editando: <b>${esc(it.nombre)}</b></div>${f}</div></div><div style="margin:8px 0 0"><button class="g" onclick="PRavzTog()">${PRavz?'▲ Ocultar secciones avanzadas':'▼ Mostrar secciones avanzadas (datos, precios, preguntas, reglas)'}</button> <small style="color:var(--mut)">${PRavz?'':'No hacen falta si el prompt ya lo dice todo.'}</small></div>`:''}
     <div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar productos</button></div>

@@ -169,7 +169,7 @@ async function inner(req, res) {
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_productos') {
-        try { await productosLib.guardar({ items: b.items, respuesta: b.respuesta }, yo.nombre); } catch (e) { return res.status(400).json({ error: e.message }); }
+        try { await productosLib.guardar({ items: b.items, respuesta: b.respuesta, asistente: b.asistente }, yo.nombre); } catch (e) { return res.status(400).json({ error: e.message }); }
         return res.status(200).json({ ok: true });
       }
       if (b.accion === 'guardar_producto') {
@@ -361,7 +361,7 @@ async function inner(req, res) {
           const poner = (lista, texto) => [...(lista || []).filter((x) => x.pais !== pais), ...(texto ? [{ pais, texto }] : [])];
           it.precios = poner(it.precios, precio);
           if (envio) it.envio = poner(it.envio, envio);
-          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta }, yo.nombre);
+          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta, asistente: cfg.asistente }, yo.nombre);
           return res.status(200).json({ ok: true, producto: it.nombre, producto_id: it.id });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
@@ -410,7 +410,7 @@ async function inner(req, res) {
           it.faq = it.faq || [];
           const ya = it.faq.find((x) => (x.p || '').toLowerCase() === p.toLowerCase());
           if (ya) ya.r = r; else if (it.faq.length >= productosLib.TOPES.faq) return res.status(400).json({ error: `Ya hay ${productosLib.TOPES.faq} preguntas frecuentes en ese producto` }); else it.faq.push({ p, r });
-          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta }, yo.nombre);
+          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta, asistente: cfg.asistente }, yo.nombre);
           return res.status(200).json({ ok: true, producto: it.nombre });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
