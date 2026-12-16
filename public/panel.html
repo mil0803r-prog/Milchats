@@ -2435,10 +2435,11 @@ function rcHTML(){
     <div class="ccb" style="margin-top:14px"><span id="rcst" class="${RCdirty?'d':''}">${RCdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" ${RCev.cargando?'disabled':''} onclick="RCguardar()">${RCev.cargando?'Guardando…':'Guardar recordatorios'}</button></div>
     ${RCev.msg?`<div style="color:#15803d;font-weight:700;font-size:13px;margin-top:8px">${esc(RCev.msg)}</div>`:''}${RCev.err?`<div style="color:#b91c1c;font-size:13px;margin-top:8px">${esc(RCev.err)}</div>`:''}
     <div class="card ${cls()}" style="margin-top:14px"><b>Cómo funciona</b>
+      <p class="help" style="margin:6px 0 0"><b>Estos son los recordatorios generales.</b> Cada producto puede tener los suyos para cada país en <b>Producto → Entrada por país</b>: si los tiene encendidos, esos reemplazan a estos para los clientes de ese producto y país.</p>
       <ul class="help" style="margin:8px 0 0;padding-left:18px"><li>El tiempo se cuenta desde el <b>último mensaje del cliente</b>. Si el cliente responde, se reinicia.</li><li>Solo se escribe a quien ya escribió por Messenger y el bot ya le contestó. No se escribe si ya compró, si lo atiende una persona o si el bot está apagado.</li><li>Messenger solo permite escribir dentro de las <b>24 horas</b> del último mensaje del cliente: por eso el máximo es 23 horas. Enviar fuera de ese plazo va contra las reglas de Meta.</li><li>El panel revisa cada minuto mientras está abierto. Para que también se envíen con el panel cerrado, un servicio gratis de «cron» (por ejemplo cron-job.org) debe abrir <code>/api/cron</code> cada 5 minutos.</li></ul></div>`}
 // ----- Entrada por pais: mensaje inicial, multimedia, pregunta de entrada e instrucciones (prompt) de la IA para ese pais -----
 let PRpe='',PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};
-function PRe(){const it=PRit();if(!it)return null;it.entrada=it.entrada||{};if(!PRpe||!(D.productos.paises||[]).some(x=>x[0]===PRpe))PRpe=((D.productos.paises||[])[0]||[])[0]||'';return it.entrada[PRpe]||(it.entrada[PRpe]={bienvenida:'',medios:[],pregunta:'',prompt:''})}
+function PRe(){const it=PRit();if(!it)return null;it.entrada=it.entrada||{};if(!PRpe||!(D.productos.paises||[]).some(x=>x[0]===PRpe))PRpe=((D.productos.paises||[])[0]||[])[0]||'';const e=it.entrada[PRpe]||(it.entrada[PRpe]={bienvenida:'',medios:[],pregunta:'',prompt:''});if(!Array.isArray(e.recordatorios))e.recordatorios=[];while(e.recordatorios.length<2)e.recordatorios.push({activo:false,valor:e.recordatorios.length?12:2,unidad:'horas',texto:'',medios:[]});return e}
 function PRpaisIr(id){PRpe=id;PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};render()}
 function PRent(k,v){const e=PRe();if(!e)return;e[k]=v;PRmarca();const n=document.getElementById('prn-e'+k),mx=PRT()['entrada_'+k]||0;if(n){n.textContent=v.length.toLocaleString('es')+(mx?' / '+mx.toLocaleString('es'):'');n.className=mx&&v.length>mx?'er':''}}
 function PRmedUrl(){const e=PRe();if(!e)return;const u=prompt('Pega el enlace https de la imagen o video');if(!u)return;if(!/^https:\/\/\S+$/i.test(u.trim()))return toast('El enlace debe empezar con https://',true);if(e.medios.length>=PRT().entrada_medios)return toast('Máximo '+PRT().entrada_medios+' archivos',true);e.medios.push({medio:/\.(mp4|mov|webm)(\?|$)/i.test(u)?'video':'imagen',url:u.trim()});PRmarca();render()}
@@ -2457,6 +2458,33 @@ async function PRmedSubir(inp){
       e.medios.push({medio:r.tipo==='video'?'video':'imagen',url:r.publicUrl});PRmarca()
     }catch(er){PRev.err=a.name.slice(0,24)+': '+er.message}}
   PRev.sub='';animar=false;render()}
+// recordatorios de este producto en este pais
+function PRrec(i,k,v){const e=PRe();if(!e)return;e.recordatorios[i][k]=v;PRmarca()}
+function PRrecTog(i,v){const e=PRe();if(!e)return;e.recordatorios[i].activo=v;PRmarca();animar=false;render()}
+function PRrecMedUrl(i){const e=PRe(),R=D.recordatorios||{};const u=prompt('Pega el enlace https de la imagen o video');if(!u)return;if(!/^https:\/\/\S+$/i.test(u.trim()))return toast('El enlace debe empezar con https://',true);const L=e.recordatorios[i].medios;if(L.length>=(R.topeMedios||5))return toast('Máximo '+(R.topeMedios||5)+' archivos',true);L.push({medio:/\.(mp4|mov|webm)(\?|$)/i.test(u)?'video':'imagen',url:u.trim()});PRmarca();animar=false;render()}
+function PRrecMedDel(i,k){const e=PRe();e.recordatorios[i].medios.splice(k,1);PRmarca();animar=false;render()}
+async function PRrecSubir(i,inp){
+  const e=PRe(),R=D.recordatorios||{},fs=[...(inp.files||[])];inp.value='';if(!e||!fs.length)return;PRev.err='';
+  for(const a of fs){
+    if(e.recordatorios[i].medios.length>=(R.topeMedios||5)){PRev.err='Máximo '+(R.topeMedios||5)+' archivos';break}
+    const mime=(a.type||TMIME[(a.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase(),esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
+    if(!Object.values(TMIME).includes(mime)){PRev.err=a.name.slice(0,24)+': formato no permitido';continue}
+    if(a.size>max){PRev.err=a.name.slice(0,24)+': pesa demasiado (máx '+(esV?'25 MB videos':'8 MB imágenes')+')';continue}
+    PRev.sub='Subiendo '+a.name.slice(0,24)+'…';animar=false;render();
+    try{const r=await api('POST',{accion:'subir_medio_url',nombre:a.name,mime,size:a.size});
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión al subir'));const fd=new FormData();fd.append('cacheControl','3600');fd.append('',a);x.send(fd)});
+      e.recordatorios[i].medios.push({medio:r.tipo==='video'?'video':'imagen',url:r.publicUrl});PRmarca()
+    }catch(er){PRev.err=a.name.slice(0,24)+': '+er.message}}
+  PRev.sub='';animar=false;render()}
+function PRrecHTML(e,nom){
+  const R=D.recordatorios||{},tt=R.topeHoras||23;
+  return `<div class="card ${cls()}" style="box-shadow:none;border:1px dashed #cbd5e1"><div class="pname">⏰ Recordatorios de este producto en ${esc(nom)}</div>
+    <p class="help" style="margin:2px 0 10px">Si el cliente de ${esc(nom)} deja de responder, se le escribe esto. Si los dejas apagados se usan los <b>Recordatorios generales</b>. El rango de horas es el de la sección Recordatorios. Máximo ${tt} horas (regla de Messenger).</p>
+    <div class="rcg">${e.recordatorios.map((x,i)=>`<div><div class="row"><b>Recordatorio ${i+1}</b><label class="sw"><input type="checkbox" ${x.activo?'checked':''} onchange="PRrecTog(${i},this.checked)"><i></i></label></div>
+      <div class="rcb ${x.activo?'':'off'}"><div class="rct"><input class="t" type="number" min="1" value="${esc(x.valor)}" ${x.activo?'':'disabled'} oninput="PRrec(${i},'valor',+this.value)"><select class="t" ${x.activo?'':'disabled'} onchange="PRrec(${i},'unidad',this.value)"><option value="minutos" ${x.unidad==='minutos'?'selected':''}>minutos</option><option value="horas" ${x.unidad!=='minutos'?'selected':''}>horas</option></select></div>
+      <textarea class="t" rows="3" maxlength="${R.topeTexto||800}" ${x.activo?'':'disabled'} placeholder="Mensaje (puedes usar {nombre})" oninput="PRrec(${i},'texto',this.value)">${esc(x.texto)}</textarea>
+      <div class="pmed">${x.medios.map((m,k)=>`<div class="pmi" style="width:84px;height:84px">${m.medio==='video'?`<video src="${esc(m.url)}" muted preload="metadata"></video>`:`<img src="${esc(m.url)}" alt="" onerror="this.style.opacity=.3">`}<div class="pmb"><button onclick="PRrecMedDel(${i},${k})">✕</button></div></div>`).join('')}${x.medios.length<(R.topeMedios||5)?`<label class="pma" style="width:84px;height:84px;font-size:24px;${x.activo?'':'opacity:.5;pointer-events:none'}">＋<input type="file" accept="image/*,video/*" multiple hidden onchange="PRrecSubir(${i},this)"></label>`:''}</div>
+      <div class="act" style="margin:0"><button class="g" ${x.activo?'':'disabled'} onclick="PRrecMedUrl(${i})">+ Pegar enlace</button></div></div></div>`).join('')}</div></div>`}
 function PRcopiarPrompt(){const it=PRit(),e=PRe();if(!it||!e)return;if(!it.prompt.trim())return toast('Este producto aún no tiene prompt completo',true);if(e.prompt.trim()&&!confirm('Esto reemplaza las instrucciones de este país. ¿Seguir?'))return;e.prompt=it.prompt;PRmarca();render()}
 async function PRmejorarP(){
   const e=PRe(),it=PRit();if(!e||PRev.cargando)return;PRev.err='';PRev.msg='';
@@ -2486,6 +2514,7 @@ function PRentradaHTML(it){
     <div><label>PREGUNTA DE ENTRADA<i id="prn-epregunta"></i></label><textarea class="t" rows="2" maxlength="${T.entrada_pregunta}" placeholder="¿Te gustaría que te muestre las ofertas que tenemos disponibles hoy?" oninput="PRent('pregunta',this.value)">${esc(e.pregunta)}</textarea></div>
     <div><label>INSTRUCCIONES DE LA IA PARA ${esc(nom.toUpperCase())} (PROMPT)<i id="prn-eprompt"></i></label><textarea class="t prmono" rows="12" spellcheck="false" placeholder="Qué debe hacer la IA con el cliente de este país: cómo vender, qué precio dar, cómo cerrar el pedido…" oninput="PRent('prompt',this.value)">${esc(e.prompt)}</textarea>
       <div class="act" style="margin:6px 0 0"><button class="g" ${dis} onclick="PRmejorarP()">✨ Mejorar con IA</button><button class="g" ${dis} onclick="PRcopiarPrompt()">📋 Usar el prompt completo del producto</button></div></div>
+    ${PRrecHTML(e,nom)}
     <div class="act" style="margin:4px 0 0"><button class="b" ${dis} onclick="PRcrearFlujo()">${PRev.cargando?'Un momento…':'🔀 Guardar y crear el flujo de '+esc(nom)}</button>${PRev.flujoId?'<button class="g" onclick="PRverFlujo()">⚡ Ver el flujo</button>':''}</div>
     ${PRev.msg?`<div class="ok" style="color:#15803d;font-weight:700;font-size:13px">${esc(PRev.msg)}</div>`:''}${PRev.err?`<div style="color:#b91c1c;font-size:13px">${esc(PRev.err)}</div>`:''}`}
 // ----- Configuracion del asistente (comportamiento general de la IA, conectado al prompt) -----
