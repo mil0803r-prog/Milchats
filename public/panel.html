@@ -174,7 +174,7 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .avf input,.avf select{font:inherit;font-size:14px;padding:9px 11px;border:1px solid #dbe3ef;border-radius:10px;background:#fff;width:100%;box-sizing:border-box}
 .avf .fc{flex:1;min-width:180px}.avf .fb{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .avf .fb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer}
-.avf textarea{font:inherit;font-size:14px;padding:9px 11px;border:1px solid #dbe3ef;border-radius:10px;background:#fff;width:100%;box-sizing:border-box;resize:vertical}.avf .fb .fl{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.avf .fb .ia{background:#7c3aed;border-color:#7c3aed;color:#fff}.avf .fb .gu{background:#16a34a;border-color:#16a34a;color:#fff}
+.imgp{border-top:1px dashed #dbe3ef;margin-top:6px;padding-top:10px;display:grid;gap:7px}.imgr{display:flex;gap:6px;align-items:center}.imgr input{flex:1}.imt{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#eef2f7;display:grid;place-items:center;flex:none}.imgp .fb .upl{font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer}.avf textarea{font:inherit;font-size:14px;padding:9px 11px;border:1px solid #dbe3ef;border-radius:10px;background:#fff;width:100%;box-sizing:border-box;resize:vertical}.avf .fb .fl{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.avf .fb .ia{background:#7c3aed;border-color:#7c3aed;color:#fff}.avf .fb .gu{background:#16a34a;border-color:#16a34a;color:#fff}
 .avf .fb button:disabled{opacity:.55;cursor:wait}.avf .ok{color:#15803d;font-weight:700;font-size:13px}.avf .no{color:#b91c1c;font-size:13px}
 .avc .avb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .avc .avb a,.avc .avb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;transition:.2s}
@@ -1560,6 +1560,37 @@ async function avfGuardar(i){
   try{const r=await api('POST',{accion:'guardar_precio_pais',producto_id:f.prod,pais:f.pais,precio:f.precio,envio:f.envio});
     f.guardado=true;f.msg=`✓ Guardado en «${r.producto}». La IA ya usa este precio.`;await cargar(true)}catch(e){f.err=e.message}
   f.cargando=false;animar=false;render()}
+// ----- Imagen o video que se envia ANTES del precio, segun el tablero (pais) del cliente -----
+const IMGP={};
+function imgpLista(pais){if(!IMGP[pais])IMGP[pais]={items:((D.imgPais||{})[pais]||[]).map(x=>({...x})),msg:'',err:'',cargando:false};return IMGP[pais]}
+function imgpSet(pais,k,v){const f=imgpLista(pais);if(f.items[k])f.items[k].url=v}
+function imgpMas(pais){const f=imgpLista(pais);if(f.items.length>=5)return;f.items.push({medio:'imagen',url:''});animar=false;render()}
+function imgpQuitar(pais,k){const f=imgpLista(pais);f.items.splice(k,1);animar=false;render()}
+async function imgpSubir(pais,inp){
+  const f=imgpLista(pais),fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;f.err='';f.msg='';
+  for(const a of fs){
+    if(f.items.filter(x=>x.url).length>=5){f.err='Máximo 5 archivos';break}
+    const mime=(a.type||TMIME[(a.name.split('.').pop()||'').toLowerCase()]||'').toLowerCase(),esV=mime.startsWith('video/'),max=(esV?25:8)*1024*1024;
+    if(!Object.values(TMIME).includes(mime)){f.err=a.name.slice(0,24)+': formato no permitido (JPG, PNG, GIF, WEBP, MP4, MOV o WEBM)';continue}
+    if(a.size>max){f.err=a.name.slice(0,24)+': pesa demasiado (máx '+(esV?'25 MB videos':'8 MB imágenes')+')';continue}
+    f.cargando=true;f.msg='Subiendo '+a.name.slice(0,24)+'…';animar=false;render();
+    try{const r=await api('POST',{accion:'subir_medio_url',nombre:a.name,mime,size:a.size});
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Supabase rechazó el archivo ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión al subir'));const fd=new FormData();fd.append('cacheControl','3600');fd.append('',a);x.send(fd)});
+      const item={medio:r.tipo==='video'?'video':'imagen',url:r.publicUrl},v=f.items.findIndex(x=>!x.url);if(v>=0)f.items[v]=item;else f.items.push(item);f.msg='✓ Subido. Pulsa Guardar.'
+    }catch(e){f.err=a.name.slice(0,24)+': '+e.message;f.msg=''}
+    f.cargando=false}
+  animar=false;render()}
+async function imgpGuardar(pais){
+  const f=imgpLista(pais);f.err='';f.msg='';f.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'guardar_imagenes_pais',pais,items:f.items.filter(x=>x.url)});
+    f.items=r.imagenes.map(x=>({...x}));f.msg=r.imagenes.length?`✓ Guardado. Antes del precio de este tablero se enviará ${r.imagenes.length===1?'1 archivo':r.imagenes.length+' archivos'}${r.aplicado?' (ya puesto en el flujo)':' (se pondrá en el flujo cuando lo crees con "Llevar al flujo")'}.`:'✓ Quitado: el precio sale sin imagen.';await cargar(true)}catch(e){f.err=e.message}
+  f.cargando=false;animar=false;render()}
+function imgpHTML(pais,nombre){
+  if(!pais)return '';const f=imgpLista(pais),dis=f.cargando?'disabled':'';
+  return `<div class="imgp"><label>📸 Se envía ANTES del precio · tablero ${esc(nombre||pais)}</label>
+    ${f.items.map((x,k)=>`<div class="imgr">${x.url?(x.medio==='video'?'<span class="imt">🎬</span>':`<img class="imt" src="${esc(x.url)}" alt="" onerror="this.style.display='none'">`):'<span class="imt">＋</span>'}<input value="${esc(x.url)}" placeholder="Enlace https de la imagen o video" oninput="imgpSet('${esc(pais)}',${k},this.value)"><button class="mini" onclick="imgpQuitar('${esc(pais)}',${k})" title="Quitar">✕</button></div>`).join('')||'<small class="sub">Todavía no hay imagen para este tablero.</small>'}
+    <div class="fb"><button ${dis} onclick="imgpMas('${esc(pais)}')" ${f.items.length>=5?'disabled':''}>+ Agregar enlace</button><label class="upl">⬆ Subir desde mi equipo<input type="file" accept="image/*,video/*" multiple hidden onchange="imgpSubir('${esc(pais)}',this)"></label><button class="gu" ${dis} onclick="imgpGuardar('${esc(pais)}')">💾 Guardar imagen del tablero</button></div>
+    ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div>`}
 const PAL_PRECIO='precio, precios, cuesta, cuanto, valor, costo, envio, cobertura';
 async function avfFlujo(i){
   const f=AVF[i];if(!f||f.cargando)return;f.err='';f.msg='';
@@ -1627,7 +1658,7 @@ function avfHTML(i,info,ps,lugar,t){
       <div><label>Precio</label><input maxlength="200" value="${esc(f.precio)}" placeholder="Ej: 1 unidad $99.900 · 2 unidades $159.900, pagas al recibir" oninput="avfSet(${i},'precio',this.value)"></div>
       <div><label>Envío y cobertura (opcional)</label><input maxlength="200" value="${esc(f.envio)}" placeholder="Ej: Cundinamarca 2-3 días, envío gratis" oninput="avfSet(${i},'envio',this.value)"></div>
       <div class="fb"><button class="ia" ${dis} onclick="avfMejorar(${i},'${esc(lugar||'').replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="avfGuardar(${i})">${f.cargando?'Un momento…':'💾 Guardar y enseñarle a la IA'}</button><button class="fl" ${dis} onclick="avfFlujo(${i})">🔀 Llevar al flujo${pn?' de '+esc(pn):''}</button>${f.flujoId?`<button onclick="avfVerFlujo(${i})">⚡ Ver el flujo</button>`:''}${f.guardado&&ps?`<button ${dis} onclick="avfReactivar('${esc(ps)}',${i})">↩ Reactivar bot para este cliente</button>`:''}</div>
-      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div></div>`}
+      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}${imgpHTML(f.pais,pn)}</div></div>`}
 function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
   if(!esAdm())return toast('Pídele a un administrador que agregue esta información.',true);
   if(donde==='flujo'){tab='flujos';animar=true;return render()}
