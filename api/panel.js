@@ -169,7 +169,7 @@ async function inner(req, res) {
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_productos') {
-        try { await productosLib.guardar({ items: b.items, respuesta: b.respuesta, asistente: b.asistente }, yo.nombre); } catch (e) { return res.status(400).json({ error: e.message }); }
+        try { await productosLib.guardar({ items: b.items, respuesta: b.respuesta, asistente: b.asistente, asistentePais: b.asistentePais }, yo.nombre); } catch (e) { return res.status(400).json({ error: e.message }); }
         return res.status(200).json({ ok: true });
       }
       if (b.accion === 'guardar_producto') {

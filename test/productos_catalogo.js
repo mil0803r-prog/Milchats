@@ -110,5 +110,11 @@ const msg = (psid, texto, mid) => ({ object: 'page', entry: [{ id: 'PAGE', messa
   enviados.length = 0;
   await bot.procesar(msg('U10', 'quiero la cajita', 'm2'));
   assert.strictEqual(enviados.length, 1, 'un solo mensaje');
+  // ---- el panel guarda y devuelve lo que se pega en el Asistente de cada pais (antes se perdia al guardar)
+  const gp = await call('POST', { accion: 'guardar_productos', items: [base, B], respuesta: { mensajes: 1 }, asistente: { rol: 'Rol general' }, asistentePais: { guatemala: { rol: 'Rol Guatemala', restricciones: 'No regalar envio' } } }, adm);
+  assert.strictEqual(gp.status, 200);
+  const leido = await productos.leer();
+  assert.strictEqual(leido.asistentePais.guatemala.rol, 'Rol Guatemala', 'el rol del pais se guarda desde el panel');
+  assert.strictEqual(leido.asistentePais.guatemala.restricciones, 'No regalar envio');
   console.log('OK: catalogo de productos');
 })().catch((e) => { console.error(e); process.exit(1); });
