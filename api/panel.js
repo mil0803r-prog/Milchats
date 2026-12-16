@@ -77,6 +77,7 @@ async function inner(req, res) {
       const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
+        out.anunciosIA = { ...(await require('../lib/anunciosia').leer()), topes: require('../lib/anunciosia').TOPES };
         out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
         out.cfgComentarios = { cfg: cfgC, meta: cfgMeta, recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() };
         out.equipo = eq.map(auth.publico);
@@ -138,7 +139,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -371,6 +372,10 @@ async function inner(req, res) {
           const r = await require('../lib/flujopais').agregarRespuesta({ pais: b.pais, pregunta: b.pregunta, palabras: b.palabras, respuesta: b.respuesta }, yo.nombre);
           return res.status(200).json({ ok: true, ...r });
         } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'guardar_anuncios_ia') {
+        try { const an = require('../lib/anunciosia'); return res.status(200).json({ ok: true, anunciosIA: { ...(await an.guardar(b.config, yo.nombre)), topes: an.TOPES } }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_recordatorios') {
         try { return res.status(200).json({ ok: true, recordatorios: await require('../lib/recordatorios').guardar(b.config, yo.nombre) }); }

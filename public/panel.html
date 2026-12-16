@@ -1335,7 +1335,7 @@ function render(){
   if(tab==='producto'&&D.productos){PRini();b+=prodHTML()}
   if(tab==='cfgcom'&&D.cfgComentarios){
     ccIni();const c=CC,T=D.cfgComentarios.topes,R=D.cfgComentarios.recomendado,m=D.cfgComentarios.meta;
-    const secs=[['negocio','Información del negocio','País, contacto y envíos'],['neg','Comentarios negativos','Qué se oculta y qué no'],['pub','Respuesta pública','Cómo contesta en la publicación'],['venta','Venta conversacional','Qué hace por mensaje privado']];
+    const secs=[['negocio','Información del negocio','País, contacto y envíos'],['neg','Comentarios negativos','Qué se oculta y qué no'],['pub','Respuesta pública','Cómo contesta en la publicación'],['venta','Venta conversacional','Qué hace por mensaje privado'],['anun','📣 Anuncios (videos de publicidad)','Otro producto, otra respuesta · apagado']];
     const resumen=ccResumen();
     const menu=`<div class="ccm">${secs.map(([k,t,sb])=>`<button class="${ccSec===k?'on':''}" onclick="ccIr('${k}')"><span>${t}<small>${sb}</small></span></button>`).join('')}</div>`;
     const campo=(id,rot,val,max,rows,extra)=>`<div><label>${rot}<i id="n-${id}"></i></label>${rows?`<textarea class="t" id="${id}" rows="${rows}" spellcheck="false" oninput="ccIn('${id}',${max})">${esc(val)}</textarea>`:`<input class="t" id="${id}" value="${esc(val)}" oninput="ccIn('${id}',${max})">`}${extra||''}</div>`;
@@ -1359,6 +1359,7 @@ function render(){
       campo('cc-pub_texto','RESPUESTA PÚBLICA (TEXTO FIJO)',c.publica.texto,T.publica_texto,3,`<p class="help">Si lo dejas vacío no se responde el comentario en público (el mensaje privado de bienvenida sí, si está activo).</p>`+variacionesHTML('publica'))+
       campo('cc-prompt_pub','INSTRUCCIONES DE LA RESPUESTA PÚBLICA',c.publica.prompt,T.prompt_pub,9,rec('prompt_pub'))+
       `<div><label>MÁXIMO DE PALABRAS</label><input class="t" id="cc-max_palabras" type="number" min="10" max="120" value="${c.publica.max_palabras}" oninput="ccIn('cc-max_palabras',0)"></div>`;
+    if(ccSec==='anun')f=anunHTML();
     if(ccSec==='venta'){const gu=D.cfgComentarios.guion||{};
       const paso=(n,tit,tag,desc,cuerpo,donde)=>`<div class="cst${n===4?' ult':''}"><div class="rl"><i>${n}</i><s></s></div><div class="bd"><div class="th"><b>${tit}<em>${tag}</em></b><p>${desc}</p></div>${cuerpo}${agentesHTML(donde)}</div></div>`;
       f=sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
@@ -1372,7 +1373,7 @@ function render(){
         campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta')),'conversacion')+
       paso(4,'Cierre del pedido','IA','Cuando el cliente quiere comprar, la IA pide los datos de envío y deja el pedido listo.',
         campo('cc-datos_req','DATOS QUE DEBE PEDIR AL CLIENTE',c.venta.datos_req,T.datos_req,0,`<p class="help">Por defecto: ${esc(R.datos_req)}</p>`),'cierre')}
-    b+=resumen+`<div class="cc ${cls()}">${menu}<div class="ccf">${f}<div class="ccb"><span id="ccst" class="${ccDirty?'d':''}">${ccDirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="ccGuardar()">Guardar configuración</button></div>
+    b+=resumen+`<div class="cc ${cls()}">${menu}<div class="ccf">${f}${ccSec==='anun'?`<div class="ccb"><span id="anst" class="${ANdirty?'d':''}">${ANdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="ANguardar()">Guardar anuncios</button></div>`:`<div class="ccb"><span id="ccst" class="${ccDirty?'d':''}">${ccDirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="ccGuardar()">Guardar configuración</button></div>`}
       <p class="help">${m&&m.ts?'Última vez guardado por '+esc(m.por||'—')+' · '+esc(new Date(m.ts).toLocaleString('es'))+'. ':'Aún no has guardado nada: mientras tanto el bot no envía bienvenida ni respuesta fija, solo tus Flujos. '}Los textos recomendados se escribieron sin precios ni datos de ninguna tienda.</p></div></div>`;
     setTimeout(()=>{ccCont();(CC.venta.agentes||[]).forEach(a=>ccAgCont(a.id))},0);
   }
@@ -2390,6 +2391,41 @@ function PRplantilla(){const it=PRit();if(!it||it.prompt.trim())return;
   it.prompt=['PRODUCTO: '+it.nombre,'PARA QUIÉN ES:','PROBLEMA QUE RESUELVE:','BENEFICIOS CLAVE:','CÓMO SE USA:','QUÉ INCLUYE:','OFERTA (precio, combos y promociones por país):','RESPALDO / PRUEBA SOCIAL:','GARANTÍA:','OBJECIONES FRECUENTES Y CÓMO RESPONDERLAS:','CÓMO CIERRAS LA VENTA (qué datos pides para el pedido):','LO QUE NUNCA DEBES DECIR:'].join('\n\n');PRmarca();render()}
 async function PRguardar(){try{await api('POST',{accion:'guardar_productos',items:PR.items,respuesta:PR.respuesta,asistente:PR.asistente,asistentePais:PR.asistentePais});PRdirty=false;toast('Guardado ✓');await cargar()}catch(e){toast(e.message,true);const el=$('#prst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 // ===== Recordatorios =====
+// ---- Comentarios de anuncios (videos de publicidad): configuracion aparte por anuncio y producto ----
+let AN=null,ANdirty=false;
+function ANini(){if(AN&&ANdirty)return;AN=JSON.parse(JSON.stringify(D.anunciosIA||{activo:false,reglas:[],topes:{}}))}
+function ANm(){ANdirty=true;const e=$('#anst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
+function ANsw(v){AN.activo=v;ANm();render()}
+function ANadd(){const T=(D.anunciosIA&&D.anunciosIA.topes)||{};if(AN.reglas.length>=(T.reglas||10))return toast('Máximo '+(T.reglas||10)+' anuncios',true);AN.reglas.push({id:'n'+Date.now().toString(36),nombre:'Anuncio '+(AN.reglas.length+1),activo:true,producto_id:'',publicaciones:'',publica:{prompt:'',max_palabras:40,me_gusta:true,responder:true},privado:{activo:true,mensaje:'',prompt:''}});ANm();render()}
+function ANdel(i){if(!confirm('¿Quitar este anuncio de la lista?'))return;AN.reglas.splice(i,1);ANm();render()}
+function ANset(i,k,v){AN.reglas[i][k]=v;ANm()}
+function ANsub(i,g,k,v){AN.reglas[i][g][k]=v;ANm()}
+async function ANguardar(){try{const r=await api('POST',{accion:'guardar_anuncios_ia',config:{activo:AN.activo,reglas:AN.reglas}});ANdirty=false;toast('Anuncios guardados ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
+function anunHTML(){
+  ANini();const T=(D.anunciosIA&&D.anunciosIA.topes)||{},P=(D.productos&&D.productos.items)||[];
+  const sw=(on,fn,tit,desc)=>`<div class="ccr"><div><b>${tit}</b><p>${desc}</p></div><label class="sw"><input type="checkbox" ${on?'checked':''} onchange="${fn}"><i></i></label></div>`;
+  const reg=(r,i)=>`<div class="card" style="margin-top:12px;display:grid;gap:14px;${r.activo?'':'opacity:.7'}">
+    <div class="row"><div style="flex:1"><label>NOMBRE DEL ANUNCIO<i></i></label><input class="t" maxlength="${T.nombre||80}" value="${esc(r.nombre)}" placeholder="Ej: Video del Set Llave & Corazón" oninput="ANset(${i},'nombre',this.value)"></div>
+      <label class="sw" title="Activar o apagar este anuncio"><input type="checkbox" ${r.activo?'checked':''} onchange="ANset(${i},'activo',this.checked);render()"><i></i></label><button class="g" onclick="ANdel(${i})">Quitar</button></div>
+    <div><label>PRODUCTO DE ESTE ANUNCIO</label><select class="t" onchange="ANset(${i},'producto_id',this.value)"><option value="">— Sin producto —</option>${P.map(x=>`<option value="${esc(x.id)}" ${r.producto_id===x.id?'selected':''}>${esc(x.nombre)}${x.activo?'':' (apagado)'}</option>`).join('')}</select>
+      <p class="help" style="margin:4px 0 0">La IA toma los datos y el prompt de este producto (Producto → General). Si el cliente pasa al chat, sigue hablando de este producto.</p></div>
+    <div><label>¿EN QUÉ PUBLICACIONES?<i></i></label><textarea class="t" rows="2" maxlength="${T.publicaciones||600}" placeholder="Vacío = todos los anuncios. O pega aquí el ID o el enlace de cada video de este producto (separados por coma)" oninput="ANset(${i},'publicaciones',this.value)">${esc(r.publicaciones)}</textarea>
+      <p class="help" style="margin:4px 0 0">Si tienes varios videos de publicidad con productos distintos, crea un anuncio por producto y pon aquí sus enlaces. El enlace de cada video lo ves en la pestaña Comentarios (botón de la publicación).</p></div>
+    <div class="ccs"><i>💬</i><div><b>Respuesta pública</b><p>Lo que contesta en el comentario del anuncio.</p></div></div>
+    ${sw(r.publica.responder,`ANsub(${i},'publica','responder',this.checked)`,'Responder en público','Apagado: solo da Me gusta y escribe por privado.')}
+    ${sw(r.publica.me_gusta,`ANsub(${i},'publica','me_gusta',this.checked)`,'Poner Me gusta','Le da Me gusta al comentario del cliente.')}
+    <div><label>INSTRUCCIONES DE LA RESPUESTA PÚBLICA<i></i></label><textarea class="t" rows="5" maxlength="${T.prompt_pub||3000}" placeholder="Vacío = usa el texto recomendado de Comentarios IA → Respuesta pública. Aquí puedes decir cómo hablar de este producto en el anuncio." oninput="ANsub(${i},'publica','prompt',this.value)">${esc(r.publica.prompt)}</textarea></div>
+    <div><label>MÁXIMO DE PALABRAS</label><input class="t" type="number" min="${T.min_palabras||10}" max="${T.max_palabras||120}" value="${r.publica.max_palabras}" oninput="ANsub(${i},'publica','max_palabras',+this.value||40)" style="max-width:120px"></div>
+    <div class="ccs"><i>✉️</i><div><b>Mensaje privado (al chat)</b><p>Lo que le escribe por Messenger a quien comentó el anuncio.</p></div></div>
+    ${sw(r.privado.activo,`ANsub(${i},'privado','activo',this.checked);render()`,'Enviar mensaje privado','Apagado: solo responde en el comentario.')}
+    ${r.privado.activo?`<div><label>MENSAJE PRIVADO FIJO (OPCIONAL)<i></i></label><textarea class="t" rows="3" maxlength="${T.mensaje||800}" placeholder="Ej: Hola {nombre} 😊 ¿Cuál es tu ciudad o departamento? Así te doy toda la información del set 🔐" oninput="ANsub(${i},'privado','mensaje',this.value)">${esc(r.privado.mensaje)}</textarea><p class="help" style="margin:4px 0 0">Si lo escribes, se envía tal cual ({nombre} se cambia por su nombre). Si lo dejas vacío, la IA lo escribe con las instrucciones de abajo.</p></div>
+    <div><label>INSTRUCCIONES DEL MENSAJE PRIVADO (SI LO ESCRIBE LA IA)<i></i></label><textarea class="t" rows="4" maxlength="${T.prompt_priv||3000}" placeholder="Vacío = saluda, confirma su interés y pregunta de qué ciudad o departamento escribe." oninput="ANsub(${i},'privado','prompt',this.value)">${esc(r.privado.prompt)}</textarea></div>`:''}
+  </div>`;
+  return `<div class="ccs"><i>📣</i><div><b>Comentarios de anuncios (videos de publicidad)</b><p>Los videos de publicidad pueden ser de otro producto que tus publicaciones normales, así que aquí tienen su propia respuesta pública, su mensaje privado y su producto. Las publicaciones normales siguen con la configuración de siempre.</p></div></div>`+
+    sw(AN.activo,'ANsw(this.checked)','Usar esta configuración en los anuncios',AN.activo?'Encendido: los comentarios de anuncios usan lo de abajo.':'Apagado: los anuncios se atienden como cualquier comentario. Edita tranquilo y enciéndelo cuando esté listo.')+
+    (AN.reglas.length?AN.reglas.map(reg).join(''):`<p class="help" style="margin:10px 0">Todavía no hay anuncios. Agrega el primero.</p>`)+
+    `<div class="act" style="margin:10px 0 0"><button class="g" onclick="ANadd()" ${AN.reglas.length>=(T.reglas||10)?'disabled':''}>+ Agregar anuncio</button></div>`;
+}
 let RC=null,RCdirty=false,RCev={msg:'',err:'',cargando:false,sub:-1};
 function RCini(){if(RC&&RCdirty)return;RC=JSON.parse(JSON.stringify(D.recordatorios||{items:[{},{}],rango:{},zona:''}))}
 function RCm(){RCdirty=true;RCev.msg='';const e=$('#rcst');if(e){e.textContent='Cambios sin guardar';e.className='d'}}
