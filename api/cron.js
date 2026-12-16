@@ -7,7 +7,7 @@ module.exports = async function handler(req, res) {
   const lista = await paginas.resumen().catch(() => []);
   const out = [];
   for (const p of lista.slice(0, 20)) {
-    try { const r = await paginas.correr(p.principal ? '' : p.id, () => bot.sincronizarAnuncios()); out.push({ pagina: p.nombre, nuevos: r.nuevos || 0, saltado: !!r.saltado, ok: r.ok !== false }); }
+    try { const r = await paginas.correr(p.principal ? '' : p.id, async () => { const rec = await bot.procesarRecordatorios().catch(() => ({})); return { ...(await bot.sincronizarAnuncios()), recordatorios: rec.enviados || 0 }; }); out.push({ pagina: p.nombre, nuevos: r.nuevos || 0, recordatorios: r.recordatorios || 0, saltado: !!r.saltado, ok: r.ok !== false }); }
     catch (e) { out.push({ pagina: p.nombre, error: true }); }
   }
   res.status(200).json({ ok: true, paginas: out });
