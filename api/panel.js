@@ -134,7 +134,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -359,6 +359,36 @@ async function inner(req, res) {
           if (envio) it.envio = poner(it.envio, envio);
           await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta }, yo.nombre);
           return res.status(200).json({ ok: true, producto: it.nombre, producto_id: it.id });
+        } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      // "Llevar a flujo": crea o actualiza el flujo de ese pais con la respuesta (carpeta del pais, Inicio solo para sus clientes)
+      if (b.accion === 'llevar_a_flujo') {
+        try {
+          const r = await require('../lib/flujopais').agregarRespuesta({ pais: b.pais, pregunta: b.pregunta, palabras: b.palabras, respuesta: b.respuesta }, yo.nombre);
+          return res.status(200).json({ ok: true, ...r });
+        } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'mejorar_respuesta') {
+        const t = String(b.respuesta || '').trim();
+        if (!t) return res.status(400).json({ error: 'Escribe primero la respuesta' });
+        if (t.length > 1500) return res.status(400).json({ error: 'La respuesta es muy larga' });
+        try { return res.status(200).json({ ok: true, respuesta: await ai.mejorar(t, { nombre: 'Respuesta a un cliente', donde: 'mensaje de Messenger para un cliente de ' + String(b.pais || '').slice(0, 30) + ' que pregunto: ' + String(b.pregunta || '').slice(0, 200), max: 800 }) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      // Guarda una pregunta frecuente (pregunta + respuesta) en el producto elegido
+      if (b.accion === 'guardar_faq') {
+        const p = String(b.pregunta || '').trim(), r = String(b.respuesta || '').trim();
+        if (!p || !r) return res.status(400).json({ error: 'Escribe la pregunta y la respuesta' });
+        if (p.length > productosLib.TOPES.faq_p || r.length > productosLib.TOPES.faq_r) return res.status(400).json({ error: `Pregunta máx ${productosLib.TOPES.faq_p} y respuesta máx ${productosLib.TOPES.faq_r} caracteres` });
+        try {
+          const cfg = await productosLib.leer();
+          const it = cfg.items.find((x) => x.id === b.producto_id) || cfg.items.find((x) => x.activo) || cfg.items[0];
+          if (!it) return res.status(400).json({ error: 'Primero crea un producto en la sección Producto' });
+          it.faq = it.faq || [];
+          const ya = it.faq.find((x) => (x.p || '').toLowerCase() === p.toLowerCase());
+          if (ya) ya.r = r; else if (it.faq.length >= productosLib.TOPES.faq) return res.status(400).json({ error: `Ya hay ${productosLib.TOPES.faq} preguntas frecuentes en ese producto` }); else it.faq.push({ p, r });
+          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta }, yo.nombre);
+          return res.status(200).json({ ok: true, producto: it.nombre });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mejorar_instrucciones') {
