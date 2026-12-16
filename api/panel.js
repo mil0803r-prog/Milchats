@@ -134,7 +134,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -367,6 +367,17 @@ async function inner(req, res) {
           const r = await require('../lib/flujopais').agregarRespuesta({ pais: b.pais, pregunta: b.pregunta, palabras: b.palabras, respuesta: b.respuesta }, yo.nombre);
           return res.status(200).json({ ok: true, ...r });
         } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'producto_a_flujo') {
+        try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').productoAFlujo({ producto: b.producto_id, pais: b.pais }, yo.nombre)) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'mejorar_prompt_pais') {
+        const t = String(b.texto || '').trim();
+        if (!t) return res.status(400).json({ error: 'Escribe primero las instrucciones' });
+        if (t.length > productosLib.TOPES.entrada_prompt) return res.status(400).json({ error: 'El texto es muy largo' });
+        try { return res.status(200).json({ ok: true, texto: await ai.mejorar(t, { nombre: String(b.nombre || '').slice(0, 80), donde: 'instrucciones de venta para clientes de ' + String(b.pais || '').slice(0, 30), max: productosLib.TOPES.entrada_prompt }) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_imagenes_pais') {
         try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').guardarImagenes(b.pais, b.items, yo.nombre)) }); }
