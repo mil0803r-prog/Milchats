@@ -168,7 +168,14 @@ nav .n.alert{background:var(--bad);color:#fff;animation:pulseR 1.6s infinite}
 .otg{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;margin-right:4px;white-space:nowrap}
 .otg.ad{background:#f3e8ff;color:#7e22ce}.otg.og{background:#dcfce7;color:#15803d}.otg.vd{background:#e0f2fe;color:#0369a1}
 .avc .avd{margin-top:10px;background:#fff;border:1px dashed var(--c);border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;line-height:1.45}
-.avc .avd b{color:var(--c)}.avc .avd .avdb{margin-top:8px}
+.avc .avd b{color:var(--c)}.avc .avd b{color:var(--c)}.avc .avd .avdb{margin-top:8px}
+.avf{display:grid;gap:8px;margin-top:10px}.avf .fr{display:flex;gap:8px;flex-wrap:wrap}
+.avf label{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b;display:block;margin-bottom:3px}
+.avf input,.avf select{font:inherit;font-size:14px;padding:9px 11px;border:1px solid #dbe3ef;border-radius:10px;background:#fff;width:100%;box-sizing:border-box}
+.avf .fc{flex:1;min-width:180px}.avf .fb{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.avf .fb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer}
+.avf .fb .ia{background:#7c3aed;border-color:#7c3aed;color:#fff}.avf .fb .gu{background:#16a34a;border-color:#16a34a;color:#fff}
+.avf .fb button:disabled{opacity:.55;cursor:wait}.avf .ok{color:#15803d;font-weight:700;font-size:13px}.avf .no{color:#b91c1c;font-size:13px}
 .avc .avb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .avc .avb a,.avc .avb button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;border:1px solid #dbe3ef;background:#fff;color:#1e3a8a;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;transition:.2s}
 .avc .avb a:hover,.avc .avb button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(30,58,138,.4)}
@@ -1522,6 +1529,53 @@ const DONDE_AV={
   flujo:['Este flujo pasó el chat a una persona.','Revisa o completa los pasos en <b>Flujos</b> para que la IA pueda seguir sin ayuda.','⚡ Ir a Flujos'],
   ia:['La IA no pudo responder.','Revisa la clave y el saldo en <b>Ajustes IA</b>.','🔑 Ir a Ajustes IA']};
 const AV_P={};
+// ----- Formulario dentro del aviso: precio y envio del pais, con "Mejorar con IA" y guardado directo en Producto -----
+const AVF={};
+const ZONA_RE=/Motivo:[^]*?(precio|cobertura|tarifa|costo|env[ií]o|entrega|zona|domicilio|despacho)/i;
+const PAIS_TXT=[['peru',/per[uú]/i],['ecuador',/ecuador/i],['guatemala',/guatemala/i],['panama',/panam[aá]/i],['mexico',/m[eé]xico/i],['colombia',/colombia/i]];
+function avfIni(info,ps,txt){
+  const T=D.tablero||{},P=(D.productos||{}).items||[];
+  let pais=info.pais||((PAIS_TXT.find(([,re])=>re.test(txt||''))||[])[0])||(T.paisId||{})[ps]||'';const ok=((D.productos||{}).paises||[]).some(x=>x[0]===pais);if(!ok)pais='';
+  const it=P.find(x=>x.activo)||P[0]||{};
+  return{pais,prod:it.id||'',precio:'',envio:'',msg:'',err:'',cargando:false,guardado:false,tocado:false};}
+function avfPrellenar(f){
+  const it=(((D.productos||{}).items)||[]).find(x=>x.id===f.prod)||{};
+  const pr=(it.precios||[]).find(x=>x.pais===f.pais),en=(it.envio||[]).find(x=>x.pais===f.pais);
+  if(!f.tocado){f.precio=pr?pr.texto:'';f.envio=en?en.texto:''}}
+function avfSet(i,k,v){const f=AVF[i];if(!f)return;f[k]=v;if(k==='precio'||k==='envio')f.tocado=true}
+function avfElegir(i,k,v){const f=AVF[i];if(!f)return;f[k]=v;f.tocado=false;f.guardado=false;f.msg='';f.err='';avfPrellenar(f);animar=false;render()}
+async function avfMejorar(i,lugar){
+  const f=AVF[i];if(!f||f.cargando)return;f.err='';f.msg='';
+  if(!f.precio.trim()&&!f.envio.trim()){f.err='Escribe primero el precio';animar=false;return render()}
+  f.cargando=true;animar=false;render();
+  try{const it=(((D.productos||{}).items)||[]).find(x=>x.id===f.prod)||{};
+    const r=await api('POST',{accion:'mejorar_precio',producto:it.nombre||'',pais:f.pais,precio:f.precio,envio:f.envio,lugar});
+    f.precio=r.precio||f.precio;f.envio=r.envio!=null?r.envio:f.envio;f.tocado=true;f.msg='✨ Listo, revísalo y pulsa Guardar.'}catch(e){f.err=e.message}
+  f.cargando=false;animar=false;render()}
+async function avfGuardar(i){
+  const f=AVF[i];if(!f||f.cargando)return;f.err='';f.msg='';
+  if(!f.pais){f.err='Elige el país';animar=false;return render()}
+  if(!f.precio.trim()){f.err='Escribe el precio';animar=false;return render()}
+  f.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'guardar_precio_pais',producto_id:f.prod,pais:f.pais,precio:f.precio,envio:f.envio});
+    f.guardado=true;f.msg=`✓ Guardado en «${r.producto}». La IA ya usa este precio.`;await cargar(true)}catch(e){f.err=e.message}
+  f.cargando=false;animar=false;render()}
+async function avfReactivar(psid,i){
+  try{await api('POST',{accion:'reanudar',psid});AVF[i].msg='✓ Bot reactivado para este cliente: responderá en su próximo mensaje.';toast('Bot reactivado ✓')}catch(e){AVF[i].err=e.message}
+  animar=false;render()}
+function avfHTML(i,info,ps,lugar,t){
+  const P=(D.productos||{}),items=P.items||[];
+  if(!items.length)return `<div class="avd"><b>💡 Falta el precio de esa zona.</b> Primero crea un producto en <b>Producto</b> y luego agrégalo.<div class="avdb"><button class="pri" onclick="avisoEnsenar('zona',${i})">📍 Ir a Producto</button></div></div>`;
+  const f=AVF[i]||(AVF[i]=avfIni(info,ps,t));if(!f.tocado&&!f.guardado)avfPrellenar(f);
+  const pn=((P.paises||[]).find(x=>x[0]===f.pais)||[])[1]||'';
+  const dis=f.cargando?'disabled':'';
+  return `<div class="avd"><b>💡 Falta el precio${pn?' de '+esc(pn):''}${lugar?' (el cliente preguntó desde '+esc(lugar)+')':''}.</b> Escríbelo aquí, mejóralo con IA y guárdalo: la IA lo usará desde ya, sin abrir Producto.
+    <div class="avf"><div class="fr"><div class="fc"><label>País</label><select onchange="avfElegir(${i},'pais',this.value)"><option value="">Elige el país…</option>${(P.paises||[]).map(([id,nom])=>`<option value="${esc(id)}" ${id===f.pais?'selected':''}>${esc(nom)}</option>`).join('')}</select></div>
+      ${items.length>1?`<div class="fc"><label>Producto</label><select onchange="avfElegir(${i},'prod',this.value)">${items.map(x=>`<option value="${esc(x.id)}" ${x.id===f.prod?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`:''}</div>
+      <div><label>Precio</label><input maxlength="200" value="${esc(f.precio)}" placeholder="Ej: 1 unidad $99.900 · 2 unidades $159.900, pagas al recibir" oninput="avfSet(${i},'precio',this.value)"></div>
+      <div><label>Envío y cobertura (opcional)</label><input maxlength="200" value="${esc(f.envio)}" placeholder="Ej: Cundinamarca 2-3 días, envío gratis" oninput="avfSet(${i},'envio',this.value)"></div>
+      <div class="fb"><button class="ia" ${dis} onclick="avfMejorar(${i},'${esc(lugar||'').replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="avfGuardar(${i})">${f.cargando?'Un momento…':'💾 Guardar y enseñarle a la IA'}</button>${f.guardado&&ps?`<button ${dis} onclick="avfReactivar('${esc(ps)}',${i})">↩ Reactivar bot para este cliente</button>`:''}</div>
+      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div></div>`}
 function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
   if(!esAdm())return toast('Pídele a un administrador que agregue esta información.',true);
   if(donde==='flujo'){tab='flujos';animar=true;return render()}
@@ -1552,7 +1606,7 @@ function avisoHTML(a,i,d,cls){
   const bm=pag&&pag.bm&&pag.bm.id?`&business_id=${encodeURIComponent(pag.bm.id)}`:'';
   const conv=ps&&(D.mensajes||[]).some(m=>m.psid===ps);
   const urlBS=tipo==='error'&&info.comment_id&&!conv?`https://business.facebook.com/latest/comments?asset_id=${asset}${bm}`:`https://business.facebook.com/latest/inbox/messenger?asset_id=${asset}${bm}`;
-  AV_P[i]=String(info.pregunta||'');const dn=DONDE_AV[info.donde],hint=dn?`<div class="avd"><b>💡 ${dn[0]}</b> ${dn[1]}${(esAdm()||info.donde==="flujo")?`<div class="avdb"><button class="pri" onclick="avisoEnsenar('${info.donde}',${i})">${dn[2]}</button></div>`:''}</div>`:'';
+  AV_P[i]=String(info.pregunta||'');const zona=info.donde==='zona'||(info.donde==='faq'&&ZONA_RE.test(t));if(zona)info.donde='zona';const dn=DONDE_AV[info.donde],hint=zona&&esAdm()&&D.productos?avfHTML(i,info,ps,info.lugar||'',t):dn?`<div class="avd"><b>💡 ${dn[0]}</b> ${dn[1]}${(esAdm()||info.donde==="flujo")?`<div class="avdb"><button class="pri" onclick="avisoEnsenar('${info.donde}',${i})">${dn[2]}</button></div>`:''}</div>`:'';
   const bts=`<div class="avb">${conv?`<button class="pri" onclick="avisoVer('${esc(ps)}')">💬 Ver chat</button>`:info.comment_id?`<button class="pri" onclick="ir('comentarios')">💬 Ver comentario</button>`:''}<a href="${urlBS}" target="_blank" rel="noopener">🏢 Ver en Business Suite</a></div>`;
   const ds=d(i).replace(/^style="|"$/g,'');
   return `<div class="card avc ${tipo==='pais'?'paisav':tipo} ${cls()}" ${pk||ds?`style="${pk?`--c:${pk.c};--b:${pk.b};--p:${pk.p};--bar:${pk.bar};`:''}${ds}"`:''}><span class="avi">${K[0]}</span><div class="avm"><div class="avt"><span class="avk">${K[1]}</span><span class="avc2">${hora(a.ts)}</span></div>${cli}<div class="avx">${esc(t)}</div>${hint}${bts}</div></div>`}

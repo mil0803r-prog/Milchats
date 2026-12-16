@@ -134,7 +134,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -337,6 +337,29 @@ async function inner(req, res) {
         if (t.length > max) return res.status(400).json({ error: `El mensaje es muy largo (maximo ${max} caracteres)` });
         try { return res.status(200).json({ ok: true, variaciones: await ai.variaciones(t, b.cantidad, max) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'mejorar_precio') {
+        const pais = String(b.pais || '');
+        if (!productosLib.PAISES.some((x) => x[0] === pais)) return res.status(400).json({ error: 'Elige el país' });
+        try { return res.status(200).json({ ok: true, ...(await ai.mejorarPrecio({ producto: String(b.producto || '').slice(0, 80), pais, precio: String(b.precio || '').slice(0, 400), envio: String(b.envio || '').slice(0, 400), lugar: String(b.lugar || '').slice(0, 80) })) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      // Guarda el precio y el envio de UN pais en un producto, sin abrir la pantalla de Producto (se usa desde los avisos)
+      if (b.accion === 'guardar_precio_pais') {
+        const pais = String(b.pais || ''), precio = String(b.precio || '').trim(), envio = String(b.envio || '').trim();
+        if (!productosLib.PAISES.some((x) => x[0] === pais)) return res.status(400).json({ error: 'Elige el país' });
+        if (!precio) return res.status(400).json({ error: 'Escribe el precio' });
+        if (precio.length > productosLib.TOPES.precio || envio.length > productosLib.TOPES.envio) return res.status(400).json({ error: `Máximo ${productosLib.TOPES.precio} caracteres en cada campo` });
+        try {
+          const cfg = await productosLib.leer();
+          const it = cfg.items.find((x) => x.id === b.producto_id) || cfg.items.find((x) => x.activo) || cfg.items[0];
+          if (!it) return res.status(400).json({ error: 'Primero crea un producto en la sección Producto' });
+          const poner = (lista, texto) => [...(lista || []).filter((x) => x.pais !== pais), ...(texto ? [{ pais, texto }] : [])];
+          it.precios = poner(it.precios, precio);
+          if (envio) it.envio = poner(it.envio, envio);
+          await productosLib.guardar({ items: cfg.items, respuesta: cfg.respuesta }, yo.nombre);
+          return res.status(200).json({ ok: true, producto: it.nombre, producto_id: it.id });
+        } catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mejorar_instrucciones') {
         const t = String(b.texto || '').trim();
