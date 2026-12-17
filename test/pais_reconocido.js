@@ -115,6 +115,30 @@ const geo = require('../lib/geo');
   assert.deepStrictEqual(enviados, ['CONFIRMO Nicaragua'], 'con todo apagado solo confirma');
   assert.strictEqual((await store.get('ubic:T3')).pais, 'nicaragua', 'igual queda en su tablero');
 
+  // Responder dudas ya en el tablero del pais: encendido por defecto, se puede apagar para todos o por pais
+  assert.strictEqual(cfg.normalizar(null).venta.responder_dudas, true);
+  assert.strictEqual(cfg.respondeDudas({ venta: { responder_dudas: true, dudas_off: ['nicaragua'] } }, 'nicaragua'), false);
+  assert.strictEqual(cfg.respondeDudas({ venta: { responder_dudas: true, dudas_off: ['nicaragua'] } }, 'peru'), true);
+  assert.strictEqual(cfg.respondeDudas({ venta: { responder_dudas: false, dudas_off: [] } }, 'peru'), false);
+  const base2 = await flujos.leerTodo(); base2.flujos = base2.flujos.filter((f) => f.id !== 'tab-ni'); await flujos.guardar(base2, 't');
+  const Gd = (v) => G({ pais_ok_mensaje: 'CONFIRMO {pais}', espera_seg: 0, ...v });
+  await Gd({}); respIA = '{"accion":"responder","mensaje":"respuesta de la IA"}';
+  await bot.procesar(m('D1', 'dud1', 'hola')); await bot.procesar(m('D1', 'dud2', 'Chinandega'));
+  enviados.length = 0;
+  await bot.procesar(m('D1', 'dud3', 'cuanto cuesta el envio?'));
+  assert(enviados.includes('respuesta de la IA'), 'encendido: contesta la duda ' + JSON.stringify(enviados));
+  await Gd({ dudas_off: ['nicaragua'] }); enviados.length = 0; llamadasIA = 0;
+  await bot.procesar(m('D1', 'dud4', 'y cuanto demora?'));
+  assert.deepStrictEqual(enviados, [], 'Nicaragua apagado: no contesta'); assert.strictEqual(llamadasIA, 0, 'ni gasta IA');
+  assert.strictEqual((await store.get('hist:D1')).slice(-1)[0].content, 'y cuanto demora?', 'el mensaje queda en el historial');
+  respIA = '{"accion":"responder","mensaje":"otra respuesta de la IA"}';
+  await Gd({ dudas_off: ['peru'] }); enviados.length = 0;
+  await bot.procesar(m('D1', 'dud5', 'hay garantia?'));
+  assert(enviados.includes('otra respuesta de la IA'), 'otro pais apagado: aqui si contesta ' + JSON.stringify(enviados));
+  await Gd({ responder_dudas: false }); enviados.length = 0;
+  await bot.procesar(m('D1', 'dud6', 'hola?'));
+  assert.deepStrictEqual(enviados, [], 'general apagado: no contesta');
+
   // espera real: con espera_seg=1 el bot tarda al menos ~1 segundo y muestra "escribiendo"
   delete process.env.BOT_SIN_ESPERA;
   await G({ espera_seg: 1 });

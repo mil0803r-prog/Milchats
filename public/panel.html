@@ -275,6 +275,7 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.pest{width:auto;min-width:130px;font-weight:700;padding:6px 8px}.pch{display:block;color:var(--mut);font-size:11px;margin-top:2px}
 .dcr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 10px;padding:8px 12px;background:#fff;border:1px solid var(--bd);border-radius:10px}.dcn{font-size:13.5px;color:var(--ink)}.dcn b{font-size:15px;color:#15803d}.dcr .g[disabled]{opacity:.5;cursor:not-allowed}
 .paiscfg .ccr select.t{width:auto;min-width:290px;flex:none}
+@media(max-width:700px){.paiscfg .ccr{flex-wrap:wrap}.paiscfg .ccr select.t{min-width:0;width:100%}.paiscfg .ccr>div:first-child{flex:1 1 100%}}
 .paiscfg{border:1px solid #c7d8ff;background:#f5f8ff;border-radius:14px;padding:14px 16px;margin:0 0 14px}.paiscfg .th b{font-size:14.5px}.paiscfg .th p{margin:2px 0 8px;color:var(--mut);font-size:12.5px}.ccr .num{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}.ccr .num input{width:72px;text-align:center}
 .kbq{flex:1 1 220px;max-width:340px;min-width:160px}
 .kcard.sm .kmsg,.kcard.sm .kchips{display:none}.kcard.sm .kf{margin-top:7px}
@@ -2439,10 +2440,18 @@ function ccTablerosHTML(c){
     return `<div class="ccr tbp"><div><b>${p.bandera||'🌎'} ${esc(p.nombre)}</b><p>${fl.length?'Flujo: '+fl.map(f=>esc(f.nombre)+(f.activo===false?' (apagado)':'')).join(', '):'Sin flujo en este tablero: el bot solo confirma el país.'}</p></div><label class="sw"><input type="checkbox" ${on?'checked':''} ${mas?'':'disabled'} onchange="ccTab('${p.id}',this.checked)"><i></i></label></div>`};
   return `<div class="th" style="margin-top:14px"><b>🧭 Después de reconocer el país</b><p>El cliente queda en el tablero de su país y el bot sigue el flujo de ese tablero (primer mensaje, imágenes, preguntas…). Aquí lo enciendes o apagas para todos o país por país.</p></div>`+
     `<div class="ccr"><div><b>Seguir el flujo del tablero del país</b><p>Apagado: el bot solo ubica al cliente en su tablero y hace lo que elegiste arriba («Si el país no tiene flujo propio»).</p></div><label class="sw"><input type="checkbox" ${mas?'checked':''} onchange="ccSw('seguir_tableros',this.checked);render()"><i></i></label></div>`+
-    (ps.length?ps.map(fila).join(''):'<p class="help">Aún no hay tableros de países.</p>');
+    (ps.length?ps.map(fila).join(''):'<p class="help">Aún no hay tableros de países.</p>')+ccDudasHTML(c,ps);
 }
+function ccDudasHTML(c,ps){
+  const v=c.venta,off=v.dudas_off||[],mas=v.responder_dudas!==false;
+  const fila=p=>`<div class="ccr tbp"><div><b>${p.bandera||'🌎'} ${esc(p.nombre)}</b></div><label class="sw"><input type="checkbox" ${!off.includes(p.id)?'checked':''} ${mas?'':'disabled'} onchange="ccDud('${p.id}',this.checked)"><i></i></label></div>`;
+  return `<div class="th" style="margin-top:14px"><b>💬 Responder dudas ya en el tablero</b><p>Cuando el cliente ya está en el tablero de su país (dio su zona o ya hizo su pedido) y sigue escribiendo, ¿el bot le contesta sus dudas? Apagado: el bot no escribe nada y te llega un aviso para que lo atiendas tú.</p></div>`+
+    `<div class="ccr"><div><b>El bot responde dudas durante la conversación</b><p>Interruptor general. Debajo puedes dejarlo encendido solo en algunos países.</p></div><label class="sw"><input type="checkbox" ${mas?'checked':''} onchange="ccSw('responder_dudas',this.checked);render()"><i></i></label></div>`+
+    ps.map(fila).join('');
+}
+function ccDud(id,on){const o=CC.venta.dudas_off=(CC.venta.dudas_off||[]).filter(x=>x!==id);if(!on)o.push(id);ccMarca()}
 function ccTab(id,on){const o=CC.venta.tableros_off=(CC.venta.tableros_off||[]).filter(x=>x!==id);if(!on)o.push(id);ccMarca()}
-function ccSw(k,v){const g={seguir_tableros:'venta',moderar:'negativos',bienvenida_activa:'venta',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta',pais_ok_activo:'venta',humano_falta:'venta',recoger_telefono:'venta',reconocer_nombre:'venta',reconocer_estado:'venta'}[k];CC[g][k]=v;ccMarca()}
+function ccSw(k,v){const g={seguir_tableros:'venta',responder_dudas:'venta',moderar:'negativos',bienvenida_activa:'venta',me_gusta:'publica',automatica:'publica',ia:'publica',aut_precio:'publica',aut_link:'publica',activa:'venta',segunda_ia:'venta',pais_ok_activo:'venta',humano_falta:'venta',recoger_telefono:'venta',reconocer_nombre:'venta',reconocer_estado:'venta'}[k];CC[g][k]=v;ccMarca()}
 async function datosRecoger(que,btn){if(btn){btn.disabled=true;btn.textContent='Buscando…'}try{const r=await api('POST',{accion:'recoger_datos',que});toast(que==='estado'?`Listo ✓ Revisé ${r.revisados} cliente${r.revisados===1?'':'s'} con pedido: ${r.cambios} estado${r.cambios===1?'':'s'} actualizado${r.cambios===1?'':'s'}`:`Listo ✓ Revisé ${r.revisados} cliente${r.revisados===1?'':'s'}: ${que==='tel'?r.tel+' celular'+(r.tel===1?'':'es'):r.nombre+' nombre'+(r.nombre===1?'':'s')} nuevo${(que==='tel'?r.tel:r.nombre)===1?'':'s'}`);await cargar()}catch(e){toast('No se pudo: '+e.message,true);if(btn){btn.disabled=false;btn.textContent='Buscar en chats anteriores'}}}
 async function pedEstado(psid,ts,estado){try{await api('POST',{accion:'estado_pedido',psid,ts,estado});toast('Estado actualizado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 function ccVal(k,v,min,max){let n=Math.round(+v);if(!Number.isFinite(n))n=min;n=Math.max(min,Math.min(max,n));CC.venta[k]=n;ccMarca()}
