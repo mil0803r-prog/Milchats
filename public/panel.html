@@ -1106,6 +1106,21 @@ let PB={abierto:false,charla:[],estado:null,avisos:[],cargando:false,mej:null,me
 function pbBoton(){return `<div class="pbb"><button onclick="pbAbrir()">🧪 Probar asistente</button><span>Escribe como si fueras un cliente y mira cómo responde tu bot con todo lo configurado. No se envía nada a Facebook ni se guardan datos reales.</span></div>`}
 async function pbAbrir(){PB.abierto=true;PB.mej=null;pbPintar();try{const r=await api('POST',{accion:'probar_asistente',texto:''});PB.charla=r.charla||[];PB.estado=r.estado;pbPintar()}catch(e){toast('No se pudo abrir la prueba: '+e.message,true)}}
 function pbCerrar(){PB.abierto=false;pbPintar()}
+// A que pantalla del panel lleva cada recomendacion (segun el "donde" que escribe la IA).
+function pbDestino(d){
+  const t=String(d||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/flujo|pizarra|subflujo/.test(t))return {tab:'flujos',n:'Flujos'};
+  if(/producto/.test(t))return {tab:'producto',n:'Producto'};
+  if(/tablero/.test(t))return {tab:'tablero',n:'Tablero'};
+  if(/ajustes/.test(t))return {tab:'ajustes',n:'Ajustes IA'};
+  if(/respuesta publica/.test(t))return {tab:'cfgcom',sec:'pub',n:'Respuesta pública'};
+  if(/negativ/.test(t))return {tab:'cfgcom',sec:'neg',n:'Comentarios negativos'};
+  if(/negocio/.test(t))return {tab:'cfgcom',sec:'negocio',n:'Información del negocio'};
+  if(/comentarios ia|venta|bienvenida|conversaci|segunda|cierre|asistente|pais/.test(t))return {tab:'cfgcom',sec:'venta',n:'Comentarios IA · Venta'};
+  if(/messenger|mensajes/.test(t))return {tab:'mensajes',n:'Messenger'};
+  return null;
+}
+function pbIr(i){const x=pbDestino(((PB.mej||{}).mejoras||[])[i]&&PB.mej.mejoras[i].donde);if(!x)return;PB.abierto=false;pbPintar();if(x.sec)ccSec=x.sec;ir(x.tab)}
 async function pbEnviar(txt){
   const i=document.getElementById('pbx');const t=String(txt!==undefined?txt:(i?i.value:'')).trim();
   if(!t||PB.cargando)return;if(i)i.value='';
@@ -1128,7 +1143,7 @@ function pbPintar(){
   if(!e){e=document.createElement('div');e.id='pbm';document.body.appendChild(e)}
   const st=PB.estado||{},pill=(ok,t)=>`<i class="${ok?'ok':''}">${ok?'✓':'·'} ${t}</i>`;
   const sug=['Hola','¿Cuánto cuesta?','Soy de Lima','¿Es seguro? ¿pago al recibir?','¿Cuánto demora el envío?','Quiero comprarlo'];
-  const mj=PB.mej,mjH=PB.mejCarga?'<p class="help">Analizando la conversación…</p>':PB.mejErr?`<div class="pbsil"><b>⚠️ No se pudo analizar</b>${esc(PB.mejErr)}<i>👉 Qué hacer: ${/clave|IA configurada|sin clave|401|403|quota|billing|credit/i.test(PB.mejErr)?'revisa que tu clave de IA esté pegada y con saldo en Ajustes IA.':/Primero escribe/i.test(PB.mejErr)?'escribe primero un mensaje en la prueba.':'pulsa de nuevo «Sugerir mejoras». Si sigue igual, copia este mensaje y mándamelo.'}</i></div>`:mj?`<div class="pbv"><b>${esc(mj.resumen||'')}</b></div>${(mj.mejoras||[]).map((x,i)=>`<div class="pbv"><small>${i+1}. ${esc(x.donde||'')}</small><b>${esc(x.titulo)}</b><p><u>Qué vi:</u> ${esc(x.problema)}</p><p><u>Qué cambiar:</u> ${esc(x.sugerencia)}</p></div>`).join('')||'<p class="help">No encontré nada importante por mejorar. 👌</p>'}`:'<p class="help">Cuando termines de probar, pulsa «Sugerir mejoras» y la IA revisa la conversación y tu configuración.</p>';
+  const mj=PB.mej,mjH=PB.mejCarga?'<p class="help">Analizando la conversación…</p>':PB.mejErr?`<div class="pbsil"><b>⚠️ No se pudo analizar</b>${esc(PB.mejErr)}<i>👉 Qué hacer: ${/clave|IA configurada|sin clave|401|403|quota|billing|credit/i.test(PB.mejErr)?'revisa que tu clave de IA esté pegada y con saldo en Ajustes IA.':/Primero escribe/i.test(PB.mejErr)?'escribe primero un mensaje en la prueba.':'pulsa de nuevo «Sugerir mejoras». Si sigue igual, copia este mensaje y mándamelo.'}</i></div>`:mj?`<div class="pbv"><b>${esc(mj.resumen||'')}</b></div>${(mj.mejoras||[]).map((x,i)=>`<div class="pbv"><small>${i+1}. ${esc(x.donde||'')}</small><b>${esc(x.titulo)}</b><p><u>Qué vi:</u> ${esc(x.problema)}</p><p><u>Qué cambiar:</u> ${esc(x.sugerencia)}</p>${pbDestino(x.donde)?`<button class="b" onclick="pbIr(${i})">👉 Ir a ${esc(pbDestino(x.donde).n)}</button>`:''}</div>`).join('')||'<p class="help">No encontré nada importante por mejorar. 👌</p>'}`:'<p class="help">Cuando termines de probar, pulsa «Sugerir mejoras» y la IA revisa la conversación y tu configuración.</p>';
   e.innerHTML=`<div class="pbc"><div class="pbh"><b>🧪 Probar asistente</b><button class="g" onclick="pbReiniciar()">Empezar de nuevo</button><button class="b" onclick="pbCerrar()">Cerrar</button></div>
   <div class="pbw"><div class="pbl"><div class="pbch" id="pbch">${PB.charla.length?PB.charla.map(pbMsg).join(''):'<p class="help" style="text-align:center;margin-top:30px">Escribe como si fueras un cliente. Por ejemplo: «Hola» o «¿Cuánto cuesta?».<br>El bot te responde igual que a un cliente real.</p>'}${PB.cargando?'<div class="pbm bot">…</div>':''}</div>
   <div class="pbq">${sug.map(x=>`<button onclick="pbEnviar('${x.replace(/'/g,"\\'")}')">${esc(x)}</button>`).join('')}</div>
@@ -1489,7 +1504,7 @@ function render(){
       f=datosCli+sw('activa','Venta conversacional activa','Si la apagas, el bot no abre mensaje privado a quien comenta ni usa estas instrucciones.',c.venta.activa)+
       paso(1,'Mensaje de bienvenida','MANUAL','Lo escribes tú. Se envía solo cuando alguien comenta tu publicación (por privado) o te escribe por primera vez.',
         sw('bienvenida_activa','Enviar mensaje de bienvenida','Apagado: el bot no envía ninguna bienvenida (ni por comentario ni por Messenger). Si la misma persona comenta varias veces seguidas, la bienvenida le llega una sola vez (se vuelve a enviar pasados 10 minutos).',c.venta.bienvenida_activa)+campo('cc-bienvenida','MENSAJE DE BIENVENIDA',c.venta.bienvenida,T.bienvenida,3,`<p class="help">Si lo dejas vacío no se envía ninguna bienvenida. Conviene que termine preguntando de qué ciudad o departamento escribe.</p>`+variacionesHTML('bienvenida')),'bienvenida')+
-      paso(2,'Segunda respuesta','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente de IA lee su ciudad, departamento o dirección y le escribe la respuesta para esa zona.',
+      paso(2,'Reconocer el país','AUTOMÁTICA · IA','Cuando el cliente contesta la bienvenida, un agente lee su ciudad, departamento o dirección, lo ubica en el tablero de su país y ahí sigue el flujo de ese país.',
         `<div class="paiscfg"><div class="th"><b>🌎 Al reconocer el país</b><p>El agente lee la ciudad o el departamento, ubica al cliente en el tablero de su país y recién ahí contesta.</p></div>
         <div class="ccr"><div><b>Esperar antes de contestar</b><p>Segundos que el bot espera (mostrando «escribiendo…») hasta que el agente analice la zona y el cliente quede en su tablero. 0 = contesta al instante.</p></div><span class="num"><input class="t" type="number" min="0" max="${T.espera_max}" value="${c.venta.espera_seg}" onchange="ccVal('espera_seg',this.value,0,${T.espera_max})"> seg</span></div>`+
         sw('pais_ok_activo','Confirmar el país con un mensaje','Cuando el país no tiene flujo ni mensaje propio, el bot solo confirma que sí hacen envíos allí. Apagado: no escribe nada y solo ubica al cliente en su tablero.',c.venta.pais_ok_activo)+
@@ -1498,9 +1513,8 @@ function render(){
         `<div class="ccr"><div><b>Si el país no tiene flujo propio</b><p>Qué hace el bot cuando reconoce el país pero no hay un flujo ni un mensaje de ese país.</p></div><select class="t" onchange="ccSel('sin_flujo',this.value)"><option value="perfecto" ${c.venta.sin_flujo==='perfecto'?'selected':''}>Solo confirmar el país (recomendado)</option><option value="ia" ${c.venta.sin_flujo==='ia'?'selected':''}>Que la IA escriba la respuesta</option><option value="silencio" ${c.venta.sin_flujo==='silencio'?'selected':''}>No enviar nada</option></select></div>`+
         sw('humano_falta','Pasar a una persona si la IA no tiene datos','Apagado (recomendado): si entiende el país pero faltan datos, el bot sigue con la conversación y NO manda el mensaje de «te comunicaré con una persona».',c.venta.humano_falta)+
         `<div class="ccr"><div><b>Veces que puede preguntar de dónde es</b><p>Si no entiende la ciudad, la pregunta hasta este número de veces y luego sigue con la IA normal (así no repite lo mismo en cada mensaje).</p></div><span class="num"><input class="t" type="number" min="1" max="${T.intentos_max}" value="${c.venta.pais_intentos}" onchange="ccVal('pais_intentos',this.value,1,${T.intentos_max})"></span></div></div>`+
-        sw('segunda_ia','Segunda respuesta con agente de IA','Apagado: no se envía una segunda respuesta especial; la conversación sigue con la IA normal.',c.venta.segunda_ia)+
-        campo('cc-prompt_segunda','INSTRUCCIONES DE LA SEGUNDA RESPUESTA',c.venta.segunda_prompt,T.prompt_segunda,7,rec('prompt_segunda'))+
-        `<p class="help">Usa solo lo que pusiste en Producto e Información del negocio. Si no hay dato de esa zona no lo inventa: avisa que lo confirma y pasa el chat a una persona. Si el cliente no dice de dónde es, vuelve a preguntar.</p>`+mediosHTML('g'),'segunda')+pasoPais()+
+        sw('segunda_ia','Agente de IA que reconoce el país','Encendido: la IA entiende ciudades, departamentos y direcciones que no están en la lista. Apagado: solo reconoce lugares conocidos y sigue con la IA normal.',c.venta.segunda_ia)+
+        `<div class="ccr" style="border-left:4px solid #0ea5e9;background:#f0f9ff"><div><b>➡️ Después de reconocer el país</b><p>El cliente sigue el <b>flujo del tablero de su país</b> (la carpeta de ese país en <a href="#" onclick="ir('flujos');return false">Flujos</a>, con sus subflujos). Las imágenes, videos y mensajes de esa conversación se ponen ahí, paso por paso.</p></div></div>`,'segunda')+pasoPais()+
       paso(3,'Conversación de venta','IA','Después de la segunda respuesta, la IA sigue conversando, presenta el producto y resuelve dudas.',
         campo('cc-prompt_venta','INSTRUCCIONES DE VENTA',c.venta.prompt,T.prompt_venta,12,rec('prompt_venta')),'conversacion')+
       paso(4,'Cierre del pedido','IA','Cuando el cliente quiere comprar, la IA pide los datos de envío y deja el pedido listo.',

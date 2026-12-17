@@ -108,12 +108,20 @@ const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'fe
   assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'http://sinhttps.com/a.jpg' }] } }), /https/);
   assert.throws(() => cfg.normalizar({ venta: { medios: [{ tipo: 'imagen', url: 'javascript:alert(1)' }] } }), /https/);
   assert.throws(() => cfg.normalizar({ venta: { medios: Array.from({ length: 6 }, () => ({ url: 'https://a.com/x.jpg' })) } }), /hasta 5/);
-  await G({ venta: { segunda_ia: true, agentes: [], medios: [
+  const MEDIOS_PE = [
     { id: 'i1', tipo: 'imagen', url: 'https://cdn.ejemplo.com/producto.jpg', texto: 'Así luce 😍' },
     { id: 'i2', tipo: 'video', url: 'https://cdn.ejemplo.com/roto.mp4' },
     { id: 'i3', tipo: 'video', url: 'https://cdn.ejemplo.com/uso.mp4', activo: false },
     { id: 'i4', tipo: 'video', url: 'https://cdn.ejemplo.com/demo.mp4' },
-  ] } });
+  ];
+  // Los archivos de la etapa "reconocer el pais" ya no son generales: cada pais lleva los suyos.
+  await G({ venta: { segunda_ia: true, agentes: [], medios: MEDIOS_PE } });
+  await bot.procesar(m('M0', 'y1', 'hola'));
+  adjuntos.length = 0;
+  respIA = JSON.stringify({ ubicacion: { pais: 'Perú', ciudad: 'Lima', departamento: 'Lima' }, accion: 'responder', mensaje: 'Lima 🇵🇪 llegamos en 3 días.' });
+  await bot.procesar(m('M0', 'y2', 'Lima'));
+  assert.equal(adjuntos.length, 0, 'los archivos generales ya no se envian: cada pais lleva los suyos');
+  await G({ venta: { segunda_ia: true, agentes: [], medios: [], paises: { peru: { activo: true, mensaje: '', medios: MEDIOS_PE } } } });
   await bot.procesar(m('M1', 'x1', 'hola'));
   adjuntos.length = 0; enviados.length = 0;
   respIA = JSON.stringify({ ubicacion: null, accion: 'responder', mensaje: '¿De qué ciudad?' });
