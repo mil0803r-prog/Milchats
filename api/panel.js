@@ -61,6 +61,10 @@ async function inner(req, res) {
       const previos = await store.getMany(ids.map((p) => `perfil:${p}`));
       const perfiles = {};
       ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
+      // Celular y nombre que el bot reconocio en el chat (si los interruptores estan encendidos). El nombre reconocido reemplaza al de Facebook solo aqui en el panel.
+      const dc = require('../lib/datoscliente');
+      const dm = await dc.mapas(ids, mensajes, pedidos);
+      Object.keys(dm.nombres).forEach((p) => { perfiles[p] = { foto: '', ...(perfiles[p] || {}), nombre: dm.nombres[p], reconocido: true }; });
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
       const [tb, perr, apagado, adminDatos, resumenPag, bd, lim, notiP] = await Promise.all([
@@ -75,7 +79,7 @@ async function inner(req, res) {
       ]);
       const adEst = await anuncios.estado().catch(() => null);
       const etqFb = await require('../lib/etiquetasfb').leer();
-      const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, telefonos: require('../lib/telefono').mapa(mensajes, pedidos), perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, telefonos: dm.telefonos, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       out.etiquetasFb = { ts: etqFb.ts || 0, mapa: etqFb.mapa || {}, error: etqFb.error || '', fuente: etqFb.fuente || '' };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
@@ -146,7 +150,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['agregar_pais', 'guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['recoger_datos', 'agregar_pais', 'guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -171,6 +175,15 @@ async function inner(req, res) {
         const nombres = {}; for (const c of coms) if (c.autor_id && c.autor) nombres[c.autor_id] = c.autor;
         await Promise.race([Promise.all([...ids, ...extra].map((p) => bot.asegurarPerfil(p, nombres[p], true))), new Promise((r) => setTimeout(r, 8000))]);
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'recoger_datos') {
+        // Boton "Buscar en chats anteriores": lee los chats guardados y reconoce celulares y/o nombres.
+        const cual = b.que === 'nombre' ? 'nombre' : b.que === 'tel' ? 'tel' : '';
+        const dc = require('../lib/datoscliente'), ac = await dc.activos();
+        if (cual === 'tel' && !ac.tel) return res.status(400).json({ error: 'Primero enciende «Recoger el número de celular».' });
+        if (cual === 'nombre' && !ac.nombre) return res.status(400).json({ error: 'Primero enciende «Reconocer el nombre».' });
+        const r = await dc.recorrer(await store.lista('log:mensajes', 1000), cual);
+        return res.status(200).json({ ok: true, ...r, cuentas: await dc.cuentas() });
       }
       if (b.accion === 'guardar_flujos') {
         try { const r = await flujos.guardarSeguro(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: r.flujos, apagados: r.apagados }); }
