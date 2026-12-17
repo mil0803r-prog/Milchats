@@ -174,5 +174,20 @@ const geo = require('../lib/geo');
     await bot.procesar(m('PX1', 'px2', 'de bogota'));
     assert(enviados.includes('COLOMBIA-FLUJO') && !enviados.includes('GENERAL-PRECIO'), 'responde el flujo de su pais: ' + JSON.stringify(enviados));
   }
+  // Interruptor "Siempre empezar con la bienvenida" (sin flujos por pais): lo que escriba al inicio no arranca el flujo de palabras
+  {
+    const flujos = require('../lib/flujos');
+    await flujos.guardarSeguro({ carpetas: [], flujos: [
+      { id: 'gen-precio', nombre: 'Precio general', activo: true, nodos: [
+        { id: 'n1', tipo: 'inicio', modo: 'palabra', canal: 'ambos', palabras: ['precio'] }, { id: 'n2', tipo: 'mensaje', texto: 'GENERAL-PRECIO' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    await G({ activa: true, bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: false });
+    enviados.length = 0;
+    await bot.procesar(m('PS1', 'ps1', 'precio'));
+    assert.deepStrictEqual(enviados, ['Hola 👋 ¿Desde dónde nos escribes?'], 'siempre empieza con la bienvenida: ' + JSON.stringify(enviados));
+    await G({ activa: true, bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false });
+    enviados.length = 0;
+    await bot.procesar(m('PS2', 'ps2', 'precio'));
+    assert(enviados.includes('GENERAL-PRECIO'), 'apagado: el flujo de la palabra arranca directo: ' + JSON.stringify(enviados));
+  }
   console.log('pais_reconocido OK');
 })().catch((e) => { console.error(e); process.exit(1); });
