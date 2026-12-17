@@ -30,7 +30,7 @@ const G = (v) => cfg.guardar({ venta: { bienvenida: 'Hola', ...v } }, 't');
   await bot.procesar(m('Z1', 'a2', 'me llamo juan perez, mi cel es Cra 12 34 3243906685'));
   let x = await store.get('dato:Z1');
   assert.strictEqual(x.tel, '324 390 6685'); assert(!x.nombre, 'el nombre no se toca si esta apagado');
-  assert.deepStrictEqual(await dc.cuentas(), { tel: 1, nombre: 0, ts: (await dc.cuentas()).ts });
+  assert.deepStrictEqual(await dc.cuentas(), { tel: 1, nombre: 0, estado: 0, ts: (await dc.cuentas()).ts });
 
   // encender el nombre
   await G({ reconocer_nombre: true });
@@ -65,5 +65,11 @@ const G = (v) => cfg.guardar({ venta: { bienvenida: 'Hola', ...v } }, 't');
   await bot.procesar(m('Z3', 'c1', 'hola')); await bot.procesar(m('Z3', 'c2', 'mi cel 3015556666'));
   assert(!(await store.get('dato:Z3')));
   assert.deepStrictEqual((await dc.mapas(['Z1'], [], [])).telefonos, {});
+  // pais del cliente: Guatemala escribe 8 cifras
+  const g1 = await dc.capturar('Zg', 'mi numero es 5123 4567', { pais: 'guatemala', activos: { tel: true } });
+  assert.strictEqual(g1.tel, '5123 4567'); assert.strictEqual((await store.get('dato:Zg')).telPais, 'guatemala');
+  const g2 = await dc.capturar('Zp', 'mi numero es +507 6123 4567', { activos: { tel: true } });
+  assert.strictEqual(g2.tel, '+507 6123 4567');
+
   console.log('datos_cliente OK');
 })().catch((e) => { console.error(e); process.exit(1); });

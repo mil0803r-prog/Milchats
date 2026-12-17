@@ -79,7 +79,7 @@ async function inner(req, res) {
       ]);
       const adEst = await anuncios.estado().catch(() => null);
       const etqFb = await require('../lib/etiquetasfb').leer();
-      const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, telefonos: dm.telefonos, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, telefonos: dm.telefonos, estadosPedido: await require('../lib/pedidoestado').mapa(pedidos), estadosDef: require('../lib/pedidoestado').ESTADOS, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       out.etiquetasFb = { ts: etqFb.ts || 0, mapa: etqFb.mapa || {}, error: etqFb.error || '', fuente: etqFb.fuente || '' };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
@@ -176,13 +176,26 @@ async function inner(req, res) {
         await Promise.race([Promise.all([...ids, ...extra].map((p) => bot.asegurarPerfil(p, nombres[p], true))), new Promise((r) => setTimeout(r, 8000))]);
         return res.status(200).json({ ok: true });
       }
+      if (b.accion === 'estado_pedido') {
+        const pe = require('../lib/pedidoestado');
+        if (!b.psid || !b.ts) return res.status(400).json({ error: 'Falta el pedido' });
+        try { await pe.poner(String(b.psid), String(b.ts), String(b.estado), yo.nombre || 'manual'); } catch (e) { return res.status(400).json({ error: e.message }); }
+        return res.status(200).json({ ok: true });
+      }
       if (b.accion === 'recoger_datos') {
         // Boton "Buscar en chats anteriores": lee los chats guardados y reconoce celulares y/o nombres.
-        const cual = b.que === 'nombre' ? 'nombre' : b.que === 'tel' ? 'tel' : '';
         const dc = require('../lib/datoscliente'), ac = await dc.activos();
+        if (b.que === 'estado') {
+          if (!ac.estado) return res.status(400).json({ error: 'Primero enciende «Reconocer el estado de los pedidos».' });
+          const r = await require('../lib/pedidoestado').recorrer(await store.lista('log:mensajes', 1000), await store.lista('log:pedidos', 200));
+          for (let i = 0; i < r.cambios; i++) await dc.sumar('estado');
+          return res.status(200).json({ ok: true, ...r, cuentas: await dc.cuentas() });
+        }
+        const cual = b.que === 'nombre' ? 'nombre' : b.que === 'tel' ? 'tel' : '';
         if (cual === 'tel' && !ac.tel) return res.status(400).json({ error: 'Primero enciende «Recoger el número de celular».' });
         if (cual === 'nombre' && !ac.nombre) return res.status(400).json({ error: 'Primero enciende «Reconocer el nombre».' });
-        const r = await dc.recorrer(await store.lista('log:mensajes', 1000), cual);
+        const msgs = await store.lista('log:mensajes', 1000);
+        const r = await dc.recorrer(msgs, cual, await dc.paisesDe(msgs.map((m) => m && m.psid)));
         return res.status(200).json({ ok: true, ...r, cuentas: await dc.cuentas() });
       }
       if (b.accion === 'guardar_flujos') {
