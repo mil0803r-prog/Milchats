@@ -22,7 +22,7 @@ global.fetch = async (u, o) => {
   const b = JSON.parse(o.body); systems.push(b.messages[0].content);
   return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: respIA } }], usage: {} }), text: async () => '' };
 };
-const G = (c) => cfg.guardar({ ...c, venta: { bienvenida: 'Bienvenida de prueba', ...(c.venta || {}) } }, 't'); // toda prueba parte de una bienvenida configurada en el panel
+const G = (c) => cfg.guardar({ ...c, venta: { bienvenida: 'Bienvenida de prueba', espera_seg: 0, sin_flujo: 'ia', humano_falta: true, ...(c.venta || {}) } }, 't'); // toda prueba parte de una bienvenida configurada en el panel
 const bot = require('../lib/bot');
 const m = (id, mid, texto) => ({ object: 'page', entry: [{ messaging: [{ sender: { id }, recipient: { id: 'PAGE' }, message: { mid, text: texto } }] }] });
 const com = (cid, uid, t) => ({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: cid, post_id: 'P', message: t, from: { id: uid, name: 'Luis Gomez' } } }] }] });

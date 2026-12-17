@@ -101,6 +101,7 @@ const COL = { activo: true, mensaje: '¡Perfecto, {nombre}! 🇨🇴 Te atendemo
   assert.strictEqual(llamadasIA, 1, 'aqui si se uso la IA');
   assert(enviados[0].includes('Te atendemos en Colombia (Bogotá)') && !enviados.includes('MENSAJE-DE-LA-IA'), enviados.join('|'));
   // si la IA pide un humano no se manda el flujo del pais
+  await G({ segunda_ia: true, humano_falta: true, paises: { colombia: COL } }); // con 'pasar a una persona' activo en el panel
   await bot.procesar(m('K6', 'd1', 'hola'));
   limpiar();
   respIA = JSON.stringify({ ubicacion: { pais: 'Colombia', ciudad: 'Bogotá', departamento: 'Cundinamarca' }, accion: 'humano', mensaje: 'Lo confirmo con el equipo', motivo: 'sin datos' });
