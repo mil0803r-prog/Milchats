@@ -887,6 +887,7 @@ label i.er{color:#b91c1c}
 #pbm .pbe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#pbm .pbe i{font-style:normal;background:#fff;border:1px solid #dbe3f3;border-radius:999px;padding:3px 10px;font-size:.78rem}
 #pbm .pbe i.ok{background:#e8f8ee;border-color:#b6e5c6;color:#166534}
 #pbm .pbv{background:#fff;border:1px solid #e1e6ef;border-radius:12px;padding:10px 12px;margin:0 0 10px}#pbm .pbv b{display:block}#pbm .pbv small{color:#7c3aed;font-weight:700}#pbm .pbv p{margin:4px 0;font-size:.86rem}
+#pbm .pbsil{background:#fff1f2;border:1px solid #fda4af;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:.84rem;color:#7f1d1d}#pbm .pbsil b{display:block;margin-bottom:4px}#pbm .pbsil i{display:block;margin-top:4px;font-style:normal;color:#0f172a;background:#fff;border-radius:8px;padding:5px 8px}
 #pbm .pbav{background:#fff7e6;border:1px solid #ffd998;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.82rem}
 @media(max-width:760px){#pbm{padding:0}#pbm .pbc{border-radius:0}#pbm .pbw{flex-direction:column}#pbm .pbr{border-left:0;border-top:1px solid #e5e9f2;max-height:42%}#pbm .pbl{flex:1 1 58%}}
 .msw{background:#fff6e6;border:1px solid #fbe3b4;color:#92400e;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.4}
@@ -1109,11 +1110,11 @@ async function pbEnviar(txt){
   const i=document.getElementById('pbx');const t=String(txt!==undefined?txt:(i?i.value:'')).trim();
   if(!t||PB.cargando)return;if(i)i.value='';
   PB.charla.push({rol:'cliente',texto:t});PB.cargando=true;PB.mej=null;pbPintar();
-  try{const r=await api('POST',{accion:'probar_asistente',texto:t});PB.charla=r.charla||PB.charla;PB.estado=r.estado;PB.avisos=r.avisos||[];PB.ms=r.ms||0}
+  try{const r=await api('POST',{accion:'probar_asistente',texto:t});PB.charla=r.charla||PB.charla;PB.estado=r.estado;PB.avisos=r.avisos||[];PB.sil=r.silencios||[];PB.ms=r.ms||0}
   catch(e){toast('Error en la prueba: '+e.message,true)}
   PB.cargando=false;pbPintar();const c=document.getElementById('pbch');if(c)c.scrollTop=c.scrollHeight;const x=document.getElementById('pbx');if(x)x.focus();
 }
-async function pbReiniciar(){if(PB.charla.length&&!confirm('¿Empezar de nuevo? Se borra esta conversación de prueba.'))return;try{const r=await api('POST',{accion:'probar_asistente',texto:'',reiniciar:true});PB.charla=[];PB.estado=r.estado;PB.avisos=[];PB.mej=null;pbPintar()}catch(e){toast('No se pudo: '+e.message,true)}}
+async function pbReiniciar(){if(PB.charla.length&&!confirm('¿Empezar de nuevo? Se borra esta conversación de prueba.'))return;try{const r=await api('POST',{accion:'probar_asistente',texto:'',reiniciar:true});PB.charla=[];PB.estado=r.estado;PB.avisos=[];PB.sil=[];PB.mej=null;pbPintar()}catch(e){toast('No se pudo: '+e.message,true)}}
 async function pbMejoras(){if(!PB.charla.length)return toast('Primero escribe algo en la prueba',true);PB.mejCarga=true;PB.mej=null;pbPintar();try{PB.mej=await api('POST',{accion:'probar_mejoras'})}catch(e){toast('No se pudo analizar: '+e.message,true)}PB.mejCarga=false;pbPintar()}
 function pbMsg(m){
   if(m.rol==='cliente')return `<div class="pbm cliente">${esc(m.texto)}</div>`;
@@ -1133,6 +1134,7 @@ function pbPintar(){
   <div class="pbq">${sug.map(x=>`<button onclick="pbEnviar('${x.replace(/'/g,"\\'")}')">${esc(x)}</button>`).join('')}</div>
   <div class="pbi"><input class="t" id="pbx" placeholder="Escribe como cliente…" onkeydown="if(event.key==='Enter')pbEnviar()" ${PB.cargando?'disabled':''}><button class="b" onclick="pbEnviar()" ${PB.cargando?'disabled':''}>Enviar</button></div></div>
   <div class="pbr"><b>Lo que el bot sabe del cliente</b><div class="pbe" style="margin-top:8px">${pill(!!st.pais,st.pais?`${st.bandera||'🌎'} ${esc(st.paisNombre||st.pais)}${st.ciudad?' · '+esc(st.ciudad):''}`:'País: aún no lo sabe')}${pill(st.bienvenida,'Recibió la bienvenida')}${pill(st.segundaRespuesta,'Zona ya analizada')}${pill(st.conPedido,'Pedido hecho')}${st.celular?pill(true,'📱 '+esc(st.celular)):''}${st.nombre?pill(true,'👤 '+esc(st.nombre)):''}${st.personaAtendiendo?pill(true,'🙋 Pasó a una persona'):''}</div>
+  ${(PB.sil||[]).length?`<div class="pbsil"><b>🔇 Por qué no respondió</b>${PB.sil.map(x=>`${esc(x.motivo)}${x.arreglo?`<i>👉 Qué hacer: ${esc(x.arreglo)}</i>`:''}`).join('<br>')}</div>`:''}
   ${(PB.avisos||[]).length?`<div class="pbav"><b>🔔 Avisos que te habrían llegado</b><br>${PB.avisos.map(x=>esc(x)).join('<br>')}</div>`:''}
   <div class="act" style="margin:0 0 10px"><button class="b" onclick="pbMejoras()" ${PB.mejCarga?'disabled':''}>✨ Sugerir mejoras</button></div>${mjH}</div></div></div>`;
   const c=document.getElementById('pbch');if(c)c.scrollTop=c.scrollHeight;
