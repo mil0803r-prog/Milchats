@@ -462,6 +462,14 @@ async function inner(req, res) {
           return res.status(200).json({ ok: true, producto: it.nombre });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
+      if (b.accion === 'probar_asistente') {
+        const sim = require('../lib/simulacion');
+        const r = await sim.correr({ usuario: yo.usuario, texto: b.texto, reiniciar: !!b.reiniciar });
+        return res.status(200).json(r);
+      }
+      if (b.accion === 'probar_mejoras') {
+        return res.status(200).json(await require('../lib/simulacion').mejoras(yo.usuario));
+      }
       if (b.accion === 'mejorar_instrucciones') {
         const t = String(b.texto || '').trim();
         if (!t) return res.status(400).json({ error: 'Escribe primero lo que quieres que haga el agente' });

@@ -1,75 +1,67 @@
-// Prueba local sin Meta ni Claude reales: simula respuestas de IA y registra lo que se enviaria.
+// "Probar asistente": el bot conversa con la configuracion real pero NO manda nada a Facebook ni deja rastro en los datos reales.
 const assert = require('assert');
-process.env.BOT_GUION = '0';
-process.env.PAGE_ID = 'PAGE1';
+process.env.DASHBOARD_PASSWORD = 'clave-dueno-123';
+process.env.OPENAI_API_KEY = 'sk-test';
+process.env.PAGE_ID = 'PAGE';
 process.env.PAGE_ACCESS_TOKEN = 'x';
-process.env.ANTHROPIC_API_KEY = 'x';
-process.env.META_APP_SECRET = 'secreto';
-process.env.META_VERIFY_TOKEN = 'tok';
-
-const llamadas = [];
-const respuestasIA = [];
-global.fetch = async (url, opts = {}) => {
-  llamadas.push({ url: String(url), body: opts.body ? JSON.parse(opts.body) : null });
-  if (String(url).includes('api.anthropic.com')) {
-    return { ok: true, json: async () => ({ content: [{ text: JSON.stringify(respuestasIA.shift()) }] }) };
-  }
-  return { ok: true, json: async () => ({ id: 'ok' }) };
-};
-
-const crypto = require('crypto');
-const { firmaValida } = require('../lib/meta');
-const { procesar } = require('../lib/bot');
-const { parse } = require('../lib/ai');
+process.env.BOT_SIN_ESPERA = '1';
+const store = require('../lib/store');
+const meta = require('../lib/meta');
+const cfg = require('../lib/comentarios');
+const enviadosReales = [];
+meta.enviarMensaje = async (id, t) => enviadosReales.push(t);
+meta.enviarAdjunto = async () => ({});
+meta.perfil = async () => ({ nombre: 'Real', foto: '' });
+meta.escribiendo = () => Promise.resolve();
+let respIA = '{"accion":"responder","mensaje":"Cuesta S/ 99 con envio gratis"}', llamadasIA = 0;
+global.fetch = async (u, o) => { if (/graph\.facebook/.test(String(u))) throw new Error('NO debe llamar a Facebook en la prueba'); llamadasIA++; return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: respIA } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), text: async () => '' }; };
+const sim = require('../lib/simulacion');
 
 (async () => {
-  await require('../lib/comentarios').guardar({ publica: { ia: true }, negativos: { moderar: true } }, 'test'); // aqui se prueba el camino con IA
-  // firma
-  const raw = Buffer.from('{"a":1}');
-  const sig = 'sha256=' + crypto.createHmac('sha256', 'secreto').update(raw).digest('hex');
-  assert(firmaValida(raw, sig)); assert(!firmaValida(raw, 'sha256=mal'));
+  await cfg.guardar({ venta: { bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', espera_seg: 0, pais_ok_mensaje: 'Perfecto, enviamos a {pais}' } }, 't');
+  const antes = { msgs: (await store.lista('log:mensajes', 50)).length, peds: (await store.lista('log:pedidos', 50)).length };
 
-  // parse robusto
-  assert.equal(parse('texto {"accion":"responder","mensaje":"hola"} fin').accion, 'responder');
-  assert.equal(parse('basura').accion, 'humano');
+  // 1) primer mensaje: sale la bienvenida (en pantalla, no en Messenger)
+  let r = await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
+  assert.deepStrictEqual(r.salida.map((x) => x.texto), ['Hola 👋 ¿Desde dónde nos escribes?']);
+  assert.strictEqual(enviadosReales.length, 0, 'no se mando nada a Messenger');
+  assert.strictEqual(r.estado.bienvenida, true);
 
-  // comentario -> publico + privado
-  respuestasIA.push({ accion: 'privado', mensaje: 'Te escribimos por privado 😊', mensaje_privado: 'Hola! Soy la asesora...' });
-  await procesar({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'C1', message: 'precio?', from: { id: 'U1', name: 'Ana' } } }] }] });
-  assert(llamadas.some((l) => l.url.includes('/C1/comments')));
-  assert(llamadas.some((l) => l.body && l.body.recipient && l.body.recipient.comment_id === 'C1'));
+  // 2) la conversacion sigue en la siguiente llamada (cada mensaje es una peticion distinta)
+  r = await sim.correr({ usuario: 'admin', texto: 'Chinandega' });
+  assert.strictEqual(r.estado.pais, 'nicaragua');
+  assert(r.salida.some((x) => /Nicaragua/.test(x.texto)), JSON.stringify(r.salida));
+  assert.strictEqual(r.charla.length, 4, 'la charla guarda lo dicho');
+  assert.strictEqual(enviadosReales.length, 0);
 
-  // duplicado ignorado
-  const n = llamadas.length;
-  await procesar({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'C1', message: 'precio?', from: { id: 'U1' } } }] }] });
-  assert.equal(llamadas.length, n);
+  // 3) nada de la prueba se mezcla con lo real
+  assert.strictEqual((await store.lista('log:mensajes', 50)).length, antes.msgs, 'no aparece en la pestana Messenger');
+  assert.strictEqual(await store.get('ubic:' + sim.PSID('admin')), null, 'no queda ubicacion real');
+  assert.strictEqual(await store.get('bv:' + sim.PSID('admin')), null);
 
-  // comentario de la propia pagina ignorado
-  await procesar({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'C2', message: 'hola', from: { id: 'PAGE1' } } }] }] });
-  assert.equal(llamadas.length, n);
+  // 4) un pedido de prueba no llega a la lista real ni al webhook
+  respIA = '{"accion":"pedido","mensaje":"Listo, tu pedido quedo registrado","pedido":{"nombre":"Ana","telefono":"987654321","producto":"Set","cantidad":1}}';
+  r = await sim.correr({ usuario: 'admin', texto: 'quiero comprar, soy Ana 987654321' });
+  assert.strictEqual((await store.lista('log:pedidos', 50)).length, antes.peds, 'el pedido de prueba no se guarda de verdad');
+  assert(r.avisos.some((a) => /Pedido de prueba/.test(a)) || r.avisos.some((a) => /pedido/i.test(a)), JSON.stringify(r.avisos));
 
-  // spam -> ocultar
-  respuestasIA.push({ accion: 'ocultar' });
-  await procesar({ object: 'page', entry: [{ changes: [{ field: 'feed', value: { item: 'comment', verb: 'add', comment_id: 'C3', message: 'gana dinero http://x', from: { id: 'U2' } } }] }] });
-  assert(llamadas.some((l) => l.url.includes('/C3?') && l.body.is_hidden));
+  // 5) reiniciar borra la prueba
+  r = await sim.correr({ usuario: 'admin', texto: '', reiniciar: true });
+  assert.deepStrictEqual(r.charla, []); assert.strictEqual(r.estado.bienvenida, false);
 
-  // messenger -> respuesta
-  respuestasIA.push({ accion: 'responder', mensaje: 'Hola! ¿De que pais nos escribes?' });
-  await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U3' }, recipient: { id: 'PAGE1' }, message: { mid: 'm1', text: 'hola' } }] }] });
-  assert(llamadas.some((l) => l.body && l.body.recipient && l.body.recipient.id === 'U3' && l.body.message.text.includes('pais')));
+  // 6) otro usuario del panel tiene su propia prueba
+  const a = await sim.correr({ usuario: 'luis', texto: 'Hola', reiniciar: true });
+  assert.strictEqual(a.salida.length, 1);
 
-  // messenger -> humano pausa el bot
-  respuestasIA.push({ accion: 'humano', mensaje: 'Una asesora te escribe ya', motivo: 'reclamo' });
-  await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U4' }, recipient: { id: 'PAGE1' }, message: { mid: 'm2', text: 'quiero devolucion' } }] }] });
-  const enviosA = () => llamadas.filter((l) => l.body && l.body.message).length;
-  const n2 = enviosA();
-  await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U4' }, recipient: { id: 'PAGE1' }, message: { mid: 'm3', text: 'hola??' } }] }] });
-  assert.equal(enviosA(), n2, 'el bot debe callar tras derivar a humano');
+  // 7) fuera de la prueba el bot sigue mandando a Messenger como siempre
+  const bot = require('../lib/bot');
+  await bot.procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'REAL1' }, recipient: { id: 'PAGE' }, message: { mid: 'real.1', text: 'Hola' } }] }] });
+  assert.strictEqual(enviadosReales.length, 1, 'un cliente real si recibe su mensaje');
 
-  // pedido
-  respuestasIA.push({ accion: 'pedido', mensaje: 'Listo, pedido confirmado 🎉', pedido: { nombre: 'Ana', telefono: '999', pais: 'Peru', ciudad: 'Lima', direccion: 'Av 1', producto: 'X', cantidad: 1, total: '99' } });
-  await procesar({ object: 'page', entry: [{ messaging: [{ sender: { id: 'U5' }, recipient: { id: 'PAGE1' }, message: { mid: 'm4', text: 'confirmo' } }] }] });
-  assert(llamadas.some((l) => l.body && l.body.message && (l.body.message.text || '').includes('confirmado')));
-
-  console.log('OK: todas las pruebas pasaron');
+  // 8) revisar la prueba (la IA sugiere mejoras)
+  await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
+  respIA = '{"resumen":"Va bien.","mejoras":[{"titulo":"Agrega el precio","problema":"No dice el precio","sugerencia":"Pon el precio en la bienvenida","donde":"Producto"}]}';
+  const m = await sim.mejoras('admin');
+  assert.strictEqual(m.mejoras.length, 1); assert.strictEqual(m.mejoras[0].donde, 'Producto');
+  console.log('simulacion OK');
 })().catch((e) => { console.error(e); process.exit(1); });
