@@ -2362,14 +2362,15 @@ function fxMedDel(i){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.leng
 function fxMedMov(i,d){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
 let FXmej={};
 const fxMk=id=>(FXsel||'')+':'+id;
-async function fxMejorar(){const n=fxN(FXnodo);if(!n)return;const id=n.id,k=fxMk(id),t=String(n.instrucciones||'').trim();
-  if(t.length<8){FXmej[k]={error:'Escribe primero lo que quieres que haga el agente (al menos una frase) y luego pulsa Mejorar.'};return fxDrawer()}
+async function fxMejorar(){const n=fxN(FXnodo);if(!n)return;const id=n.id,k=fxMk(id),esMsg=n.tipo==='mensaje'||n.tipo==='comentario',t=String(esMsg?n.texto:n.instrucciones||'').trim();
+  if(t.length<(esMsg?3:8)){FXmej[k]={error:esMsg?'Escribe primero el mensaje y luego pulsa Mejorar.':'Escribe primero lo que quieres que haga el agente (al menos una frase) y luego pulsa Mejorar.'};return fxDrawer()}
   FXmej[k]={cargando:true};fxDrawer();
-  try{const f=fxF(),r=await api('POST',{accion:'mejorar_instrucciones',texto:t,nombre:'Agente del flujo '+((f&&f.nombre)||''),donde:'flujo de ventas por Messenger'});FXmej[k]={texto:r.texto}}
+  try{const f=fxF(),ini=f&&f.nodos.find(x=>x.tipo==='inicio'),ps=ini&&((D&&D.paisesFlujo)||[]).find(x=>x.id===ini.tablero);
+    const r=esMsg?await api('POST',{accion:'mejorar_mensaje',texto:t,pais:ps?ps.nombre:'',publico:n.tipo==='comentario'}):await api('POST',{accion:'mejorar_instrucciones',texto:t,nombre:'Agente del flujo '+((f&&f.nombre)||''),donde:'flujo de ventas por Messenger'});FXmej[k]={texto:r.texto}}
   catch(e){FXmej[k]={error:e.message}}
   if(FXnodo===id)fxDrawer()}
-function fxMejUsar(){const n=fxN(FXnodo),k=n&&fxMk(n.id),m=k&&FXmej[k];if(!m||!m.texto)return;n.instrucciones=m.texto.slice(0,1900);delete FXmej[k];fxMarca();
-  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxDrawer();toast('Instrucciones mejoradas ✓ Pulsa Guardar para aplicarlas')}
+function fxMejUsar(){const n=fxN(FXnodo),k=n&&fxMk(n.id),m=k&&FXmej[k];if(!m||!m.texto)return;if(n.tipo==='mensaje'||n.tipo==='comentario')n.texto=m.texto.slice(0,1900);else n.instrucciones=m.texto.slice(0,1900);delete FXmej[k];fxMarca();
+  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxDrawer();toast((n.tipo==='mensaje'||n.tipo==='comentario'?'Mensaje mejorado':'Instrucciones mejoradas')+' ✓ Pulsa Guardar para aplicarlas')}
 function fxMejDesc(){const n=fxN(FXnodo);if(n)delete FXmej[fxMk(n.id)];fxDrawer()}
 function fxSet(k,v){const n=fxN(FXnodo);n[k]=v;fxMarca();const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxLineas()}
 function fxSetR(k,v){fxSet(k,v);fxPintar()}
@@ -2387,7 +2388,10 @@ function fxDrawer(){
     else if(n.modo==='palabra')c+=`<div><label>PALABRAS (separadas por coma)</label><textarea class="t" rows="3" placeholder="precio, cuánto cuesta, valor" oninput="fxSet('palabras',this.value)">${esc(fxPl(n.palabras))}</textarea></div><div><label>DÓNDE</label><select class="t" onchange="fxSetR('canal',this.value)"><option value="ambos" ${n.canal==='ambos'?'selected':''}>Messenger y comentarios</option><option value="mensajes" ${n.canal==='mensajes'?'selected':''}>Solo Messenger</option><option value="comentarios" ${n.canal==='comentarios'?'selected':''}>Solo comentarios</option></select><p class="help">Un flujo de comentarios usa «Responder comentario» para lo público; sus mensajes salen como un solo mensaje privado.</p></div>`;
     else c+='<p class="help">Este flujo no arranca solo: otro flujo lo abre con el paso «Ir a otro flujo».</p>';
     c+=sig('','🔗 UNIR CON → SIGUIENTE PASO');
-  }else if(n.tipo==='mensaje'||n.tipo==='comentario'){c=`<div><label>${n.tipo==='mensaje'?'MENSAJE':'RESPUESTA PÚBLICA'}</label>${ta('texto','Escribe aquí…',6)}</div>`+sig('','🔗 UNIR CON → SIGUIENTE PASO')}
+  }else if(n.tipo==='mensaje'||n.tipo==='comentario'){const m=FXmej[(FXsel||'')+':'+n.id]||{};c=`<div><label>${n.tipo==='mensaje'?'MENSAJE':'RESPUESTA PÚBLICA'}</label>${ta('texto','Escribe aquí…',6)}</div>`+sig('','🔗 UNIR CON → SIGUIENTE PASO')+`
+    <div class="fxiar"><button class="fxmic" style="background:linear-gradient(90deg,#7c3aed,#9333ea)" ${m.cargando?'disabled':''} onclick="fxMejorar()">${m.cargando?'Mejorando…':'✨ Mejorar con IA'}</button><span class="fxhint">Lo deja claro y cercano, sin cambiar tus datos</span></div>
+    ${m.error?`<p class="help" style="color:#b91c1c;margin:6px 0 0">${esc(m.error)}</p>`:''}
+    ${m.texto?`<div class="fxmejb"><b>Versión mejorada</b><pre>${esc(m.texto)}</pre><div class="act" style="margin:0"><button class="b" onclick="fxMejUsar()">Usar esta versión</button><button class="g" onclick="fxMejDesc()">Descartar</button></div></div>`:''}`}
   else if(n.tipo==='media'){const s=FXsub[n.id]||{},L=fxMed(n);c=`<div><label>IMÁGENES O VIDEOS · ${L.length} de ${FXMAXM}</label><div class="fxml">${L.map((x,i)=>`<div class="fxmi"><span class="fxmnum">${i+1}</span>${x.medio!=='video'&&/^https:\/\//i.test(x.url)?`<img src="${esc(x.url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="fxmv">${x.medio==='video'?'🎬':'🖼'}</span>`}
       <div class="fxmf"><select class="t" onchange="fxMedSet(${i},'medio',this.value,false)"><option value="imagen" ${x.medio!=='video'?'selected':''}>Imagen</option><option value="video" ${x.medio==='video'?'selected':''}>Video</option></select><input class="t" value="${esc(x.url||'')}" placeholder="https://…" oninput="fxMedSet(${i},'url',this.value,true)"></div>
       <div class="fxmb"><button class="mini" title="Subir" ${i?'':'disabled'} onclick="fxMedMov(${i},-1)">↑</button><button class="mini" title="Bajar" ${i<L.length-1?'':'disabled'} onclick="fxMedMov(${i},1)">↓</button><button class="mini" title="Quitar" ${L.length>1?'':'disabled'} onclick="fxMedDel(${i})">✕</button></div></div>`).join('')}</div>
