@@ -488,6 +488,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .pais .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pais .row2 .t{flex:1;min-width:180px}
 .pais .pr{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;background:#fff;border:1px solid #d6efe3;animation:agIn .3s var(--ease) both}
 .pais .pr.ok{border-color:#7dd3ae;background:#ecfdf5;color:#065f46}.pais .pr.am{border-color:#f5d28a;background:#fffbeb;color:#92400e}.pais .pr.no{color:#6b7280}
+.fxcx{margin:6px 10px 2px;padding:4px 8px;border-radius:8px;font-size:.72rem;font-weight:800;line-height:1.3}.fxcx.on{background:#dcfce7;color:#166534}.fxcx.no{background:#fff7e6;color:#92400e}.fxcx.off{background:#fee2e2;color:#991b1b}
 .ps.sin{border-color:#fde2b8;border-left-color:#f59e0b}.ps.pausa{border-color:#fecaca;border-left-color:#ef4444}.cx{font-size:.74rem;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}.cx.on{background:#dcfce7;color:#166534;border:1px solid #86efac}.cx.no{background:#fff7e6;color:#92400e;border:1px solid #fcd34d}.cx.off{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.cxr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:.85rem}.cxr.mal{background:#fff7e6;border-color:#fcd34d}
 .ps{border:1px solid #c6ecd9;border-left:4px solid #10b981;border-radius:14px;background:#fff;overflow:hidden;transition:box-shadow .2s}
 .ps[open]{box-shadow:0 6px 20px rgba(16,185,129,.12)}
@@ -2198,12 +2199,22 @@ function fxLado(){
   const grupo=(id,nombre)=>{const fl=FX.flujos.filter(f=>(f.carpeta||'')===id),ab=!FXcarp[id||'_'];
     return `<div class="fxg"><div class="fxgh" onclick="FXcarp['${id||'_'}']=${ab};fxPintar()"><em>${ab?'▾':'▸'}</em><span>📁 ${esc(nombre)}</span><u>${fl.length}</u>${id?`<span class="fxga"><button title="Cambiar el nombre de la carpeta" onclick="event.stopPropagation();fxRenCarpeta('${id}')">✎</button><button title="Duplicar la carpeta con todos sus flujos" onclick="event.stopPropagation();fxDupCarpeta('${id}')">⧉</button><button class="del" title="Eliminar la carpeta" onclick="event.stopPropagation();fxDelCarpeta('${id}')">🗑</button></span>`:''}</div>${ab?`<div class="fxgl">${fl.map(item).join('')||'<p class="fxv">Vacía</p>'}</div>`:''}</div>`};
   return `<div class="fxsh"><b>Flujos</b><span><button class="g" onclick="fxNuevaCarpeta()">+ Carpeta</button><button class="b" onclick="fxNuevo('')">+ Flujo</button></span></div><button class="fxbia" onclick="fxIAAbrir()">✨ Crear flujo con IA</button><div class="fxsl">${grupo('','Sin carpeta')}${FX.carpetas.map(c=>grupo(c.id,c.nombre)).join('')}</div>`}
+// Etiqueta del paso Inicio de un flujo de pais: dice si el agente ya lo conecta con ese tablero.
+function fxConexion(n){
+  if(n.tipo!=='inicio'||n.modo!=='tablero')return '';
+  const f=fxF(),v=((typeof CC!=='undefined'&&CC&&CC.venta)||(D&&D.cfgComentarios&&D.cfgComentarios.venta)||{});
+  const ps=((D&&D.paisesFlujo)||[]).find(x=>x.id===n.tablero),nom=ps?ps.nombre:n.tablero;
+  if(!n.tablero)return '<div class="fxcx no">⚠️ Elige el país del tablero</div>';
+  if(f&&f.activo===false)return '<div class="fxcx off">⏸ Flujo apagado: el agente no lo usa</div>';
+  if(v.seguir_tableros===false||(v.tableros_off||[]).includes(n.tablero))return `<div class="fxcx off">⏸ El tablero de ${esc(nom)} está apagado en Comentarios IA</div>`;
+  return `<div class="fxcx on">✅ Conectado: el agente envía aquí a los clientes de ${esc(nom)}</div>`;
+}
 function fxNodoHTML(n){
   const t=FXT[n.tipo];
   const fila=(p,tx,c)=>`<div class="fxr"><small>${tx}</small><span class="fxo ${c||''}" data-p="${p}" title="Arrastra hasta otro paso"></span></div>`;
   return `<div class="fxn ${FXnodo===n.id?'sel':''}" id="fn_${n.id}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">
     <div class="fxh"><i class="fxi" style="background:${t.c}">${t.g}</i><b>${t.n}</b></div>
-    <div class="fxb">${esc(fxResumen(n))}</div><span class="fxin"></span>
+    <div class="fxb">${esc(fxResumen(n))}</div>${fxConexion(n)}<span class="fxin"></span>
     ${n.tipo==='condicion'?fila('si','Si coincide','si')+fila('no','Si no coincide','no'):n.tipo==='humano'||n.tipo==='ir'?'':n.tipo==='ia'?fila('','Cuando termine su tarea, sigue'):fila('','Continuar con el siguiente paso')}</div>`}
 function fxLienzo(){
   const f=fxF();
