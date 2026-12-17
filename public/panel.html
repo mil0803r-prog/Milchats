@@ -1645,10 +1645,36 @@ function qfHTML(i,info,ps,t){
       <div><label>Respuesta</label><textarea rows="3" maxlength="500" placeholder="Escribe lo que quieres que responda" oninput="qfSet(${i},'respuesta',this.value)">${esc(f.respuesta)}</textarea></div>
       <div><label>Palabras que activan el flujo (opcional, separadas por coma)</label><input maxlength="200" value="${esc(f.palabras)}" placeholder="Si lo dejas vacío uso las de la pregunta" oninput="qfSet(${i},'palabras',this.value)"></div>
       <div class="fb"><button class="ia" ${dis} onclick="qfMejorar(${i})">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="qfGuardar(${i})">💾 Guardar en Producto</button><button class="fl" ${dis} onclick="qfFlujo(${i})">🔀 Llevar al flujo${pn?' de '+esc(pn):''}</button>${f.flujoId?`<button onclick="qfVerFlujo(${i})">⚡ Ver el flujo</button>`:''}</div>
-      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div></div>`}
+      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}${exHTML('q'+i,f.pais,pn)}</div></div>`}
 async function avfReactivar(psid,i){
   try{await api('POST',{accion:'reanudar',psid});AVF[i].msg='✓ Bot reactivado para este cliente: responderá en su próximo mensaje.';toast('Bot reactivado ✓')}catch(e){AVF[i].err=e.message}
   animar=false;render()}
+// ----- Excepcion libre: "cuando el cliente diga X (o cualquier cosa), responder Y" por pais -----
+const EX={};
+function exSet(i,k,v){const f=EX[i]||(EX[i]={palabras:'',respuesta:'',msg:'',err:'',cargando:false,flujoId:''});f[k]=v}
+async function exMejorar(i,pais){
+  const f=EX[i];if(!f||f.cargando)return;f.err='';f.msg='';
+  if(!f.respuesta.trim()){f.err='Escribe primero la respuesta';animar=false;return render()}
+  f.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'mejorar_respuesta',respuesta:f.respuesta,pregunta:f.palabras||'cualquier mensaje',pais});f.respuesta=r.respuesta||f.respuesta;f.msg='✨ Listo, revísalo y guárdalo.'}catch(e){f.err=e.message}
+  f.cargando=false;animar=false;render()}
+async function exGuardar(i,paisId){
+  const f=EX[i];if(!f||f.cargando)return;f.err='';f.msg='';
+  if(!paisId){f.err='Elige el país arriba';animar=false;return render()}
+  if(!f.respuesta.trim()){f.err='Escribe lo que quieres que responda';animar=false;return render()}
+  f.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'guardar_excepcion',pais:paisId,palabras:f.palabras,respuesta:f.respuesta});
+    f.flujoId=r.flujo;f.msg=`✓ ${r.cualquiera?'Guardado: responderá la primera vez que ese cliente escriba cualquier cosa':'Guardado'} en el flujo «${r.nombreFlujo}» (carpeta ${r.carpeta}).`;f.respuesta='';f.palabras='';await cargar(true)}catch(e){f.err=e.message}
+  f.cargando=false;animar=false;render()}
+function exVer(i){const f=EX[i];if(f&&f.flujoId)fxIrFlujo(f.flujoId)}
+function exHTML(i,paisId,pn){
+  const f=EX[i]||(EX[i]={palabras:'',respuesta:'',msg:'',err:'',cargando:false,flujoId:''});const dis=f.cargando?'disabled':'';
+  return `<div class="avf" style="margin-top:12px;border-top:1px dashed #f0b45a;padding-top:10px"><b>⚡ Excepción libre${pn?' · '+esc(pn):''}</b>
+    <p class="help" style="margin:2px 0 6px">Cuando el cliente de ${pn?esc(pn):'ese país'} diga estas palabras, el bot responde lo que escribas aquí. Si no pones palabras, responde a <b>cualquier mensaje</b> que mande (solo la primera vez de cada cliente).</p>
+    <div><label>Cuando el cliente diga… (separado por comas; vacío = cualquier cosa)</label><input maxlength="200" value="${esc(f.palabras)}" placeholder="Ej: ubicación, dónde están, contraentrega" oninput="exSet('${i}','palabras',this.value)"></div>
+    <div><label>Responder</label><textarea rows="3" maxlength="1500" placeholder="Escribe lo que quieres que responda. Para enviar varios mensajes seguidos, separa con una línea que diga ---" oninput="exSet('${i}','respuesta',this.value)">${esc(f.respuesta)}</textarea></div>
+    <div class="fb"><button class="ia" ${dis} onclick="exMejorar('${i}','${esc(pn||'').replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="exGuardar('${i}','${esc(paisId||'')}')">${f.cargando?'Un momento…':'💾 Guardar excepción'}</button>${f.flujoId?`<button onclick="exVer('${i}')">⚡ Ver el flujo</button>`:''}</div>
+    ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div>`}
 function avfHTML(i,info,ps,lugar,t){
   const P=(D.productos||{}),items=P.items||[];
   if(!items.length)return `<div class="avd"><b>💡 Falta el precio de esa zona.</b> Primero crea un producto en <b>Producto</b> y luego agrégalo.<div class="avdb"><button class="pri" onclick="avisoEnsenar('zona',${i})">📍 Ir a Producto</button></div></div>`;
@@ -1661,7 +1687,7 @@ function avfHTML(i,info,ps,lugar,t){
       <div><label>Precio</label><input maxlength="200" value="${esc(f.precio)}" placeholder="Ej: 1 unidad $99.900 · 2 unidades $159.900, pagas al recibir" oninput="avfSet(${i},'precio',this.value)"></div>
       <div><label>Envío y cobertura (opcional)</label><input maxlength="200" value="${esc(f.envio)}" placeholder="Ej: Cundinamarca 2-3 días, envío gratis" oninput="avfSet(${i},'envio',this.value)"></div>
       <div class="fb"><button class="ia" ${dis} onclick="avfMejorar(${i},'${esc(lugar||'').replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="avfGuardar(${i})">${f.cargando?'Un momento…':'💾 Guardar y enseñarle a la IA'}</button><button class="fl" ${dis} onclick="avfFlujo(${i})">🔀 Llevar al flujo${pn?' de '+esc(pn):''}</button>${f.flujoId?`<button onclick="avfVerFlujo(${i})">⚡ Ver el flujo</button>`:''}${f.guardado&&ps?`<button ${dis} onclick="avfReactivar('${esc(ps)}',${i})">↩ Reactivar bot para este cliente</button>`:''}</div>
-      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}${imgpHTML(f.pais,pn)}</div></div>`}
+      ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}${imgpHTML(f.pais,pn)}${exHTML('p'+i,f.pais,pn)}</div></div>`}
 function avisoEnsenar(donde,i){const pregunta=AV_P[i]||'';
   if(!esAdm())return toast('Pídele a un administrador que agregue esta información.',true);
   if(donde==='flujo'){tab='flujos';animar=true;return render()}
@@ -2170,6 +2196,7 @@ function fxDrawer(){
   if(n.tipo==='inicio'){
     c=`<div><label>CUÁNDO ARRANCA</label><select class="t" onchange="fxSetR('modo',this.value)"><option value="palabra" ${n.modo==='palabra'?'selected':''}>El cliente menciona una palabra</option><option value="tablero" ${n.modo==='tablero'?'selected':''}>El cliente entra a un tablero de país</option><option value="manual" ${n.modo==='manual'?'selected':''}>Solo si otro flujo lo llama</option></select></div>`;
     if(n.modo==='tablero')c+=`<div><label>TABLERO DEL PAÍS</label><select class="t" onchange="fxSetR('tablero',this.value)"><option value="">— Elige el país —</option>${((D&&D.paisesFlujo)||[]).map(p=>`<option value="${p.id}" ${n.tablero===p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</select><p class="help">El cliente entra a un tablero cuando, después de la bienvenida, dice su ciudad o departamento y el bot lo ubica en su país. Ahí arranca este flujo.</p></div>`;
+    else if(n.modo==='palabra'&&n.cualquiera&&!(n.palabras||[]).length)c+=`<p class="help">⚡ Excepción libre: responde a <b>cualquier mensaje</b> de los clientes de este país, solo la primera vez de cada cliente, y solo si ninguna palabra clave de otro flujo coincide. Si escribes palabras, pasa a activarse solo con ellas.</p><div><label>PALABRAS (opcional)</label><textarea class="t" rows="2" oninput="fxSet('palabras',this.value)"></textarea></div>`
     else if(n.modo==='palabra')c+=`<div><label>PALABRAS (separadas por coma)</label><textarea class="t" rows="3" placeholder="precio, cuánto cuesta, valor" oninput="fxSet('palabras',this.value)">${esc(fxPl(n.palabras))}</textarea></div><div><label>DÓNDE</label><select class="t" onchange="fxSetR('canal',this.value)"><option value="ambos" ${n.canal==='ambos'?'selected':''}>Messenger y comentarios</option><option value="mensajes" ${n.canal==='mensajes'?'selected':''}>Solo Messenger</option><option value="comentarios" ${n.canal==='comentarios'?'selected':''}>Solo comentarios</option></select><p class="help">Un flujo de comentarios usa «Responder comentario» para lo público; sus mensajes salen como un solo mensaje privado.</p></div>`;
     else c+='<p class="help">Este flujo no arranca solo: otro flujo lo abre con el paso «Ir a otro flujo».</p>';
     c+=sig('','🔗 UNIR CON → SIGUIENTE PASO');
