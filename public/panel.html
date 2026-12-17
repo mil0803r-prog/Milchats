@@ -1833,7 +1833,7 @@ async function exMejorar(i,pais){
   const f=EX[i];if(!f||f.cargando)return;f.err='';f.msg='';
   if(!f.respuesta.trim()){f.err='Escribe primero la respuesta';animar=false;return render()}
   f.cargando=true;animar=false;render();
-  try{const r=await api('POST',{accion:'mejorar_respuesta',respuesta:f.respuesta,pregunta:f.palabras||'cualquier mensaje',pais});f.respuesta=r.respuesta||f.respuesta;f.msg='✨ Listo, revísalo y guárdalo.'}catch(e){f.err=e.message}
+  try{const r=await api('POST',{accion:'mejorar_respuesta',modo:'agente',respuesta:f.respuesta,pregunta:f.palabras||'cualquier mensaje',pais});f.respuesta=r.respuesta||f.respuesta;f.msg='✨ Listo, revísalo y guárdalo.'}catch(e){f.err=e.message}
   f.cargando=false;animar=false;render()}
 async function exGuardar(i,paisId){
   const f=EX[i];if(!f||f.cargando)return;f.err='';f.msg='';
@@ -1847,9 +1847,9 @@ function exVer(i){const f=EX[i];if(f&&f.flujoId)fxIrFlujo(f.flujoId)}
 function exHTML(i,paisId,pn){
   const f=EX[i]||(EX[i]={palabras:'',respuesta:'',msg:'',err:'',cargando:false,flujoId:''});const dis=f.cargando?'disabled':'';
   return `<div class="avf" style="margin-top:12px;border-top:1px dashed #f0b45a;padding-top:10px"><b>⚡ Excepción libre${pn?' · '+esc(pn):''}</b>
-    <p class="help" style="margin:2px 0 6px">Cuando el cliente de ${pn?esc(pn):'ese país'} diga estas palabras, el bot responde lo que escribas aquí. Si no pones palabras, responde a <b>cualquier mensaje</b> que mande (solo la primera vez de cada cliente).</p>
+    <p class="help" style="margin:2px 0 6px">Cuando el cliente de ${pn?esc(pn):'ese país'} diga estas palabras, un <b>agente de IA</b> responde siguiendo las instrucciones que escribas aquí (cada cliente recibe un mensaje distinto, no siempre el mismo). Si no pones palabras, responde a <b>cualquier mensaje</b> que mande (solo la primera vez de cada cliente).</p>
     <div><label>Cuando el cliente diga… (separado por comas; vacío = cualquier cosa)</label><input maxlength="200" value="${esc(f.palabras)}" placeholder="Ej: ubicación, dónde están, contraentrega" oninput="exSet('${i}','palabras',this.value)"></div>
-    <div><label>Responder</label><textarea rows="3" maxlength="1500" placeholder="Escribe lo que quieres que responda. Para enviar varios mensajes seguidos, separa con una línea que diga ---" oninput="exSet('${i}','respuesta',this.value)">${esc(f.respuesta)}</textarea></div>
+    <div><label>Instrucciones para el agente de IA</label><textarea rows="4" maxlength="1500" placeholder="Escribe qué debe hacer o decir el agente. Ejemplo: Si el cliente pregunta dónde están, dile que estamos en Guatemala y que enviamos con pago contra entrega. Responde corto y amable." oninput="exSet('${i}','respuesta',this.value)">${esc(f.respuesta)}</textarea></div>
     <div class="fb"><button class="ia" ${dis} onclick="exMejorar('${i}','${esc(pn||'').replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="gu" ${dis} onclick="exGuardar('${i}','${esc(paisId||'')}')">${f.cargando?'Un momento…':'💾 Guardar excepción'}</button>${f.flujoId?`<button onclick="exVer('${i}')">⚡ Ver el flujo</button>`:''}</div>
     ${f.msg?`<div class="ok">${esc(f.msg)}</div>`:''}${f.err?`<div class="no">${esc(f.err)}</div>`:''}</div>`}
 function avfHTML(i,info,ps,lugar,t){

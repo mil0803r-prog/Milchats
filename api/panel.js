@@ -443,7 +443,7 @@ async function inner(req, res) {
         const t = String(b.respuesta || '').trim();
         if (!t) return res.status(400).json({ error: 'Escribe primero la respuesta' });
         if (t.length > 1500) return res.status(400).json({ error: 'La respuesta es muy larga' });
-        try { return res.status(200).json({ ok: true, respuesta: await ai.mejorar(t, { nombre: 'Respuesta a un cliente', donde: 'mensaje de Messenger para un cliente de ' + String(b.pais || '').slice(0, 30) + ' que pregunto: ' + String(b.pregunta || '').slice(0, 200), max: 800 }) }); }
+        try { return res.status(200).json({ ok: true, respuesta: await ai.mejorar(t, { nombre: 'Respuesta a un cliente', donde: (b.modo === 'agente' ? 'instrucciones para un agente de IA que responde por Messenger a un cliente de ' : 'mensaje de Messenger para un cliente de ') + String(b.pais || '').slice(0, 30) + ' que pregunto: ' + String(b.pregunta || '').slice(0, 200), max: 800 }) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       // Guarda una pregunta frecuente (pregunta + respuesta) en el producto elegido

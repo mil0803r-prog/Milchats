@@ -7,6 +7,8 @@ const fp = require('../lib/flujopais');
   let r = await fp.agregarExcepcion({ pais: 'guatemala', palabras: 'ubicacion, donde estan', respuesta: 'Estamos en Guatemala 📍\n---\nEnvío gratis' }, 't');
   assert(r.nuevo && !r.cualquiera && /Libre/.test(r.carpeta) && /Guatemala/.test(r.carpeta), 'carpeta propia: ' + r.carpeta);
   const v0 = await flujos.leerTodo(); assert(v0.carpetas.some((c) => c.id === 'libre-guatemala') && v0.flujos.find((x) => x.id === r.flujo).carpeta === 'libre-guatemala');
+  const nodo2 = v0.flujos.find((x) => x.id === r.flujo).nodos.find((n) => n.id === 'n2');
+  assert(nodo2.tipo === 'ia' && /Estamos en Guatemala/.test(nodo2.instrucciones), 'la excepcion se guarda como Agente de IA, no como Mensaje');
   let f = await flujos.buscar('donde estan ustedes', 'mensajes', 'guatemala', 'U1');
   assert(f && f.id === r.flujo, 'con palabras clave');
   assert(!(await flujos.buscar('donde estan', 'mensajes', 'peru', 'U1')), 'otro pais no');
