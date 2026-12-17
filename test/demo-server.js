@@ -91,6 +91,9 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   const auth = require('../lib/auth');
   await auth.agregar({ nombre: 'Ana Pérez', usuario: 'ana', password: 'ana-clave-123', rol: 'agente' });
   await auth.agregar({ nombre: 'Luis Soto', usuario: 'luis', password: 'luis-clave-123', rol: 'admin' });
+  // Un cliente que moviste a mano a "Venta finalizada" en el Tablero (sin pedido guardado): tambien sale en Pedidos.
+  await store.push('log:mensajes', { psid: 'u77001', rol: 'cliente', texto: 'Listo, ya hice el pago. Mi cel es 3243906685, soy de Bogotá', ts: t(30) });
+  await require('../lib/tablero').mover('u77001', 'venta');
   await store.push('log:pedidos', { psid: 'u12345', nombre: 'Ana Torres', telefono: '+51 987654321', pais: 'Perú', ciudad: 'Lima', direccion: 'Av. Arequipa 123, ref. frente al parque', producto: 'Producto X', cantidad: 2, total: 'S/ 229', ts: t(15) });
   await store.push('log:avisos', { texto: 'Cliente necesita humano. PSID u12345. Motivo: devolución', ts: t(29) });
   // publicaciones de ejemplo: anuncio en video, video organico, foto organica
