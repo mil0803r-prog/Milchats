@@ -634,6 +634,7 @@ label i.er{color:#b91c1c}
 #app .tg.lim{--tc:#64748b}
 #app .tg.s{cursor:default;font-size:11px;padding:2px 8px;font-weight:700}
 #app .tg.s:hover{transform:none}
+#app .ib-etq{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#app .ib-etq small{color:var(--mut);font-size:11.5px}#app .ib-etq .g{padding:4px 10px;font-size:12px}
 #app .ib-t{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
 #app .seg{display:flex;gap:6px}
 #app .seg button{flex:1;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 8px;font-size:13px;font-weight:600;color:#41516c;transition:.2s}
@@ -1283,13 +1284,14 @@ function render(){
     const mqq=mq.trim().toLowerCase();
     const Vb=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mqq||nomCli(v.psid).toLowerCase().includes(mqq)));
     const cuentaTg=(k)=>{const m=new Map();Vb.forEach(v=>msgTags(v.psid).filter(x=>x.k===k).forEach(x=>{const e=m.get(x.id)||{...x,n:0};e.n++;m.set(x.id,e)}));return[...m.values()].sort((a,b)=>b.n-a.n)};
-    const tgP=cuentaTg('p'),tgC=cuentaTg('c');
-    const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP))&&(!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC))&&(!mqq||nomCli(v.psid).toLowerCase().includes(mqq))&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
+    const tgP=cuentaTg('p'),tgC=cuentaTg('c'),tgF=cuentaTg('f');
+    const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP))&&(!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC))&&(!mfF||msgTags(v.psid).some(x=>x.k==='f'&&x.id===mfF))&&(!mqq||nomCli(v.psid).toLowerCase().includes(mqq))&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
     const nom=v=>esc(nomCli(v.psid));
     b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+`<div class="inbox ${cls()}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
-        ${(tgP.length||tgC.length)?`<div class="ib-tgs">${tgP.map(x=>`<button class="tg ${mfP===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('p','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${tgC.map(x=>`<button class="tg ${mfC===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('c','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${(mfP||mfC)?`<button class="tg lim" onclick="mfP='';mfC='';animar=false;render()">✕ Quitar filtros</button>`:''}</div>`:''}</div>
+        ${(tgP.length||tgC.length||tgF.length)?`<div class="ib-tgs">${tgF.map(x=>`<button class="tg ${mfF===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('f','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${tgP.map(x=>`<button class="tg ${mfP===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('p','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${tgC.map(x=>`<button class="tg ${mfC===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('c','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}</div>`:''}
+        <div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}</div></div>
       <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div><div class="ib-t">${msgTags(v.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
       <div class="ib-chat">${cur?`<div class="ib-top">${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}</b><small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
         <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${msgHTML(m)}</div>`).join('')}</div>
@@ -1556,10 +1558,16 @@ function msgTags(psid){
   const T=D.tablero||{},t=[];
   const pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);
   if(pi)t.push({k:'p',id:pi.id,txt:((pi.bandera||'')+' '+pi.nombre).trim(),c:tgColor(pi.id)});
+  (((D.etiquetasFb||{}).mapa||{})[psid]||[]).forEach(n=>t.push({k:'f',id:n,txt:'🏷 '+n,c:tgColor('f'+n)}));
   const cid=(T.col||{})[psid],ci=cid&&(T.columnas||[]).find(x=>x.id===cid);
   if(ci)t.push({k:'c',id:ci.id,txt:ci.nombre,c:tgColor(ci.id)});
   return t}
-function msgFiltroSet(k,v){if(k==='p')mfP=(mfP===v?'':v);else mfC=(mfC===v?'':v);animar=false;render()}
+let mfF='',etqCarga=false;
+function msgFiltroSet(k,v){if(k==='p')mfP=(mfP===v?'':v);else if(k==='f')mfF=(mfF===v?'':v);else mfC=(mfC===v?'':v);animar=false;render()}
+async function etqSync(){if(etqCarga)return;etqCarga=true;animar=false;render();
+  try{const r=await api('POST',{accion:'sync_etiquetas'});toast(r.error?('No se pudieron leer las etiquetas: '+(r.error.titulo||r.detalle||'error')):(r.total?'Etiquetas actualizadas ✓ ('+r.total+' contactos)':'Facebook no devolvió etiquetas para ningún contacto'),!!r.error);await cargar(true)}catch(e){toast(e.message,true)}
+  etqCarga=false;animar=false;render()}
+function etqEstado(){const e=D.etiquetasFb||{};if(!e.ts)return 'Aún no se leyeron las etiquetas de Messenger';const min=Math.round((Date.now()-e.ts)/60000);return (e.error?'⚠ No se pudieron leer (se muestran las últimas) · ':'')+'Etiquetas de Messenger: '+(min<1?'hace un momento':'hace '+min+' min')}
 function msgBuscar(v){mq=v;animar=false;const pos=v.length;render();const e=document.getElementById('mq');if(e){e.focus();e.setSelectionRange(pos,pos)}}
 const AVF={};
 // Paises para elegir en los avisos: los 6 de la tienda + "otros paises" (Cuba, Nicaragua... y los que agregues)

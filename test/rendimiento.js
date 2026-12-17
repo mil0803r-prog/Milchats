@@ -35,7 +35,7 @@ async function api(method, body, token) {
   const ms = Date.now() - t0;
   assert.equal(r.status, 200, 'el panel abre');
   assert.equal(graph, 0, 'abrir el panel NO llama a Facebook');
-  assert(llamadas.length <= 40, 'pocas consultas a la base (antes ~1700), fueron ' + llamadas.length);
+  assert(llamadas.length <= 45, 'pocas consultas a la base (antes ~1700), fueron ' + llamadas.length);
   assert(ms < 3000, 'abre rapido, tardo ' + ms + ' ms');
   console.log(`OK: el panel abre con ${llamadas.length} consultas (antes ~1700) en ${ms} ms, sin llamar a Facebook`);
 })().catch((e) => { console.error(e); process.exit(1); });

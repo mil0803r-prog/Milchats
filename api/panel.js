@@ -74,7 +74,9 @@ async function inner(req, res) {
         notiPaises.leer().catch(() => ({ activos: notiPaises.DEFECTO })),
       ]);
       const adEst = await anuncios.estado().catch(() => null);
+      const etqFb = await require('../lib/etiquetasfb').leer();
       const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos, avisos, pausas, perfiles, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      out.etiquetasFb = { ts: etqFb.ts || 0, mapa: etqFb.mapa || {}, error: etqFb.error || '', fuente: etqFb.fuente || '' };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
         out.anunciosIA = { ...(await require('../lib/anunciosia').leer()), topes: require('../lib/anunciosia').TOPES };
@@ -112,7 +114,12 @@ async function inner(req, res) {
       }
       if (b.accion === 'procesar_recordatorios') {
         const r = await require('../lib/bot').procesarRecordatorios().catch((e) => ({ error: e.message }));
+        if (admin) require('../lib/etiquetasfb').sincronizar().catch(() => {});
         return res.status(200).json({ ok: true, ...r });
+      }
+      if (b.accion === 'sync_etiquetas') {
+        const r = await require('../lib/etiquetasfb').sincronizar({ forzar: true }).catch((e) => ({ error: e.message, mapa: {} }));
+        return res.status(200).json({ ok: true, ts: r.ts, total: r.total, fuente: r.fuente, error: r.error ? require('../lib/errores').explicar(r.error) : undefined, detalle: r.error });
       }
       if (b.accion === 'sync_anuncios') {
         const r = await require('../lib/bot').sincronizarAnuncios({ forzar: !!b.forzar && admin });
