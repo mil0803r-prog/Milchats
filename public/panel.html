@@ -1194,7 +1194,7 @@ function paisesHTML(){
   const T=D.cfgComentarios.topes,P=(CC.venta.paises||{});
   const tarjetas=psIds().map(id=>{const i=psInfo(id),f=P[id],ant=!!(f&&(f.mensaje||f.prompt||(f.medios||[]).length)&&f.activo!==false),fl=fxParaPais(id);
     const vi=psVinc(id).filter(x=>x!==fl);
-    const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)}</em>`:vi.length?`<em class="st off">Flujo APAGADO: ${esc(vi[0].nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
+    const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)} · ${fxCuenta(fl.id)} cliente${fxCuenta(fl.id)===1?'':'s'} entraron</em>`:vi.length?`<em class="st off">Flujo APAGADO: ${esc(vi[0].nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
     return `<div class="ps ${fl?'on':''}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}<span class="sp"></span><button class="g sel" onclick="psPick('${id}')">${PSP.pais===id?'Cerrar':'Seleccionar flujo'}</button>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
       ${PSP.pais===id?psPicker(id):''}
       ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div>`}).join('');
@@ -1214,6 +1214,8 @@ function paisesHTML(){
   </div>`}
 const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente responde su ciudad, departamento, provincia o estado, el bot lo valida, lo mueve al tablero de su país y arranca el flujo de ese tablero (lo dibujas en la sección Flujos).</p></div>${paisesHTML()}</div></div>`;
 const PSP={pais:''};
+const fxCuenta=fid=>((D.flujoCuentas||{})[fid]||{}).n||0;
+const fxCuentaTxt=fid=>{const n=fxCuenta(fid);return n?` · <b>${n}</b> cliente${n===1?'':'s'} ya entraron`:' · aún nadie entró'};
 const psNrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const psIniF=f=>(f.nodos||[]).find(n=>n.tipo==='inicio')||{};
 function psVinc(id){fxIni();return FX.flujos.filter(f=>{const i=psIniF(f);return i.modo==='tablero'&&i.tablero===id})}
@@ -1225,7 +1227,7 @@ function psPicker(id){fxIni();const pi=psInfo(id),n=psNrm(pi.nombre);
     return {f,vinc,carp,sug,entra,otro:ini.modo==='tablero'&&ini.tablero&&!vinc}}).sort((a,b)=>(b.vinc-a.vinc)||(b.sug-a.sug)||a.f.nombre.localeCompare(b.f.nombre));
   if(!filas.length)return `<div class="pkp"><p class="help" style="margin:0">Todavía no tienes flujos. Crea uno con «+ Crear flujo de ${esc(pi.nombre)}».</p></div>`;
   return `<div class="pkp"><p class="help" style="margin:0 0 8px">Elige el flujo que conversa con los clientes del <b>Tablero ${esc(pi.nombre)}</b>. Al usarlo, su paso «Inicio» pasa a «Entra a un tablero: ${esc(pi.nombre)}» y se enciende. Salen primero los que ya están unidos y los que tienen ${esc(pi.nombre)} en su nombre o carpeta.</p>
-  ${filas.map(({f,vinc,carp,sug,entra,otro})=>`<div class="pkr ${vinc?'on':''}"><div class="pki"><b>${esc(f.nombre)}</b><small>📁 ${esc(carp)} · ${f.activo===false?'<span class="of">apagado</span>':'<span class="ac">encendido</span>'} · ${entra}${otro?' (cambiará)':''}</small></div>${vinc?'<span class="pkt">✓ Unido</span>':sug?'<span class="pkt s">Sugerido</span>':''}<button class="g" onclick="fxIrFlujo('${f.id}')">Abrir</button>${vinc&&f.activo===false?`<button class="b" onclick="psEncender('${f.id}')">Encender</button>`:''}${vinc?`<button class="g" onclick="psSoltar('${f.id}')">Quitar</button>`:`<button class="b" onclick="psUsar('${f.id}','${id}')">Usar en ${esc(pi.nombre)}</button>`}</div>`).join('')}</div>`}
+  ${filas.map(({f,vinc,carp,sug,entra,otro})=>`<div class="pkr ${vinc?'on':''}"><div class="pki"><b>${esc(f.nombre)}</b><small>📁 ${esc(carp)} · ${f.activo===false?'<span class="of">apagado</span>':'<span class="ac">encendido</span>'} · ${entra}${otro?' (cambiará)':''}${fxCuentaTxt(f.id)}</small></div>${vinc?'<span class="pkt">✓ Unido</span>':sug?'<span class="pkt s">Sugerido</span>':''}<button class="g" onclick="fxIrFlujo('${f.id}')">Abrir</button>${vinc&&f.activo===false?`<button class="b" onclick="psEncender('${f.id}')">Encender</button>`:''}${vinc?`<button class="g" onclick="psSoltar('${f.id}')">Quitar</button>`:`<button class="b" onclick="psUsar('${f.id}','${id}')">Usar en ${esc(pi.nombre)}</button>`}</div>`).join('')}</div>`}
 async function psUsar(fid,pid){fxIni();const f=FX.flujos.find(x=>x.id===fid);if(!f)return;const ini=psIniF(f);if(!ini.id)return toast('Ese flujo no tiene el paso «Inicio»',true);
   const otros=psVinc(pid).filter(x=>x.id!==fid&&x.activo!==false);
   if(otros.length&&!confirm('Ya está encendido «'+otros.map(x=>x.nombre).join('», «')+'» para '+psInfo(pid).nombre+'. Para que solo converse uno, ese se va a apagar. ¿Seguir?'))return;
