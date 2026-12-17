@@ -155,5 +155,24 @@ const geo = require('../lib/geo');
   assert(Date.now() - t0 >= 900, 'espero el tiempo configurado');
   assert(escribiendo >= 1, 'mostro escribiendo');
   assert.strictEqual(enviados.length, 1);
+  // Un "precio" suelto de un cliente cuyo pais aun no se sabe NO arranca el flujo general de palabras:
+  // primero se le pregunta de donde es y despues le responde el flujo de SU pais.
+  {
+    process.env.BOT_SIN_ESPERA = '1';
+    const flujos = require('../lib/flujos');
+    await flujos.guardarSeguro({ carpetas: [], flujos: [
+      { id: 'gen-precio', nombre: 'Precio general', activo: true, nodos: [
+        { id: 'n1', tipo: 'inicio', modo: 'palabra', canal: 'ambos', palabras: ['precio'] }, { id: 'n2', tipo: 'mensaje', texto: 'GENERAL-PRECIO' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
+      { id: 'col-flujo', nombre: 'Colombia', activo: true, nodos: [
+        { id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'colombia' }, { id: 'n2', tipo: 'mensaje', texto: 'COLOMBIA-FLUJO' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    await G({ activa: true, bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', bienvenida_activa: true, espera_seg: 0, segunda_ia: false });
+    enviados.length = 0;
+    await bot.procesar(m('PX1', 'px1', 'precio'));
+    assert(!enviados.includes('GENERAL-PRECIO'), 'el flujo general no arranca sin saber el pais');
+    assert(enviados.some((t) => t.includes('Desde dónde')), 'primero se pregunta de donde es: ' + JSON.stringify(enviados));
+    enviados.length = 0;
+    await bot.procesar(m('PX1', 'px2', 'de bogota'));
+    assert(enviados.includes('COLOMBIA-FLUJO') && !enviados.includes('GENERAL-PRECIO'), 'responde el flujo de su pais: ' + JSON.stringify(enviados));
+  }
   console.log('pais_reconocido OK');
 })().catch((e) => { console.error(e); process.exit(1); });
