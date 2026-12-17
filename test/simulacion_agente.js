@@ -5,7 +5,8 @@ process.env.OPENAI_API_KEY = 'sk-test';
 process.env.PAGE_ID = 'PAGE';
 process.env.PAGE_ACCESS_TOKEN = 'x';
 process.env.BOT_SIN_ESPERA = '1';
-global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"humano","listo":false,"mensaje":"No tengo el precio del producto.","motivo":"El precio no aparece en el catalogo"}' } }], usage: {} }), text: async () => '{}' });
+let ultimo = '';
+global.fetch = async (u, o) => { ultimo = String(o && o.body); return ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"accion":"humano","listo":false,"mensaje":"No tengo el precio del producto.","motivo":"El precio no aparece en el catalogo"}' } }], usage: {} }), text: async () => '{}' }); };
 const comentarios = require('../lib/comentarios'), flujos = require('../lib/flujos'), productos = require('../lib/productos'), sim = require('../lib/simulacion');
 (async () => {
   await flujos.guardarSeguro({ carpetas: [], flujos: [{ id: 'col', nombre: 'Colombia', activo: true, nodos: [
@@ -25,5 +26,15 @@ const comentarios = require('../lib/comentarios'), flujos = require('../lib/fluj
   await sim.correr({ usuario: 'ag2', texto: 'precio', reiniciar: true });
   const r2 = await sim.correr({ usuario: 'ag2', texto: 'de bogota' });
   assert(/Set Llave/.test(r2.silencios[0].arreglo) && /Producto → Colombia → Precio/.test(r2.silencios[0].arreglo), r2.silencios[0].arreglo);
+  // Modo "un solo producto": la IA no ve el catalogo y el diagnostico manda a poner el precio en las instrucciones del agente
+  await productos.guardar({ items: [{ nombre: 'CATALOGO-UNO', activo: true, resumen: 'RESUMEN-CATALOGO' }, { nombre: 'CATALOGO-DOS', activo: true }] }, 't');
+  await sim.correr({ usuario: 'ag3', texto: 'precio', reiniciar: true });
+  await sim.correr({ usuario: 'ag3', texto: 'de bogota' });
+  assert(/CATALOGO-UNO/.test(ultimo), 'sin el modo, la IA ve el catalogo');
+  await comentarios.guardar({ venta: { activa: true, bienvenida: 'Hola ¿de dónde eres?', bienvenida_activa: true, espera_seg: 0, segunda_ia: false, un_producto: true } }, 't');
+  await sim.correr({ usuario: 'ag4', texto: 'precio', reiniciar: true });
+  const r4 = await sim.correr({ usuario: 'ag4', texto: 'de bogota' });
+  assert(!/CATALOGO-UNO|CATALOGO-DOS/.test(ultimo) && /UN solo producto/.test(ultimo), 'con el modo, la IA no ve el catalogo');
+  assert(/un solo producto/i.test(r4.silencios[0].arreglo), r4.silencios[0].arreglo);
   console.log('OK simulacion agente: explica por que no hay precio');
 })().catch((e) => { console.error(e); process.exit(1); });
