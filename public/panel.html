@@ -271,6 +271,7 @@ textarea.t:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgb
 .kf select.mv+select.mv{margin-left:6px}
 .kf select.mv{margin-left:auto;max-width:112px;font-size:11.5px;border:1px solid var(--bd);border-radius:7px;background:#fff;color:var(--mut);padding:3px 4px;cursor:pointer}
 .tel{display:block;font-size:12px;font-weight:700;color:#15803d;text-decoration:none;margin-top:1px}.tel.g{font-size:13.5px}.tel:hover{text-decoration:underline}
+.pkp{margin:10px 0 2px;padding:12px;border:1px dashed #b9c7ff;border-radius:12px;background:#f8faff}.pkr{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:#fff;margin-bottom:6px}.pkr.on{border-color:#34d399;background:#f0fdf6}.pki{flex:1;min-width:0}.pki b{display:block;font-size:13.5px}.pki small{color:var(--mut);font-size:12px}.pki .of{color:#b45309;font-weight:700}.pki .ac{color:#15803d;font-weight:700}.pkt{font-size:11.5px;font-weight:800;color:#15803d;background:#dcfce7;border-radius:999px;padding:3px 9px}.pkt.s{color:#1d4ed8;background:#dbeafe}
 .paiscfg .ccr select.t{width:auto;min-width:290px;flex:none}
 .paiscfg{border:1px solid #c7d8ff;background:#f5f8ff;border-radius:14px;padding:14px 16px;margin:0 0 14px}.paiscfg .th b{font-size:14.5px}.paiscfg .th p{margin:2px 0 8px;color:var(--mut);font-size:12.5px}.ccr .num{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}.ccr .num input{width:72px;text-align:center}
 .kbq{flex:1 1 220px;max-width:340px;min-width:160px}
@@ -1192,8 +1193,10 @@ function psEnsure(id){CC.venta.paises=CC.venta.paises||{};return CC.venta.paises
 function paisesHTML(){
   const T=D.cfgComentarios.topes,P=(CC.venta.paises||{});
   const tarjetas=psIds().map(id=>{const i=psInfo(id),f=P[id],ant=!!(f&&(f.mensaje||f.prompt||(f.medios||[]).length)&&f.activo!==false),fl=fxParaPais(id);
-    const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
-    return `<div class="ps ${fl?'on':''}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}<span class="sp"></span>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
+    const vi=psVinc(id).filter(x=>x!==fl);
+    const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)}</em>`:vi.length?`<em class="st off">Flujo APAGADO: ${esc(vi[0].nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
+    return `<div class="ps ${fl?'on':''}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${est}<span class="sp"></span><button class="g sel" onclick="psPick('${id}')">${PSP.pais===id?'Cerrar':'Seleccionar flujo'}</button>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
+      ${PSP.pais===id?psPicker(id):''}
       ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div>`}).join('');
   const extras=(D.cfgComentarios.extras||[]).filter(e=>!psIds().includes(e.id));
   const r=PS.res;let rh='';
@@ -1210,6 +1213,28 @@ function paisesHTML(){
     ${extras.length?`<div class="agpick"><span>AGREGAR OTRO PAÍS</span>${extras.map(e=>`<button onclick="psAdd('${e.id}')">${esc((e.bandera||'')+' '+e.nombre)}</button>`).join('')}</div>`:''}
   </div>`}
 const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente responde su ciudad, departamento, provincia o estado, el bot lo valida, lo mueve al tablero de su país y arranca el flujo de ese tablero (lo dibujas en la sección Flujos).</p></div>${paisesHTML()}</div></div>`;
+const PSP={pais:''};
+const psNrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const psIniF=f=>(f.nodos||[]).find(n=>n.tipo==='inicio')||{};
+function psVinc(id){fxIni();return FX.flujos.filter(f=>{const i=psIniF(f);return i.modo==='tablero'&&i.tablero===id})}
+function psPick(id){PSP.pais=PSP.pais===id?'':id;render()}
+function psPicker(id){fxIni();const pi=psInfo(id),n=psNrm(pi.nombre);
+  const filas=FX.flujos.map(f=>{const ini=psIniF(f),vinc=ini.modo==='tablero'&&ini.tablero===id,carp=(FX.carpetas.find(c=>c.id===f.carpeta)||{}).nombre||'Sin carpeta';
+    const sug=psNrm(f.nombre).includes(n)||psNrm(carp).includes(n);
+    const entra=ini.modo==='tablero'&&ini.tablero?'Entra al tablero '+esc(psInfo(ini.tablero).nombre):ini.modo==='manual'?'Solo se abre a mano':'Entra por palabra';
+    return {f,vinc,carp,sug,entra,otro:ini.modo==='tablero'&&ini.tablero&&!vinc}}).sort((a,b)=>(b.vinc-a.vinc)||(b.sug-a.sug)||a.f.nombre.localeCompare(b.f.nombre));
+  if(!filas.length)return `<div class="pkp"><p class="help" style="margin:0">Todavía no tienes flujos. Crea uno con «+ Crear flujo de ${esc(pi.nombre)}».</p></div>`;
+  return `<div class="pkp"><p class="help" style="margin:0 0 8px">Elige el flujo que conversa con los clientes del <b>Tablero ${esc(pi.nombre)}</b>. Al usarlo, su paso «Inicio» pasa a «Entra a un tablero: ${esc(pi.nombre)}» y se enciende. Salen primero los que ya están unidos y los que tienen ${esc(pi.nombre)} en su nombre o carpeta.</p>
+  ${filas.map(({f,vinc,carp,sug,entra,otro})=>`<div class="pkr ${vinc?'on':''}"><div class="pki"><b>${esc(f.nombre)}</b><small>📁 ${esc(carp)} · ${f.activo===false?'<span class="of">apagado</span>':'<span class="ac">encendido</span>'} · ${entra}${otro?' (cambiará)':''}</small></div>${vinc?'<span class="pkt">✓ Unido</span>':sug?'<span class="pkt s">Sugerido</span>':''}<button class="g" onclick="fxIrFlujo('${f.id}')">Abrir</button>${vinc&&f.activo===false?`<button class="b" onclick="psEncender('${f.id}')">Encender</button>`:''}${vinc?`<button class="g" onclick="psSoltar('${f.id}')">Quitar</button>`:`<button class="b" onclick="psUsar('${f.id}','${id}')">Usar en ${esc(pi.nombre)}</button>`}</div>`).join('')}</div>`}
+async function psUsar(fid,pid){fxIni();const f=FX.flujos.find(x=>x.id===fid);if(!f)return;const ini=psIniF(f);if(!ini.id)return toast('Ese flujo no tiene el paso «Inicio»',true);
+  const otros=psVinc(pid).filter(x=>x.id!==fid&&x.activo!==false);
+  if(otros.length&&!confirm('Ya está encendido «'+otros.map(x=>x.nombre).join('», «')+'» para '+psInfo(pid).nombre+'. Para que solo converse uno, ese se va a apagar. ¿Seguir?'))return;
+  otros.forEach(x=>{x.activo=false});
+  ini.modo='tablero';ini.tablero=pid;f.activo=true;fxMarca();render();
+  await fxAutoGuardar();const g=FX.flujos.find(x=>x.id===fid);render();
+  toast(g&&g.activo===false?'Se unió, pero quedó APAGADO porque le falta algo: ábrelo y termínalo':'Listo ✓ «'+f.nombre+'» atiende el tablero de '+psInfo(pid).nombre,g&&g.activo===false)}
+async function psEncender(fid){fxIni();const f=FX.flujos.find(x=>x.id===fid);if(!f)return;f.activo=true;fxMarca();render();await fxAutoGuardar();const g=FX.flujos.find(x=>x.id===fid);render();toast(g&&g.activo===false?'No se pudo encender: le falta algo. Ábrelo y termínalo.':'Flujo encendido ✓',g&&g.activo===false)}
+async function psSoltar(fid){fxIni();const f=FX.flujos.find(x=>x.id===fid);if(!f)return;const ini=psIniF(f);ini.modo='manual';ini.tablero='';fxMarca();render();await fxAutoGuardar();render();toast('Listo: ya no entra por ese tablero')}
 function psIn(id,k,v){psEnsure(id)[k]=v;ccMarca()}
 function psSw(id,v){psEnsure(id).activo=v;ccMarca();render()}
 function psRec(id){const f=psEnsure(id);f.prompt=psRecom(psInfo(id).nombre).slice(0,D.cfgComentarios.topes.pais_prompt);ccMarca();render()}
