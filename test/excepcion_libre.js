@@ -5,7 +5,8 @@ const flujos = require('../lib/flujos');
 const fp = require('../lib/flujopais');
 (async () => {
   let r = await fp.agregarExcepcion({ pais: 'guatemala', palabras: 'ubicacion, donde estan', respuesta: 'Estamos en Guatemala 📍\n---\nEnvío gratis' }, 't');
-  assert(r.nuevo && !r.cualquiera && /Guatemala/.test(r.carpeta));
+  assert(r.nuevo && !r.cualquiera && /Libre/.test(r.carpeta) && /Guatemala/.test(r.carpeta), 'carpeta propia: ' + r.carpeta);
+  const v0 = await flujos.leerTodo(); assert(v0.carpetas.some((c) => c.id === 'libre-guatemala') && v0.flujos.find((x) => x.id === r.flujo).carpeta === 'libre-guatemala');
   let f = await flujos.buscar('donde estan ustedes', 'mensajes', 'guatemala', 'U1');
   assert(f && f.id === r.flujo, 'con palabras clave');
   assert(!(await flujos.buscar('donde estan', 'mensajes', 'peru', 'U1')), 'otro pais no');
