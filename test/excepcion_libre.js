@@ -24,5 +24,14 @@ const fp = require('../lib/flujopais');
   const r2 = await fp.agregarExcepcion({ pais: 'guatemala', palabras: 'donde estan, ubicacion', respuesta: 'Nueva' }, 't');
   assert.strictEqual(r2.flujo, r.flujo); assert(!r2.nuevo);
   await assert.rejects(fp.agregarExcepcion({ pais: 'guatemala', palabras: 'x', respuesta: '' }, 't'), /responda/);
+  // paises que agrega el dueno: tienen nombre, bandera, carpeta y flujos propios
+  const extra = require('../lib/paisesextra'), ubic = require('../lib/ubicacion');
+  assert(ubic.infoPais('cuba').nombre === 'Cuba' && ubic.infoPais('nicaragua').nombre === 'Nicaragua', 'Cuba y Nicaragua ya vienen');
+  const n = await extra.agregar({ nombre: 'Chipre', bandera: '🇨🇾' }, 't');
+  assert.strictEqual(n.id, 'chipre'); assert.strictEqual(ubic.infoPais('chipre').bandera, '🇨🇾');
+  await assert.rejects(extra.agregar({ nombre: 'Chipre' }, 't'), /ya está/);
+  ubic.setCustom([]); await new Promise((r) => setTimeout(r, 3100)); await extra.cargar(); assert.strictEqual(ubic.infoPais('chipre').nombre, 'Chipre', 'se recuerda al recargar');
+  const x = await fp.agregarExcepcion({ pais: 'chipre', palabras: 'hola', respuesta: 'Ola' }, 't');
+  assert(/Libre · Chipre/.test(x.carpeta));
   console.log('excepcion_libre OK');
 })().catch((e) => { console.error(e); process.exit(1); });

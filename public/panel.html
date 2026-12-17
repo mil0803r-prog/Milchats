@@ -1534,11 +1534,18 @@ const DONDE_AV={
 const AV_P={};
 // ----- Formulario dentro del aviso: precio y envio del pais, con "Mejorar con IA" y guardado directo en Producto -----
 const AVF={};
+// Paises para elegir en los avisos: los 6 de la tienda + "otros paises" (Cuba, Nicaragua... y los que agregues)
+function paisesTodos(){const a=((D.productos||{}).paises||[]).map(([id,nom])=>[id,nom,'']),o=(D.paisesOtros||[]).map(x=>[x.id,x.nombre,x.bandera||'']);return[...a,...o]}
+function paisOpts(sel){const a=((D.productos||{}).paises||[]),o=D.paisesOtros||[];return `<option value="">Elige el país…</option>${a.map(([id,nom])=>`<option value="${esc(id)}" ${id===sel?'selected':''}>${esc(nom)}</option>`).join('')}${o.length?`<optgroup label="Otros países">${o.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc((x.bandera||'')+' '+x.nombre)}</option>`).join('')}</optgroup>`:''}<option value="__nuevo">➕ Agregar otro país…</option>`}
+async function paisAgregar(){
+  const nombre=prompt('Nombre del país (ej: Honduras, Cuba, Chile)');if(!nombre||!nombre.trim())return null;
+  const bandera=prompt('Bandera (opcional, pega el emoji, ej: 🇭🇳). Déjalo vacío si no tienes.')||'';
+  try{const r=await api('POST',{accion:'agregar_pais',nombre:nombre.trim(),bandera:bandera.trim()});toast('País agregado ✓ — ya tiene su tablero');await cargar(true);return r.id}catch(e){toast(e.message,true);return null}}
 const ZONA_RE=/Motivo:[^]*?(precio|cobertura|tarifa|costo|env[ií]o|entrega|zona|domicilio|despacho)/i;
 const PAIS_TXT=[['peru',/per[uú]/i],['ecuador',/ecuador/i],['guatemala',/guatemala/i],['panama',/panam[aá]/i],['mexico',/m[eé]xico/i],['colombia',/colombia/i]];
 function avfIni(info,ps,txt){
   const T=D.tablero||{},P=(D.productos||{}).items||[];
-  let pais=info.pais||((PAIS_TXT.find(([,re])=>re.test(txt||''))||[])[0])||(T.paisId||{})[ps]||'';const ok=((D.productos||{}).paises||[]).some(x=>x[0]===pais);if(!ok)pais='';
+  let pais=info.pais||((PAIS_TXT.find(([,re])=>re.test(txt||''))||[])[0])||(T.paisId||{})[ps]||'';const ok=paisesTodos().some(x=>x[0]===pais);if(!ok)pais='';
   const it=P.find(x=>x.activo)||P[0]||{};
   return{pais,prod:it.id||'',precio:'',envio:'',msg:'',err:'',cargando:false,guardado:false,tocado:false};}
 function avfPrellenar(f){
@@ -1546,7 +1553,7 @@ function avfPrellenar(f){
   const pr=(it.precios||[]).find(x=>x.pais===f.pais),en=(it.envio||[]).find(x=>x.pais===f.pais);
   if(!f.tocado){f.precio=pr?pr.texto:'';f.envio=en?en.texto:''}}
 function avfSet(i,k,v){const f=AVF[i];if(!f)return;f[k]=v;if(k==='precio'||k==='envio')f.tocado=true}
-function avfElegir(i,k,v){const f=AVF[i];if(!f)return;f[k]=v;f.tocado=false;f.guardado=false;f.msg='';f.err='';avfPrellenar(f);animar=false;render()}
+async function avfElegir(i,k,v){const f=AVF[i];if(!f)return;if(k==='pais'&&v==='__nuevo'){v=(await paisAgregar())||'';}f[k]=v;f.tocado=false;f.guardado=false;f.msg='';f.err='';avfPrellenar(f);animar=false;render()}
 async function avfMejorar(i,lugar){
   const f=AVF[i];if(!f||f.cargando)return;f.err='';f.msg='';
   if(!f.precio.trim()&&!f.envio.trim()){f.err='Escribe primero el precio';animar=false;return render()}
@@ -1559,6 +1566,7 @@ async function avfGuardar(i){
   const f=AVF[i];if(!f||f.cargando)return;f.err='';f.msg='';
   if(!f.pais){f.err='Elige el país';animar=false;return render()}
   if(!f.precio.trim()){f.err='Escribe el precio';animar=false;return render()}
+  if(!((D.productos||{}).paises||[]).some(x=>x[0]===f.pais)){f.err='Este país no está en el catálogo de Producto. Usa «Llevar al flujo» para que el bot responda este precio a sus clientes.';animar=false;return render()}
   f.cargando=true;animar=false;render();
   try{const r=await api('POST',{accion:'guardar_precio_pais',producto_id:f.prod,pais:f.pais,precio:f.precio,envio:f.envio});
     f.guardado=true;f.msg=`✓ Guardado en «${r.producto}». La IA ya usa este precio.`;await cargar(true)}catch(e){f.err=e.message}
@@ -1607,16 +1615,16 @@ function avfVerFlujo(i){const f=AVF[i];if(!f||!f.flujoId)return;fxIrFlujo(f.fluj
 // ----- Pregunta frecuente (no es de precio): respuesta por pais, Mejorar con IA, guardar en Producto y/o llevar al flujo del pais -----
 const QF={};
 function qfIni(info,ps,t){const P=(D.productos||{}).items||[],T=D.tablero||{};
-  let pais=info.pais||(T.paisId||{})[ps]||'';if(!((D.productos||{}).paises||[]).some(x=>x[0]===pais))pais='';
+  let pais=info.pais||(T.paisId||{})[ps]||'';if(!paisesTodos().some(x=>x[0]===pais))pais='';
   const it=P.find(x=>x.activo)||P[0]||{};
   return{pais,prod:it.id||'',pregunta:String(info.pregunta||'').trim(),respuesta:'',palabras:'',msg:'',err:'',cargando:false,flujoId:''}}
 function qfSet(i,k,v){const f=QF[i];if(f)f[k]=v}
-function qfElegir(i,k,v){const f=QF[i];if(!f)return;f[k]=v;animar=false;render()}
+async function qfElegir(i,k,v){const f=QF[i];if(!f)return;if(k==='pais'&&v==='__nuevo'){v=(await paisAgregar())||'';}f[k]=v;animar=false;render()}
 async function qfMejorar(i){
   const f=QF[i];if(!f||f.cargando)return;f.err='';f.msg='';
   if(!f.respuesta.trim()){f.err='Escribe primero la respuesta';animar=false;return render()}
   f.cargando=true;animar=false;render();
-  try{const nom=(((D.productos||{}).paises||[]).find(x=>x[0]===f.pais)||[])[1]||'';
+  try{const nom=(paisesTodos().find(x=>x[0]===f.pais)||[])[1]||'';
     const r=await api('POST',{accion:'mejorar_respuesta',respuesta:f.respuesta,pregunta:f.pregunta,pais:nom});f.respuesta=r.respuesta||f.respuesta;f.msg='✨ Listo, revísalo y guárdalo.'}catch(e){f.err=e.message}
   f.cargando=false;animar=false;render()}
 async function qfGuardar(i){
@@ -1637,9 +1645,9 @@ function qfVerFlujo(i){const f=QF[i];if(f&&f.flujoId)fxIrFlujo(f.flujoId)}
 function qfHTML(i,info,ps,t){
   const P=(D.productos||{}),items=P.items||[];
   const f=QF[i]||(QF[i]=qfIni(info,ps,t));const dis=f.cargando?'disabled':'';
-  const pn=((P.paises||[]).find(x=>x[0]===f.pais)||[])[1]||'';
+  const pn=(paisesTodos().find(x=>x[0]===f.pais)||[])[1]||'';
   return `<div class="avd"><b>💡 La IA no tenía la respuesta.</b> Escríbela aquí, mejórala con IA y guárdala: la IA la usará y, si quieres, se crea sola en el flujo de ${pn?esc(pn):'ese país'}.
-    <div class="avf"><div class="fr"><div class="fc"><label>País</label><select onchange="qfElegir(${i},'pais',this.value)"><option value="">Elige el país…</option>${(P.paises||[]).map(([id,nom])=>`<option value="${esc(id)}" ${id===f.pais?'selected':''}>${esc(nom)}</option>`).join('')}</select></div>
+    <div class="avf"><div class="fr"><div class="fc"><label>País</label><select onchange="qfElegir(${i},'pais',this.value)">${paisOpts(f.pais)}</select></div>
       ${items.length>1?`<div class="fc"><label>Producto</label><select onchange="qfElegir(${i},'prod',this.value)">${items.map(x=>`<option value="${esc(x.id)}" ${x.id===f.prod?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`:''}</div>
       <div><label>Pregunta del cliente</label><input maxlength="200" value="${esc(f.pregunta)}" oninput="qfSet(${i},'pregunta',this.value)"></div>
       <div><label>Respuesta</label><textarea rows="3" maxlength="500" placeholder="Escribe lo que quieres que responda" oninput="qfSet(${i},'respuesta',this.value)">${esc(f.respuesta)}</textarea></div>
@@ -1679,10 +1687,10 @@ function avfHTML(i,info,ps,lugar,t){
   const P=(D.productos||{}),items=P.items||[];
   if(!items.length)return `<div class="avd"><b>💡 Falta el precio de esa zona.</b> Primero crea un producto en <b>Producto</b> y luego agrégalo.<div class="avdb"><button class="pri" onclick="avisoEnsenar('zona',${i})">📍 Ir a Producto</button></div></div>`;
   const f=AVF[i]||(AVF[i]=avfIni(info,ps,t));if(!f.tocado&&!f.guardado)avfPrellenar(f);
-  const pn=((P.paises||[]).find(x=>x[0]===f.pais)||[])[1]||'';
+  const pn=(paisesTodos().find(x=>x[0]===f.pais)||[])[1]||'';
   const dis=f.cargando?'disabled':'';
   return `<div class="avd"><b>💡 Falta el precio${pn?' de '+esc(pn):''}${lugar?' (el cliente preguntó desde '+esc(lugar)+')':''}.</b> Escríbelo aquí, mejóralo con IA y guárdalo: la IA lo usará desde ya, sin abrir Producto.
-    <div class="avf"><div class="fr"><div class="fc"><label>País</label><select onchange="avfElegir(${i},'pais',this.value)"><option value="">Elige el país…</option>${(P.paises||[]).map(([id,nom])=>`<option value="${esc(id)}" ${id===f.pais?'selected':''}>${esc(nom)}</option>`).join('')}</select></div>
+    <div class="avf"><div class="fr"><div class="fc"><label>País</label><select onchange="avfElegir(${i},'pais',this.value)">${paisOpts(f.pais)}</select></div>
       ${items.length>1?`<div class="fc"><label>Producto</label><select onchange="avfElegir(${i},'prod',this.value)">${items.map(x=>`<option value="${esc(x.id)}" ${x.id===f.prod?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`:''}</div>
       <div><label>Precio</label><input maxlength="200" value="${esc(f.precio)}" placeholder="Ej: 1 unidad $99.900 · 2 unidades $159.900, pagas al recibir" oninput="avfSet(${i},'precio',this.value)"></div>
       <div><label>Envío y cobertura (opcional)</label><input maxlength="200" value="${esc(f.envio)}" placeholder="Ej: Cundinamarca 2-3 días, envío gratis" oninput="avfSet(${i},'envio',this.value)"></div>

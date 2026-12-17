@@ -78,7 +78,7 @@ async function inner(req, res) {
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
         out.anunciosIA = { ...(await require('../lib/anunciosia').leer()), topes: require('../lib/anunciosia').TOPES };
-        out.flujos = fl; out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.extras()]; out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
+        out.flujos = fl; await require('../lib/paisesextra').cargar().catch(() => []); out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.personalizados(), ...ubicacion.extras().filter((x) => !ubicacion.personalizados().some((c) => c.id === x.id))]; out.paisesOtros = [...ubicacion.extras(), ...ubicacion.personalizados()].filter((x, i, a2) => a2.findIndex((y) => y.id === x.id) === i && !productosLib.PAISES.some((q) => q[0] === x.id)); out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
         out.cfgComentarios = { cfg: cfgC, meta: cfgMeta, recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() };
         out.equipo = eq.map(auth.publico);
         out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
@@ -139,7 +139,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['agregar_pais', 'guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -372,6 +372,10 @@ async function inner(req, res) {
           const r = await require('../lib/flujopais').agregarRespuesta({ pais: b.pais, pregunta: b.pregunta, palabras: b.palabras, respuesta: b.respuesta }, yo.nombre);
           return res.status(200).json({ ok: true, ...r });
         } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'agregar_pais') {
+        try { const r = await require('../lib/paisesextra').agregar({ nombre: b.nombre, bandera: b.bandera }, yo.nombre); return res.status(200).json({ ok: true, id: r.id, pais: ubicacion.infoPais(r.id) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_excepcion') {
         try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').agregarExcepcion({ pais: b.pais, palabras: b.palabras, respuesta: b.respuesta }, yo.nombre)) }); }
