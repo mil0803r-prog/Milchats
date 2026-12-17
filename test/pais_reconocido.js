@@ -91,6 +91,30 @@ const geo = require('../lib/geo');
   const preguntas = sistemas.filter((x) => x.includes('DE DONDE ES')).length;
   assert.strictEqual(preguntas, 2, 'el agente de zona solo se usa 2 veces, despues sigue la IA normal');
 
+  // Tableros por pais: encender / apagar el flujo de un tablero para todos o para un pais
+  assert.strictEqual(cfg.normalizar(null).venta.seguir_tableros, true);
+  assert.deepStrictEqual(cfg.normalizar({ venta: { tableros_off: ['Cuba', 'cuba', 'x', 'peru'] } }).venta.tableros_off, ['cuba', 'peru']);
+  assert.strictEqual(cfg.tableroEncendido({ venta: { seguir_tableros: true, tableros_off: ['cuba'] } }, 'cuba'), false);
+  assert.strictEqual(cfg.tableroEncendido({ venta: { seguir_tableros: true, tableros_off: ['cuba'] } }, 'peru'), true);
+  assert.strictEqual(cfg.tableroEncendido({ venta: { seguir_tableros: false, tableros_off: [] } }, 'peru'), false);
+  const flujos = require('../lib/flujos');
+  const base = await flujos.leerTodo();
+  base.flujos.push({ id: 'tab-ni', nombre: 'Tablero Nicaragua', carpeta: '', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', x: 0, y: 0, modo: 'tablero', tablero: 'nicaragua', canal: 'mensajes', palabras: [] }, { id: 'n2', tipo: 'mensaje', x: 200, y: 0, texto: 'FLUJO NICARAGUA' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] });
+  await flujos.guardar(base, 't');
+  await G({ pais_ok_activo: true, pais_ok_mensaje: 'CONFIRMO {pais}', seguir_tableros: true, tableros_off: [], espera_seg: 0 });
+  await bot.procesar(m('T1', 't1', 'hola')); enviados.length = 0;
+  await bot.procesar(m('T1', 't2', 'Chinandega'));
+  assert(enviados.some((t) => t.includes('FLUJO NICARAGUA')), 'con el tablero encendido sigue su flujo: ' + JSON.stringify(enviados));
+  await G({ pais_ok_mensaje: 'CONFIRMO {pais}', espera_seg: 0, tableros_off: ['nicaragua'] });
+  await bot.procesar(m('T2', 'u1', 'hola')); enviados.length = 0;
+  await bot.procesar(m('T2', 'u2', 'Chinandega'));
+  assert.deepStrictEqual(enviados, ['CONFIRMO Nicaragua'], 'con ese pais apagado solo confirma');
+  await G({ pais_ok_mensaje: 'CONFIRMO {pais}', espera_seg: 0, seguir_tableros: false, tableros_off: [] });
+  await bot.procesar(m('T3', 'v1', 'hola')); enviados.length = 0;
+  await bot.procesar(m('T3', 'v2', 'Chinandega'));
+  assert.deepStrictEqual(enviados, ['CONFIRMO Nicaragua'], 'con todo apagado solo confirma');
+  assert.strictEqual((await store.get('ubic:T3')).pais, 'nicaragua', 'igual queda en su tablero');
+
   // espera real: con espera_seg=1 el bot tarda al menos ~1 segundo y muestra "escribiendo"
   delete process.env.BOT_SIN_ESPERA;
   await G({ espera_seg: 1 });
