@@ -20,7 +20,7 @@ const t = (m) => new Date(Date.now() - m * 60000).toISOString();
   ];
   const M = [
     ['u12345', 'cliente', 'Hola, vi el video, ¿cómo funciona?', 60], ['u12345', 'bot', 'Hola! 😊 Con gusto te cuento. ¿De qué país nos escribes?', 59],
-    ['u12345', 'cliente', 'De Ecuador', 58], ['u12345', 'bot', 'Perfecto! En Ecuador el precio es $29 con envío gratis y pagas al recibir 🙌 ¿Te separo uno?', 57],
+    ['u12345', 'cliente', 'De Ecuador, mi cel es 0991234567', 58], ['u12345', 'bot', 'Perfecto! En Ecuador el precio es $29 con envío gratis y pagas al recibir 🙌 ¿Te separo uno?', 57],
     ['u55555', 'cliente', 'Buenas, ¿tienen el set en rosado?', 12],
     ['u12345', 'cliente', 'Quiero devolución, llegó roto', 30], ['u12345', 'bot', 'Lamento eso 🙏 Una asesora te escribirá enseguida.', 29],
   ];
