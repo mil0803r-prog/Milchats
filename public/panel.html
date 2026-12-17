@@ -625,6 +625,16 @@ label i.er{color:#b91c1c}
 #app .inbox{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 62px - 44px - 150px);min-height:460px;background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 #app .ib-list{border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
 #app .ib-head{padding:12px;border-bottom:1px solid var(--bd)}
+#app .ib-q{margin-top:10px;width:100%}
+#app .ib-tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:104px;overflow:auto}
+#app .tg{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--tc,#64748b) 35%,#fff);background:color-mix(in srgb,var(--tc,#64748b) 10%,#fff);color:var(--tc,#475569);font:inherit;font-size:12px;font-weight:700;border-radius:14px;padding:4px 10px;cursor:pointer;transition:.2s}
+#app .tg i{font-style:normal;opacity:.7;font-weight:600}
+#app .tg:hover{transform:translateY(-1px)}
+#app .tg.on{background:var(--tc,#2563eb);color:#fff;border-color:var(--tc,#2563eb)}
+#app .tg.lim{--tc:#64748b}
+#app .tg.s{cursor:default;font-size:11px;padding:2px 8px;font-weight:700}
+#app .tg.s:hover{transform:none}
+#app .ib-t{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
 #app .seg{display:flex;gap:6px}
 #app .seg button{flex:1;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 8px;font-size:13px;font-weight:600;color:#41516c;transition:.2s}
 #app .seg button:hover{border-color:#bcd2ff}
@@ -923,7 +933,7 @@ label i.er{color:#b91c1c}
 <div id="toast"></div>
 
 <script>
-let PG=(sessionStorage.getItem('pg')!==null?sessionStorage.getItem('pg'):localStorage.getItem('pg'))||'',mf='todo',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab=(['avisos','mensajes','comentarios','pedidos','tablero'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'comentarios'),sel=null,filtro='todos',animar=true,prev={};
+let PG=(sessionStorage.getItem('pg')!==null?sessionStorage.getItem('pg'):localStorage.getItem('pg'))||'',mf='todo',mq='',mfP='',mfC='',CRED=null,KEY=localStorage.getItem('pk')||'',D=null,tab=(['avisos','mensajes','comentarios','pedidos','tablero'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'comentarios'),sel=null,filtro='todos',animar=true,prev={};
 sessionStorage.setItem('pg',PG); // cada pestaña se queda con SU página, aunque en otra pestaña elijas otra
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1270,12 +1280,18 @@ function render(){
   if(tab==='mensajes'){
     const cur=V.find(v=>v.psid===sel);
     const Vr=V.filter(v=>rgOk('mensajes',v.ult.ts));
-    const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
+    const mqq=mq.trim().toLowerCase();
+    const Vb=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mqq||nomCli(v.psid).toLowerCase().includes(mqq)));
+    const cuentaTg=(k)=>{const m=new Map();Vb.forEach(v=>msgTags(v.psid).filter(x=>x.k===k).forEach(x=>{const e=m.get(x.id)||{...x,n:0};e.n++;m.set(x.id,e)}));return[...m.values()].sort((a,b)=>b.n-a.n)};
+    const tgP=cuentaTg('p'),tgC=cuentaTg('c');
+    const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP))&&(!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC))&&(!mqq||nomCli(v.psid).toLowerCase().includes(mqq))&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
     const nom=v=>esc(nomCli(v.psid));
     b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+`<div class="inbox ${cls()}"><div class="ib-list">
-      <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div></div>
-      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div>${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
-      <div class="ib-chat">${cur?`<div class="ib-top">${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}</b><small>Messenger · MilStore</small></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
+      <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
+        <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
+        ${(tgP.length||tgC.length)?`<div class="ib-tgs">${tgP.map(x=>`<button class="tg ${mfP===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('p','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${tgC.map(x=>`<button class="tg ${mfC===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('c','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${(mfP||mfC)?`<button class="tg lim" onclick="mfP='';mfC='';animar=false;render()">✕ Quitar filtros</button>`:''}</div>`:''}</div>
+      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="sel='${esc(v.psid)}';render()">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}</b><time>${hora(v.ult.ts)}</time></div><div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div><div class="ib-t">${msgTags(v.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div></div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
+      <div class="ib-chat">${cur?`<div class="ib-top">${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}</b><small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div>${D.pausas[cur.psid]?`<button class="g" onclick="pausa('reanudar')">${I.play} Reactivar bot</button>`:`<button class="g" onclick="pausa('pausar')">${I.pause} Pausar bot</button>`}</div>
         <div class="chat" id="chat">${cur.ms.map(m=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${msgHTML(m)}</div>`).join('')}</div>
         <div class="act ib-send"><input class="t" id="msgx" placeholder="Escribir como humano (pausa el bot)..." onkeydown="if(event.key==='Enter')enviar()"><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
@@ -1533,6 +1549,18 @@ const DONDE_AV={
   ia:['La IA no pudo responder.','Revisa la clave y el saldo en <b>Ajustes IA</b>.','🔑 Ir a Ajustes IA']};
 const AV_P={};
 // ----- Formulario dentro del aviso: precio y envio del pais, con "Mejorar con IA" y guardado directo en Producto -----
+// ----- Messenger: buscador por nombre + etiquetas (pais y etapa del tablero) + filtros -----
+const TGC=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#4f46e5','#0d9488'];
+const tgColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return TGC[h%TGC.length]};
+function msgTags(psid){
+  const T=D.tablero||{},t=[];
+  const pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);
+  if(pi)t.push({k:'p',id:pi.id,txt:((pi.bandera||'')+' '+pi.nombre).trim(),c:tgColor(pi.id)});
+  const cid=(T.col||{})[psid],ci=cid&&(T.columnas||[]).find(x=>x.id===cid);
+  if(ci)t.push({k:'c',id:ci.id,txt:ci.nombre,c:tgColor(ci.id)});
+  return t}
+function msgFiltroSet(k,v){if(k==='p')mfP=(mfP===v?'':v);else mfC=(mfC===v?'':v);animar=false;render()}
+function msgBuscar(v){mq=v;animar=false;const pos=v.length;render();const e=document.getElementById('mq');if(e){e.focus();e.setSelectionRange(pos,pos)}}
 const AVF={};
 // Paises para elegir en los avisos: los 6 de la tienda + "otros paises" (Cuba, Nicaragua... y los que agregues)
 function paisesTodos(){const a=((D.productos||{}).paises||[]).map(([id,nom])=>[id,nom,'']),o=(D.paisesOtros||[]).map(x=>[x.id,x.nombre,x.bandera||'']);return[...a,...o]}
