@@ -108,11 +108,12 @@ const geo = require('../lib/geo');
   await G({ pais_ok_mensaje: 'CONFIRMO {pais}', espera_seg: 0, tableros_off: ['nicaragua'] });
   await bot.procesar(m('T2', 'u1', 'hola')); enviados.length = 0;
   await bot.procesar(m('T2', 'u2', 'Chinandega'));
-  assert.deepStrictEqual(enviados, ['CONFIRMO Nicaragua'], 'con ese pais apagado solo confirma');
+  assert.deepStrictEqual(enviados, [], 'con ese pais apagado no responde nada (solo la bienvenida ya salio)');
+  assert.strictEqual((await store.get('ubic:T2')).pais, 'nicaragua', 'igual queda en su tablero');
   await G({ pais_ok_mensaje: 'CONFIRMO {pais}', espera_seg: 0, seguir_tableros: false, tableros_off: [] });
   await bot.procesar(m('T3', 'v1', 'hola')); enviados.length = 0;
   await bot.procesar(m('T3', 'v2', 'Chinandega'));
-  assert.deepStrictEqual(enviados, ['CONFIRMO Nicaragua'], 'con todo apagado solo confirma');
+  assert.deepStrictEqual(enviados, [], 'con todo apagado no responde nada (solo la bienvenida ya salio)');
   assert.strictEqual((await store.get('ubic:T3')).pais, 'nicaragua', 'igual queda en su tablero');
 
   // Despues del pedido el bot no responde (encendido por defecto) y llega un aviso
@@ -204,21 +205,45 @@ const geo = require('../lib/geo');
     assert((await flujos.buscar('hola', 'mensajes', 'peru', 'AP1', apag)).id === 'exc-pe', 'peru encendido: si corre');
     assert((await flujos.buscar('hola', 'mensajes', 'ecuador', 'AP1')).id === 'exc-ec', 'al encenderlo la excepcion sigue disponible (no se gasto la primera vez)');
     // bot: Ecuador apagado, Peru encendido
-    await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false, espera_seg: 0, seguir_tableros: true, tableros_off: ['ecuador'] });
-    await store.set('ubic:AE1', { pais: 'ecuador', nombre: 'Ecuador' }, 86400); await store.set('bv:AE1', 1, 86400); await store.set('seg:AE1', 1, 86400);
-    enviados.length = 0;
-    await bot.procesar(m('AE1', 'ae1', 'hola buenas'));
-    assert(!enviados.some((t) => /EXC-ecuador|TAB-ECUADOR/.test(t)), 'Ecuador apagado no manda su excepcion ni su flujo: ' + JSON.stringify(enviados));
-    // Todos apagados: no se queda esperando el pais, ni preguntando; el bot sigue conversando
-    await G({ activa: true, bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false, espera_seg: 0, seguir_tableros: false });
+    await flujos.guardarSeguro({ carpetas: [], flujos: [
+      f('exc-ec', 'ecuador'), f('exc-pe', 'peru'),
+      { id: 'ec-tab', nombre: 'Ecuador', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'ecuador' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-ECUADOR' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
+      { id: 'pe-tab', nombre: 'Peru', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'peru' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-PERU' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    for (const sin of ['perfecto', 'ia']) {
+      await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: true, espera_seg: 0, seguir_tableros: true, tableros_off: ['ecuador'], sin_flujo: sin, pais_ok_activo: true });
+      respIA = '{"ubicacion":{"pais":"Ecuador","ciudad":"Quito","departamento":""},"accion":"responder","mensaje":"¡Perfecto! Sí hacemos envíos a Ecuador"}';
+      enviados.length = 0;
+      await bot.procesar(m('AE' + sin, 'ae1' + sin, 'hola'));
+      assert.deepStrictEqual(enviados, ['Hola 👋 ¿Desde dónde nos escribes?'], 'primero solo la bienvenida');
+      enviados.length = 0; llamadasIA = 0;
+      await bot.procesar(m('AE' + sin, 'ae2' + sin, 'Soy de Quito Ecuador'));
+      assert.deepStrictEqual(enviados, [], `Ecuador apagado (${sin}): ni "Perfecto", ni flujo, ni excepcion: ` + JSON.stringify(enviados));
+      assert.strictEqual(llamadasIA, 0, 'no gasta IA en un pais apagado');
+      assert.strictEqual((await store.get(`ubic:AE${sin}`) || {}).pais, 'ecuador', 'igual queda ubicado en su tablero');
+      enviados.length = 0; respIA = '{"accion":"responder","mensaje":"IA respondio"}';
+      await bot.procesar(m('AE' + sin, 'ae3' + sin, 'precio?'));
+      await bot.procesar(m('AE' + sin, 'ae4' + sin, 'hola buenas'));
+      assert.deepStrictEqual(enviados, [], 'despues sigue en silencio (ni flujos ni IA): ' + JSON.stringify(enviados));
+    }
+    // Peru (encendido) sigue normal
+    await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: false, espera_seg: 0, seguir_tableros: true, tableros_off: ['ecuador'] });
+    await bot.procesar(m('AP9', 'ap91', 'hola')); enviados.length = 0;
+    await bot.procesar(m('AP9', 'ap92', 'Soy de Lima Peru'));
+    assert(enviados.includes('TAB-PERU'), 'Peru encendido responde su flujo: ' + JSON.stringify(enviados));
+    // Interruptor general apagado: solo la bienvenida y nada mas, aunque haya flujos de palabras
     await flujos.guardarSeguro({ carpetas: [], flujos: [
       { id: 'gen-precio', nombre: 'Precio general', activo: true, nodos: [
         { id: 'n1', tipo: 'inicio', modo: 'palabra', canal: 'ambos', palabras: ['precio'] }, { id: 'n2', tipo: 'mensaje', texto: 'GENERAL-PRECIO' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
-      { id: 'ec-tab', nombre: 'Ecuador', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'ecuador' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-ECUADOR' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+      { id: 'pe-tab', nombre: 'Peru', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'peru' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-PERU' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false, espera_seg: 0, seguir_tableros: false, tableros_off: [] });
     enviados.length = 0;
-    await bot.procesar(m('AT1', 'at1', 'precio'));
-    assert(enviados.includes('GENERAL-PRECIO'), 'con todos los tableros apagados, "precio" arranca el flujo general sin esperar el pais: ' + JSON.stringify(enviados));
-    assert(!enviados.some((t) => /Desde dónde/.test(t)), 'no frena preguntando el pais');
+    await bot.procesar(m('AT1', 'at1', 'hola'));
+    assert.deepStrictEqual(enviados, ['Hola 👋 ¿Desde dónde nos escribes?'], 'todo apagado: la bienvenida sale');
+    enviados.length = 0; llamadasIA = 0;
+    await bot.procesar(m('AT1', 'at2', 'Soy de Lima Peru'));
+    await bot.procesar(m('AT1', 'at3', 'precio'));
+    assert.deepStrictEqual(enviados, [], 'todo apagado: despues de la bienvenida no contesta nada: ' + JSON.stringify(enviados));
+    assert.strictEqual(llamadasIA, 0, 'ni IA');
   }
   console.log('pais_reconocido OK');
 })().catch((e) => { console.error(e); process.exit(1); });
