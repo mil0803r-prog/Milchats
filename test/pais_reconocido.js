@@ -189,5 +189,36 @@ const geo = require('../lib/geo');
     await bot.procesar(m('PS2', 'ps2', 'precio'));
     assert(enviados.includes('GENERAL-PRECIO'), 'apagado: el flujo de la palabra arranca directo: ' + JSON.stringify(enviados));
   }
+  // Tableros apagados: un pais apagado no responde NI con su excepcion "cualquier mensaje"; con todos apagados el bot no se queda esperando el pais
+  {
+    const flujos = require('../lib/flujos');
+    process.env.BOT_SIN_ESPERA = '1';
+    const f = (id, pais, extra) => ({ id, nombre: id, activo: true, nodos: [
+      { id: 'n1', tipo: 'inicio', modo: 'palabra', canal: 'mensajes', pais, cualquiera: true, palabras: [], ...extra }, { id: 'n2', tipo: 'mensaje', texto: 'EXC-' + pais }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] });
+    await flujos.guardarSeguro({ carpetas: [], flujos: [
+      f('exc-ec', 'ecuador'), f('exc-pe', 'peru'),
+      { id: 'ec-tab', nombre: 'Ecuador', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'ecuador' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-ECUADOR' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    // buscar(): con el pais apagado, ni palabras clave ni "cualquier mensaje" y NO gasta la primera vez del cliente
+    const apag = (p) => p === 'ecuador';
+    assert(!(await flujos.buscar('hola', 'mensajes', 'ecuador', 'AP1', apag)), 'ecuador apagado: su excepcion no corre');
+    assert((await flujos.buscar('hola', 'mensajes', 'peru', 'AP1', apag)).id === 'exc-pe', 'peru encendido: si corre');
+    assert((await flujos.buscar('hola', 'mensajes', 'ecuador', 'AP1')).id === 'exc-ec', 'al encenderlo la excepcion sigue disponible (no se gasto la primera vez)');
+    // bot: Ecuador apagado, Peru encendido
+    await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false, espera_seg: 0, seguir_tableros: true, tableros_off: ['ecuador'] });
+    await store.set('ubic:AE1', { pais: 'ecuador', nombre: 'Ecuador' }, 86400); await store.set('bv:AE1', 1, 86400); await store.set('seg:AE1', 1, 86400);
+    enviados.length = 0;
+    await bot.procesar(m('AE1', 'ae1', 'hola buenas'));
+    assert(!enviados.some((t) => /EXC-ecuador|TAB-ECUADOR/.test(t)), 'Ecuador apagado no manda su excepcion ni su flujo: ' + JSON.stringify(enviados));
+    // Todos apagados: no se queda esperando el pais, ni preguntando; el bot sigue conversando
+    await G({ activa: true, bienvenida: 'Hola 👋 ¿Desde dónde nos escribes?', bienvenida_activa: true, bienvenida_siempre: false, segunda_ia: false, espera_seg: 0, seguir_tableros: false });
+    await flujos.guardarSeguro({ carpetas: [], flujos: [
+      { id: 'gen-precio', nombre: 'Precio general', activo: true, nodos: [
+        { id: 'n1', tipo: 'inicio', modo: 'palabra', canal: 'ambos', palabras: ['precio'] }, { id: 'n2', tipo: 'mensaje', texto: 'GENERAL-PRECIO' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] },
+      { id: 'ec-tab', nombre: 'Ecuador', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'ecuador' }, { id: 'n2', tipo: 'mensaje', texto: 'TAB-ECUADOR' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+    enviados.length = 0;
+    await bot.procesar(m('AT1', 'at1', 'precio'));
+    assert(enviados.includes('GENERAL-PRECIO'), 'con todos los tableros apagados, "precio" arranca el flujo general sin esperar el pais: ' + JSON.stringify(enviados));
+    assert(!enviados.some((t) => /Desde dónde/.test(t)), 'no frena preguntando el pais');
+  }
   console.log('pais_reconocido OK');
 })().catch((e) => { console.error(e); process.exit(1); });
