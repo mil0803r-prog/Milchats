@@ -636,7 +636,7 @@ label i.er{color:var(--badt)}
 #app .ib-list{border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
 #app .ib-head{padding:12px;border-bottom:1px solid var(--bd)}
 #app .ib-q{margin-top:10px;width:100%}
-#app .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:0 0 14px;padding:12px 16px;background:var(--s0);border:1px solid var(--bd);border-radius:14px}#app .ftg{display:flex;align-items:center;gap:8px;min-width:0}#app .ftc{display:flex;flex-wrap:wrap;gap:6px}#app .ftg>span{flex:none;white-space:nowrap}#app .ftg>span{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-right:2px}#app .fbar .ib-etq{margin:0 0 0 auto;flex:none}
+#app .fbtog{display:none}#app .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:0 0 14px;padding:12px 16px;background:var(--s0);border:1px solid var(--bd);border-radius:14px}#app .ftg{display:flex;align-items:center;gap:8px;min-width:0}#app .ftc{display:flex;flex-wrap:wrap;gap:6px}#app .ftg>span{flex:none;white-space:nowrap}#app .ftg>span{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-right:2px}#app .fbar .ib-etq{margin:0 0 0 auto;flex:none}
 #app .tg{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--tc,#64748b) 35%,var(--ln));background:color-mix(in srgb,var(--tc,#64748b) 10%,var(--s0));color:var(--tc,var(--t2));font:inherit;font-size:12px;font-weight:700;border-radius:14px;padding:4px 10px;cursor:pointer;transition:.2s}
 #app .tg i{font-style:normal;opacity:.7;font-weight:600}
 #app .tg:hover{transform:translateY(-1px)}
@@ -1180,6 +1180,15 @@ body:not(.claro) #pbm .pbi input::placeholder{color:#7f90ad!important;-webkit-te
   #app .rail nav{gap:2px}
   #app .rlogo{padding-bottom:10px}
 }
+@media(max-width:900px){
+  #app .fbtog{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);color:var(--t1);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  #app .fbtog b{background:var(--lk);color:#fff;border-radius:99px;padding:1px 9px;font-size:13px}
+  #app .fbtog span{margin-left:auto;color:var(--t3)}
+  #app .content[data-tab=mensajes] .fbar.cerrada{padding:8px;max-height:none;overflow:visible}
+  #app .fbar.cerrada>*:not(.fbtog){display:none}
+  #app .content[data-tab=mensajes] .fbar.abierta{max-height:60vh;overflow-y:auto}
+  #app .fbar .ib-etq{flex-wrap:wrap;width:100%;margin-left:0}#app .fbar .ib-etq button{flex:none}
+}
 </style>
 
 </head>
@@ -1520,6 +1529,7 @@ const ini=n=>(n||'?').trim().charAt(0).toUpperCase();
 const vacio=t=>`<div class="vacio">${I.empty}<div>${t}</div></div>`;
 const d=i=>animar?`style="animation-delay:${Math.min(i,12)*55}ms"`:'';
 const cls=()=>animar?'in':'';
+let fbAb=false;
 
 const VK={bienvenida:{o:()=>CC.venta,c:'bienvenida',v:'bienvenida_variantes',max:500,vacio:g=>g.saludo_messenger||g.comentario_privado||'',max_v:'variantes'},
   publica:{o:()=>CC.publica,c:'texto',v:'texto_variantes',max:300,vacio:g=>g.comentario_publico||'',max_v:'variantes'}};
@@ -1687,7 +1697,8 @@ function render(){
     const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP))&&(!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC))&&(!mfF||msgTags(v.psid).some(x=>x.k==='f'&&x.id===mfF))&&(!mqq||buscaCli(v.psid,nomCli(v.psid),mqq))&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
     const nom=v=>esc(nomCli(v.psid));
     const grupo=(tit,arr,tipo,sel)=>arr.length?`<div class="ftg"><span>${tit}</span><div class="ftc">${arr.map(x=>`<button class="tg ${sel===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}</div></div>`:'';
-    const barraTg=`<div class="fbar ${cls()}">${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}</div></div>`;
+    const nAct=(mfP?1:0)+(mfC?1:0)+(mfF?1:0);
+    const barraTg=`<div class="fbar ${cls()} ${fbAb?'abierta':'cerrada'}"><button class="fbtog" onclick="fbAb=!fbAb;animar=false;render()">🏷 Filtros y etiquetas${nAct?` <b>${nAct}</b>`:''} <span>${fbAb?'▴':'▾'}</span></button>${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}</div></div>`;
     b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+barraTg+`<div class="inbox ${cls()}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre o celular…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
