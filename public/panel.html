@@ -990,6 +990,10 @@ body,#app{background:var(--bg);color:var(--tx)}
   #app .ib-list{order:2;border-right:0;border-left:1px solid var(--bd)}
   #app .ib-chat{order:1}
 }
+#app .rail .pbmini{font-size:12.5px;padding:7px 14px;color:#8fa2c4;opacity:.9}
+#app .rail .pbmini svg{width:16px;height:16px}
+#app .rail .pbmini:hover{color:#fff;opacity:1}
+@media(max-width:900px){#app .rail .pbmini{font-size:9.5px;padding:8px 2px}}
 </style>
 
 </head>
@@ -1036,7 +1040,7 @@ body,#app{background:var(--bg);color:var(--tx)}
     <div class="rlogo"><span class="logo"><img src="/logo.svg" alt=""></span></div>
     <div class="acct"><span class="dot"></span><div class="aw" id="acctw"></div><small>Página activa</small></div>
     <div id="tabs" class="navwrap"></div>
-    <div class="rail-foot"><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button></div>
+    <div class="rail-foot"><button class="out pbmini" onclick="pbAbrir()" title="Escribe como si fueras un cliente y mira cómo responde tu bot (no se envía nada a Facebook)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar asistente</span></button><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -1463,7 +1467,7 @@ function render(){
   const lim=(ADM&&D.limiteMeta)?`<div class="aviso" style="border-color:#fecaca;background:#fef2f2"><b>⚠ Facebook limitó tu app por exceso de consultas por hora</b><br><span style="font-size:13px">Mientras dure, el panel no pide fotos ni nombres y la app puede fallar al responder o conectar páginas. Se libera sola, aprox. a las <b>${new Date(D.limiteMeta.hasta).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</b> (puede tardar hasta 1 hora). No hace falta hacer nada.</span></div>`:'';
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<details class="aviso avd" ${PERR_OPEN?'open':''} ontoggle="PERR_OPEN=this.open"><summary><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook</b><em>Ver detalle</em></summary><div class="avb"><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Puede deberse a que la app aún no tiene aprobado el permiso de mensajes para clientes reales: cuando Meta lo apruebe se llenará solo. Mientras tanto el bot funciona igual y verás solo la inicial.</span><button class="g" onclick="refrescarPerfiles(this)">Reintentar ahora</button></div></details>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=alm+lim+perr+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'y páginas':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='cfgcom'?'con IA':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
+  let h=alm+lim+(tab==='avisos'?perr:'')+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]} <span class="serif">${tab==='ajustes'?'y páginas':tab==='equipo'?'de trabajo':tab==='producto'?'del bot':tab==='cfgcom'?'con IA':tab==='flujos'?'automáticos':tab==='tablero'?'de clientes':'en vivo'}</span></h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}${D.almacen==='supabase'?' <span class="dbtag">Supabase</span>':D.almacen==='upstash'?' <span class="dbtag">Upstash</span>':''}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
   let pills='',b='';
   if(tab==='comentarios'){
@@ -1495,7 +1499,7 @@ function render(){
     const nom=v=>esc(nomCli(v.psid));
     const grupo=(tit,arr,tipo,sel)=>arr.length?`<div class="ftg"><span>${tit}</span><div class="ftc">${arr.map(x=>`<button class="tg ${sel===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}</div></div>`:'';
     const barraTg=`<div class="fbar ${cls()}">${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}</div></div>`;
-    b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+pbBoton()+barraTg+`<div class="inbox ${cls()}"><div class="ib-list">
+    b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+barraTg+`<div class="inbox ${cls()}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre o celular…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
         </div>
