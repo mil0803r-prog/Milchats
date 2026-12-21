@@ -897,6 +897,21 @@ label i.er{color:#b91c1c}
 .fxia .cbt{height:9px;background:#e8eef9;border-radius:99px;overflow:hidden}.fxia .cbt.big{height:14px}.fxia .cbf{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .4s}
 @media(max-width:1100px){#app .ceg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#app .ceg{grid-template-columns:repeat(2,minmax(0,1fr))}#app .cbs{grid-template-columns:1fr}#app .msb{position:static}}
+
+/* ===== Dropi en vivo ===== */
+.dr-sw{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.dr-sw button{border:1.5px solid #dbe3f0;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;color:#334155}.dr-sw button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.dr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.dr-top .dr-st{flex:1;min-width:200px;font-size:12.5px;color:#475569}.dr-top .dr-st b{color:#0f172a}
+.dr-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px;-webkit-overflow-scrolling:touch}.dr-chip{flex:0 0 auto;border:1.5px solid #dbe3f0;background:#fff;border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;color:#334155;white-space:nowrap}.dr-chip i{font-style:normal;margin-left:6px;background:#eef2ff;border-radius:999px;padding:1px 8px;font-size:12px}.dr-chip.on{background:var(--c,#2563eb);border-color:var(--c,#2563eb);color:#fff}.dr-chip.on i{background:rgba(255,255,255,.25);color:#fff}
+.dr-q{width:100%;margin:0 0 10px}
+.dr-list{display:grid;gap:10px}.dr-card{background:#fff;border:1px solid #e5e9f2;border-left:5px solid var(--c,#64748b);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px 14px;align-items:center;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.dr-card .n{font-weight:800;font-size:14.5px;color:#0f172a}.dr-card small{display:block;color:#64748b;font-size:12px;margin-top:2px}.dr-badge{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--c,#64748b) 14%,#fff);color:var(--c,#475569);border:1px solid color-mix(in srgb,var(--c,#64748b) 40%,#fff);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.dr-card .acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dr-card .acc button{white-space:nowrap}.dr-ok{color:#15803d;font-size:11.5px;font-weight:800}
+@media(max-width:760px){.dr-card{grid-template-columns:1fr}.dr-card .acc{justify-content:flex-start}}
+.dr-conn{background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid #dbe3f0;border-radius:18px;padding:18px;max-width:620px}.dr-conn h3{margin:0 0 6px}.dr-conn ol{margin:8px 0 14px 18px;padding:0;color:#334155;font-size:13.5px;line-height:1.7}.dr-conn input{width:100%;margin:4px 0 10px}.dr-conn details{margin:6px 0 12px;font-size:13px;color:#475569}
+#drm{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:95;display:flex;align-items:center;justify-content:center;padding:14px}#drm .drc{background:#fff;border-radius:18px;width:min(640px,100%);max-height:94vh;overflow:auto;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#drm h3{margin:0 0 4px}#drm .res{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:#f8fafc;border:1px solid #e5e9f2;border-radius:12px;padding:10px 12px;font-size:12.5px;margin:10px 0}#drm .res span{color:#64748b}#drm textarea{width:100%;min-height:170px;margin:6px 0;color:#000!important;-webkit-text-fill-color:#000;background:#fff!important}
+#drm .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#drm .bt button{flex:1 1 180px;padding:12px;font-size:14px;font-weight:800;border-radius:12px;border:0;cursor:pointer}#drm .ms{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff}#drm .wa{background:#16a34a;color:#fff}#drm .bt button[disabled]{opacity:.45;cursor:not-allowed}#drm .why{font-size:11.5px;color:#64748b;margin:2px 0 0}#drm pre{background:#0f172a;color:#d1fae5;padding:10px;border-radius:10px;font-size:11.5px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#drm .pl{border:1px solid #e5e9f2;border-radius:12px;padding:10px;margin:8px 0}#drm .pl b{font-size:13px}#drm .pl textarea{min-height:90px}
 </style>
 
 </head>
@@ -1415,7 +1430,7 @@ function render(){
   const pedKey=p=>p.psid+'|'+p.ts,pedEs=p=>((D.estadosPedido||{})[pedKey(p)]||{}).estado||'nuevo',ED=D.estadosDef||{};
   const PdE=Pd.filter(p=>pedEstF==='todos'||pedEs(p)===pedEstF);
   const pedChips=`<div class="kpais" style="margin-bottom:10px"><button class="${pedEstF==='todos'?'on':''}" onclick="pedEstF='todos';render()">Todos <i>${Pd.length}</i></button>${Object.keys(ED).map(k=>`<button class="${pedEstF===k?'on':''}" onclick="pedEstF='${k}';render()"><span class="pdot" style="background:${ED[k].color}"></span>${esc(ED[k].nombre)} <i>${Pd.filter(p=>pedEs(p)===k).length}</i></button>`).join('')}</div>`;
-  if(tab==='pedidos')b+=rgBarra('pedidos',D.pedidos.length,Pd.length,'pedidos')+(Pd.length?pedChips:'')+(PdE.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Chat</th></tr></thead><tbody>${PdE.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<select class="t pest" style="border-color:${(ED[pedEs(p)]||{}).color};color:${(ED[pedEs(p)]||{}).color}" onchange="pedEstado('${esc(p.psid)}','${esc(p.ts)}',this.value)">${Object.keys(ED).map(k=>`<option value="${k}" ${pedEs(p)===k?'selected':''}>${esc(ED[k].nombre)}</option>`).join('')}</select>${((D.estadosPedido||{})[pedKey(p)]||{}).por==='chat'?'<small class="pch" title="El bot lo reconoció en el chat">🤖 del chat</small>':''}`:'—'}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${p.tablero?'<small class="pch" title="Lo moviste a la columna de ventas en el Tablero">🎉 Del tablero</small>':esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td><td>${p.psid?`<button class="g" style="white-space:nowrap" onclick="avisoVer('${esc(p.psid)}')">💬 Ir al chat</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:vacio(D.pedidos.length?(Pd.length?'No hay pedidos con ese estado':'No hay pedidos en esas fechas'):'Aún no hay pedidos'));
+  if(tab==='pedidos')b+=drSwitch()+(DR.vista==='dropi'&&esAdm()?dropiHTML():rgBarra('pedidos',D.pedidos.length,Pd.length,'pedidos')+(Pd.length?pedChips:'')+(PdE.length?`<div class="card ${cls()} tw"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Nombre</th><th>Tel.</th><th>País</th><th>Ciudad</th><th>Dirección</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Chat</th></tr></thead><tbody>${PdE.map(p=>`<tr><td>${hora(p.ts)}</td><td>${p.psid?`<select class="t pest" style="border-color:${(ED[pedEs(p)]||{}).color};color:${(ED[pedEs(p)]||{}).color}" onchange="pedEstado('${esc(p.psid)}','${esc(p.ts)}',this.value)">${Object.keys(ED).map(k=>`<option value="${k}" ${pedEs(p)===k?'selected':''}>${esc(ED[k].nombre)}</option>`).join('')}</select>${((D.estadosPedido||{})[pedKey(p)]||{}).por==='chat'?'<small class="pch" title="El bot lo reconoció en el chat">🤖 del chat</small>':''}`:'—'}</td><td>${p.psid?`<span class="who">${avImg(p.psid,p.nombre)}<span><b>${esc(p.nombre||nomCli(p.psid))}</b>${pf(p.psid).nombre&&p.nombre&&pf(p.psid).nombre!==p.nombre?`<small style="display:block;color:var(--mut)">en Facebook: ${esc(pf(p.psid).nombre)}</small>`:''}</span></span>`:esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.pais)}</td><td>${esc(p.ciudad)}</td><td>${esc(p.direccion)}</td><td>${p.tablero?'<small class="pch" title="Lo moviste a la columna de ventas en el Tablero">🎉 Del tablero</small>':esc(p.producto)}</td><td>${esc(p.cantidad)}</td><td><b>${esc(p.total)}</b></td><td>${p.psid?`<button class="g" style="white-space:nowrap" onclick="avisoVer('${esc(p.psid)}')">💬 Ir al chat</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:vacio(D.pedidos.length?(Pd.length?'No hay pedidos con ese estado':'No hay pedidos en esas fechas'):'Aún no hay pedidos')));
   if(tab==='avisos')b+=pushHTML()+sndHTML()+notiPaisHTML()+(D.avisos.length?D.avisos.map((a,i)=>avisoHTML(a,i,d,cls)).join(''):vacio('Sin avisos'));
 
   if(tab==='equipo'&&D.equipo){
@@ -2916,6 +2931,94 @@ function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)
 if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
 setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
+
+// ===== Dropi en vivo (pestaña Pedidos) =====
+let DR={vista:'bot',cfg:null,items:[],resumen:{},filtro:'todos',q:'',cargando:false,err:'',act:'',total:0,hayMas:false,pagina:1,sel:null,ed:false,detalle:null,enviados:{}};
+function drSwitch(){if(!esAdm())return'';return `<div class="dr-sw"><button class="${DR.vista==='bot'?'on':''}" onclick="drVista('bot')">🤖 Pedidos del bot</button><button class="${DR.vista==='dropi'?'on':''}" onclick="drVista('dropi')">🛵 Dropi en vivo</button></div>`}
+async function drVista(v){DR.vista=v;render();if(v==='dropi'&&!DR.cfg){try{DR.cfg=await api('POST',{accion:'dropi_estado'})}catch(e){DR.err=e.message}render();if(DR.cfg&&DR.cfg.conectado)drCargar(false,false)}else if(v==='dropi'&&DR.cfg&&DR.cfg.conectado&&!DR.items.length)drCargar(false,false)}
+async function drCargar(silencioso,forzar,pagina){
+  if(DR.cargando)return;DR.cargando=true;if(!silencioso){DR.err='';if(tab==='pedidos')drPintar()}
+  try{const r=await api('POST',{accion:'dropi_listar',forzar:!!forzar,pagina:pagina||1});
+    const nuevos=r.items||[];DR.items=(pagina&&pagina>1)?[...DR.items,...nuevos.filter(n=>!DR.items.some(x=>x.id===n.id))]:nuevos;
+    DR.resumen={};DR.items.forEach(o=>DR.resumen[o.categoria]=(DR.resumen[o.categoria]||0)+1);
+    DR.total=r.total;DR.hayMas=r.hayMas;DR.pagina=r.pagina;DR.act=r.actualizado;DR.err=''}
+  catch(e){if(e.auth)throw e;DR.err=e.message}
+  DR.cargando=false;if(tab==='pedidos'&&DR.vista==='dropi'&&!DR.sel&&!DR.ed)drPintar();else if(DR.sel)drModalAct()}
+function drPintar(){const el=document.getElementById('drroot');if(el)el.innerHTML=drCuerpo();else render()}
+function drHace(){if(!DR.act)return'';const m=Math.max(0,Math.round((Date.now()-Date.parse(DR.act))/60000));return m<1?'hace unos segundos':m<60?`hace ${m} min`:`hace ${Math.round(m/60)} h`}
+function drDinero(o){return o.total==null?'—':'$'+Number(o.total).toLocaleString('es-CO')+(o.moneda?' '+o.moneda:'')}
+function drFecha(s){const d=new Date(s);return isNaN(d)?esc(s||''):d.toLocaleString('es',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function dropiHTML(){return `<div id="drroot">${drCuerpo()}</div>`}
+function drCuerpo(){
+  if(!DR.cfg)return `<p class="help">${DR.err?esc(DR.err):'Cargando Dropi…'}</p>`;
+  if(!DR.cfg.conectado)return drConectarHTML();
+  const C=DR.cfg.categorias||{},ord=['pendiente','guia','transito','reparto','novedad','entregado','devolucion','cancelado','otro'];
+  const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
+  const lista=DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))));
+  const chips=`<button class="dr-chip ${DR.filtro==='todos'?'on':''}" onclick="drFiltro('todos')">Todos<i>${DR.items.length}</i></button>`+ord.filter(k=>DR.resumen[k]).map(k=>`<button class="dr-chip ${DR.filtro===k?'on':''}" style="--c:${C[k].color}" onclick="drFiltro('${k}')">${C[k].icono} ${esc(C[k].nombre)}<i>${DR.resumen[k]}</i></button>`).join('');
+  return `<div class="dr-top"><div class="dr-st">🟢 <b>Conectado a Dropi</b> (llave ${esc(DR.cfg.token_fin)}) · ${DR.cargando?'actualizando…':'actualizado '+drHace()} · se actualiza solo cada minuto</div>
+    <button class="g" onclick="drCargar(false,true)" ${DR.cargando?'disabled':''}>🔄 Actualizar</button><button class="g" onclick="drPlantillas()">✏️ Plantillas</button><button class="g" onclick="drDesconectar()">Desconectar</button></div>
+    ${DR.err?`<div class="card" style="border-color:#fecaca;background:#fef2f2;color:#991b1b;padding:10px 12px;margin-bottom:10px">⚠️ ${esc(DR.err)}</div>`:''}
+    <div class="dr-chips">${chips}</div>
+    <input class="t dr-q" placeholder="Buscar por nombre, celular, # de pedido, guía o ciudad…" value="${esc(DR.q)}" oninput="DR.q=this.value;drLista()">
+    <div id="drlista">${drLista(true)}</div>
+    ${DR.hayMas?`<p style="text-align:center"><button class="g" onclick="drCargar(false,false,DR.pagina+1)">Cargar más pedidos</button></p>`:''}`}
+function drLista(solo){
+  const C=(DR.cfg&&DR.cfg.categorias)||{};const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
+  const lista=DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))));
+  const h=lista.length?`<div class="dr-list">${lista.map(o=>{const c=C[o.categoria]||{color:'#64748b',icono:'📦',nombre:''};
+    return `<div class="dr-card" style="--c:${c.color}"><div><div class="n">${esc(o.nombre||'Sin nombre')} <small style="display:inline;color:#94a3b8">#${esc(o.id)}</small></div><small>📱 ${esc(o.telefono||'sin celular')} · 📍 ${esc(o.ciudad||'—')}</small><small>${drDinero(o)}${o.tarifa?' · '+esc(o.tarifa):''} · ${drFecha(o.fecha)}</small></div>
+      <div><span class="dr-badge">${c.icono} ${esc(o.estado||c.nombre)}</span><small>${o.transportadora?'🚚 '+esc(o.transportadora):''}${o.guia?' · Guía '+esc(o.guia):''}</small>${DR.enviados[o.id]?`<small class="dr-ok">✔ Enviado por ${DR.enviados[o.id]}</small>`:''}</div>
+      <div class="acc"><button class="g" style="background:#4f46e5;color:#fff;border-color:#4f46e5" onclick="drAbrir('${esc(o.id)}')">💬 Enviar mensaje</button>${o.psid?`<button class="g" onclick="avisoVer('${esc(o.psid)}')">Ir al chat</button>`:''}</div></div>`}).join('')}</div>`
+    :`<p class="help" style="text-align:center;padding:18px">${DR.items.length?'Ningún pedido coincide con ese filtro.':(DR.cargando?'Cargando pedidos de Dropi…':'Dropi no devolvió pedidos.')}</p>`;
+  if(solo)return h;const el=document.getElementById('drlista');if(el)el.innerHTML=h}
+function drFiltro(k){DR.filtro=k;drPintar()}
+function drConectarHTML(){return `<div class="dr-conn"><h3>🛵 Conecta tu Dropi</h3><p class="help">Verás todos tus pedidos y su estado en vivo, con el mensaje listo para enviar por Messenger o WhatsApp.</p>
+  <ol><li>Entra a tu cuenta de <b>Dropi</b> → <b>Configuración</b> → <b>Integraciones</b>.</li><li>Pulsa <b>Generar token</b> y cópialo completo.</li><li>Pégalo aquí abajo y toca <b>Conectar</b>.</li></ol>
+  <label>LLAVE (TOKEN) DE DROPI</label><input class="t" id="drtok" type="password" autocomplete="off" placeholder="Pega aquí tu llave de Dropi">
+  <details><summary>Opciones (solo si tu cuenta no es de Colombia)</summary><label>DIRECCIÓN DE LA API</label><input class="t" id="drbase" value="${esc(DR.cfg.base||'https://api.dropi.co')}"><label>PREFIJO DE WHATSAPP DEL PAÍS</label><input class="t" id="drpre" value="${esc(DR.cfg.prefijo||'57')}" inputmode="numeric"></details>
+  ${DR.err?`<p style="color:#b91c1c;font-weight:700">⚠️ ${esc(DR.err)}</p>`:''}
+  <button class="g" style="background:#4f46e5;color:#fff;border-color:#4f46e5;padding:11px 20px;font-weight:800" onclick="drConectar()" ${DR.cargando?'disabled':''}>${DR.cargando?'Probando…':'Conectar Dropi'}</button>
+  <p class="help" style="margin-top:10px">🔒 La llave se guarda solo en tu servidor y nunca se vuelve a mostrar completa. Si la pegaste en algún chat, genera una nueva en Dropi.</p></div>`}
+async function drConectar(){const tok=(document.getElementById('drtok')||{}).value||'';DR.cargando=true;DR.err='';drPintar();
+  try{DR.cfg=await api('POST',{accion:'dropi_conectar',token:tok.trim(),base:(document.getElementById('drbase')||{}).value,prefijo:(document.getElementById('drpre')||{}).value});toast('Dropi conectado ✓');DR.cargando=false;await drCargar(false,true)}
+  catch(e){if(e.auth)throw e;DR.err=e.message;DR.cargando=false;drPintar()}}
+async function drDesconectar(){if(!confirm('¿Desconectar Dropi? Se borra la llave guardada (tus plantillas se conservan).'))return;try{DR.cfg=await api('POST',{accion:'dropi_desconectar'});DR.items=[];DR.resumen={};DR.err='';toast('Dropi desconectado');drPintar()}catch(e){if(e.auth)throw e;toast(e.message,true)}}
+// --- plantillas: se rellenan con los datos del pedido; si falta un dato (ej. la guia) esa linea se omite ---
+function drRellenar(t,o){const nom=String(o.nombre||'').trim().split(/\s+/)[0],bonito=nom?nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase():'';
+  const v={nombre:bonito,pedido:o.id,guia:o.guia,transportadora:o.transportadora,ciudad:o.ciudad,estado:String(o.estado||'').toLowerCase(),total:o.total==null?'':drDinero(o)},opc=['guia','transportadora'];
+  return String(t||'').split('\n').filter(l=>![...l.matchAll(/\{(\w+)\}/g)].some(m=>opc.includes(m[1])&&!v[m[1]])).map(l=>l.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)).join('\n').replace(/\(\s*\)/g,'').replace(/ {2,}/g,' ').replace(/ +\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+function drOrden(id){return DR.items.find(x=>String(x.id)===String(id))}
+function drAbrir(id){const o=drOrden(id);if(!o)return;DR.sel=id;DR.detalle=null;DR.cat=o.categoria;DR.msg=drRellenar(DR.cfg.plantillas[o.categoria]||DR.cfg.plantillas.otro,o);drModalPintar()}
+function drCerrar(){DR.sel=null;DR.ed=false;const m=document.getElementById('drm');if(m)m.remove();drPintar()}
+function drModalAct(){const m=document.getElementById('drm');if(!m||!DR.sel)return;const t=m.querySelector('textarea');if(document.activeElement===t)return;drModalPintar(true)}
+function drModalPintar(conservar){const o=drOrden(DR.sel);if(!o)return drCerrar();const C=DR.cfg.categorias;
+  let m=document.getElementById('drm');if(!m){m=document.createElement('div');m.id='drm';m.onclick=e=>{if(e.target===m)drCerrar()};document.body.appendChild(m)}
+  const txt=conservar&&m.querySelector('textarea')?m.querySelector('textarea').value:DR.msg;DR.msg=txt;
+  const ms=o.psid?(o.puedeMessenger?{ok:true,why:`Dentro de las 24 h de Meta: te quedan ${Math.floor(o.minutosMessenger/60)} h ${o.minutosMessenger%60} min para escribirle por Messenger.`}:{ok:false,why:'Ya pasaron más de 24 h desde su último mensaje (regla de Meta): por Messenger no se puede. Usa WhatsApp.'}):{ok:false,why:'No hay un chat de Messenger con este celular. Usa WhatsApp.'};
+  m.innerHTML=`<div class="drc"><div style="display:flex;justify-content:space-between;gap:10px"><div><h3>${esc(o.nombre||'Cliente')} <small style="color:#94a3b8">#${esc(o.id)}</small></h3><span class="dr-badge" style="--c:${(C[o.categoria]||{}).color}">${(C[o.categoria]||{}).icono||''} ${esc(o.estado||'')}</span></div><button class="g" onclick="drCerrar()">✕</button></div>
+  <div class="res"><div><span>Celular</span><br><b>${esc(o.telefono||'—')}</b></div><div><span>Ciudad</span><br><b>${esc(o.ciudad||'—')}</b></div><div><span>Transportadora</span><br><b>${esc(o.transportadora||'—')}</b></div><div><span>Guía</span><br><b>${esc(o.guia||'—')}</b></div><div><span>Total</span><br><b>${drDinero(o)}</b></div><div><span>Pago</span><br><b>${esc(o.tarifa||o.pago||'—')}</b></div>${o.direccion?`<div style="grid-column:1/3"><span>Dirección</span><br><b>${esc(o.direccion)}</b></div>`:''}</div>
+  <label>PLANTILLA</label><select class="t" onchange="drPlantilla(this.value)">${Object.keys(C).map(k=>`<option value="${k}" ${DR.cat===k?'selected':''}>${C[k].icono} ${esc(C[k].nombre)}</option>`).join('')}</select>
+  <label style="margin-top:8px">MENSAJE (puedes editarlo antes de enviar)</label><textarea class="t" id="drtxt" oninput="DR.msg=this.value">${esc(txt)}</textarea>
+  <div class="bt"><div style="flex:1 1 180px"><button class="ms" style="width:100%" ${ms.ok?'':'disabled'} onclick="drMessenger()">💬 Enviar por Messenger</button><p class="why">${esc(ms.why)}</p></div>
+  <div style="flex:1 1 180px"><button class="wa" style="width:100%" ${o.wa?'':'disabled'} onclick="drWhatsapp()">🟢 Enviar por WhatsApp</button><p class="why">${o.wa?'Se abre WhatsApp con el mensaje listo; solo tocas enviar.':'Este pedido no trae un celular válido.'}</p></div></div>
+  <div class="bt" style="margin-top:2px"><button class="g" style="flex:0 0 auto;border:1px solid #dbe3f0;background:#fff;color:#334155;padding:9px 12px;font-size:13px" onclick="drCopiar()">📋 Copiar</button><button class="g" style="flex:0 0 auto;border:1px solid #dbe3f0;background:#fff;color:#334155;padding:9px 12px;font-size:13px" onclick="drVerDatos()">🔎 Ver datos de Dropi</button></div>
+  ${DR.detalle?`<pre>${esc(DR.detalle)}</pre>`:''}</div>`}
+function drPlantilla(k){const o=drOrden(DR.sel);if(!o)return;DR.cat=k;DR.msg=drRellenar(DR.cfg.plantillas[k],o);drModalPintar()}
+async function drMessenger(){const o=drOrden(DR.sel),t=(document.getElementById('drtxt')||{}).value||'';if(!o||!t.trim())return;
+  try{await api('POST',{accion:'dropi_enviar_messenger',psid:o.psid,texto:t,pedido:o.id});DR.enviados[o.id]='Messenger';toast('Enviado por Messenger ✓');drCerrar()}catch(e){if(e.auth)throw e;toast(e.message,true)}}
+function drWhatsapp(){const o=drOrden(DR.sel),t=(document.getElementById('drtxt')||{}).value||'';if(!o||!o.wa)return;window.open('https://wa.me/'+o.wa+'?text='+encodeURIComponent(t),'_blank','noopener');DR.enviados[o.id]='WhatsApp';toast('Se abrió WhatsApp con el mensaje')}
+async function drCopiar(){const t=(document.getElementById('drtxt')||{}).value||'';try{await navigator.clipboard.writeText(t);toast('Mensaje copiado ✓')}catch(e){toast('No se pudo copiar',true)}}
+async function drVerDatos(){const o=drOrden(DR.sel);if(!o)return;try{const r=await api('POST',{accion:'dropi_detalle',id:o.id});DR.detalle=JSON.stringify(r.pedido,null,2);drModalPintar(true)}catch(e){if(e.auth)throw e;toast(e.message,true)}}
+function drPlantillas(){DR.ed=true;let m=document.getElementById('drm');if(!m){m=document.createElement('div');m.id='drm';m.onclick=e=>{if(e.target===m)drCerrar()};document.body.appendChild(m)}
+  const C=DR.cfg.categorias,B=DR.cfg.base_plantillas;
+  m.innerHTML=`<div class="drc"><div style="display:flex;justify-content:space-between"><h3>✏️ Plantillas de mensajes</h3><button class="g" onclick="drCerrar()">✕</button></div>
+  <p class="help">Una por cada estado del pedido. Puedes usar: <code>{nombre}</code> <code>{pedido}</code> <code>{guia}</code> <code>{transportadora}</code> <code>{ciudad}</code> <code>{estado}</code> <code>{total}</code>. Si falta un dato (por ejemplo la guía), esa línea se omite sola.</p>
+  ${Object.keys(C).map(k=>`<div class="pl"><b>${C[k].icono} ${esc(C[k].nombre)}</b> <button class="g" style="float:right;font-size:12px" onclick="document.getElementById('plt-${k}').value=DR.cfg.base_plantillas['${k}']">Restaurar</button><textarea class="t" id="plt-${k}" maxlength="1500">${esc(DR.cfg.plantillas[k])}</textarea></div>`).join('')}
+  <div class="bt"><button class="ms" onclick="drGuardarPlantillas()">Guardar plantillas</button></div></div>`}
+async function drGuardarPlantillas(){const C=DR.cfg.categorias,p={};Object.keys(C).forEach(k=>{p[k]=(document.getElementById('plt-'+k)||{}).value||''});
+  try{DR.cfg=await api('POST',{accion:'dropi_plantillas',plantillas:p});toast('Plantillas guardadas ✓');drCerrar()}catch(e){if(e.auth)throw e;toast(e.message,true)}}
+setInterval(()=>{if(KEY&&D&&tab==='pedidos'&&DR.vista==='dropi'&&DR.cfg&&DR.cfg.conectado&&!document.hidden&&!DR.sel&&!DR.ed&&!DR.cargando)drCargar(true,false)},60000);
 </script>
 </body>
 </html>

@@ -1,0 +1,133 @@
+// Dropi en vivo: conexion segura, pedidos con su estado, enlace con el chat por celular y plantillas listas.
+const assert = require('assert');
+process.env.PAGE_ID = 'PAGE';
+process.env.PAGE_ACCESS_TOKEN = 'x';
+process.env.DASHBOARD_PASSWORD = 'clave-dueno-123';
+const LLAVE = 'eyJhbGciOiJIUzI1NiJ9.llave-de-prueba-larga-1234567890.firma';
+const llamadas = [];
+let estadoRespuesta = 200;
+const PEDIDOS = [
+  { id: 101, status: 'EN TRANSITO', client_name: 'Ana Torres', phone: '3114010993', city: 'Cali', shipping_company: 'INTERRAPIDISIMO', guide_number: 'G-777', total: 91900, currency: 'COP', rate_type: 'CON RECAUDO', created_at: '2026-12-20T10:00:00' },
+  { id: 102, status: 'NOVEDAD', name: 'Luis', surname: 'Perez', phone: '+57 300 555 1234', city: { name: 'Bogota' }, distribution_company: { name: 'COORDINADORA' }, total_order: 120000, created_at: '2026-12-21T09:00:00' },
+  { id: 103, status: 'ENTREGADO', customer_name: 'Sin Chat', customer_phone: '3999999999', city: 'Pasto', total: 50000, created_at: '2026-12-19T09:00:00' },
+];
+global.fetch = async (url, opts = {}) => {
+  const u = String(url);
+  if (!u.startsWith('https://api.dropi.co/integrations/orders/myorders')) throw new Error('llamada inesperada: ' + u);
+  llamadas.push({ u, llave: (opts.headers || {})['dropi-integration-key'] });
+  if ((opts.headers || {})['dropi-integration-key'] !== LLAVE) return { ok: false, status: 401, json: async () => ({}) };
+  if (estadoRespuesta !== 200) return { ok: false, status: estadoRespuesta, json: async () => ({}) };
+  if (/\/myorders\/101/.test(u)) return { ok: true, status: 200, json: async () => ({ id: 101, guide_number: 'G-777', status: 'EN TRANSITO' }) };
+  return { ok: true, status: 200, json: async () => ({ data: PEDIDOS, current_page: 1, total: 3 }) };
+};
+const store = require('../lib/store');
+const meta = require('../lib/meta');
+const enviados = [];
+meta.enviarMensaje = async (id, t) => enviados.push([id, t]);
+meta.perfil = async () => null;
+const dropi = require('../lib/dropi');
+const panel = require('../api/panel');
+async function llamar(h, req) {
+  let status = 200, body;
+  const res = { setHeader() {}, status(c) { status = c; return res; }, json(o) { body = o; return res; }, end(b) { body = b; return res; } };
+  await h(req, res); return { status, body };
+}
+
+(async () => {
+  // categorias: estados de Dropi y de las transportadoras
+  const cat = (e) => dropi.categoria(e);
+  assert.strictEqual(cat('PENDIENTE CONFIRMACION'), 'pendiente');
+  assert.strictEqual(cat('GUIA_GENERADA'), 'guia');
+  assert.strictEqual(cat('ENTREGADO A TRANSPORTADORA'), 'guia', 'entregado a la transportadora NO es entregado al cliente');
+  assert.strictEqual(cat('EN TRANSITO'), 'transito');
+  assert.strictEqual(cat('VIAJANDO EN RUTA NACIONAL'), 'transito');
+  assert.strictEqual(cat('EN REPARTO'), 'reparto');
+  assert.strictEqual(cat('EN DISTRIBUCIÓN URBANA'), 'reparto');
+  assert.strictEqual(cat('NOVEDAD'), 'novedad');
+  assert.strictEqual(cat('PARA NUEVO INTENTO ENTREGA'), 'novedad');
+  assert.strictEqual(cat('NOVEDAD SOLUCIONADA'), 'transito');
+  assert.strictEqual(cat('ENTREGADO'), 'entregado');
+  assert.strictEqual(cat('ENTREGA EXITOSA'), 'entregado');
+  assert.strictEqual(cat('NO ENTREGADO'), 'novedad');
+  assert.strictEqual(cat('DEVOLUCION EN TRANSITO'), 'devolucion');
+  assert.strictEqual(cat('CANCELADO'), 'cancelado');
+  assert.strictEqual(cat('GUIA_ANULADA'), 'cancelado');
+  assert.strictEqual(cat(''), 'otro');
+
+  // seguridad: la llave solo se manda a dominios de Dropi
+  assert.strictEqual(dropi.basePermitida('https://api.dropi.co'), 'https://api.dropi.co');
+  assert.strictEqual(dropi.basePermitida('https://api.dropi.com.mx/x'), 'https://api.dropi.com.mx');
+  assert.strictEqual(dropi.basePermitida('https://evil.example.com'), null);
+  assert.strictEqual(dropi.basePermitida('https://dropi.co.evil.com'), null);
+  assert.strictEqual(dropi.basePermitida('http://api.dropi.co'), null);
+  await assert.rejects(dropi.conectar({ token: LLAVE, base: 'https://evil.example.com' }), /no es válida/);
+  assert.strictEqual(llamadas.length, 0, 'no se mando la llave a un dominio ajeno');
+  await assert.rejects(dropi.conectar({ token: 'corta' }), /no parece completa/);
+  await assert.rejects(dropi.conectar({ token: 'x'.repeat(30) }), /no aceptó la llave/);
+  assert.strictEqual((await dropi.leer()).conectado, false, 'una llave mala no se guarda');
+
+  // conexion buena: se prueba y se guarda; el panel nunca ve la llave completa
+  const c = await dropi.conectar({ token: LLAVE });
+  assert(c.ok && c.total === 3);
+  const cfg = await dropi.leer();
+  assert(cfg.conectado && cfg.token_fin === '…7890'.replace('7890', LLAVE.slice(-4)) && !JSON.stringify(cfg).includes('llave-de-prueba'), 'no se expone la llave');
+  assert.strictEqual(cfg.prefijo, '57'); assert.strictEqual(llamadas[llamadas.length - 1].llave, LLAVE, 'va en el encabezado dropi-integration-key');
+
+  // chats: Ana escribio su celular en el chat (dentro de 24 h); Luis tiene pedido del bot pero escribio hace 3 dias
+  const hace = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+  await store.push('log:mensajes', { psid: 'ANA', rol: 'cliente', texto: 'mi celular es 311 401 0993', ts: hace(2) });
+  await store.push('log:mensajes', { psid: 'LUIS', rol: 'cliente', texto: 'hola quiero comprar', ts: hace(72) });
+  await store.push('log:pedidos', { psid: 'LUIS', nombre: 'Luis Perez', telefono: '3005551234', ts: hace(70) });
+
+  const r = await dropi.listar({});
+  assert.strictEqual(r.items.length, 3); assert.strictEqual(r.items[0].id, '102', 'el mas reciente primero');
+  const luis = r.items[0];
+  assert.strictEqual(luis.nombre, 'Luis Perez'); assert.strictEqual(luis.ciudad, 'Bogota'); assert.strictEqual(luis.transportadora, 'COORDINADORA'); assert.strictEqual(luis.total, 120000); assert.strictEqual(luis.categoria, 'novedad');
+  const ana = r.items.find((x) => x.id === '101'); assert.strictEqual(ana.guia, 'G-777'); assert.strictEqual(ana.categoria, 'transito');
+  const n = llamadas.length; await dropi.listar({}); assert.strictEqual(llamadas.length, n, 'dos consultas seguidas usan la memoria (Dropi limita las consultas)');
+  await dropi.listar({ forzar: true }); assert.strictEqual(llamadas.length, n + 1, 'forzar vuelve a preguntar');
+
+  const e = await dropi.enlazar(r.items, '57');
+  const E = (id) => e.find((x) => x.id === id);
+  assert.strictEqual(E('101').psid, 'ANA'); assert(E('101').puedeMessenger && E('101').minutosMessenger > 1000, 'Ana: dentro de las 24 h');
+  assert.strictEqual(E('101').wa, '573114010993', 'prefijo del pais');
+  assert.strictEqual(E('102').psid, 'LUIS'); assert.strictEqual(E('102').puedeMessenger, false, 'Luis: pasaron mas de 24 h => solo WhatsApp');
+  assert.strictEqual(E('102').wa, '573005551234', 'con +57 y espacios tambien enlaza');
+  assert.strictEqual(E('103').psid, ''); assert.strictEqual(E('103').puedeMessenger, false);
+  assert.deepStrictEqual(dropi.resumen(e), { transito: 1, novedad: 1, entregado: 1 });
+  assert.strictEqual(dropi.paraWhatsapp('573001112222', '57'), '573001112222', 'no duplica el prefijo');
+  assert.strictEqual(dropi.paraWhatsapp('0987654321', '593'), '593987654321');
+
+  // detalle y errores de Dropi con mensajes claros
+  assert.strictEqual((await dropi.detalle('101')).guide_number, 'G-777');
+  estadoRespuesta = 429; await assert.rejects(dropi.listar({ forzar: true }), /esperar un momento/);
+  estadoRespuesta = 500; await assert.rejects(dropi.listar({ forzar: true }), /error 500/);
+  estadoRespuesta = 200;
+
+  // plantillas: las de fabrica + las tuyas
+  assert(Object.keys(dropi.PLANTILLAS_BASE).length === 9 && Object.keys(dropi.CATEGORIAS).every((k) => dropi.PLANTILLAS_BASE[k]), 'una plantilla lista por cada estado');
+  const p = await dropi.guardarPlantillas({ transito: 'Va en camino {nombre}', mala: 'x', entregado: '   ' });
+  assert.strictEqual(p.plantillas.transito, 'Va en camino {nombre}'); assert.strictEqual(p.plantillas.entregado, dropi.PLANTILLAS_BASE.entregado, 'vacio = vuelve a la de fabrica'); assert(!p.plantillas.mala);
+
+  // panel: solo el administrador; la llave jamas vuelve
+  let x = await llamar(panel, { method: 'POST', headers: {}, body: { accion: 'dropi_listar' } });
+  assert.strictEqual(x.status, 401, 'sin iniciar sesion no entra');
+  const tk = (await llamar(panel, { method: 'POST', headers: {}, body: { accion: 'login', usuario: 'admin', password: 'clave-dueno-123' } })).body.token;
+  const H = { authorization: 'Bearer ' + tk };
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_estado' } });
+  assert(x.body.ok && x.body.conectado && !JSON.stringify(x.body).includes('llave-de-prueba'));
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_listar', forzar: true } });
+  assert(x.body.ok && x.body.items.length === 3 && x.body.resumen.novedad === 1 && x.body.items.find((i) => i.id === '101').psid === 'ANA');
+  // enviar por Messenger: dentro de 24 h si; fuera no
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_enviar_messenger', psid: 'ANA', texto: 'Tu pedido va en camino', pedido: '101' } });
+  assert(x.body.ok, JSON.stringify(x.body)); assert.deepStrictEqual(enviados[0], ['ANA', 'Tu pedido va en camino']);
+  const log = (await store.lista('log:mensajes', 50)).find((m) => m.psid === 'ANA' && m.rol === 'humano');
+  assert(log && log.texto === 'Tu pedido va en camino', 'queda en el chat');
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_enviar_messenger', psid: 'LUIS', texto: 'hola' } });
+  assert.strictEqual(x.status, 400); assert(/24 horas/.test(x.body.error)); assert.strictEqual(enviados.length, 1, 'no se envio fuera de la ventana');
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_conectar', token: LLAVE, base: 'https://malo.example.com' } });
+  assert.strictEqual(x.status, 400);
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_desconectar' } });
+  assert(x.body.ok && x.body.conectado === false && (await dropi.leer()).plantillas.transito === 'Va en camino {nombre}', 'desconectar conserva tus plantillas');
+  console.log('dropi OK');
+})().catch((e) => { console.error(e); process.exit(1); });

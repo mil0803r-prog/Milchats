@@ -152,7 +152,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['recoger_datos', 'agregar_pais', 'guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_enviar_messenger', 'recoger_datos', 'agregar_pais', 'guardar_excepcion', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -438,6 +438,35 @@ async function inner(req, res) {
       if (b.accion === 'guardar_imagenes_pais') {
         try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').guardarImagenes(b.pais, b.items, yo.nombre)) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      // ---- Dropi en vivo (solo administrador): la llave nunca vuelve al navegador ----
+      if (typeof b.accion === 'string' && b.accion.startsWith('dropi_')) {
+        const dropi = require('../lib/dropi');
+        try {
+          if (b.accion === 'dropi_estado') return res.status(200).json({ ok: true, ...(await dropi.leer()) });
+          if (b.accion === 'dropi_conectar') {
+            const r = await dropi.conectar({ token: b.token, base: b.base, prefijo: b.prefijo });
+            return res.status(200).json({ ok: true, total: r.total, ...(await dropi.leer()) });
+          }
+          if (b.accion === 'dropi_desconectar') { await dropi.desconectar(); return res.status(200).json({ ok: true, ...(await dropi.leer()) }); }
+          if (b.accion === 'dropi_plantillas') return res.status(200).json({ ok: true, ...(await dropi.guardarPlantillas(b.plantillas)) });
+          if (b.accion === 'dropi_detalle') return res.status(200).json({ ok: true, pedido: await dropi.detalle(b.id) });
+          if (b.accion === 'dropi_listar') {
+            const cfg = await dropi.leer();
+            const r = await dropi.listar({ pagina: b.pagina, estado: String(b.estado || '').slice(0, 80), forzar: !!b.forzar });
+            const items = await dropi.enlazar(r.items, cfg.prefijo);
+            return res.status(200).json({ ok: true, items, resumen: dropi.resumen(items), total: r.total, pagina: r.pagina, hayMas: r.hayMas, actualizado: r.actualizado });
+          }
+          if (b.accion === 'dropi_enviar_messenger') {
+            const t = String(b.texto || '').trim();
+            if (!b.psid || !t) return res.status(400).json({ error: 'Falta el mensaje' });
+            if (t.length > dropi.MAX_TEXTO) return res.status(400).json({ error: 'El mensaje es muy largo' });
+            if (!(await dropi.puedeMessenger(String(b.psid)))) return res.status(400).json({ error: 'Pasaron más de 24 horas desde el último mensaje de este cliente (regla de Meta). Envíalo por WhatsApp.' });
+            meta.comprobar(await meta.enviarMensaje(String(b.psid), t));
+            await store.push('log:mensajes', { psid: String(b.psid), rol: 'humano', texto: t, por: yo.nombre, dropi: String(b.pedido || '').slice(0, 30), ts: ahora() });
+            return res.status(200).json({ ok: true });
+          }
+        } catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mejorar_mensaje') {
         const t = String(b.texto || '').trim();
