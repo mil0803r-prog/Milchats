@@ -84,6 +84,9 @@ async function llamar(h, req) {
   const luis = r.items[0];
   assert.strictEqual(luis.nombre, 'Luis Perez'); assert.strictEqual(luis.ciudad, 'Bogota'); assert.strictEqual(luis.transportadora, 'COORDINADORA'); assert.strictEqual(luis.total, 120000); assert.strictEqual(luis.categoria, 'novedad');
   const ana = r.items.find((x) => x.id === '101'); assert.strictEqual(ana.guia, 'G-777'); assert.strictEqual(ana.categoria, 'transito');
+  const u1 = new URL(llamadas[llamadas.length - 1].u);
+  assert(u1.searchParams.get('result_number') === '100' && u1.searchParams.get('start') === '0' && /^\d{4}-\d\d-\d\d$/.test(u1.searchParams.get('from')) && /^\d{4}-\d\d-\d\d$/.test(u1.searchParams.get('until')), 'pide con start/result_number/from/until');
+  assert(!u1.searchParams.has('status'), 'sin estado no manda status vacio');
   const n = llamadas.length; await dropi.listar({}); assert.strictEqual(llamadas.length, n, 'dos consultas seguidas usan la memoria (Dropi limita las consultas)');
   await dropi.listar({ forzar: true }); assert.strictEqual(llamadas.length, n + 1, 'forzar vuelve a preguntar');
 
@@ -113,6 +116,10 @@ async function llamar(h, req) {
   assert.strictEqual((await dropi.detalle('101')).guide_number, 'G-777');
   estadoRespuesta = 429; await assert.rejects(dropi.listar({ forzar: true }), /esperar un momento/);
   estadoRespuesta = 500; await assert.rejects(dropi.listar({ forzar: true }), /error 500/);
+  llamadas.length = 0; global.__falla400 = true;
+  const ant = global.fetch; global.fetch = async (url, o) => { if (/result_number/.test(String(url))) { llamadas.push({ u: String(url) }); return { ok: false, status: 400, text: async () => 'bad params', json: async () => ({}) }; } return ant(url, o); };
+  estadoRespuesta = 200; assert.strictEqual((await dropi.listar({ forzar: true })).items.length, 3, 'si Dropi rechaza la forma nueva, usa la anterior');
+  assert(llamadas.some((l) => /page=1/.test(l.u)), 'reintento con page/per_page'); global.fetch = ant;
   estadoRespuesta = 200;
 
   // plantillas: las de fabrica + las tuyas
