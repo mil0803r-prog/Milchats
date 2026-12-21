@@ -3221,7 +3221,7 @@ setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
 
 // ===== Dropi en vivo (pestaña Pedidos) =====
-let DR={vista:'bot',cfg:null,items:[],resumen:{},filtro:'todos',q:'',cargando:false,err:'',act:'',total:0,hayMas:false,pagina:1,sel:null,ed:false,detalle:null,enviados:{}};
+let DR={vista:'bot',cfg:null,items:[],resumen:{},filtro:'todos',pais:'',q:'',cargando:false,err:'',act:'',total:0,hayMas:false,pagina:1,sel:null,ed:false,detalle:null,enviados:{}};
 function drSwitch(){if(!esAdm())return'';return `<div class="dr-sw"><button class="${DR.vista==='bot'?'on':''}" onclick="drVista('bot')">🤖 Pedidos del bot</button><button class="${DR.vista==='dropi'?'on':''}" onclick="drVista('dropi')">🛵 Dropi en vivo</button></div>`}
 async function drVista(v){DR.vista=v;render();if(v==='dropi'&&!DR.cfg){try{DR.cfg=await api('POST',{accion:'dropi_estado'})}catch(e){DR.err=e.message}render();if(DR.cfg&&DR.cfg.conectado)drCargar(false,false)}else if(v==='dropi'&&DR.cfg&&DR.cfg.conectado&&!DR.items.length)drCargar(false,false)}
 async function drCargar(silencioso,forzar,pagina){
@@ -3241,23 +3241,26 @@ function drCuerpo(){
   if(!DR.cfg)return `<p class="help">${DR.err?esc(DR.err):'Cargando Dropi…'}</p>`;
   if(!DR.cfg.conectado)return drConectarHTML();
   const C=DR.cfg.categorias||{},ord=['pendiente','guia','transito','reparto','novedad','entregado','devolucion','cancelado','otro'];
-  const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
-  const lista=DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))));
+  const paisN={};DR.items.forEach(o=>{if(o.pais&&o.pais.id){const e=paisN[o.pais.id]||(paisN[o.pais.id]={...o.pais,n:0});e.n++}});
+  const chipsP=Object.values(paisN).sort((a,b)=>b.n-a.n).map(x=>`<button class="dr-chip ${DR.pais===x.id?'on':''}" onclick="drPaisFiltro('${esc(x.id)}')">${esc(x.bandera||'🌎')} ${esc(x.nombre)}<i>${x.n}</i></button>`).join('');
   const chips=`<button class="dr-chip ${DR.filtro==='todos'?'on':''}" onclick="drFiltro('todos')">Todos<i>${DR.items.length}</i></button>`+ord.filter(k=>DR.resumen[k]).map(k=>`<button class="dr-chip ${DR.filtro===k?'on':''}" style="--c:${C[k].color}" onclick="drFiltro('${k}')">${C[k].icono} ${esc(C[k].nombre)}<i>${DR.resumen[k]}</i></button>`).join('');
   return `<div class="dr-top"><div class="dr-st">🟢 <b>Conectado a Dropi</b> (llave ${esc(DR.cfg.token_fin)}${DR.cfg.desde_vercel?' · puesta en Vercel':''}) · ${DR.cargando?'actualizando…':'actualizado '+drHace()} · se actualiza solo cada minuto</div>
     <button class="g" onclick="drCargar(false,true)" ${DR.cargando?'disabled':''}>🔄 Actualizar</button><button class="g" onclick="drPlantillas()">✏️ Plantillas</button>${DR.cfg.desde_vercel?'':'<button class="g" onclick="drDesconectar()">Desconectar</button>'}</div>
-    ${DR.err?`<div class="card" style="border-color:#fecaca;background:#fef2f2;color:#991b1b;padding:10px 12px;margin-bottom:10px">⚠️ ${esc(DR.err)}</div>`:''}
-    <div class="dr-chips">${chips}</div>
+    ${DR.err?`<div class="card" style="border-color:var(--badt);background:var(--badbg);color:var(--badt);padding:10px 12px;margin-bottom:10px">⚠️ ${esc(DR.err)}</div>`:''}
+    <div class="dr-chips">${chips}</div>${chipsP?`<div class="dr-chips">${chipsP}</div>`:''}
     <input class="t dr-q" placeholder="Buscar por nombre, celular, # de pedido, guía o ciudad…" value="${esc(DR.q)}" oninput="DR.q=this.value;drLista()">
     <div id="drlista">${drLista(true)}</div>
     ${DR.hayMas?`<p style="text-align:center"><button class="g" onclick="drCargar(false,false,DR.pagina+1)">Cargar más pedidos</button></p>`:''}`}
+function drFiltrar(){const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
+  return DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!DR.pais||(o.pais&&o.pais.id===DR.pais))&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))))}
+function drPaisFiltro(id){DR.pais=(DR.pais===id?'':id);drPintar()}
 function drLista(solo){
-  const C=(DR.cfg&&DR.cfg.categorias)||{};const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
-  const lista=DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))));
+  const C=(DR.cfg&&DR.cfg.categorias)||{};
+  const lista=drFiltrar();
   const h=lista.length?`<div class="dr-list">${lista.map(o=>{const c=C[o.categoria]||{color:'#64748b',icono:'📦',nombre:''};
-    return `<div class="dr-card" style="--c:${c.color}"><div><div class="n">${esc(o.nombre||'Sin nombre')} <small style="display:inline;color:var(--t3)">#${esc(o.id)}</small></div><small>📱 ${esc(o.telefono||'sin celular')} · 📍 ${esc(o.ciudad||'—')}</small><small>${drDinero(o)}${o.tarifa?' · '+esc(o.tarifa):''} · ${drFecha(o.fecha)}</small></div>
+    return `<div class="dr-card" style="--c:${c.color}"><div><div class="n">${esc(o.nombre||'Sin nombre')}${o.pais&&o.pais.bandera?` <span class="flag" title="${esc(o.pais.nombre)}">${esc(o.pais.bandera)}</span>`:''} <small style="display:inline;color:var(--t3)">#${esc(o.id)}</small></div><small>📱 ${esc(o.telefono||'sin celular')} · 📍 ${esc(o.ciudad||'—')}</small><small>${drDinero(o)}${o.tarifa?' · '+esc(o.tarifa):''} · ${drFecha(o.fecha)}</small></div>
       <div><span class="dr-badge">${c.icono} ${esc(o.estado||c.nombre)}</span><small>${o.transportadora?'🚚 '+esc(o.transportadora):''}${o.guia?' · Guía '+esc(o.guia):''}</small>${DR.enviados[o.id]?`<small class="dr-ok">✔ Enviado por ${DR.enviados[o.id]}</small>`:''}</div>
-      <div class="acc"><button class="g" style="background:#4f46e5;color:#fff;border-color:#4f46e5" onclick="drAbrir('${esc(o.id)}')">💬 Enviar mensaje</button>${o.psid?`<button class="g" onclick="avisoVer('${esc(o.psid)}')">Ir al chat</button>`:''}</div></div>`}).join('')}</div>`
+      <div class="acc"><button class="g" style="background:#4f46e5;color:#fff;border-color:#4f46e5" onclick="drAbrir('${esc(o.id)}')">💬 Enviar mensaje</button>${o.psid?`<button class="g" onclick="avisoVer('${esc(o.psid)}')" title="${o.via==='nombre'?'Enlazado por el nombre':'Enlazado por el celular'}">Ir al chat${o.via==='nombre'?' ·nombre':''}</button>`:''}</div></div>`}).join('')}</div>`
     :`<p class="help" style="text-align:center;padding:18px">${DR.items.length?'Ningún pedido coincide con ese filtro.':(DR.cargando?'Cargando pedidos de Dropi…':'Dropi no devolvió pedidos.')}</p>`;
   if(solo)return h;const el=document.getElementById('drlista');if(el)el.innerHTML=h}
 function drFiltro(k){DR.filtro=k;drPintar()}

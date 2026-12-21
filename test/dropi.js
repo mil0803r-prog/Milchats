@@ -95,6 +95,17 @@ async function llamar(h, req) {
   assert.strictEqual(E('102').wa, '573005551234', 'con +57 y espacios tambien enlaza');
   assert.strictEqual(E('103').psid, ''); assert.strictEqual(E('103').puedeMessenger, false);
   assert.deepStrictEqual(dropi.resumen(e), { transito: 1, novedad: 1, entregado: 1 });
+  // enlace por NOMBRE cuando el celular no coincide, y pais de cada pedido
+  assert.strictEqual(E('101').via, 'celular'); assert.strictEqual(E('101').pais.id, 'colombia', 'sin otro dato, el pais sale del prefijo de la cuenta');
+  await store.push('log:mensajes', { psid: 'MARIA', rol: 'cliente', texto: 'hola', ts: hace(1) });
+  await store.push('log:mensajes', { psid: 'MARIA2', rol: 'cliente', texto: 'hola', ts: hace(1) });
+  await store.set('dato:MARIA', { nombre: 'María Torres' }); await store.set('paisman:MARIA', { pais: 'ecuador' });
+  const nm = await dropi.enlazar([{ id: '900', nombre: 'maria torres', telefono: '0999999999' }, { id: '901', nombre: 'Maria', telefono: '0988888888' }], '593');
+  assert.strictEqual(nm[0].psid, 'MARIA'); assert.strictEqual(nm[0].via, 'nombre'); assert.strictEqual(nm[0].pais.id, 'ecuador'); assert(nm[0].pais.bandera, 'lleva su bandera');
+  assert.strictEqual(nm[1].psid, '', 'un solo nombre de pila no alcanza para adivinar');
+  await store.set('dato:MARIA2', { nombre: 'Maria Torres' });
+  const nm2 = await dropi.enlazar([{ id: '902', nombre: 'Maria Torres', telefono: '0977777777' }], '593');
+  assert.strictEqual(nm2[0].psid, '', 'dos chats con el mismo nombre: no se adivina');
   assert.strictEqual(dropi.paraWhatsapp('573001112222', '57'), '573001112222', 'no duplica el prefijo');
   assert.strictEqual(dropi.paraWhatsapp('0987654321', '593'), '593987654321');
 
