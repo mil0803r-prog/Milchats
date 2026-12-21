@@ -1156,7 +1156,10 @@ body:not(.claro) #pbm .pbi input::placeholder{color:#7f90ad!important;-webkit-te
   #app .inbox{grid-template-columns:minmax(0,1fr);height:auto}
   #app .ib-list{order:1;max-height:360px;border-left:0;border-bottom:1px solid var(--bd)}
   #app .ib-chat{order:2;min-height:70vh}
-  #app .ib-top{flex-wrap:wrap;gap:10px}
+  #app .ib-chat:has(.ib-empty){display:none}
+  #app .content[data-tab=mensajes] .panel>.inbox:has(.ib-empty){height:auto}
+  #app .inbox:has(.ib-empty) .ib-list{max-height:none;border-bottom:0}
+  #app .ib-top{flex-direction:column;align-items:flex-start;gap:10px}#app .ib-top>div{min-width:0;width:100%}
   #app .ib-top .bsw{margin-left:0}
   #app .chat{max-height:none}
   #app .msg{max-width:90%}
