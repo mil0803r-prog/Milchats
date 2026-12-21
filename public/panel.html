@@ -994,6 +994,13 @@ body,#app{background:var(--bg);color:var(--tx)}
 #app .rail .pbmini svg{width:16px;height:16px}
 #app .rail .pbmini:hover{color:#fff;opacity:1}
 @media(max-width:900px){#app .rail .pbmini{font-size:9.5px;padding:8px 2px}}
+/* Messenger: con muchas etiquetas la lista de chats ya no se aplasta */
+@media(min-width:901px){
+  #app .content[data-tab=mensajes]{overflow-y:auto}
+  #app .content[data-tab=mensajes] .panel{flex:none}
+  #app .content[data-tab=mensajes] .panel>.inbox{flex:none;height:max(520px,calc(100vh - 62px - 44px - 150px))}
+  #app .content[data-tab=mensajes] .fbar{max-height:132px;overflow-y:auto;flex:none}
+}
 </style>
 
 </head>
