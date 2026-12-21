@@ -2956,8 +2956,8 @@ function drCuerpo(){
   const q=DR.q.trim().toLowerCase(),dig=q.replace(/\D/g,'');
   const lista=DR.items.filter(o=>(DR.filtro==='todos'||o.categoria===DR.filtro)&&(!q||[o.nombre,o.id,o.guia,o.ciudad,o.estado].some(x=>String(x||'').toLowerCase().includes(q))||(dig.length>=4&&String(o.telefono||'').replace(/\D/g,'').includes(dig))));
   const chips=`<button class="dr-chip ${DR.filtro==='todos'?'on':''}" onclick="drFiltro('todos')">Todos<i>${DR.items.length}</i></button>`+ord.filter(k=>DR.resumen[k]).map(k=>`<button class="dr-chip ${DR.filtro===k?'on':''}" style="--c:${C[k].color}" onclick="drFiltro('${k}')">${C[k].icono} ${esc(C[k].nombre)}<i>${DR.resumen[k]}</i></button>`).join('');
-  return `<div class="dr-top"><div class="dr-st">🟢 <b>Conectado a Dropi</b> (llave ${esc(DR.cfg.token_fin)}) · ${DR.cargando?'actualizando…':'actualizado '+drHace()} · se actualiza solo cada minuto</div>
-    <button class="g" onclick="drCargar(false,true)" ${DR.cargando?'disabled':''}>🔄 Actualizar</button><button class="g" onclick="drPlantillas()">✏️ Plantillas</button><button class="g" onclick="drDesconectar()">Desconectar</button></div>
+  return `<div class="dr-top"><div class="dr-st">🟢 <b>Conectado a Dropi</b> (llave ${esc(DR.cfg.token_fin)}${DR.cfg.desde_vercel?' · puesta en Vercel':''}) · ${DR.cargando?'actualizando…':'actualizado '+drHace()} · se actualiza solo cada minuto</div>
+    <button class="g" onclick="drCargar(false,true)" ${DR.cargando?'disabled':''}>🔄 Actualizar</button><button class="g" onclick="drPlantillas()">✏️ Plantillas</button>${DR.cfg.desde_vercel?'':'<button class="g" onclick="drDesconectar()">Desconectar</button>'}</div>
     ${DR.err?`<div class="card" style="border-color:#fecaca;background:#fef2f2;color:#991b1b;padding:10px 12px;margin-bottom:10px">⚠️ ${esc(DR.err)}</div>`:''}
     <div class="dr-chips">${chips}</div>
     <input class="t dr-q" placeholder="Buscar por nombre, celular, # de pedido, guía o ciudad…" value="${esc(DR.q)}" oninput="DR.q=this.value;drLista()">

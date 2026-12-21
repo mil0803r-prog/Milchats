@@ -142,5 +142,14 @@ async function llamar(h, req) {
   assert.strictEqual((await dropi.leer()).conectado, false, 'si cambia la clave secreta no descifra');
   if (sec === undefined) delete process.env.SESSION_SECRET; else process.env.SESSION_SECRET = sec;
 }
+  // llave puesta en Vercel (DROPI_TOKEN): manda esa, no se toca desde el panel
+  {
+    process.env.DROPI_TOKEN = LLAVE;
+    const c = await dropi.leer();
+    assert(c.conectado && c.desde_vercel && c.token_fin === '…' + LLAVE.slice(-4), 'lee la llave de Vercel');
+    await assert.rejects(dropi.conectar({ token: 'otra'.repeat(10) }), /Vercel/);
+    await assert.rejects(dropi.desconectar(), /Vercel/);
+    delete process.env.DROPI_TOKEN;
+  }
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });
