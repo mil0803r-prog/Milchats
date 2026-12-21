@@ -129,5 +129,18 @@ async function llamar(h, req) {
   assert.strictEqual(x.status, 400);
   x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_desconectar' } });
   assert(x.body.ok && x.body.conectado === false && (await dropi.leer()).plantillas.transito === 'Va en camino {nombre}', 'desconectar conserva tus plantillas');
+  // la llave se guarda cifrada: en la base no aparece en texto claro
+  {
+  await dropi.conectar({ token: LLAVE });
+  const crudoDB = await store.get('config:dropi');
+  assert(String(crudoDB.token).startsWith('enc1:') && !JSON.stringify(crudoDB).includes(LLAVE.slice(0, 20)), 'la llave debe estar cifrada en la base');
+  assert.strictEqual((await dropi.leer()).token_fin, '…' + LLAVE.slice(-4));
+  await store.set('config:dropi', { ...crudoDB, token: LLAVE }, 0); // llave vieja sin cifrar
+  assert((await dropi.leer()).conectado, 'acepta la llave vieja');
+  assert(String((await store.get('config:dropi')).token).startsWith('enc1:'), 'la llave vieja se re-guarda cifrada');
+  const sec = process.env.SESSION_SECRET; process.env.SESSION_SECRET = 'otra-clave-distinta';
+  assert.strictEqual((await dropi.leer()).conectado, false, 'si cambia la clave secreta no descifra');
+  if (sec === undefined) delete process.env.SESSION_SECRET; else process.env.SESSION_SECRET = sec;
+}
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });
