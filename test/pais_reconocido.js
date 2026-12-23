@@ -32,6 +32,11 @@ const geo = require('../lib/geo');
   assert.strictEqual(geo.buscar('Chinandega').pais, 'nicaragua');
   assert.strictEqual(geo.buscar('Habana').pais, 'cuba');
   assert.deepStrictEqual(geo.buscar('León').ambiguo.sort(), ['mexico', 'nicaragua']);
+  // catalogo grande: ciudades pequeñas de cada pais se reconocen; las grandes no se pisan con pueblos homonimos
+  for (const [t, p] of [['soy de Tuluá', 'colombia'], ['vivo en Soacha', 'colombia'], ['de Chiclayo', 'peru'], ['Tarapoto', 'peru'], ['de Chetumal', 'mexico'], ['Tegucigalpa', 'honduras'], ['Medellin', 'colombia'], ['de Cienfuegos', 'cuba']]) {
+    const r = geo.buscar(t); assert(r && r.pais === p, t + ' -> ' + JSON.stringify(r));
+  }
+  for (const t of ['gracias', 'esperanza', 'dime el precio por favor', 'buenas tardes quiero informacion del set de collar']) assert.strictEqual(geo.buscar(t), null, 'no es un lugar: ' + t);
   // errores de tecleo: "calil" es Cali; las palabras comunes no se toman por un lugar
   assert.strictEqual(geo.buscar('de calil').pais, 'colombia'); assert.strictEqual(geo.buscar('de calil').ciudad, 'Cali');
   assert.strictEqual(geo.buscar('bogta').pais, 'colombia'); assert.strictEqual(geo.buscar('medelin').ciudad, 'Medellín');
