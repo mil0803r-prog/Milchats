@@ -245,5 +245,24 @@ const geo = require('../lib/geo');
     assert.deepStrictEqual(enviados, [], 'todo apagado: despues de la bienvenida no contesta nada: ' + JSON.stringify(enviados));
     assert.strictEqual(llamadasIA, 0, 'ni IA');
   }
+  // WhatsApp del pais: sale al reconocer el pais aunque no haya tablero con flujo y el mensaje «Perfecto» este apagado
+  {
+    const flp = require('../lib/flujopais');
+    const botones = [];
+    meta.enviarBoton = async (id, texto, titulo, url) => { botones.push({ id, texto, titulo, url }); return {}; };
+    await flp.guardarWhatsapp({ pais: 'colombia', activo: true, numero: '+57 300 123 4567', boton: 'Hablar por WhatsApp', texto: 'Escríbenos por WhatsApp 👇', texto_wa: 'Hola' }, 't');
+    await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: false, espera_seg: 0, seguir_tableros: true, tableros_off: [], pais_ok_activo: false, sin_flujo: 'perfecto' });
+    await bot.procesar(m('WA1', 'wa11', 'hola')); enviados.length = 0;
+    await bot.procesar(m('WA1', 'wa12', 'Soy de Cali'));
+    assert.strictEqual((await store.get('ubic:WA1')).pais, 'colombia', 'reconocio Colombia');
+    assert.strictEqual(botones.length, 1, 'mando el boton de WhatsApp: ' + JSON.stringify({ botones, enviados }));
+    assert.strictEqual(botones[0].titulo, 'Hablar por WhatsApp');
+    assert(botones[0].url.startsWith('https://wa.me/573001231234567'.slice(0, 25)) || botones[0].url.includes('573001234567'), 'enlace de Colombia: ' + botones[0].url);
+    assert(!enviados.some((t) => /Perfecto/.test(t)), 'no mando el mensaje apagado');
+    // otro cliente de otro pais sin WhatsApp configurado: nada
+    await bot.procesar(m('WA2', 'wa21', 'hola')); botones.length = 0;
+    await bot.procesar(m('WA2', 'wa22', 'Soy de Lima Peru'));
+    assert.strictEqual(botones.length, 0, 'Peru no tiene WhatsApp: no manda boton');
+  }
   console.log('pais_reconocido OK');
 })().catch((e) => { console.error(e); process.exit(1); });
