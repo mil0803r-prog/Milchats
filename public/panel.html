@@ -2572,7 +2572,11 @@ function fxConexion(n){
   if(!n.tablero)return '<div class="fxcx no">⚠️ Elige el país del tablero</div>';
   if(f&&f.activo===false)return '<div class="fxcx off">⏸ Flujo apagado: el agente no lo usa</div>';
   if(v.seguir_tableros===false||(v.tableros_off||[]).includes(n.tablero))return `<div class="fxcx off">⏸ El tablero de ${esc(nom)} está apagado en Comentarios IA</div>`;
-  return `<div class="fxcx on">✅ Conectado: el agente envía aquí a los clientes de ${esc(nom)}</div>`;
+  const wa=((D&&D.waPais)||{})[n.tablero];
+  const lineaWa=!wa?`<div class="fxcx no" style="margin-top:6px">📲 Sin WhatsApp para ${esc(nom)} · <a href="#" onclick="event.preventDefault();ccSec='venta';ir('cfgcom')">Configurarlo</a></div>`
+    :wa.activo===false?`<div class="fxcx off" style="margin-top:6px">📲 WhatsApp de ${esc(nom)} apagado · <a href="#" onclick="event.preventDefault();fxIrFlujo('wa-${esc(n.tablero)}')">Abrir flujo de WhatsApp</a></div>`
+    :`<div class="fxcx on" style="margin-top:6px">📲 Enlazado: al entrar el cliente, el bot le manda el WhatsApp (${esc(wa.numero||'')}) · <a href="#" onclick="event.preventDefault();fxIrFlujo('wa-${esc(n.tablero)}')">Abrir flujo de WhatsApp</a></div>`;
+  return `<div class="fxcx on">✅ Conectado: el agente envía aquí a los clientes de ${esc(nom)}</div>${lineaWa}`;
 }
 function fxNodoHTML(n){
   const t=FXT[n.tipo];
