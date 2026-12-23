@@ -651,7 +651,7 @@ label i.er{color:var(--badt)}
 #app .seg button:hover{border-color:var(--ln)}
 #app .seg button.on{background:var(--soft);color:var(--ac2);border-color:var(--ln)}
 #app .seg i{font-style:normal;font-size:11px;opacity:.7;margin-left:3px}
-#app .ib-rows{overflow:auto;flex:1}#app .ib-back{display:none}#app .flag{font-size:1.15em;margin-left:4px;vertical-align:-1px}
+#app .wapais{margin-top:10px;padding:12px;border:1px dashed var(--bd);border-radius:12px;background:var(--s1)}#app .wapais.on{border-color:#16a34a}#app .wah{display:flex;align-items:center;justify-content:space-between;gap:10px}#app .wag{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:900px){#app .wag{grid-template-columns:1fr}}#app .ib-rows{overflow:auto;flex:1}#app .ib-back{display:none}#app .flag{font-size:1.15em;margin-left:4px;vertical-align:-1px}
 #app .ib-row{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--ln);cursor:pointer;transition:background .2s}
 #app .ib-row:hover{background:var(--s1)}
 #app .ib-row.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--ac)}
@@ -1583,6 +1583,7 @@ function paisesHTML(){
     const apag=CC.venta.seguir_tableros===false||(CC.venta.tableros_off||[]).includes(id),cx=fl?(apag?'off':'on'):'no';
     return `<div class="ps ${cx==='on'?'on':cx==='off'?'pausa':'sin'}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${cx==='on'?'<span class="cx on" title="El agente reconoce el país, lo ubica en este tablero y arranca este flujo">✅ Conectado · Agente → Tablero → Flujo</span>':cx==='off'?'<span class="cx off" title="Tiene flujo, pero el tablero de este país está apagado en «Seguir el flujo del tablero por país»">⏸ Tiene flujo, pero el tablero está apagado</span>':'<span class="cx no" title="Aún no hay un flujo que empiece en este tablero">⚠️ Sin conectar</span>'}${est}<span class="sp"></span><button class="g sel" onclick="psPick('${id}')">${PSP.pais===id?'Cerrar':'Seleccionar flujo'}</button>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
       ${PSP.pais===id?psPicker(id):''}
+      ${waHTML(id,i.nombre)}
       ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div>`}).join('');
   const extras=(D.cfgComentarios.extras||[]).filter(e=>!psIds().includes(e.id));
   const r=PS.res;let rh='';
@@ -1601,6 +1602,34 @@ function paisesHTML(){
   </div>`}
 const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente responde su ciudad, departamento, provincia o estado, el bot lo valida, lo mueve al tablero de su país y arranca el flujo de ese tablero (lo dibujas en la sección Flujos).</p></div>${paisesHTML()}</div></div>`;
 const PSP={pais:''};
+// ---- Mensaje con boton de WhatsApp por pais (vive en su carpeta "📲 WhatsApp · Pais" dentro de Flujos)
+const WA={};
+const WAINI={activo:false,numero:'',boton:'Escribir por WhatsApp',texto:'¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',texto_wa:'Hola, vengo de Messenger'};
+function waGet(id){const g=(D.waPais||{})[id];let w=WA[id];if(!w)w=WA[id]={...WAINI,...(g?{activo:g.activo,numero:g.numero,boton:g.boton||WAINI.boton,texto:g.texto||WAINI.texto,texto_wa:g.texto_wa||''}:{}),tocado:false,msg:'',err:'',cargando:false,flujo:g?g.flujo:''};
+  else if(!w.tocado&&!w.cargando&&g){w.activo=g.activo;w.numero=g.numero;w.boton=g.boton||WAINI.boton;w.texto=g.texto||WAINI.texto;w.texto_wa=g.texto_wa||'';w.flujo=g.flujo}
+  return w}
+function waSet(id,k,v,r){const w=waGet(id);w[k]=v;w.tocado=true;if(r){animar=false;render()}}
+async function waGuardar(id){const w=waGet(id);if(w.cargando)return;w.err='';w.msg='';w.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'guardar_whatsapp_pais',pais:id,activo:w.activo,numero:w.numero,boton:w.boton,texto:w.texto,texto_wa:w.texto_wa});
+    w.flujo=r.flujo;w.tocado=false;w.msg=`✓ Guardado en la carpeta «${r.carpeta}»${r.activo?'. Se enviará después de enviar al cliente a este tablero.':' (apagado).'}`;await cargar(true)}catch(e){w.err=e.message}
+  w.cargando=false;animar=false;render()}
+async function waMejorar(id,pn){const w=waGet(id);if(w.cargando)return;w.err='';w.msg='';
+  if(!w.texto.trim()){w.err='Escribe primero el mensaje';animar=false;return render()}
+  w.cargando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'mejorar_respuesta',respuesta:w.texto,pregunta:'mensaje que invita al cliente a seguir por WhatsApp',pais:pn});w.texto=r.respuesta||w.texto;w.tocado=true;w.msg='✨ Listo, revísalo y guárdalo.'}catch(e){w.err=e.message}
+  w.cargando=false;animar=false;render()}
+function waHTML(id,pn){
+  const w=waGet(id),dis=w.cargando?'disabled':'';
+  const url=w.numero.replace(/\D/g,'').length>=8?'https://wa.me/'+w.numero.replace(/\D/g,'')+(w.texto_wa?'?text='+encodeURIComponent(w.texto_wa):''):'';
+  return `<div class="wapais ${w.activo?'on':''}"><div class="wah"><b>📲 Mensaje para WhatsApp</b><label class="bsw ${w.activo?'on':''}" title="Enciende o apaga el botón de WhatsApp para ${esc(pn)}"><input type="checkbox" ${w.activo?'checked':''} onchange="waSet('${id}','activo',this.checked,true)"><i></i><span>${w.activo?'Encendido':'Apagado'}</span></label></div>
+    <p class="help" style="margin:2px 0 8px">Después de enviar al cliente al tablero de ${esc(pn)}, el bot le manda este mensaje con un botón que abre tu WhatsApp. Se envía <b>una sola vez</b> por cliente y vive en su propia carpeta en <b>Flujos</b>.</p>
+    <div class="wag"><div><label>Número de WhatsApp (con código de país)</label><input class="t" maxlength="20" value="${esc(w.numero)}" placeholder="573001234567" oninput="waSet('${id}','numero',this.value)"></div>
+    <div><label>Texto del botón (máx. 20)</label><input class="t" maxlength="20" value="${esc(w.boton)}" oninput="waSet('${id}','boton',this.value)"></div></div>
+    <div><label>Mensaje que acompaña el botón</label><textarea class="t" rows="3" maxlength="600" oninput="waSet('${id}','texto',this.value)">${esc(w.texto)}</textarea></div>
+    <div><label>Texto que se escribe al abrir WhatsApp</label><input class="t" maxlength="200" value="${esc(w.texto_wa)}" placeholder="Hola, vengo de Messenger" oninput="waSet('${id}','texto_wa',this.value)"></div>
+    ${url?`<p class="help" style="margin:6px 0 0">Vista previa del enlace: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>`:''}
+    <div class="act" style="margin-top:8px"><button class="g" ${dis} onclick="waMejorar('${id}','${esc(pn).replace(/'/g,'&#39;')}')">✨ Mejorar con IA</button><button class="b" ${dis} onclick="waGuardar('${id}')">${w.cargando?'Un momento…':'💾 Guardar'}</button>${w.flujo?`<button class="g" onclick="fxIrFlujo('${w.flujo}')">Ver el flujo</button>`:''}</div>
+    ${w.msg?`<div class="ok">${esc(w.msg)}</div>`:''}${w.err?`<div class="no">${esc(w.err)}</div>`:''}</div>`}
 const fxCuenta=fid=>((D.flujoCuentas||{})[fid]||{}).n||0;
 const fxCuentaTxt=fid=>{const n=fxCuenta(fid);return n?` · <b>${n}</b> cliente${n===1?'':'s'} ya entraron`:' · aún nadie entró'};
 const psNrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -2471,9 +2500,10 @@ const FXT={
  condicion:{n:'Condición',c:'#ea580c',g:'⑂'},
  ia:{n:'Agente de IA',c:'#9333ea',g:'✨'},
  tablero:{n:'Mover a tablero',c:'#65a30d',g:'🗂'},
+ whatsapp:{n:'Botón de WhatsApp',c:'#16a34a',g:'📲'},
  humano:{n:'Pasar a una persona',c:'#dc2626',g:'🙋'},
  ir:{n:'Ir a otro flujo',c:'#e11d9a',g:'↪'}};
-const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',items:[{medio:'imagen',url:''}],texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},ir:{flujo:''}};
+const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',items:[{medio:'imagen',url:''}],texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},whatsapp:{texto:'',boton:'Escribir por WhatsApp',numero:'',texto_wa:''},ir:{flujo:''}};
 const FXHELP={mensaje:'Escribe lo que envía el bot. Una línea con --- parte el texto en varios mensajes. Puedes usar {nombre}, {ciudad}, {departamento}, {pais} y las variables de tus preguntas.',
  comentario:'Respuesta pública bajo el comentario del cliente. Solo funciona en flujos que arrancan por un comentario.',
  media:'Pega el enlace https de la imagen o el video, o súbelo desde tu PC o celular. En un comentario no se envía (el mensaje privado solo lleva texto).',
@@ -2482,6 +2512,7 @@ const FXHELP={mensaje:'Escribe lo que envía el bot. Una línea con --- parte el
  condicion:'Mira lo último que escribió el cliente. Si dice alguna de estas palabras sigue por «Sí»; si no, por «No».',
  ia:'La IA conversa con el cliente siguiendo estas instrucciones (por ejemplo: validar su dirección). Si unes este paso con otro, cuando la IA termine su tarea el flujo SIGUE en ese paso. Si no lo unes, la IA se queda conversando hasta el final.',
  tablero:'Mueve al cliente a otro tablero (un país o una columna) para que lo veas ordenado en la pestaña Tablero.',
+ whatsapp:'Envía un mensaje con un botón que abre WhatsApp con tu número y un texto ya escrito. Escribe el número con el código del país, sin + ni espacios (ejemplo 573001234567).',
  humano:'Pausa el bot y te deja un aviso para que una persona siga. El texto es opcional.'};
 const fxF=()=>FX&&FX.flujos.find(f=>f.id===FXsel);
 const fxN=id=>{const f=fxF();return f&&f.nodos.find(n=>n.id===id)};
@@ -2493,6 +2524,7 @@ function fxDestNom(v){if(!v)return '(elige el destino)';const [k,id]=v.split(':'
 function fxResumen(n){
   switch(n.tipo){
     case 'inicio':return n.modo==='tablero'?'Arranca cuando el cliente entra al tablero de '+fxPaisNom(n.tablero):n.modo==='manual'?'Solo arranca si otro flujo lo llama':'Arranca cuando escriba: '+(fxCut(fxPl(n.palabras),58)||'(sin palabras)')+' · '+({ambos:'Messenger y comentarios',mensajes:'Messenger',comentarios:'comentarios'}[n.canal]||'Messenger y comentarios');
+    case 'whatsapp':return n.numero?('📲 '+(n.boton||'WhatsApp')+' · +'+n.numero):'(falta el número de WhatsApp)';
     case 'mensaje':case 'comentario':case 'humano':return fxCut(n.texto)||(n.tipo==='humano'?'Pausa el bot y avisa al equipo':'(escribe el mensaje)');
     case 'pregunta':return fxCut(n.texto)||'(escribe la pregunta)';
     case 'media':{const L=fxMed(n),im=L.filter(x=>x.medio!=='video').length,vd=L.length-im;
@@ -2726,6 +2758,10 @@ function fxDrawer(){
     ${m.error?`<p class="help" style="color:#b91c1c;margin:6px 0 0">${esc(m.error)}</p>`:''}
     ${m.texto?`<div class="fxmejb"><b>Versión mejorada</b><pre>${esc(m.texto)}</pre><div class="act" style="margin:0"><button class="b" onclick="fxMejUsar()">Usar esta versión</button><button class="g" onclick="fxMejDesc()">Descartar</button></div></div>`:''}`}
   else if(n.tipo==='tablero'){c=`<div><label>MOVER AL CLIENTE A</label><select class="t" onchange="fxSetR('destino',this.value)"><option value="">— Elige el destino —</option><optgroup label="Tableros por país">${((D&&D.paisesFlujo)||[]).map(p=>`<option value="pais:${p.id}" ${n.destino==='pais:'+p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</optgroup><optgroup label="Columnas del tablero">${((D&&D.columnasFlujo)||[]).map(x=>`<option value="col:${x.id}" ${n.destino==='col:'+x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</optgroup></select></div>`+sig('','🔗 UNIR CON → SIGUIENTE PASO')}
+  else if(n.tipo==='whatsapp'){c=`<div><label>MENSAJE QUE ACOMPAÑA EL BOTÓN</label>${ta('texto','¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',3)}</div>
+    <div><label>TEXTO DEL BOTÓN (máx. 20)</label><input class="t" maxlength="20" value="${esc(n.boton||'')}" oninput="fxSet('boton',this.value)"></div>
+    <div><label>NÚMERO DE WHATSAPP (con código de país)</label><input class="t" maxlength="20" value="${esc(n.numero||'')}" placeholder="573001234567" oninput="fxSet('numero',this.value)"></div>
+    <div><label>TEXTO QUE SE ESCRIBE AL ABRIR WHATSAPP</label><input class="t" maxlength="200" value="${esc(n.texto_wa||'')}" placeholder="Hola, vengo de Messenger" oninput="fxSet('texto_wa',this.value)"></div>`}
   else if(n.tipo==='humano'){c=`<div><label>MENSAJE AL CLIENTE (opcional)</label>${ta('texto','Dame un momento, una asesora te escribe enseguida 🙌',3)}</div>`}
   else if(n.tipo==='ir'){c=`<div><label>FLUJO</label><select class="t" onchange="fxSetR('flujo',this.value)"><option value="">— Elige el flujo —</option>${FX.flujos.filter(x=>x.id!==f.id).map(x=>`<option value="${x.id}" ${n.flujo===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`}
   el.className='fxd on';
