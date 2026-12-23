@@ -2548,8 +2548,10 @@ function fxResumen(n){
     case 'tablero':return fxDestNom(n.destino);
     case 'ir':{const o=FX.flujos.find(f=>f.id===n.flujo);return o?'Sigue en: '+o.nombre:'(elige el flujo)'}
   }return ''}
+let FXvistos=[];
+const fxIds=(v)=>[...(v.flujos||[]).map(f=>'f:'+f.id),...(v.carpetas||[]).map(c=>'c:'+c.id)];
 function fxIni(){
-  if(FX===null){const v=D.flujos||{};FX=JSON.parse(JSON.stringify(Array.isArray(v)?{carpetas:[],flujos:v}:{carpetas:v.carpetas||[],flujos:v.flujos||[]}));FXdirty=false;FXchk=false}
+  if(FX===null){const v=D.flujos||{};FX=JSON.parse(JSON.stringify(Array.isArray(v)?{carpetas:[],flujos:v}:{carpetas:v.carpetas||[],flujos:v.flujos||[]}));FXdirty=false;FXchk=false;FXvistos=fxIds(FX)}
   if(!FXchk){FXchk=true;FXbor=null;try{const raw=localStorage.getItem(FXDK());if(raw){const d=JSON.parse(raw);if(d&&d.v&&Array.isArray(d.v.flujos)&&JSON.stringify(d.v)!==JSON.stringify(FX))FXbor=d;else localStorage.removeItem(FXDK())}}catch{}}
   if(!FX.flujos.some(f=>f.id===FXsel))FXsel=(FX.flujos[0]||{}).id||'';
   if(!fxN(FXnodo))FXnodo='';
@@ -2661,13 +2663,14 @@ function fxEnlazar(de,p,a){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===
 function fxQuitarEnlace(de,p){const f=fxF();f.enlaces=f.enlaces.filter(e=>!(e.de===de&&(e.puerto||'')===p));fxMarca();fxLineas();fxDrawer()}
 const FXDK=()=>'fxdraft:'+(PG||'');
 let _fxdt=null;
-function fxBorrador(){clearTimeout(_fxdt);_fxdt=setTimeout(()=>{try{if(FX&&FXdirty)localStorage.setItem(FXDK(),JSON.stringify({ts:Date.now(),v:FX}));else localStorage.removeItem(FXDK())}catch{}},500)}
-function fxBorRecuperar(){if(!FXbor)return;FX=FXbor.v;FXbor=null;FXdirty=true;FXchk=true;fxPintar();fxBorrador();toast('Cambios recuperados. Pulsa Guardar para aplicarlos.')}
+function fxBorrador(){clearTimeout(_fxdt);_fxdt=setTimeout(()=>{try{if(FX&&FXdirty)localStorage.setItem(FXDK(),JSON.stringify({ts:Date.now(),v:FX,vistos:FXvistos}));else localStorage.removeItem(FXDK())}catch{}},500)}
+function fxBorRecuperar(){if(!FXbor)return;FX=FXbor.v;FXvistos=FXbor.vistos||fxIds(FX);FXbor=null;FXdirty=true;FXchk=true;fxPintar();fxBorrador();toast('Cambios recuperados. Pulsa Guardar para aplicarlos.')}
 function fxBorDescartar(){try{localStorage.removeItem(FXDK())}catch{}FXbor=null;fxPintar()}
 window.addEventListener('beforeunload',e=>{if(FXdirty&&FX){e.preventDefault();e.returnValue=''}});
 // Guarda en segundo plano lo recien creado, para que NO se pierda si recargas o cierras
 async function fxAutoGuardar(){if(!FX)return;const v0=FXv;
-  try{const r=await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos}});
+  try{const r=await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos},vistos:FXvistos});
+    if(r.flujos){for(const f of r.flujos.flujos||[])if(!FX.flujos.some(x=>x.id===f.id))FX.flujos.push(f);for(const c of r.flujos.carpetas||[])if(!FX.carpetas.some(x=>x.id===c.id))FX.carpetas.push(c);FXvistos=fxIds(FX)}
     if(FXv===v0){FXdirty=false;try{localStorage.removeItem(FXDK())}catch{}const e=document.getElementById('fxst');if(e){e.textContent='Todo guardado';e.className='fxst'}}
     if(r.apagados&&r.apagados.length){r.apagados.forEach(a=>{const f=FX.flujos.find(x=>x.id===a.id);if(f)f.activo=false});fxPintar()}
     D.flujos={carpetas:r.flujos.carpetas,flujos:r.flujos.flujos}}
@@ -2803,7 +2806,7 @@ async function fxSubir(inp){
   if(hechos)toast((hechos===1?'Archivo subido':hechos+' archivos subidos')+' ✓ — pulsa Guardar');
   if(FXnodo===id)fxPintar()}
 async function fxGuardar(){
-  try{const r=await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos}});FX=null;FXdirty=false;FXbor=null;try{localStorage.removeItem(FXDK())}catch{}
+  try{const r=await api('POST',{accion:'guardar_flujos',flujos:{carpetas:FX.carpetas,flujos:FX.flujos},vistos:FXvistos});FX=null;FXdirty=false;FXbor=null;try{localStorage.removeItem(FXDK())}catch{}
     const ap=(r&&r.apagados)||[];
     if(ap.length)toast(`Todo guardado ✓ pero ${ap.length===1?'1 flujo quedó APAGADO':ap.length+' flujos quedaron APAGADOS'} porque ${ap.length===1?'le':'les'} falta algo: `+ap.map(a=>`«${a.nombre}» (${a.motivo})`).join('; ')+'. Complétalos y enciéndelos.',true);
     else toast('Flujos guardados ✓');

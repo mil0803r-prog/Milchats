@@ -201,7 +201,18 @@ async function inner(req, res) {
         return res.status(200).json({ ok: true, ...r, cuentas: await dc.cuentas() });
       }
       if (b.accion === 'guardar_flujos') {
-        try { const r = await flujos.guardarSeguro(b.flujos, yo.nombre); return res.status(200).json({ ok: true, flujos: r.flujos, apagados: r.apagados }); }
+        try {
+          // El editor trabaja con una copia: si otro lugar creo un flujo despues (el WhatsApp de un pais, uno del producto...), esa copia vieja
+          // NO debe borrarlo. Solo se borra lo que el editor ya conocia ("vistos") y quito a proposito.
+          const ent = b.flujos;
+          if (Array.isArray(b.vistos) && ent && Array.isArray(ent.flujos)) {
+            const vistos = new Set(b.vistos.map(String)), actual = await flujos.leerTodo();
+            const idsF = new Set(ent.flujos.map((f) => f && f.id)), idsC = new Set((ent.carpetas || []).map((c) => c && c.id));
+            for (const f of actual.flujos) if (!idsF.has(f.id) && !vistos.has('f:' + f.id)) ent.flujos.push(f);
+            for (const c of actual.carpetas) if (!idsC.has(c.id) && !vistos.has('c:' + c.id)) (ent.carpetas = ent.carpetas || []).push(c);
+          }
+          const r = await flujos.guardarSeguro(ent, yo.nombre); return res.status(200).json({ ok: true, flujos: r.flujos, apagados: r.apagados });
+        }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'guardar_productos') {
