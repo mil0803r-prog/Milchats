@@ -29,5 +29,13 @@ const flujoexec = require('../lib/flujoexec');
   const g = await flujos.leerTodo(); const e = g.flujos.find((x) => x.id === 'wa-ecuador');
   const sal = []; await flujoexec.correr(e, { enviar: async (t) => sal.push(t), boton: async () => sal.push('b') }, 'P2', {});
   assert.strictEqual(sal.length, 0, 'sin numero no se manda nada');
+  // un mensaje al cliente nunca es una instruccion para la IA
+  const ins = require('../lib/instruccion');
+  assert(ins.parece('Objetivo: Responder al cliente y mostrarle los diseños disponibles para Colombia.\n- Si el bot reconoce...'));
+  assert(ins.parece('  **Instrucciones:** pregunta una sola cosa'));
+  assert(!ins.parece('Perfecto, nuestro objetivo es que llegue rápido: enviamos a todo Colombia'));
+  assert(!ins.parece('¡Hola Ana! Hacemos envíos a todo Colombia con pago contraentrega.'));
+  assert.strictEqual(ins.parece(''), false);
+  assert((await flujopais.leerWhatsapp()).colombia.boton.length <= 20, 'titulo del boton dentro del tope de Meta');
   console.log('whatsapp_pais OK');
 })().catch((e) => { console.error(e); process.exit(1); });

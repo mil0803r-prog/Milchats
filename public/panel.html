@@ -1604,7 +1604,7 @@ const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></
 const PSP={pais:''};
 // ---- Mensaje con boton de WhatsApp por pais (vive en su carpeta "📲 WhatsApp · Pais" dentro de Flujos)
 const WA={};
-const WAINI={activo:false,numero:'',boton:'Escribir por WhatsApp',texto:'¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',texto_wa:'Hola, vengo de Messenger'};
+const WAINI={activo:false,numero:'',boton:'Hablar por WhatsApp',texto:'¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',texto_wa:'Hola, vengo de Messenger'};
 function waGet(id){const g=(D.waPais||{})[id];let w=WA[id];if(!w)w=WA[id]={...WAINI,...(g?{activo:g.activo,numero:g.numero,boton:g.boton||WAINI.boton,texto:g.texto||WAINI.texto,texto_wa:g.texto_wa||''}:{}),tocado:false,msg:'',err:'',cargando:false,flujo:g?g.flujo:''};
   else if(!w.tocado&&!w.cargando&&g){w.activo=g.activo;w.numero=g.numero;w.boton=g.boton||WAINI.boton;w.texto=g.texto||WAINI.texto;w.texto_wa=g.texto_wa||'';w.flujo=g.flujo}
   return w}
@@ -2503,7 +2503,7 @@ const FXT={
  whatsapp:{n:'Botón de WhatsApp',c:'#16a34a',g:'📲'},
  humano:{n:'Pasar a una persona',c:'#dc2626',g:'🙋'},
  ir:{n:'Ir a otro flujo',c:'#e11d9a',g:'↪'}};
-const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',items:[{medio:'imagen',url:''}],texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},whatsapp:{texto:'',boton:'Escribir por WhatsApp',numero:'',texto_wa:''},ir:{flujo:''}};
+const FXNUEVO={mensaje:{texto:''},comentario:{texto:''},media:{medio:'imagen',url:'',items:[{medio:'imagen',url:''}],texto:''},espera:{seg:2},pregunta:{texto:'',variable:''},condicion:{palabras:''},ia:{instrucciones:''},tablero:{destino:''},humano:{texto:''},whatsapp:{texto:'',boton:'Hablar por WhatsApp',numero:'',texto_wa:''},ir:{flujo:''}};
 const FXHELP={mensaje:'Escribe lo que envía el bot. Una línea con --- parte el texto en varios mensajes. Puedes usar {nombre}, {ciudad}, {departamento}, {pais} y las variables de tus preguntas.',
  comentario:'Respuesta pública bajo el comentario del cliente. Solo funciona en flujos que arrancan por un comentario.',
  media:'Pega el enlace https de la imagen o el video, o súbelo desde tu PC o celular. En un comentario no se envía (el mensaje privado solo lleva texto).',
