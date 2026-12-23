@@ -498,7 +498,7 @@ async function inner(req, res) {
         const t = String(b.texto || '').trim();
         if (!t) return res.status(400).json({ error: 'Escribe primero el mensaje' });
         if (t.length > 1900) return res.status(400).json({ error: 'El mensaje es muy largo' });
-        try { return res.status(200).json({ ok: true, texto: await ai.mejorarMensaje(t, { pais: String(b.pais || '').slice(0, 30), pregunta: b.pregunta, max: 1500, publico: !!b.publico }) }); }
+        try { return res.status(200).json({ ok: true, texto: await ai.mejorarMensaje(t, { pais: String(b.pais || '').slice(0, 30), pregunta: b.pregunta, max: Math.min(1500, Math.max(100, Number(b.max) || 1500)), publico: !!b.publico }) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mejorar_respuesta') {

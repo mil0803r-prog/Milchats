@@ -2759,15 +2759,15 @@ function fxMedDel(i){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n);if(L.leng
 function fxMedMov(i,d){const n=fxN(FXnodo);if(!n)return;const L=fxMed(n),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];n.medio=L[0].medio;n.url=L[0].url;fxMarca();fxPintar()}
 let FXmej={};
 const fxMk=id=>(FXsel||'')+':'+id;
-async function fxMejorar(){const n=fxN(FXnodo);if(!n)return;const id=n.id,k=fxMk(id),esMsg=n.tipo==='mensaje'||n.tipo==='comentario',t=String(esMsg?n.texto:n.instrucciones||'').trim();
+async function fxMejorar(){const n=fxN(FXnodo);if(!n)return;const id=n.id,k=fxMk(id),esMsg=n.tipo==='mensaje'||n.tipo==='comentario'||n.tipo==='whatsapp',t=String(esMsg?n.texto:n.instrucciones||'').trim();
   if(t.length<(esMsg?3:8)){FXmej[k]={error:esMsg?'Escribe primero el mensaje y luego pulsa Mejorar.':'Escribe primero lo que quieres que haga el agente (al menos una frase) y luego pulsa Mejorar.'};return fxDrawer()}
   FXmej[k]={cargando:true};fxDrawer();
   try{const f=fxF(),ini=f&&f.nodos.find(x=>x.tipo==='inicio'),ps=ini&&((D&&D.paisesFlujo)||[]).find(x=>x.id===ini.tablero);
-    const r=esMsg?await api('POST',{accion:'mejorar_mensaje',texto:t,pais:ps?ps.nombre:'',publico:n.tipo==='comentario'}):await api('POST',{accion:'mejorar_instrucciones',texto:t,nombre:'Agente del flujo '+((f&&f.nombre)||''),donde:'flujo de ventas por Messenger'});FXmej[k]={texto:r.texto}}
+    const r=esMsg?await api('POST',{accion:'mejorar_mensaje',texto:t,pais:ps?ps.nombre:'',publico:n.tipo==='comentario',max:n.tipo==='whatsapp'?600:1500}):await api('POST',{accion:'mejorar_instrucciones',texto:t,nombre:'Agente del flujo '+((f&&f.nombre)||''),donde:'flujo de ventas por Messenger'});FXmej[k]={texto:r.texto}}
   catch(e){FXmej[k]={error:e.message}}
   if(FXnodo===id)fxDrawer()}
-function fxMejUsar(){const n=fxN(FXnodo),k=n&&fxMk(n.id),m=k&&FXmej[k];if(!m||!m.texto)return;if(n.tipo==='mensaje'||n.tipo==='comentario')n.texto=m.texto.slice(0,1900);else n.instrucciones=m.texto.slice(0,1900);delete FXmej[k];fxMarca();
-  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxDrawer();toast((n.tipo==='mensaje'||n.tipo==='comentario'?'Mensaje mejorado':'Instrucciones mejoradas')+' ✓ Pulsa Guardar para aplicarlas')}
+function fxMejUsar(){const n=fxN(FXnodo),k=n&&fxMk(n.id),m=k&&FXmej[k];if(!m||!m.texto)return;if(n.tipo==='mensaje'||n.tipo==='comentario'||n.tipo==='whatsapp')n.texto=m.texto.slice(0,n.tipo==='whatsapp'?600:1900);else n.instrucciones=m.texto.slice(0,1900);delete FXmej[k];fxMarca();
+  const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxDrawer();toast((n.tipo==='mensaje'||n.tipo==='comentario'||n.tipo==='whatsapp'?'Mensaje mejorado':'Instrucciones mejoradas')+' ✓ Pulsa Guardar para aplicarlas')}
 function fxMejDesc(){const n=fxN(FXnodo);if(n)delete FXmej[fxMk(n.id)];fxDrawer()}
 function fxSet(k,v){const n=fxN(FXnodo);n[k]=v;fxMarca();const b=document.querySelector('#fn_'+n.id+' .fxb');if(b)b.textContent=fxResumen(n);fxLineas()}
 function fxSetR(k,v){fxSet(k,v);fxPintar()}
@@ -2805,7 +2805,10 @@ function fxDrawer(){
     ${m.error?`<p class="help" style="color:#b91c1c;margin:6px 0 0">${esc(m.error)}</p>`:''}
     ${m.texto?`<div class="fxmejb"><b>Versión mejorada</b><pre>${esc(m.texto)}</pre><div class="act" style="margin:0"><button class="b" onclick="fxMejUsar()">Usar esta versión</button><button class="g" onclick="fxMejDesc()">Descartar</button></div></div>`:''}`}
   else if(n.tipo==='tablero'){c=`<div><label>MOVER AL CLIENTE A</label><select class="t" onchange="fxSetR('destino',this.value)"><option value="">— Elige el destino —</option><optgroup label="Tableros por país">${((D&&D.paisesFlujo)||[]).map(p=>`<option value="pais:${p.id}" ${n.destino==='pais:'+p.id?'selected':''}>${esc((p.bandera||'')+' Tablero '+p.nombre)}</option>`).join('')}</optgroup><optgroup label="Columnas del tablero">${((D&&D.columnasFlujo)||[]).map(x=>`<option value="col:${x.id}" ${n.destino==='col:'+x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</optgroup></select></div>`+sig('','🔗 UNIR CON → SIGUIENTE PASO')}
-  else if(n.tipo==='whatsapp'){c=`<div><label>MENSAJE QUE ACOMPAÑA EL BOTÓN</label>${ta('texto','¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',3)}</div>
+  else if(n.tipo==='whatsapp'){const m=FXmej[(FXsel||'')+':'+n.id]||{};c=`<div><label>MENSAJE QUE ACOMPAÑA EL BOTÓN</label>${ta('texto','¡Perfecto! Si prefieres, también te atendemos por WhatsApp 👇',3)}</div>
+    <div class="fxiar"><button class="fxmic" style="background:linear-gradient(90deg,#7c3aed,#9333ea)" ${m.cargando?'disabled':''} onclick="fxMejorar()">${m.cargando?'Mejorando…':'✨ Mejorar con IA'}</button><span class="fxhint">Lo deja claro y cercano, sin cambiar tus datos</span></div>
+    ${m.error?`<p class="help" style="color:#b91c1c;margin:6px 0 0">${esc(m.error)}</p>`:''}
+    ${m.texto?`<div class="fxmejb"><b>Versión mejorada</b><pre>${esc(m.texto)}</pre><div class="act" style="margin:0"><button class="b" onclick="fxMejUsar()">Usar esta versión</button><button class="g" onclick="fxMejDesc()">Descartar</button></div></div>`:''}
     <div><label>TEXTO DEL BOTÓN (máx. 20)</label><input class="t" maxlength="20" value="${esc(n.boton||'')}" oninput="fxSet('boton',this.value)"></div>
     <div><label>NÚMERO DE WHATSAPP (con código de país)</label><input class="t" maxlength="20" value="${esc(n.numero||'')}" placeholder="573001234567" oninput="fxSet('numero',this.value)"></div>
     <div><label>TEXTO QUE SE ESCRIBE AL ABRIR WHATSAPP</label><input class="t" maxlength="200" value="${esc(n.texto_wa||'')}" placeholder="Hola, vengo de Messenger" oninput="fxSet('texto_wa',this.value)"></div>`}
