@@ -32,6 +32,13 @@ const geo = require('../lib/geo');
   assert.strictEqual(geo.buscar('Chinandega').pais, 'nicaragua');
   assert.strictEqual(geo.buscar('Habana').pais, 'cuba');
   assert.deepStrictEqual(geo.buscar('León').ambiguo.sort(), ['mexico', 'nicaragua']);
+  // errores de tecleo: "calil" es Cali; las palabras comunes no se toman por un lugar
+  assert.strictEqual(geo.buscar('de calil').pais, 'colombia'); assert.strictEqual(geo.buscar('de calil').ciudad, 'Cali');
+  assert.strictEqual(geo.buscar('bogta').pais, 'colombia'); assert.strictEqual(geo.buscar('medelin').ciudad, 'Medellín');
+  assert.strictEqual(geo.buscar('limaa').pais, 'peru'); assert.strictEqual(geo.buscar('soy de guayaquill').pais, 'ecuador');
+  for (const t of ['hola', 'hola buenas tardes', 'quiero comprar', 'cuanto cuesta', 'cuna', 'si me interesa el set', 'pago contra entrega', 'dime el precio', 'envian a domicilio', 'calle 5']) {
+    assert.strictEqual(geo.buscar(t), null, 'no debe tomar «' + t + '» por un lugar');
+  }
 
   // Chinandega: tablero de Nicaragua + mensaje "Perfecto" (no "no tengo informacion", no humano, sin gastar IA)
   await G({ pais_ok_mensaje: '¡Perfecto, {nombre}! Sí hacemos envíos a {pais} {bandera} 🙌' });
@@ -245,6 +252,12 @@ const geo = require('../lib/geo');
     assert.deepStrictEqual(enviados, [], 'todo apagado: despues de la bienvenida no contesta nada: ' + JSON.stringify(enviados));
     assert.strictEqual(llamadasIA, 0, 'ni IA');
   }
+  // el cliente escribe mal la ciudad ("calil"): se reconoce Colombia sin IA y sin pasar a una persona
+  await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: true, espera_seg: 0, seguir_tableros: true, tableros_off: [], pais_ok_activo: true });
+  await bot.procesar(m('TY1', 'ty11', 'Hola')); enviados.length = 0; llamadasIA = 0;
+  await bot.procesar(m('TY1', 'ty12', 'de calil'));
+  assert.strictEqual((await store.get('ubic:TY1')).pais, 'colombia', 'reconocio Colombia aunque escribio calil');
+  assert.strictEqual(llamadasIA, 0, 'sin gastar IA'); assert(!(await store.get('humano:TY1')), 'no pasa a una persona');
   // WhatsApp del pais: sale al reconocer el pais aunque no haya tablero con flujo y el mensaje «Perfecto» este apagado
   {
     const flp = require('../lib/flujopais');
