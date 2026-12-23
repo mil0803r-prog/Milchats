@@ -1439,6 +1439,12 @@ async function pbEnviar(txt){
   catch(e){toast('Error en la prueba: '+e.message,true)}
   PB.cargando=false;pbPintar();const c=document.getElementById('pbch');if(c)c.scrollTop=c.scrollHeight;const x=document.getElementById('pbx');if(x)x.focus();
 }
+// Corrige con un clic el ajuste que apagaba al bot y repite el ultimo mensaje del cliente para ver el resultado
+async function pbArreglar(id){
+  const ult=[...(PB.charla||[])].reverse().find(m=>m.rol==='cliente');
+  try{await api('POST',{accion:'arreglar_config',id});await cargar(true);toast('Listo, corregido');PB.sil=[];pbPintar();if(ult)pbEnviar(ult.texto)}
+  catch(e){toast('No se pudo: '+e.message,true)}
+}
 async function pbReiniciar(){if(PB.charla.length&&!confirm('¿Empezar de nuevo? Se borra esta conversación de prueba.'))return;try{const r=await api('POST',{accion:'probar_asistente',texto:'',reiniciar:true});PB.charla=[];PB.estado=r.estado;PB.avisos=[];PB.sil=[];PB.mej=null;pbPintar()}catch(e){toast('No se pudo: '+e.message,true)}}
 async function pbMejoras(){if(!PB.charla.length)return toast('Primero escribe algo en la prueba',true);PB.mejCarga=true;PB.mej=null;PB.mejErr='';pbPintar();try{PB.mej=await api('POST',{accion:'probar_mejoras'})}catch(e){PB.mejErr=String(e.message||e);toast('No se pudo analizar: '+PB.mejErr,true)}PB.mejCarga=false;pbPintar()}
 function pbMsg(m){
@@ -1460,7 +1466,7 @@ function pbPintar(){
   <div class="pbq">${sug.map(x=>`<button onclick="pbEnviar('${x.replace(/'/g,"\\'")}')">${esc(x)}</button>`).join('')}</div>
   <div class="pbi"><input class="t" id="pbx" placeholder="Escribe como cliente…" onkeydown="if(event.key==='Enter')pbEnviar()" ${PB.cargando?'disabled':''}><button class="b" onclick="pbEnviar()" ${PB.cargando?'disabled':''}>Enviar</button></div></div>
   <div class="pbr"><b>Lo que el bot sabe del cliente</b><div class="pbe" style="margin-top:8px">${pill(!!st.pais,st.pais?`${st.bandera||'🌎'} ${esc(st.paisNombre||st.pais)}${st.ciudad?' · '+esc(st.ciudad):''}`:'País: aún no lo sabe')}${pill(st.bienvenida,'Recibió la bienvenida')}${pill(st.segundaRespuesta,'Zona ya analizada')}${st.whatsappEnviado?pill(true,'📲 WhatsApp enviado correctamente'):(st.whatsappConfigurado?pill(false,'📲 WhatsApp: aún no enviado'):'')}${pill(st.conPedido,'Pedido hecho')}${st.celular?pill(true,'📱 '+esc(st.celular)):''}${st.nombre?pill(true,'👤 '+esc(st.nombre)):''}${st.personaAtendiendo?pill(true,'🙋 Pasó a una persona'):''}</div>
-  ${(PB.sil||[]).length?`<div class="pbsil"><b>🔇 Por qué no respondió o pasó a una persona</b>${PB.sil.map(x=>`${esc(x.motivo)}${x.arreglo?`<i>👉 Qué hacer: ${esc(x.arreglo)}</i>`:''}`).join('<br>')}</div>`:''}
+  ${(PB.sil||[]).length?`<div class="pbsil"><b>🔇 Por qué no respondió o pasó a una persona</b>${PB.sil.map(x=>`${esc(x.motivo)}${x.arreglo?`<i>👉 Qué hacer: ${esc(x.arreglo)}</i>`:''}${x.accion?`<button class="b" style="margin-top:8px;width:100%" onclick="pbArreglar('${esc(x.accion.id)}')">🔧 ${esc(x.accion.boton||'Corregir ahora')}</button>`:''}`).join('<br>')}</div>`:''}
   ${(PB.avisos||[]).length?`<div class="pbav"><b>🔔 Avisos que te habrían llegado</b><br>${PB.avisos.map(x=>esc(x)).join('<br>')}</div>`:''}
   <div class="act" style="margin:0 0 10px"><button class="b" onclick="pbMejoras()" ${PB.mejCarga?'disabled':''}>✨ Sugerir mejoras</button></div>${mjH}</div></div></div>`;
   const c=document.getElementById('pbch');if(c)c.scrollTop=c.scrollHeight;
