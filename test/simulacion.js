@@ -106,5 +106,17 @@ const sim = require('../lib/simulacion');
   await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
   r = await sim.correr({ usuario: 'admin', texto: 'barranquilla' });
   assert.strictEqual(r.salida.filter((x) => x.tipo === 'boton').length, 1, 'un solo boton de WhatsApp: ' + JSON.stringify(r.salida));
+  // 13) REGRESION: los botones de corregir NO deben reactivar lo que el dueno apago ni borrar sus textos
+  await cfg.guardar({ negocio: { pais: 'colombia', contacto: 'MI-CONTACTO' }, publica: { automatica: false, me_gusta: false, texto: 'MI RESPUESTA PUBLICA' }, venta: { activa: true, bienvenida: 'MI BIENVENIDA', bienvenida_activa: true, bienvenida_siempre: false, callar_tras_pedido: false, seguir_tableros: false, tableros_off: ['peru'], un_producto: true } }, 't');
+  const previo13 = await cfg.leer();
+  assert.strictEqual((await llamar({ accion: 'arreglar_config', id: 'seguir_tableros' }, adm)).status, 200);
+  let d13 = await cfg.leer();
+  assert.strictEqual(d13.venta.seguir_tableros, true, 'lo pedido si se enciende');
+  const sin = (c) => { const x = JSON.parse(JSON.stringify(c)); delete x.venta.seguir_tableros; return x; };
+  assert.deepStrictEqual(sin(d13), sin(previo13), 'todo lo demas queda IGUAL (apagado sigue apagado, textos intactos)');
+  assert.strictEqual(d13.venta.callar_tras_pedido, false); assert.strictEqual(d13.publica.automatica, false); assert.strictEqual(d13.venta.bienvenida, 'MI BIENVENIDA');
+  await llamar({ accion: 'arreglar_config', id: 'tablero_pais:peru' }, adm);
+  d13 = await cfg.leer();
+  assert.deepStrictEqual(d13.venta.tableros_off, [], 'quita solo ese pais'); assert.strictEqual(d13.venta.un_producto, true); assert.strictEqual(d13.publica.texto, 'MI RESPUESTA PUBLICA');
   console.log('simulacion OK');
 })().catch((e) => { console.error(e); process.exit(1); });

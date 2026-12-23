@@ -551,9 +551,10 @@ async function inner(req, res) {
             await require('../lib/flujopais').guardarWhatsapp({ pais, activo: true, numero: w.numero, boton: w.boton, texto: w.texto, texto_wa: w.texto_wa }, yo.nombre);
             return res.status(200).json({ ok: true });
           }
-          else if (id.startsWith('tablero_pais:')) { v.seguir_tableros = true; v.tableros_off = (cc.venta.tableros_off || []).filter((x) => x !== id.slice(13)); }
+          else if (id.startsWith('tablero_pais:')) v.tableros_off = (cc.venta.tableros_off || []).filter((x) => x !== id.slice(13)); // solo ese pais; el interruptor general no se toca
           else return res.status(400).json({ error: 'No sé corregir eso' });
-          await comentariosCfg.guardar({ venta: v }, yo.nombre);
+          // OJO: guardar() reemplaza TODA la configuracion (lo que falte vuelve a su valor por defecto). Se parte de lo guardado y solo se cambia lo pedido.
+          await comentariosCfg.guardar({ ...cc, venta: { ...cc.venta, ...v } }, yo.nombre);
           return res.status(200).json({ ok: true });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
