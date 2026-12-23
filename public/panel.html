@@ -753,6 +753,12 @@ label i.er{color:var(--badt)}
 #app .fxin{position:absolute;left:-9px;top:26px;width:18px;height:18px;border-radius:50%;background:var(--s0);border:3px solid #94a3b8}
 #app .fxp{fill:none;stroke:#7b8aa5;stroke-width:2.4;stroke-linecap:round}#app .fxp.si{stroke:#16a34a}#app .fxp.no{stroke:#dc2626}
 #app .fxp.tmp{stroke:#2563eb;stroke-dasharray:6 5}
+/* Lineas con vida: en movimiento = conectado y funcionando · roja y quieta = hay un error · gris y quieta = flujo apagado */
+#app .fxp.vivo{stroke-dasharray:8 7;animation:fxfluir .8s linear infinite}
+#app .fxp.err{stroke:#dc2626;stroke-dasharray:3 6;animation:none}
+#app .fxp.pausa{stroke:#94a3b8;stroke-dasharray:2 7;animation:none;opacity:.7}
+@keyframes fxfluir{to{stroke-dashoffset:-15}}
+@media (prefers-reduced-motion:reduce){#app .fxp.vivo{animation:none;stroke-dasharray:none}}
 #app .fxph{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
 #app .fxx{pointer-events:all;cursor:pointer;opacity:0;transition:.15s}#app .fxe:hover .fxx{opacity:1}
 #app .fxx circle{fill:#fff;stroke:#cbd5e1}#app .fxx text{font-size:10px;fill:#dc2626;font-weight:800}
@@ -2607,7 +2613,7 @@ function fxLienzo(){
     <button class="b" onclick="fxGuardar()">Guardar</button>
     <button class="g" title="Duplicar este flujo" onclick="fxDup()">Duplicar</button><button class="mini del" onclick="fxEliminar()">Eliminar</button></div>
   ${FXnota?`<div class="fxnota"><span>✨ <b>Flujo creado con IA (apagado).</b> ${esc(FXnota)}</span><button class="mini" onclick="FXnota='';fxPintar()">Entendido</button></div>`:''}<div class="fxcw"><div class="fxc" id="fxc"><div class="fxw" id="fxw" style="transform:translate(${v.x}px,${v.y}px) scale(${v.z})"><svg class="fxl" id="fxl"></svg>${f.nodos.map(fxNodoHTML).join('')}</div>
-    <div class="fxay">Arrastra el fondo para moverte · rueda del mouse para acercar · arrastra el punto de un paso hasta otro para conectarlos</div></div><div class="fxd" id="fxd"></div></div>`}
+    <div class="fxay">Arrastra el fondo para moverte · rueda del mouse para acercar · línea en movimiento = conectado · roja y quieta = hay un error · arrastra el punto de un paso hasta otro para conectarlos</div></div><div class="fxd" id="fxd"></div></div>`}
 function fxPintar(){
   const r=document.getElementById('fxroot');if(!r)return;fxIni();
   const ban=FXbor?`<div class="fxnota" style="background:#fff7ed;border-color:#fdba74"><span>🛟 <b>Encontré cambios que no llegaste a guardar</b> (${esc(new Date(FXbor.ts).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}). ¿Los recupero?</span><span><button class="b mini" onclick="fxBorRecuperar()">Recuperarlos</button> <button class="g mini" onclick="fxBorDescartar()">Descartar</button></span></div>`:'';
@@ -2618,13 +2624,26 @@ function fxPintar(){
 }
 const FXDEF='<defs><marker id="fxar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8aa5"/></marker></defs>';
 function fxPunto(el,wr,z){const r=el.getBoundingClientRect();return [(r.left+r.width/2-wr.left)/z,(r.top+r.height/2-wr.top)/z]}
+// Que le falta a un paso para funcionar (null = esta bien). Se usa para pintar la linea que llega a el.
+function fxNodoProblema(n){
+  if(!n)return 'El paso al que apunta ya no existe';
+  const v=x=>String(x==null?'':x).trim();
+  if(n.tipo==='mensaje'&&!v(n.texto))return 'El mensaje está vacío';
+  if(n.tipo==='pregunta'&&!v(n.texto))return 'La pregunta está vacía';
+  if(n.tipo==='ia'&&!v(n.instrucciones))return 'El Agente no tiene instrucciones';
+  if(n.tipo==='whatsapp'&&v(n.numero).replace(/\D/g,'').length<8)return 'El WhatsApp no tiene un número válido (con código de país)';
+  if(n.tipo==='ir'&&!v(n.flujo))return 'No eligió a qué flujo ir';
+  if(n.tipo==='tablero'&&!v(n.destino))return 'No eligió a qué tablero mover al cliente';
+  if(n.tipo==='media'&&!(n.items||[]).length)return 'No tiene fotos ni videos';
+  return null}
 function fxLineas(){
   const f=fxF(),w=document.getElementById('fxw'),s=document.getElementById('fxl');if(!f||!w||!s)return;
   const wr=w.getBoundingClientRect(),z=FXview[FXsel].z;let h='';
   for(const e of f.enlaces){
     const a=document.querySelector(`#fn_${e.de} .fxo[data-p="${e.puerto||''}"]`),b=document.querySelector(`#fn_${e.a} .fxin`);if(!a||!b)continue;
     const [x1,y1]=fxPunto(a,wr,z),[x2,y2]=fxPunto(b,wr,z),dx=Math.max(60,Math.abs(x2-x1)/2),dd=`M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}`;
-    h+=`<g class="fxe"><path class="fxp ${e.puerto}" d="${dd}" marker-end="url(#fxar)"/><path class="fxph" d="${dd}"/><g class="fxx" onclick="fxQuitarEnlace('${e.de}','${e.puerto||''}')" transform="translate(${(x1+x2)/2} ${(y1+y2)/2})"><title>Quitar conexión</title><circle r="10"/><text y="4" text-anchor="middle">✕</text></g></g>`}
+    const prob=fxNodoProblema(f.nodos.find(q=>q.id===e.a)),est=f.activo===false?'pausa':prob?'err':'vivo',tit=est==='pausa'?'Flujo apagado: no se está usando':prob?'⚠️ '+prob:'Conectado: la línea se mueve porque funciona';
+    h+=`<g class="fxe"><path class="fxp ${e.puerto} ${est}" d="${dd}" marker-end="url(#fxar)"><title>${esc(tit)}</title></path><path class="fxph" d="${dd}"/><g class="fxx" onclick="fxQuitarEnlace('${e.de}','${e.puerto||''}')" transform="translate(${(x1+x2)/2} ${(y1+y2)/2})"><title>Quitar conexión</title><circle r="10"/><text y="4" text-anchor="middle">✕</text></g></g>`}
   s.innerHTML=FXDEF+h+'<path id="fxtmp" class="fxp tmp" d="" style="display:none"/>';
 }
 function fxVista(){const v=FXview[FXsel],w=document.getElementById('fxw');if(w)w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`}
