@@ -99,5 +99,12 @@ const sim = require('../lib/simulacion');
   await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
   r = await sim.correr({ usuario: 'admin', texto: 'barranquilla' });
   assert(r.salida.some((x) => x.tipo === 'boton' && /wa\.me\/573332669073/.test(x.url)), 'ahora si sale el boton de WhatsApp: ' + JSON.stringify(r.salida));
+  // 12) flujo del tablero con su PROPIO paso de WhatsApp (Inicio -> Agente -> WhatsApp): sale una sola vez, no se duplica con el flujo aparte
+  await require('../lib/flujos').guardarSeguro({ carpetas: [], flujos: [
+    { id: 'col-tab', nombre: 'Tablero Colombia', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'tablero', tablero: 'colombia', canal: 'mensajes' }, { id: 'n2', tipo: 'mensaje', texto: 'Hola desde Colombia' }, { id: 'n3', tipo: 'whatsapp', texto: 'Escribenos', boton: 'Hablar por WhatsApp', numero: '573332669073', texto_wa: 'Hola' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }, { de: 'n2', puerto: '', a: 'n3' }] },
+    { id: 'wa-colombia', nombre: 'WA aparte', activo: true, nodos: [{ id: 'n1', tipo: 'inicio', modo: 'manual', canal: 'mensajes', pais: 'colombia' }, { id: 'n2', tipo: 'whatsapp', texto: 'Aparte', boton: 'Hablar por WhatsApp', numero: '573332669073', texto_wa: '' }], enlaces: [{ de: 'n1', puerto: '', a: 'n2' }] }] }, 't');
+  await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
+  r = await sim.correr({ usuario: 'admin', texto: 'barranquilla' });
+  assert.strictEqual(r.salida.filter((x) => x.tipo === 'boton').length, 1, 'un solo boton de WhatsApp: ' + JSON.stringify(r.salida));
   console.log('simulacion OK');
 })().catch((e) => { console.error(e); process.exit(1); });

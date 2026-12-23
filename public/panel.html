@@ -2572,6 +2572,14 @@ function fxConexion(n){
   if(!n.tablero)return '<div class="fxcx no">⚠️ Elige el país del tablero</div>';
   if(f&&f.activo===false)return '<div class="fxcx off">⏸ Flujo apagado: el agente no lo usa</div>';
   if(v.seguir_tableros===false||(v.tableros_off||[]).includes(n.tablero))return `<div class="fxcx off">⏸ El tablero de ${esc(nom)} está apagado en Comentarios IA</div>`;
+  // Cadena de pasos que salen del Inicio (Inicio → Agente → WhatsApp...): si el flujo YA trae su botón de WhatsApp, está conectado
+  const NM={mensaje:'Mensaje',media:'Fotos/videos',pregunta:'Pregunta',espera:'Espera',condicion:'Condición',ia:'Agente',tablero:'Tablero',humano:'Persona',ir:'Otro flujo',whatsapp:'WhatsApp'};
+  if(f){const vis=new Set([n.id]),cola=[n.id],orden=[];
+    while(cola.length){const a=cola.shift();for(const e of f.enlaces||[]){if(e.de===a&&!vis.has(e.a)){vis.add(e.a);cola.push(e.a);const x=f.nodos.find(q=>q.id===e.a);if(x)orden.push(x)}}}
+    const w=orden.find(x=>x.tipo==='whatsapp');
+    if(w){const ok=String(w.numero||'').replace(/\D/g,'').length>=8,cad=['Inicio',...orden.map(x=>NM[x.tipo]||x.tipo)].join(' → ');
+      return ok?`<div class="fxcx on">✅ Conectado correctamente: el agente envía aquí a los clientes de ${esc(nom)}</div><div class="fxcx on" style="margin-top:6px">📲 ${esc(cad)} · WhatsApp ${esc(w.numero)}</div>`
+        :`<div class="fxcx on">✅ Conectado: el agente envía aquí a los clientes de ${esc(nom)}</div><div class="fxcx no" style="margin-top:6px">⚠️ El paso WhatsApp no tiene un número válido (con código de país)</div>`}}
   const wa=((D&&D.waPais)||{})[n.tablero];
   const lineaWa=!wa?`<div class="fxcx no" style="margin-top:6px">📲 Sin WhatsApp para ${esc(nom)} · <a href="#" onclick="event.preventDefault();ccSec='venta';ir('cfgcom')">Configurarlo</a></div>`
     :wa.activo===false?`<div class="fxcx off" style="margin-top:6px">📲 WhatsApp de ${esc(nom)} apagado · <a href="#" onclick="event.preventDefault();fxIrFlujo('wa-${esc(n.tablero)}')">Abrir flujo de WhatsApp</a></div>`
