@@ -63,5 +63,13 @@ const sim = require('../lib/simulacion');
   respIA = '{"resumen":"Va bien.","mejoras":[{"titulo":"Agrega el precio","problema":"No dice el precio","sugerencia":"Pon el precio en la bienvenida","donde":"Producto"}]}';
   const m = await sim.mejoras('admin');
   assert.strictEqual(m.mejoras.length, 1); assert.strictEqual(m.mejoras[0].donde, 'Producto');
+  // 9) WhatsApp del pais: sale como boton en la prueba (no llama a Facebook) y el estado lo marca como enviado
+  await require('../lib/flujopais').guardarWhatsapp({ pais: 'peru', activo: true, numero: '51987654321', boton: 'Hablar por WhatsApp', texto: 'Escríbenos 👇', texto_wa: 'Hola' }, 't');
+  await sim.correr({ usuario: 'admin', texto: 'Hola', reiniciar: true });
+  r = await sim.correr({ usuario: 'admin', texto: 'Soy de Lima Peru' });
+  const bt = r.salida.find((x) => x.tipo === 'boton');
+  assert(bt && bt.titulo === 'Hablar por WhatsApp' && bt.url.includes('51987654321'), 'el boton sale en la prueba: ' + JSON.stringify(r.salida));
+  assert.strictEqual(r.estado.whatsappEnviado, true, 'estado: WhatsApp enviado');
+  assert.strictEqual(r.estado.whatsappConfigurado, true);
   console.log('simulacion OK');
 })().catch((e) => { console.error(e); process.exit(1); });
