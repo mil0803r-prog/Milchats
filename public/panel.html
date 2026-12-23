@@ -1604,6 +1604,7 @@ function paisesHTML(){
       <p class="help" style="margin:4px 0 0">Ejemplo: «Amazonas» es de Perú y de Colombia, «Córdoba» de Colombia y de México. Con el país dicho ya no pregunta.</p></div>
     <p class="help" style="margin:0 0 10px">Aquí solo se elige a qué <b>tablero</b> va cada cliente. Lo que el bot le dice a cada país lo armas en <b>Flujos</b>: en el paso «Inicio» eliges «Entra a un tablero» y dibujas la conversación.</p>
     ${(()=>{const ids=psIds(),ok=ids.filter(id=>fxParaPais(id)&&!(CC.venta.seguir_tableros===false||(CC.venta.tableros_off||[]).includes(id))).length;return `<div class="cxr ${ok===ids.length?'':'mal'}"><b>${ok} de ${ids.length} países conectados</b><span>${ok===ids.length?'Todos: el agente reconoce el país y sigue su flujo.':'Los que dicen «Tablero sin conectar» no tienen flujo de tablero (el WhatsApp es independiente y tiene su propio estado). Sin flujo no responden después de reconocer el país: crea su flujo con el botón azul.'}</span></div>`})()}
+    ${(()=>{const sin=psIds().filter(id=>!fxParaPais(id)&&!psVinc(id).length).length;return sin?`<div class="cxr mal" style="justify-content:space-between"><span><b>${sin} país${sin===1?'':'es'} sin flujo</b> · crea de una vez el flujo por defecto de cada uno, dentro de su carpeta.</span><button class="b" onclick="fxDefectoTodos()">⭐ Crear el flujo por defecto de los ${sin}</button></div>`:''})()}
     ${tarjetas}
     ${extras.length?`<div class="agpick"><span>AGREGAR OTRO PAÍS</span>${extras.map(e=>`<button onclick="psAdd('${e.id}')">${esc((e.bandera||'')+' '+e.nombre)}</button>`).join('')}</div>`:''}
   </div>`}
@@ -2866,7 +2867,21 @@ async function fxIACrear(){
   }catch(e){FXia.cargando=false;FXia.error=e.message;fxIAPintar()}
 }
 function fxParaPais(id){fxIni();const f=FX.flujos.find(x=>x.activo!==false&&(x.nodos.find(n=>n.tipo==='inicio')||{}).modo==='tablero'&&(x.nodos.find(n=>n.tipo==='inicio')||{}).tablero===id);return f||null}
-function fxCrearPais(id){fxIni();fxNuevo('','pais',id);ir('flujos')}
+// Crea el flujo por defecto del pais (Inicio del tablero -> Agente) dentro de su carpeta, ya encendido y unido al tablero
+async function fxDefecto(body){
+  fxIni();if(FXdirty)await fxAutoGuardar();
+  const r=await api('POST',{accion:'crear_flujo_defecto',...body});
+  await cargar(true);FX=null;fxIni();return r.hechos||[];
+}
+async function fxCrearPais(id){
+  try{const h=(await fxDefecto({pais:id}))[0]||{};
+    if(h.flujo)fxIrFlujo(h.flujo);
+    toast(h.creado?`Listo: flujo por defecto de ${h.nombre} creado en la carpeta «${h.carpeta}» y unido a su tablero`:h.motivo==='ya_tiene_flujo'?`${h.nombre} ya tiene flujo: «${h.nombreFlujo}»`:`${h.nombre} ya tiene su flujo por defecto`)}
+  catch(e){toast('No se pudo: '+e.message,true)}}
+async function fxDefectoTodos(){
+  try{const h=await fxDefecto({paises:psIds().filter(id=>!fxParaPais(id)&&!psVinc(id).length)}),n=h.filter(x=>x.creado).length;render();
+    toast(n?`Listo: ${n} flujo${n===1?'':'s'} por defecto creado${n===1?'':'s'}, cada uno en la carpeta de su país`:'Todos los países ya tienen flujo')}
+  catch(e){toast('No se pudo: '+e.message,true)}}
 function fxIrFlujo(fid){fxIni();FXsel=fid;FXnodo='';ir('flujos')}
 
 let agMej={};

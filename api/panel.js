@@ -152,7 +152,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await store.borrar(`humano:${b.psid}`); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -439,6 +439,17 @@ async function inner(req, res) {
         try { return res.status(200).json({ ok: true, recordatorios: await require('../lib/recordatorios').guardar(b.config, yo.nombre) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
+      // Crea el flujo por defecto (Inicio del tablero -> Agente) en la carpeta de un pais, o de todos los que aun no tienen flujo
+      if (b.accion === 'crear_flujo_defecto') {
+        try {
+          const fp = require('../lib/flujopais');
+          let paises = Array.isArray(b.paises) ? b.paises.slice(0, 30).map(String) : [b.pais]; // el panel manda solo los paises que muestra
+          if (b.todos && !Array.isArray(b.paises)) { await require('../lib/paisesextra').cargar().catch(() => []); paises = [...ubicacion.paisesBase(), ...ubicacion.personalizados(), ...ubicacion.extras()].map((p) => p.id).filter((x, i, a2) => a2.indexOf(x) === i); }
+          const hechos = [];
+          for (const pais of paises) hechos.push(await fp.flujoDefecto({ pais }, yo.nombre));
+          return res.status(200).json({ ok: true, hechos });
+        } catch (e) { return res.status(400).json({ error: e.message }); }
+      }
       if (b.accion === 'producto_a_flujo') {
         try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').productoAFlujo({ producto: b.producto_id, pais: b.pais }, yo.nombre)) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
@@ -534,6 +545,12 @@ async function inner(req, res) {
           const id = String(b.id || ''), cc = await comentariosCfg.leer(), v = {};
           if (id === 'seguir_tableros') v.seguir_tableros = true;
           else if (id === 'pais_ok') v.pais_ok_activo = true;
+          else if (id.startsWith('wa_encender:')) {
+            const pais = id.slice(12), w = (await require('../lib/flujopais').leerWhatsapp())[pais];
+            if (!w) throw new Error('Ese país no tiene WhatsApp configurado');
+            await require('../lib/flujopais').guardarWhatsapp({ pais, activo: true, numero: w.numero, boton: w.boton, texto: w.texto, texto_wa: w.texto_wa }, yo.nombre);
+            return res.status(200).json({ ok: true });
+          }
           else if (id.startsWith('tablero_pais:')) { v.seguir_tableros = true; v.tableros_off = (cc.venta.tableros_off || []).filter((x) => x !== id.slice(13)); }
           else return res.status(400).json({ error: 'No sé corregir eso' });
           await comentariosCfg.guardar({ venta: v }, yo.nombre);
