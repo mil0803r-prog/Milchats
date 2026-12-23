@@ -14,7 +14,18 @@ assert.strictEqual(ubic.detectar('desde panamá').pais, 'panama');
 assert.strictEqual(ubic.detectar('CDMX').pais, 'mexico');
 assert.strictEqual(ubic.detectar('Xela, Guatemala').pais, 'guatemala');
 assert.strictEqual(ubic.detectar('desde Colombia').pais, 'colombia');
-assert.strictEqual(ubic.detectar('Chile'), null);                       // pais sin datos: lo resuelve el agente de IA
+assert.strictEqual(ubic.detectar('Chile').pais, 'chile');                // Sudamerica completa: se reconoce sin IA
+assert.strictEqual(ubic.detectar('Soy de Rosario Argentina').pais, 'argentina');
+assert.strictEqual(ubic.detectar('Montevideo').pais, 'uruguay');
+assert.strictEqual(ubic.detectar('de Curitiba').pais, 'brasil');
+assert.strictEqual(ubic.detectar('Caracas').pais, 'venezuela');
+assert.strictEqual(ubic.detectar('soy boliviano').pais, 'bolivia');
+assert.strictEqual(ubic.detectar('Santa Cruz de la Sierra').pais, 'bolivia');
+assert.strictEqual(ubic.detectar('de Tuluá').pais, 'colombia');           // municipios pequeños
+assert.strictEqual(ubic.detectar('de Calil').ciudad, 'Cali');             // error de tecleo
+assert.strictEqual(ubic.detectar('Sucre'), null);                        // existe en Colombia y Bolivia: hay que preguntar el pais
+assert(ubic.geo('Sucre').ambiguo.includes('bolivia') && ubic.geo('Sucre').ambiguo.includes('colombia'));
+assert.strictEqual(ubic.detectar('hola buenas tardes quiero informacion del set'), null);
 assert.strictEqual(ubic.detectar('Cundinamarca').pais, 'colombia');      // departamento -> pais
 assert.strictEqual(ubic.detectar('Cundinamarca').departamento, 'Cundinamarca');
 assert.strictEqual(ubic.detectar('Soy de Bogotá').ciudad, 'Bogotá');
@@ -26,8 +37,8 @@ assert.strictEqual(ubic.detectar('Pichincha').pais, 'ecuador');
 assert.strictEqual(ubic.detectar('Petén').pais, 'guatemala');
 // el mismo nombre en dos paises: no se adivina, se pregunta
 assert.strictEqual(ubic.detectar('Amazonas'), null);
-assert.deepStrictEqual(ubic.geo('Amazonas').ambiguo.slice().sort(), ['colombia', 'peru']);
-assert.deepStrictEqual(ubic.geo('Córdoba').ambiguo.slice().sort(), ['colombia', 'mexico']);
+assert.deepStrictEqual(ubic.geo('Amazonas').ambiguo.slice().sort(), ['brasil', 'colombia', 'peru', 'venezuela']);
+assert.deepStrictEqual(ubic.geo('Córdoba').ambiguo.slice().sort(), ['argentina', 'colombia', 'mexico']);
 assert.strictEqual(ubic.detectar('Córdoba, Colombia').pais, 'colombia');  // con el pais dicho ya no es ambiguo
 assert.strictEqual(ubic.detectar('Córdoba México').pais, 'mexico');
 // palabras comunes que tambien son un departamento solo cuentan en mensajes cortos

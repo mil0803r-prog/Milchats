@@ -36,7 +36,7 @@ const geo = require('../lib/geo');
   for (const [t, p] of [['soy de Tuluá', 'colombia'], ['vivo en Soacha', 'colombia'], ['de Chiclayo', 'peru'], ['Tarapoto', 'peru'], ['de Chetumal', 'mexico'], ['Tegucigalpa', 'honduras'], ['Medellin', 'colombia'], ['de Cienfuegos', 'cuba']]) {
     const r = geo.buscar(t); assert(r && r.pais === p, t + ' -> ' + JSON.stringify(r));
   }
-  for (const t of ['gracias', 'esperanza', 'dime el precio por favor', 'buenas tardes quiero informacion del set de collar']) assert.strictEqual(geo.buscar(t), null, 'no es un lugar: ' + t);
+  for (const t of ['gracias', 'dime el precio por favor', 'buenas tardes quiero informacion del set de collar']) assert.strictEqual(geo.buscar(t), null, 'no es un lugar: ' + t);
   // errores de tecleo: "calil" es Cali; las palabras comunes no se toman por un lugar
   assert.strictEqual(geo.buscar('de calil').pais, 'colombia'); assert.strictEqual(geo.buscar('de calil').ciudad, 'Cali');
   assert.strictEqual(geo.buscar('bogta').pais, 'colombia'); assert.strictEqual(geo.buscar('medelin').ciudad, 'Medellín');
@@ -256,6 +256,14 @@ const geo = require('../lib/geo');
     await bot.procesar(m('AT1', 'at3', 'precio'));
     assert.deepStrictEqual(enviados, [], 'todo apagado: despues de la bienvenida no contesta nada: ' + JSON.stringify(enviados));
     assert.strictEqual(llamadasIA, 0, 'ni IA');
+  }
+  // Sudamerica completa: un cliente de Chile/Argentina/Venezuela se reconoce sin IA y no pasa a una persona
+  await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: true, espera_seg: 0, seguir_tableros: true, tableros_off: [], pais_ok_activo: true });
+  for (const [i, t, p] of [[1, 'de Temuco', 'chile'], [2, 'Soy de Mendoza', 'argentina'], [3, 'Maracaibo', 'venezuela'], [4, 'Curitiba Brasil', 'brasil']]) {
+    await bot.procesar(m('SA' + i, 'sa' + i + '1', 'hola')); llamadasIA = 0;
+    await bot.procesar(m('SA' + i, 'sa' + i + '2', t));
+    assert.strictEqual((await store.get('ubic:SA' + i)).pais, p, t + ' -> ' + p);
+    assert.strictEqual(llamadasIA, 0, 'sin IA: ' + t); assert(!(await store.get('humano:SA' + i)), 'no pasa a una persona: ' + t);
   }
   // el cliente escribe mal la ciudad ("calil"): se reconoce Colombia sin IA y sin pasar a una persona
   await G({ activa: true, bienvenida_activa: true, bienvenida_siempre: true, segunda_ia: true, espera_seg: 0, seguir_tableros: true, tableros_off: [], pais_ok_activo: true });

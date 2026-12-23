@@ -119,7 +119,7 @@ const COL = { activo: true, mensaje: '¡Perfecto, {nombre}! 🇨🇴 Te atendemo
   let r = await call({ accion: 'probar_ubicacion', texto: 'Cundinamarca' }, adm);
   assert.strictEqual(r.data.pais.id, 'colombia'); assert.strictEqual(r.data.flujo, true); assert.strictEqual(r.data.departamento, 'Cundinamarca');
   r = await call({ accion: 'probar_ubicacion', texto: 'Amazonas' }, adm);
-  assert.deepStrictEqual(r.data.ambiguo.map((x) => x.id).sort(), ['colombia', 'peru']);
+  assert.deepStrictEqual(r.data.ambiguo.map((x) => x.id).sort(), ['brasil', 'colombia', 'peru', 'venezuela']);
   r = await call({ accion: 'probar_ubicacion', texto: 'hola' }, adm);
   assert.strictEqual(r.data.encontrado, false);
   r = await call({ accion: 'probar_ubicacion', texto: 'Quito' }, adm);
