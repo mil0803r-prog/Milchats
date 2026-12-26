@@ -131,6 +131,11 @@ async function llamar(h, req) {
   assert.strictEqual(new Set(OF.map((k) => dropi.PLANTILLAS_BASE[k])).size, 4, '4 variantes distintas');
   for (const k of [...OF, ...REC]) { const t = dropi.PLANTILLAS_BASE[k]; assert(/\{nombre\}/.test(t) && /\{pedido\}/.test(t) && /\{ciudad\}/.test(t) && /\{total\}/.test(t), k + ' trae nombre, pedido, ciudad y total'); assert(t.length < 600, k + ' corta'); }
   assert(dropi.CATEGORIAS.oficina_r1.plantilla_de === 'oficina' && dropi.CATEGORIAS.oficina_r2.plantilla_de === 'oficina' && !dropi.CATEGORIAS.oficina.plantilla_de, 'los recordatorios son solo plantillas, no estados de Dropi');
+  // "En camino" es estar en transito (sin pedir atencion al celular); eso va en "En reparto". Quien guardo el texto de fabrica viejo recibe el nuevo.
+  assert(!/celular/i.test(dropi.PLANTILLAS_BASE.transito), 'en camino no pide estar atento al celular'); assert(/celular/i.test(dropi.PLANTILLAS_BASE.reparto) && /repartidor/i.test(dropi.PLANTILLAS_BASE.reparto), 'en reparto si');
+  await dropi.guardarPlantillas({ transito: 'Hola {nombre} 🚚 Tu pedido #{pedido} va en camino ({estado}).\nTransportadora: {transportadora}\nGuía: {guia}\nMantén tu celular a la mano para recibirlo 🙌', novedad: 'Mi texto propio {nombre}' });
+  let pv = (await dropi.leer()).plantillas; assert.strictEqual(pv.transito, dropi.PLANTILLAS_BASE.transito, 'el texto de fabrica viejo se actualiza solo'); assert.strictEqual(pv.novedad, 'Mi texto propio {nombre}', 'lo que tu editaste se respeta');
+  await dropi.guardarPlantillas({ transito: 'Mi en camino {nombre}' }); assert.strictEqual((await dropi.leer()).plantillas.transito, 'Mi en camino {nombre}', 'un texto propio de en camino se respeta'); await dropi.guardarPlantillas({});
   // WhatsApp de la tienda por pais: Colombia viene puesto, se puede cambiar y se valida
   assert.strictEqual((await dropi.leer()).wa_tienda.colombia, '573184326530');
   let w = await dropi.guardarPlantillas({}, { colombia: '57 300 111 2233', peru: 'abc', 'MAL CLAVE': '1234567890' });
