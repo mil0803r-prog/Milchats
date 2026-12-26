@@ -484,7 +484,7 @@ async function inner(req, res) {
             return res.status(200).json({ ok: true, total: r.total, ...(await dropi.leer()) });
           }
           if (b.accion === 'dropi_desconectar') { await dropi.desconectar(); return res.status(200).json({ ok: true, ...(await dropi.leer()) }); }
-          if (b.accion === 'dropi_plantillas') return res.status(200).json({ ok: true, ...(await dropi.guardarPlantillas(b.plantillas)) });
+          if (b.accion === 'dropi_plantillas') return res.status(200).json({ ok: true, ...(await dropi.guardarPlantillas(b.plantillas, b.wa_tienda)) });
           if (b.accion === 'dropi_detalle') return res.status(200).json({ ok: true, pedido: await dropi.detalle(b.id) });
           if (b.accion === 'dropi_listar') {
             const cfg = await dropi.leer();

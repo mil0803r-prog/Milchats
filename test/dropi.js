@@ -123,7 +123,21 @@ async function llamar(h, req) {
   estadoRespuesta = 200;
 
   // plantillas: las de fabrica + las tuyas
-  assert(Object.keys(dropi.PLANTILLAS_BASE).length === 9 && Object.keys(dropi.CATEGORIAS).every((k) => dropi.PLANTILLAS_BASE[k]), 'una plantilla lista por cada estado');
+  assert(Object.keys(dropi.PLANTILLAS_BASE).length === 15 && Object.keys(dropi.CATEGORIAS).every((k) => dropi.PLANTILLAS_BASE[k]), 'una plantilla lista por cada estado, variante y recordatorio');
+  // "Reclama en oficina": se reconoce el estado, hay 4 variantes distintas y 2 recordatorios (todas con los datos del pedido)
+  for (const e of ['RECLAMA EN OFICINA', 'Disponible para reclamar en oficina', 'EN OFICINA TRANSPORTADORA', 'PARA RECLAMAR']) assert.strictEqual(cat(e), 'oficina', e);
+  assert.strictEqual(cat('ENTREGADO EN OFICINA'), 'entregado'); assert.strictEqual(cat('NO ENTREGADO EN OFICINA'), 'novedad'); assert.strictEqual(cat('DEVOLUCION DESDE OFICINA'), 'devolucion');
+  const OF = ['oficina', 'oficina_v2', 'oficina_v3', 'oficina_v4'], REC = ['oficina_r1', 'oficina_r2'];
+  assert.strictEqual(new Set(OF.map((k) => dropi.PLANTILLAS_BASE[k])).size, 4, '4 variantes distintas');
+  for (const k of [...OF, ...REC]) { const t = dropi.PLANTILLAS_BASE[k]; assert(/\{nombre\}/.test(t) && /\{pedido\}/.test(t) && /\{ciudad\}/.test(t) && /\{total\}/.test(t), k + ' trae nombre, pedido, ciudad y total'); assert(t.length < 600, k + ' corta'); }
+  assert(dropi.CATEGORIAS.oficina_r1.plantilla_de === 'oficina' && dropi.CATEGORIAS.oficina_r2.plantilla_de === 'oficina' && !dropi.CATEGORIAS.oficina.plantilla_de, 'los recordatorios son solo plantillas, no estados de Dropi');
+  // WhatsApp de la tienda por pais: Colombia viene puesto, se puede cambiar y se valida
+  assert.strictEqual((await dropi.leer()).wa_tienda.colombia, '573184326530');
+  let w = await dropi.guardarPlantillas({}, { colombia: '57 300 111 2233', peru: 'abc', 'MAL CLAVE': '1234567890' });
+  assert.strictEqual(w.wa_tienda.colombia, '573001112233'); assert(!w.wa_tienda.peru && !w.wa_tienda['MAL CLAVE'], 'solo numeros validos');
+  w = await dropi.guardarPlantillas({}, { colombia: '' }); assert.strictEqual(w.wa_tienda.colombia, '', 'vaciarlo lo quita');
+  w = await dropi.guardarPlantillas({}); assert.strictEqual(w.wa_tienda.colombia, '', 'guardar solo plantillas no toca el numero');
+  await dropi.guardarPlantillas({}, { colombia: '573184326530' });
   const p = await dropi.guardarPlantillas({ transito: 'Va en camino {nombre}', mala: 'x', entregado: '   ' });
   assert.strictEqual(p.plantillas.transito, 'Va en camino {nombre}'); assert.strictEqual(p.plantillas.entregado, dropi.PLANTILLAS_BASE.entregado, 'vacio = vuelve a la de fabrica'); assert(!p.plantillas.mala);
 
