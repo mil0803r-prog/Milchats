@@ -46,7 +46,7 @@ async function inner(req, res) {
       ]);
       // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
       const mensajes = mensajesRaw.map((m) => {
-        if (m.rol === 'bot') { const u = mediaLib.leerUrl(m.texto); return u ? { ...m, texto: u.texto, media: { tipo: u.tipo, url: u.url } } : m; }
+        if (m.rol === 'bot' || m.rol === 'humano') { const u = mediaLib.leerUrl(m.texto); return u ? { ...m, texto: u.texto, media: { tipo: u.tipo, url: u.url } } : m; }
         if (m.rol !== 'cliente') return m;
         const x = mediaLib.leer(m.texto);
         return x ? { ...m, texto: x.texto, media: { tipo: x.tipo, url: fotoLib.urlMedia(x.id) } } : m;
@@ -112,11 +112,20 @@ async function inner(req, res) {
         await store.push('log:comentarios', { comment_id: b.comment_id, accion: 'ocultar', oculto: true, manual: true, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
       }
-      if (b.accion === 'enviar_mensaje' && b.psid && texto) {
-        meta.comprobar(await meta.enviarMensaje(b.psid, texto));
+      if (b.accion === 'enviar_mensaje' && b.psid && (texto || (Array.isArray(b.imagenes) && b.imagenes.length))) {
+        // Fotos: solo las que el panel subio a nuestro almacenamiento (maximo 5 por envio), antes del texto
+        const fotos = (Array.isArray(b.imagenes) ? b.imagenes : []).map(String).filter((u) => storage.esPropia(u)).slice(0, 5);
+        if (!texto && !fotos.length) return res.status(400).json({ error: 'No se pudo usar esa foto. Súbela otra vez.' });
+        for (const url of fotos) {
+          meta.comprobar(await meta.enviarAdjunto(b.psid, 'imagen', url));
+          await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto: mediaLib.marcarUrl('imagen', url), por: yo.nombre, ts: ahora() });
+        }
+        if (texto) {
+          meta.comprobar(await meta.enviarMensaje(b.psid, texto));
+          await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
+        }
         await store.set(`humano:${b.psid}`, 1, 24 * 3600);
-        await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
-        return res.status(200).json({ ok: true });
+        return res.status(200).json({ ok: true, fotos: fotos.length });
       }
       if (b.accion === 'procesar_recordatorios') {
         const r = await require('../lib/bot').procesarRecordatorios().catch((e) => ({ error: e.message }));
