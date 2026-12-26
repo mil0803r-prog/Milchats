@@ -184,7 +184,7 @@ const ultimoToken = () => { const l = llamadas.filter((x) => x.ruta === '/me/mes
   assert(r.data.resultados.find((x) => x.id === 'PRINCIPAL').error.includes('principal'));
   assert.strictEqual(r.data.resultados.find((x) => x.id === 'NOESTA').ok, false);
   const sus = llamadas.find((x) => x.metodo === 'POST' && x.ruta === '/P3/subscribed_apps');
-  assert(sus && sus.token === 'TOK-P3' && sus.campos === 'messages,messaging_postbacks,message_echoes,feed', 'suscribe la pagina con su propio token');
+  assert(sus && sus.token === 'TOK-P3' && sus.campos === 'messages,messaging_postbacks,message_echoes,feed,message_reads', 'suscribe la pagina con su propio token (y a las lecturas, para el "Visto")');
   assert.deepStrictEqual((await paginas.listar()).map((p) => p.id), ['P2', 'P3']);
   assert.strictEqual((await paginas.listar()).find((p) => p.id === 'P3').bm.nombre, 'BM Tres');
   // la pagina nueva ya recibe mensajes con su token

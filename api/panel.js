@@ -53,8 +53,13 @@ async function inner(req, res) {
       });
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
-      const hum = await store.getMany(psids.map((p) => `humano:${p}`));
+      // "Visto" solo importa donde el ultimo mensaje del chat es nuestro (lo mas nuevo va primero): asi no se pide de mas
+      const ultimo = {}; for (const m of mensajes) if (!(m.psid in ultimo)) ultimo[m.psid] = m.rol;
+      const conVisto = psids.filter((p) => ultimo[p] && ultimo[p] !== 'cliente');
+      const humVis = await store.getMany([...psids.map((p) => `humano:${p}`), ...conVisto.map((p) => `visto:${p}`)]); // una sola consulta: pausas y "visto"
+      const hum = humVis.slice(0, psids.length), visto = humVis.slice(psids.length);
       psids.forEach((p, i) => { pausas[p] = !!hum[i]; });
+      const vistos = {}; conVisto.forEach((p, i) => { const v = Number(visto[i]); if (v > 0) vistos[p] = v; }); // hasta que hora vio el cliente tus mensajes
       const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
       // Perfiles (nombre y foto): solo se LEEN aqui. Buscarlos en Facebook se hace aparte (POST refrescar_perfiles),
       // porque esperar a Meta aqui hacia que el panel tardara o ni abriera.
@@ -81,7 +86,7 @@ async function inner(req, res) {
       const etqFb = await require('../lib/etiquetasfb').leer();
       // Los clientes que una persona movio a la columna de ventas tambien salen en Pedidos.
       const pedidosTodos = [...pedidos, ...tablero.pedidosDelTablero(tb, pedidos, perfiles, dm.telefonos)];
-      const out = { recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos: pedidosTodos, avisos, pausas, perfiles, telefonos: dm.telefonos, estadosPedido: await require('../lib/pedidoestado').mapa(pedidosTodos), estadosDef: require('../lib/pedidoestado').ESTADOS, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { vistos, recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos: pedidosTodos, avisos, pausas, perfiles, telefonos: dm.telefonos, estadosPedido: await require('../lib/pedidoestado').mapa(pedidosTodos), estadosDef: require('../lib/pedidoestado').ESTADOS, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       out.etiquetasFb = { ts: etqFb.ts || 0, mapa: etqFb.mapa || {}, error: etqFb.error || '', fuente: etqFb.fuente || '' };
       if (admin) {
         const [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
@@ -307,7 +312,7 @@ async function inner(req, res) {
           let sus = { suscrita: false, campos: [] };
           try { sus = b.reparar ? await fb.suscribir(String(b.id), token) : await fb.revisarSuscripcion(String(b.id), token); } catch (e) { sus.error = e.message; }
           if (String(b.id) === paginas.principalId()) await paginas.guardarPrincipal({ nombre: v.nombre, foto: v.foto });
-          return res.status(200).json({ ok: true, tokenOk: true, nombre: v.nombre, suscrita: sus.suscrita, campos: sus.campos, error: sus.error || '' });
+          return res.status(200).json({ ok: true, tokenOk: true, nombre: v.nombre, suscrita: sus.suscrita, lecturas: sus.lecturas, campos: sus.campos, error: sus.error || '' });
         } catch (e) { return res.status(200).json({ ok: true, tokenOk: false, error: e.message }); }
       }
       if (b.accion === 'probar_ubicacion') {
