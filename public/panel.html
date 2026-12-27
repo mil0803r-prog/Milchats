@@ -1846,7 +1846,7 @@ function render(){
     const opts=`<option value="">Mover a…</option>${T.columnas.map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}<option value="auto">↺ Automático</option>`;
     const card=(k,i)=>{const pa=T.pais[k.id],pau=!!D.pausas[k.id],ven=k.col==='venta';
       const txt=k.m?(k.m.rol==='bot'?'Bot: ':k.m.rol==='humano'?'Tú: ':'')+prevMsg(k.m):'💬 '+((k.c&&k.c.texto)||'');
-      return `<div class="kcard ${kbSmall?'sm':''}" draggable="true" data-id="${esc(k.id)}" ondragstart="kbStart(event,this)" ondragend="kbEnd(event,this)" style="animation-delay:${Math.min(i,10)*40}ms">
+      return `<div class="kcard ${kbSmall?'sm':''}" draggable="true" data-id="${esc(k.id)}" title="Toca la tarjeta para abrir el chat · arrástrala para moverla" onclick="kbClic(event,'${esc(k.id)}')" ondragstart="kbStart(event,this)" ondragend="kbEnd(event,this)" style="animation-delay:${Math.min(i,10)*40}ms">
         <div class="kt">${avImg(k.id,k.c&&k.c.autor,'<em class="ch"></em>')}<div class="kn"><b>${esc(k.nombre)}</b>${telHTML(k.id)||`<small>${esc(String(k.id).slice(-12))}</small>`}</div><time>${hora(k.ts?new Date(k.ts).toISOString():'')}</time></div>
         <div class="kmsg ${k.m?k.m.rol:'cliente'}">${esc(txt)}</div>
         <div class="kchips">${pa?`<span>${esc(pa.bandera)} ${esc(pa.texto)}</span>`:''}${pau?'<span class="w">● Espera humano</span>':''}${ven?'<span class="v">✓ Compró</span>':''}<span>${k.canal==='messenger'?'Messenger':'Comentario'}</span>${T.manual[k.id]?'<span title="La moviste tú">📌 Manual</span>':''}</div>
@@ -2084,7 +2084,7 @@ const AV_P={};
 const TGC=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#4f46e5','#0d9488'];
 const tgColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return TGC[h%TGC.length]};
 function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);return pi&&pi.bandera?` <span class="flag" title="${esc(pi.nombre)}">${esc(pi.bandera)}</span>`:''}
-function chatAbrir(id){if(sel!==id)IMGS=[];sel=id;animar=false;if(matchMedia('(max-width:900px)').matches)history.pushState({chat:1},'');render();const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
+function chatAbrir(id,sinRender){if(sel!==id)IMGS=[];sel=id;animar=false;if(matchMedia('(max-width:900px)').matches)history.pushState({chat:1},'');if(sinRender)return;render();const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
 function chatVolver(){if(history.state&&history.state.chat)history.back();else{sel=null;animar=false;render()}}
 addEventListener('popstate',()=>{if(sel&&typeof tab!=='undefined'&&tab==='mensajes'){sel=null;animar=false;render()}});
 function msgTags(psid){
@@ -2677,7 +2677,9 @@ function kbLeave(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarge
 function kbDrop(e,col){e.preventDefault();kbDrag=false;moverCli(e.dataTransfer.getData('text/plain'),col)}
 async function moverPais(id,pais){if(!id||!pais)return;try{await api('POST',{accion:'mover_pais',id,pais});toast('País cambiado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 async function moverCli(id,col){if(!id||!col)return;if(col!=='auto')D.tablero.col[id]=col;animar=false;render();try{await api('POST',{accion:'mover_cliente',id,col});toast('Movido ✓');await cargar()}catch(err){toast('No se pudo: '+err.message,true);await cargar()}}
-function abrirCli(id){if(D.mensajes.some(x=>x.psid===id)){sel=id;ir('mensajes')}else{$('#q').value=nomCli(id);ir('comentarios')}}
+function abrirCli(id){if(D.mensajes.some(x=>x.psid===id)){chatAbrir(id,true);ir('mensajes');setTimeout(bajarChat,60)}else{$('#q').value=nomCli(id);ir('comentarios')}}
+// Tocar cualquier parte de la tarjeta del tablero abre el chat (menos los botones y los selectores de mover)
+function kbClic(ev,id){if(ev.target.closest('button,select,option,a,input,label'))return;abrirCli(id)}
 async function guardarCols(cols,ok){try{await api('POST',{accion:'guardar_columnas',columnas:cols});toast(ok||'Guardado ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}}
 function nuevaCol(){const n=(prompt('Nombre de la nueva columna (puedes añadir un emoji):')||'').trim();if(n)guardarCols([...D.tablero.columnas,{nombre:n}],'Columna creada ✓')}
 function renCol(id){const c=D.tablero.columnas.find(x=>x.id===id);const n=(prompt('Nuevo nombre de la columna:',c.nombre)||'').trim();if(n)guardarCols(D.tablero.columnas.map(x=>x.id===id?{...x,nombre:n}:x),'Renombrada ✓')}
