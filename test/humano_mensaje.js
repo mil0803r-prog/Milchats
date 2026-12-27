@@ -26,10 +26,12 @@ const INVENTO = 'No contamos con información de cobertura ni precio para Colomb
   await bot.procesar(msg('H2', 'h2', 'vivo en Cali, cuanto cuesta?'));
   assert.deepStrictEqual(salio, [], 'sin mensaje configurado, no dice nada'); assert(await require('../lib/pausa').pausada('H2'), 'queda pausado para que lo atiendas');
   // la zona: la IA entiende Colombia pero «no tiene datos» y pide pasar a una persona (con «Pasar a una persona si la IA no tiene datos» encendido)
+  const store = require('../lib/store'), ai = require('../lib/ai'); let llamoZona = 0;
+  ai.segunda = async () => { llamoZona++; return { ubicacion: { pais: 'Colombia', ciudad: 'Cali', departamento: 'Valle del Cauca' }, accion: 'humano', mensaje: INVENTO, motivo: 'sin cobertura' }; };
   salio.length = 0; cfg = await comentarios.leer(); cfg.venta.humano_falta = true; cfg.venta.segunda_ia = true; cfg.venta.humano_mensaje = 'Un asesor te escribe en unos minutos 🙌'; await comentarios.guardar(cfg, 't');
-  respuesta = JSON.stringify({ ubicacion: { pais: 'Colombia', ciudad: 'Cali', departamento: 'Valle del Cauca' }, accion: 'humano', mensaje: INVENTO, motivo: 'sin cobertura' });
-  await bot.procesar(msg('H3', 'h3', 'hola, soy de por la zona de Jamundi cerca a Cali'));
-  assert(salio.length, 'algo salio'); assert(!salio.join('').includes('No contamos'), 'zona: el texto inventado por la IA no sale: ' + JSON.stringify(salio));
-  assert(salio.every((t) => t === 'Un asesor te escribe en unos minutos 🙌'), 'zona: solo sale el del panel: ' + JSON.stringify(salio));
+  await store.set('bv:H3', 1, 3600); // ya se le dio la bienvenida: ahora el agente de zona analiza lo que escribe
+  await bot.procesar(msg('H3', 'h3', 'vivo por Zzzlandia'));
+  assert.strictEqual(llamoZona, 1, 'la prueba pasa por el agente de zona');
+  assert.deepStrictEqual(salio, ['Un asesor te escribe en unos minutos 🙌'], 'zona: solo sale el del panel, no el de la IA: ' + JSON.stringify(salio));
   console.log('humano_mensaje OK');
 })().catch((e) => { console.error(e); process.exit(1); });
