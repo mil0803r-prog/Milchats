@@ -74,7 +74,7 @@ const llamar = async (llave, name, args) => (await rpc(llave, 'tools/call', { na
   assert.equal((await http(mcp, 'POST', { jsonrpc: '2.0', method: 'notifications/initialized' }, { authorization: 'Bearer ' + L.llave })).status, 202);
   // cada llave ve solo las herramientas que le tocan
   const nombres = async (k) => (await rpc(k, 'tools/list')).data.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(await nombres(L.llave), ['estado', 'listar_comentarios', 'listar_pedidos', 'ver_flujo', 'ver_flujos', 'ver_productos']);
+  assert.deepEqual(await nombres(L.llave), ['asistente_producto_ver', 'asistente_ver', 'estado', 'listar_comentarios', 'listar_pedidos', 'papelera_ver', 'respuestas_ver', 'ver_carpetas', 'ver_flujo', 'ver_flujos', 'ver_productos']); // solo lectura: nada que escriba
   assert(!(await nombres(L.llave)).includes('bot_encender_apagar'));
   assert((await nombres(C.llave)).includes('flujo_activar'));
 

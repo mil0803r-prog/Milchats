@@ -2361,24 +2361,34 @@ async function mcpCrear(){if(MCPbusy)return;const permisos=Object.keys(MCPf.perm
   MCPbusy=true;try{const r=await api('POST',{accion:'mcp_crear',nombre:MCPf.nombre,permisos,dias:MCPf.dias==='0'?'':MCPf.dias});MCPnueva=r.llave;MCPf.nombre='';toast('Llave creada ✓ Cópiala ahora');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}MCPbusy=false;render()}
 async function mcpRevocar(id){if(!confirm('¿Revocar esta llave? Quien la use dejará de tener acceso al instante.'))return;await accion({accion:'mcp_revocar',id},'Llave revocada');}
 function mcpCerrarNueva(){MCPnueva=null;render()}
+// Cambiar los permisos de una llave que ya existe (la llave no cambia: quien la usa no tiene que configurar nada)
+let MCPed=null;
+function mcpEditar(id){const k=D.mcp.llaves.find(x=>x.id===id);if(!k)return;MCPed=MCPed&&MCPed.id===id?null:{id,perm:Object.fromEntries(k.permisos.map(p=>[p,1]))};render()}
+function mcpEdPerm(k,v){if(MCPed){MCPed.perm[k]=v?1:0;render()}}
+function mcpPreset(n,ed){const o={};((D.mcp.presets||{})[n]||[]).forEach(p=>{o[p]=1});if(ed&&MCPed)MCPed.perm=o;else MCPf.perm=o;render()}
+async function mcpEdGuardar(){if(!MCPed)return;const permisos=Object.keys(MCPed.perm).filter(k=>MCPed.perm[k]);if(!permisos.length)return toast('Marca al menos un permiso',true);
+  const id=MCPed.id;try{await api('POST',{accion:'mcp_permisos',id,permisos});MCPed=null;toast('Permisos actualizados ✓ Ya valen para esa llave');await cargar()}catch(e){toast('No se pudo: '+e.message,true)}render()}
+function mcpPermsBox(perm,fn){const M=D.mcp;return M.orden.map(k=>`<label class="${perm[k]?'on':''} ${k==='datos_personales'?'dp':''} ${k==='borrar'?'dp':''}"><input type="checkbox" ${perm[k]?'checked':''} onchange="${fn}('${k}',this.checked)"><span>${esc(M.permisos[k])}${k==='datos_personales'?'<br><small style="color:#b45309">Más delicado: datos personales de tus clientes</small>':''}${k==='borrar'?'<br><small style="color:#b45309">Delicado: borra cosas (van a la papelera y se pueden restaurar)</small>':''}</span></label>`).join('')}
+function mcpAtajos(ed){return `<div class="mf" style="margin:8px 0 2px"><span style="font-size:12.5px;color:#64748b">Marcar de una vez:</span><button class="g" type="button" onclick="mcpPreset('lectura',${ed?'true':'false'})">Solo leer</button><button class="g" type="button" onclick="mcpPreset('configuracion',${ed?'true':'false'})">Configurar todo (sin borrar)</button><button class="g" type="button" onclick="mcpPreset('total',${ed?'true':'false'})">Acceso total (con borrar)</button></div>`}
 function mcpHTML(){const M=D.mcp;if(!M)return '';
   const cmd=k=>`claude mcp add --transport http milchats ${M.url} --header "Authorization: Bearer ${k}"`;
   const fecha=x=>x?new Date(x).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nunca';
   const llaves=M.llaves.map(k=>`<div class="mk ${k.activa&&!k.vencida?'':'off'}"><div class="mi"><b>${esc(k.nombre)}</b> <span class="chip">${esc(k.prefijo)}…</span> ${k.vencida?'<span class="chip no">Vencida</span>':k.vence?`<span class="chip">Vence ${esc(new Date(k.vence).toLocaleDateString('es'))}</span>`:'<span class="chip">No vence</span>'}
     <small>${k.permisos.map(p=>esc(M.permisos[p]||p)).join(' · ')}</small><small>Último uso: ${esc(fecha(k.ultimoUso))} · ${k.usos} ${k.usos===1?'uso':'usos'} · creada por ${esc(k.por||'—')}</small></div>
-    <button class="g" onclick="mcpRevocar('${esc(k.id)}')">Revocar</button></div>`).join('');
+    <button class="g" onclick="mcpEditar('${esc(k.id)}')">${MCPed&&MCPed.id===k.id?'Cerrar':'Permisos'}</button><button class="g" onclick="mcpRevocar('${esc(k.id)}')">Revocar</button></div>
+    ${MCPed&&MCPed.id===k.id?`<div class="mk" style="display:block;border-style:dashed"><b>Permisos de «${esc(k.nombre)}»</b> <span style="font-size:12.5px;color:#64748b">(la llave es la misma; el cambio vale al instante)</span>${mcpAtajos(true)}<div class="mp">${mcpPermsBox(MCPed.perm,'mcpEdPerm')}</div><div class="mf"><button class="b" onclick="mcpEdGuardar()">Guardar permisos</button><button class="g" onclick="mcpEditar('${esc(k.id)}')">Cancelar</button></div></div>`:''}`).join('');
   const nueva=MCPnueva?`<div class="nueva"><b>✓ Llave creada: ${esc(MCPnueva.nombre)}</b><p style="margin:6px 0">Cópiala ahora. <b>Por seguridad no se vuelve a mostrar</b>; si la pierdes, revócala y crea otra.</p>
     <code>${esc(MCPnueva.llave)}</code><div class="mf"><button class="b" onclick="copiar('${esc(MCPnueva.llave)}')">Copiar llave</button><button class="g" onclick="copiar(${esc(JSON.stringify(cmd(MCPnueva.llave)))})">Copiar comando para Claude Code</button><button class="g" onclick="mcpCerrarNueva()">Ya la guardé</button></div></div>`:'';
-  const perms=M.orden.map(k=>`<label class="${MCPf.perm[k]?'on':''} ${k==='datos_personales'?'dp':''}"><input type="checkbox" ${MCPf.perm[k]?'checked':''} onchange="mcpPerm('${k}',this.checked)"><span>${esc(M.permisos[k])}${k==='datos_personales'?'<br><small style="color:#b45309">Más delicado: datos personales de tus clientes</small>':''}</span></label>`).join('');
+  const perms=mcpPermsBox(MCPf.perm,'mcpPerm');
   const reg=(M.registro||[]).length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Registro: qué hizo cada llave (${M.registro.length} últimos)</summary><div class="mreg">${M.registro.map(r=>`<div><span style="color:#64748b">${esc(fecha(r.ts))}</span><b>${esc(r.nombre)}</b><span>${esc(r.herramienta)}</span><span class="chip ${r.ok?'ok':'no'}">${r.ok?'hecho':'rechazado'}</span><span style="color:#64748b">${esc(r.detalle||'')}</span></div>`).join('')}</div></details>`:'';
   return `<div class="card mcp ${cls()}"><div class="row"><div class="pname">🔌 Conectar Claude u otra IA (MCP) <span class="chip">${M.llaves.length} ${M.llaves.length===1?'llave':'llaves'}</span></div></div>
-    <p style="margin:6px 0;color:var(--t2)">Con una llave, Claude puede leer tus comentarios y pedidos y <b>cambiar tu configuración</b> (apagar el bot, activar flujos, editar productos) desde su chat. Tú decides qué puede hacer cada llave y cuándo vence.</p>
+    <p style="margin:6px 0;color:var(--t2)">Con una llave, Claude puede leer tus comentarios y pedidos y <b>cambiar tu configuración</b> (crear y editar flujos y carpetas, escribir prompts, editar productos y mensajes guardados, encender o apagar el bot) desde su chat. Tú decides qué puede hacer cada llave y cuándo vence.</p>
     <div style="font-size:12.5px;color:#64748b">Dirección del MCP</div><code>${esc(M.url)}</code>
     ${nueva}
     <div style="margin-top:10px"><b>Crear una llave nueva</b>
       <div class="mf" style="margin-top:6px"><input class="t" type="text" name="etiqueta_llave" autocomplete="off" data-lpignore="true" maxlength="40" placeholder="Nombre, por ejemplo: Claude de la oficina" value="${esc(MCPf.nombre)}" oninput="mcpNom(this.value)">
         <select class="t" onchange="mcpDias(this.value)" style="max-width:190px">${[['30','Vence en 30 días'],['90','Vence en 90 días'],['365','Vence en 1 año'],['0','No vence']].map(([v,t])=>`<option value="${v}" ${MCPf.dias===v?'selected':''}>${t}</option>`).join('')}</select></div>
-      <div class="mp">${perms}</div>
+      ${mcpAtajos(false)}<div class="mp">${perms}</div>
       <button class="b" ${MCPbusy?'disabled':''} onclick="mcpCrear()">${MCPbusy?'Creando…':'Crear llave'}</button></div>
     ${llaves?`<div style="margin-top:14px"><b>Llaves activas</b>${llaves}</div>`:''}
     ${reg}

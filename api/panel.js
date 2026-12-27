@@ -94,7 +94,7 @@ async function inner(req, res) {
         out.flujos = fl; out.waPais = require('../lib/flujopais').whatsappDe(fl && fl.flujos); out.flujoCuentas = await require('../lib/flujoexec').cuentas(); await require('../lib/paisesextra').cargar().catch(() => []); out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.personalizados(), ...ubicacion.extras().filter((x) => !ubicacion.personalizados().some((c) => c.id === x.id))]; out.paisesOtros = [...ubicacion.extras(), ...ubicacion.personalizados()].filter((x, i, a2) => a2.findIndex((y) => y.id === x.id) === i && !productosLib.PAISES.some((q) => q[0] === x.id)); out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
         out.cfgComentarios = { cfg: cfgC, meta: cfgMeta, recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() };
         out.equipo = eq.map(auth.publico);
-        out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
+        out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, presets: apikeys.PRESETS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
       }
       out.paginas = resumenPag;
       out.paginaActual = ctx.pagina() || paginas.principalId();
@@ -166,7 +166,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_revocar'];
+      const soloAdmin = ['guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -611,6 +611,10 @@ async function inner(req, res) {
       }
       if (b.accion === 'mcp_crear') {
         try { return res.status(200).json({ ok: true, llave: await apikeys.crear({ nombre: b.nombre, permisos: b.permisos, dias: b.dias }, yo.nombre) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'mcp_permisos') {
+        try { return res.status(200).json({ ok: true, llave: await apikeys.actualizar(String(b.id || ''), b.permisos) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mcp_revocar') {
