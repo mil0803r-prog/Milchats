@@ -300,6 +300,22 @@ input.t:focus{border-color:var(--ac);background:var(--s0);box-shadow:0 0 0 3px r
 .msg.bot{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;margin-left:auto;border-radius:18px 18px 4px 18px;border:0}
 .msg.humano{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;margin-left:auto;border-radius:18px 18px 4px 18px}
 .msg small{display:block;opacity:.75;font-size:11px;margin-bottom:1px}
+.rs-ayuda{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13px}.rs-ayuda p{margin:6px 0 0;color:var(--t2)}.rs-ayuda code,.rs-tt code{background:var(--s2);border-radius:6px;padding:1px 6px;font-size:12px}
+.rs-k{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rs-k span{background:var(--s0);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+.rs-card{background:var(--s0);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}.rs-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rs-n{background:var(--lk);color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}.rs-top .t{flex:1 1 160px;min-width:120px}.rs-top .rs-at{flex:0 0 120px;min-width:90px}.rs-sl{color:var(--t2);font-weight:800;margin-right:-4px}
+.rs-mv{display:flex;gap:4px;margin-left:auto}.rs-mv .g{padding:6px 10px}
+.rs-fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.rs-f{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--bd)}.rs-f img{width:100%;height:100%;object-fit:cover;display:block}.rs-f button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer;padding:0}
+.rs-up{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--s1);color:var(--lk);border:1px dashed #93b4f5;border-radius:12px;padding:0 14px;height:72px;font-size:13px;font-weight:700;margin:0;letter-spacing:0}.rs-up.sub{opacity:.7;cursor:progress}
+.rs-sug{background:var(--s1);border:1px dashed var(--lk);border-radius:10px;padding:10px;margin-top:8px}.rs-sugt{white-space:pre-wrap;margin:6px 0 8px;font-size:13px}.rs-bar{margin-top:12px;align-items:center;gap:10px}
+.rs-card .spin,.rs-up .spin{width:12px;height:12px;border:2px solid rgba(37,99,235,.3);border-top-color:#2563eb;border-radius:50%;display:inline-block;animation:giro .7s linear infinite}
+.rspop{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);max-height:min(320px,48vh);overflow:auto;background:var(--s0);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);z-index:30;padding:6px}
+.rspop[hidden]{display:none}.rs-hd{font-size:11px;color:var(--t2);padding:4px 8px 6px;font-weight:700}.rs-vacio{padding:14px;color:var(--t2);font-size:13px}
+.rs-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--tx);font:inherit}.rs-it:hover,.rs-it.on{background:var(--s2)}
+.rs-it b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--lk);color:#fff;display:grid;place-items:center;font-size:12px}.rs-tt{flex:none;max-width:38%;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-pv{flex:1;min-width:0;color:var(--t2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-it em{flex:none;font-style:normal;font-size:12px;color:var(--t2)}
+#app .ib-send{position:relative}
+
 .msg .vis{display:flex;gap:8px;justify-content:flex-end;align-items:center;font-size:11px;opacity:.85;margin-top:3px}.msg .vis.visto{font-weight:800;opacity:1;color:#d1fae5}
 .msg .spin{width:11px;height:11px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:giro .7s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
 .msg.pend.envio{opacity:.9}.msg.pend.error{background:linear-gradient(135deg,#991b1b,#dc2626)}.msg.pend .er{font-weight:700}.msg.pend .vis button{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:2px 8px;font-size:11px;cursor:pointer}
@@ -1303,6 +1319,7 @@ const I={
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
  msg:'<svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2zM8 9h8M8 12h5"/></svg>',
+ arch:'<svg viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>',
  bag:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
  user:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
@@ -1715,11 +1732,11 @@ function agentesHTML(donde){
 }
 function render(){
   const ADM=!!(D.yo&&D.yo.rol==='admin');
-  if(!ADM&&['equipo','ajustes','producto','flujos','cfgcom','recordatorios'].includes(tab))tab='comentarios';
+  if(!ADM&&['equipo','ajustes','producto','flujos','cfgcom','recordatorios','almacen'].includes(tab))tab='comentarios';
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes',I.gear,'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes',I.gear,'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''} ${k==='equipo'||k==='ajustes'?'g2':'sub'}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
@@ -1733,6 +1750,7 @@ function render(){
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     tablero:['Tablero',I.board,'Mira en qué etapa va cada cliente. Arrastra las tarjetas para cambiarlas de columna','Etapas de tus clientes','arrastra una tarjeta para moverla'],
+    almacen:['Almacenamiento de mensajes',I.arch,'Mensajes con fotos listos para enviar con un clic desde el chat de Messenger','Mensajes guardados','escribe / en el chat'],
     recordatorios:['Recordatorios',I.clock,'Si el cliente deja de responder, el bot le escribe de nuevo pasado el tiempo que elijas (con texto, fotos o videos)','Mensajes de seguimiento','solo dentro de las 24 horas que permite Messenger'],
     flujos:['Flujos',I.bolt,'Dibuja paso a paso cómo conversa el bot: cuando el cliente escribe una palabra o cuando entra al tablero de un país','Pizarra de flujos','arrastra los pasos y conéctalos'],
     producto:['Producto',I.bag,'Cada producto con sus datos por secciones, precios por país y su prompt completo','Prompt del producto','lo lee la IA en cada respuesta'],
@@ -1784,7 +1802,7 @@ function render(){
       <div class="ib-chat">${cur?`<div class="ib-top"><button class="ib-back" onclick="chatVolver()" aria-label="Volver al historial">← Historial</button>${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}${banderaDe(cur.psid)}</b>${telHTML(cur.psid,1)}<small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div><label class="bsw ${D.pausas[cur.psid]?'':'on'}" title="Prende o apaga el bot solo en este chat"><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[cur.psid]?'Bot desactivado':'Bot activado'}</span></label></div>
         <div class="chat" id="chat">${msgsHTML(cur)}</div>
         <div class="ib-prev" id="ibprev">${imgPrevHTML()}</div>
-        <div class="act ib-send"><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();enviar()}"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
+        <div class="act ib-send"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
@@ -1841,6 +1859,7 @@ function render(){
       <p class="help">Las tarjetas se ubican solas: <b>comentó</b> → Comentario respondido · <b>escribió por Messenger</b> → En interacción con IA · <b>dijo desde dónde escribe</b> o ya conversó (3+ mensajes) → Cliente potencial · <b>una persona lo atiende</b> → No automatizados · <b>hizo un pedido</b> → Venta finalizada. El <b>país</b> se asigna solo cuando el cliente responde de dónde es (segunda interacción): ahí pasa a la pestaña de su país, por ejemplo Colombia. Si arrastras una tarjeta, se queda donde la pongas (📌); con "↺ Automático" vuelve a ubicarse sola.</p>`;
   }
   if(tab==='flujos'){ if(!esAdm()){b+=vacio('Solo el administrador edita los flujos.')} else {fxIni();b+='<div id="fxroot"></div>'} }
+  if(tab==='almacen')b+=rsHTML();
   if(tab==='recordatorios'){if(!esAdm())b+=vacio('Solo el administrador edita los recordatorios.');else{RCini();b+=rcHTML()}}
   if(tab==='producto'&&D.productos){PRini();b+=prodHTML()}
   if(tab==='cfgcom'&&D.cfgComentarios){
@@ -1922,7 +1941,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','comentarios'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','comentarios','almacen'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;if(el.type!=='date')el.focus();if(keep==='msgx')msgAuto(el)}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
@@ -2465,6 +2484,86 @@ async function imgSel(inp){
       it.url=r.publicUrl}
     catch(e){it.err=e.message;toast(e.message,true)}
     imgPrev()}}
+
+// ================= Almacenamiento de mensajes (respuestas rápidas con fotos, como las de WhatsApp) =================
+// En el chat: "/" abre la lista, "/3" usa el número 3, "/precio" usa el atajo. El mensaje se carga en el cuadro para que lo revises y lo envíes.
+let RS={items:[],cargado:false,cargando:false,dirty:false,msg:'',err:'',sub:-1,mej:{},guardando:false},RSP={abierto:false,q:'',sel:0,lista:[]};
+async function rsCargar(forzar){if(RS.cargando||(RS.cargado&&!forzar))return;RS.cargando=true;
+  try{const r=await api('POST',{accion:'respuestas_listar'});if(!RS.dirty)RS.items=(r.items||[]).map(x=>({...x}));RS.cargado=true}catch(e){if(e&&e.auth)throw e;RS.err=e.message}
+  RS.cargando=false;if(RSP.abierto)rsPintar();if(tab==='almacen'){animar=false;render()}}
+function rsMarca(){RS.dirty=true;RS.msg='';const b=document.getElementById('rs-save');if(b)b.disabled=false;const d=document.getElementById('rs-dirty');if(d)d.hidden=false}
+function rsSet(i,k,v){if(RS.items[i]){RS.items[i][k]=v;rsMarca()}}
+function rsNuevo(){if(RS.items.length>=60)return toast('Máximo 60 mensajes guardados',true);RS.items.push({id:'',titulo:'',atajo:'',texto:'',fotos:[]});rsMarca();animar=false;render();setTimeout(()=>{const e=document.querySelectorAll('.rs-card');if(e.length)e[e.length-1].scrollIntoView({behavior:'smooth',block:'center'})},50)}
+function rsBorrar(i){if(!confirm('¿Quitar este mensaje guardado? (se borra al pulsar Guardar)'))return;RS.items.splice(i,1);RS.mej={};rsMarca();animar=false;render()}
+function rsMover(i,d){const j=i+d;if(j<0||j>=RS.items.length)return;[RS.items[i],RS.items[j]]=[RS.items[j],RS.items[i]];RS.mej={};rsMarca();animar=false;render()}
+function rsQuitarFoto(i,k){RS.items[i].fotos.splice(k,1);rsMarca();animar=false;render()}
+async function rsSubir(i,inp){
+  const fs=[...(inp.files||[])].filter(f=>/^image\//.test(f.type));inp.value='';if(!fs.length)return toast('Elige fotos (JPG, PNG o WEBP)',true);RS.err='';
+  for(const f0 of fs){
+    if(RS.items[i].fotos.length>=5){RS.err='Máximo 5 fotos por mensaje';break}
+    RS.sub=i;animar=false;render();
+    try{const f=await imgReducir(f0),mime=f.type||'image/jpeg';
+      const r=await api('POST',{accion:'subir_medio_url',nombre:f.name||'foto.jpg',mime,size:f.size});
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('No se pudo subir la foto ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión. Intenta otra vez.'));x.setRequestHeader('Content-Type',mime);x.send(f)});
+      RS.items[i].fotos.push(r.publicUrl);rsMarca()}
+    catch(e){RS.err=e.message}}
+  RS.sub=-1;animar=false;render()}
+async function rsMejorar(i){const t=(RS.items[i].texto||'').trim();if(!t)return toast('Escribe primero el mensaje',true);
+  RS.mej[i]={cargando:true};rsMejPintar(i);
+  try{const r=await api('POST',{accion:'mejorar_mensaje',texto:t,max:1500});RS.mej[i]={sug:r.texto}}catch(e){if(e&&e.auth)throw e;RS.mej[i]={err:e.message}}
+  rsMejPintar(i)}
+function rsMejHTML(i){const m=RS.mej[i];if(!m)return '';
+  if(m.cargando)return '<p class="help" style="margin:6px 0 0">✨ La IA está mejorando tu mensaje…</p>';
+  if(m.err)return `<p class="help" style="margin:6px 0 0;color:var(--badt)">${esc(m.err)}</p>`;
+  return `<div class="rs-sug"><b>✨ Sugerencia de la IA</b><div class="rs-sugt">${esc(m.sug)}</div><div class="act" style="margin:0"><button class="b" onclick="rsMejUsar(${i})">Usar esta</button><button class="g" onclick="delete RS.mej[${i}];rsMejPintar(${i})">Descartar</button></div></div>`}
+function rsMejPintar(i){const e=document.getElementById('rsm-'+i);if(e)e.innerHTML=rsMejHTML(i);const b=document.getElementById('rsb-'+i);if(b){const c=RS.mej[i]&&RS.mej[i].cargando;b.disabled=!!c;b.textContent=c?'Mejorando…':'✨ Mejorar con IA'}}
+function rsMejUsar(i){const m=RS.mej[i];if(m&&m.sug){RS.items[i].texto=m.sug;const t=document.getElementById('rst-'+i);if(t)t.value=m.sug;rsMarca()}delete RS.mej[i];rsMejPintar(i)}
+async function rsGuardar(){RS.err='';RS.msg='';RS.guardando=true;animar=false;render();
+  try{const r=await api('POST',{accion:'guardar_respuestas',items:RS.items});RS.items=(r.items||[]).map(x=>({...x}));RS.dirty=false;RS.mej={};RS.msg='✓ Guardado. Ya los puedes llamar desde el chat de Messenger con /';toast('Mensajes guardados ✓')}
+  catch(e){if(e&&e.auth)throw e;RS.err=e.message}
+  RS.guardando=false;animar=false;render()}
+function rsHTML(){
+  if(!esAdm())return vacio('Solo el administrador edita los mensajes guardados. En el chat, escribe / para usarlos.');
+  rsCargar();
+  const h=`<div class="rs-ayuda"><b>Así se usan en el chat de Messenger</b><div class="rs-k"><span><code>/</code> abre la lista</span><span><code>/3</code> el mensaje número 3</span><span><code>/precio</code> por su atajo</span></div><p>Se escribe en el cuadro del chat. El mensaje y sus fotos se cargan para que los revises y pulses Enviar. Si pones <code>{nombre}</code>, se cambia por el nombre del cliente.</p></div>`;
+  if(!RS.cargado)return h+`<p class="help">${RS.err?esc(RS.err):'Cargando…'}</p>`;
+  const cards=RS.items.map((x,i)=>`<div class="rs-card"><div class="rs-top"><span class="rs-n">#${i+1}</span><input class="t" maxlength="60" placeholder="Título (para ti), ej: Precio y envío" value="${esc(x.titulo)}" oninput="rsSet(${i},'titulo',this.value)"><span class="rs-sl">/</span><input class="t rs-at" maxlength="20" placeholder="atajo" value="${esc(x.atajo)}" oninput="rsSet(${i},'atajo',this.value)" title="Opcional: letras, números, guion"><div class="rs-mv"><button class="g" onclick="rsMover(${i},-1)" ${i?'':'disabled'} title="Subir (cambia su número)">↑</button><button class="g" onclick="rsMover(${i},1)" ${i<RS.items.length-1?'':'disabled'} title="Bajar (cambia su número)">↓</button><button class="g" onclick="rsBorrar(${i})" title="Quitar">✕</button></div></div>
+    <textarea class="t" id="rst-${i}" rows="4" maxlength="1900" placeholder="Escribe el mensaje. Puedes usar {nombre}" oninput="rsSet(${i},'texto',this.value)">${esc(x.texto)}</textarea>
+    <div class="act" style="margin:6px 0 0"><button class="g" id="rsb-${i}" onclick="rsMejorar(${i})">✨ Mejorar con IA</button></div><div id="rsm-${i}">${rsMejHTML(i)}</div>
+    <div class="rs-fotos">${x.fotos.map((u,k)=>`<div class="rs-f"><img src="${esc(u)}" alt=""><button onclick="rsQuitarFoto(${i},${k})" aria-label="Quitar foto">✕</button></div>`).join('')}${x.fotos.length<5?`<label class="rs-up ${RS.sub===i?'sub':''}">${RS.sub===i?'<i class="spin"></i> Subiendo…':'⬆ Agregar fotos'}<input type="file" accept="image/*" multiple hidden ${RS.sub>=0?'disabled':''} onchange="rsSubir(${i},this)"></label>`:''}</div></div>`).join('');
+  return h+(RS.items.length?cards:vacio('Aún no tienes mensajes guardados. Crea el primero con «+ Nuevo mensaje».'))+
+    `<div class="act rs-bar"><button class="g" onclick="rsNuevo()" ${RS.items.length>=60?'disabled':''}>+ Nuevo mensaje</button><button class="b" id="rs-save" onclick="rsGuardar()" ${RS.dirty&&!RS.guardando?'':'disabled'}>${RS.guardando?'Guardando…':'Guardar'}</button><span id="rs-dirty" class="help" style="margin:0" ${RS.dirty?'':'hidden'}>● Tienes cambios sin guardar</span></div>`+
+    (RS.err?`<p class="help" style="color:var(--badt)">${esc(RS.err)}</p>`:'')+(RS.msg?`<p class="help" style="color:var(--oktx,#16a34a)">${esc(RS.msg)}</p>`:'')}
+// ---- el selector dentro del chat ----
+function rsFiltrar(q){const L=(RS.items||[]).map((x,i)=>({...x,n:i+1}));q=(q||'').toLowerCase();if(!q)return L;
+  if(/^\d+$/.test(q)){const n=Number(q);return [...L.filter(x=>x.n===n),...L.filter(x=>x.n!==n&&String(x.n).startsWith(q))]}
+  const t=x=>(x.titulo+' '+x.texto).toLowerCase();
+  return [...L.filter(x=>x.atajo===q),...L.filter(x=>x.atajo&&x.atajo!==q&&x.atajo.startsWith(q)),...L.filter(x=>!(x.atajo&&x.atajo.startsWith(q))&&t(x).includes(q))]}
+function rsInput(el){const m=/^[\/#]([^\s]*)$/.exec(el.value);
+  if(!m){if(RSP.abierto){RSP.abierto=false;rsPintar()}return}
+  rsCargar();RSP.abierto=true;RSP.q=m[1];RSP.lista=rsFiltrar(RSP.q);RSP.sel=0;rsPintar()}
+function rsAbrir(){const el=$('#msgx');if(!el)return;rsCargar();el.focus();if(RSP.abierto){RSP.abierto=false;return rsPintar()}
+  RSP.abierto=true;RSP.q='';RSP.lista=rsFiltrar('');RSP.sel=0;rsPintar()}
+function rsPintar(){const e=document.getElementById('rspop');if(!e)return;
+  if(!RSP.abierto){e.innerHTML='';e.hidden=true;return}
+  e.hidden=false;
+  if(!RS.cargado)return e.innerHTML='<div class="rs-vacio">Cargando mensajes guardados…</div>';
+  RSP.lista=rsFiltrar(RSP.q);if(RSP.sel>=RSP.lista.length)RSP.sel=Math.max(0,RSP.lista.length-1);
+  e.innerHTML=RSP.lista.length?`<div class="rs-hd">Mensajes guardados · ↑↓ elegir · Enter usar · Esc cerrar</div>`+RSP.lista.map((x,i)=>`<button class="rs-it ${i===RSP.sel?'on':''}" onmousedown="event.preventDefault()" onclick="rsUsar('${x.id}')"><b>${x.n}</b><span class="rs-tt">${esc(x.titulo)}${x.atajo?` <code>/${esc(x.atajo)}</code>`:''}</span><span class="rs-pv">${esc((x.texto||'').replace(/\s+/g,' ').slice(0,70))}</span>${x.fotos.length?`<em>📷 ${x.fotos.length}</em>`:''}</button>`).join(''):`<div class="rs-vacio">${RS.items.length?'Ningún mensaje coincide con «'+esc(RSP.q)+'»':'Aún no hay mensajes guardados. Se crean en <b>Almacenamiento</b>.'}</div>`;
+  const on=e.querySelector('.rs-it.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})}
+function rsUsar(id){const x=(RS.items||[]).find(y=>y.id===id);if(!x)return;
+  const raw=String(nomCli(sel)||''),cont=!/^cliente/i.test(raw)&&raw.trim(),n=cont?raw.trim().split(/\s+/)[0]:'',bonito=n?n.charAt(0).toUpperCase()+n.slice(1).toLowerCase():'';
+  const txt=String(x.texto||'').replace(/\{nombre\}/gi,bonito).replace(/[ \t]+([,.!?¡¿:;])/g,'$1').replace(/^[,\s]+(?=\S)/,'').replace(/ {2,}/g,' ').trim();
+  const el=$('#msgx');if(el){el.value=txt;msgAuto(el);el.focus();el.setSelectionRange(el.value.length,el.value.length)}
+  IMGS=(x.fotos||[]).slice(0,5).map(u=>({id:'g'+Math.random().toString(36).slice(2,8),nombre:'foto',local:u,pct:100,url:u,err:''}));imgPrev();
+  RSP.abierto=false;rsPintar();toast(x.fotos.length?`Listo: mensaje y ${x.fotos.length} foto${x.fotos.length===1?'':'s'} cargados. Revisa y pulsa Enviar`:'Listo: revisa el mensaje y pulsa Enviar')}
+function msgKey(ev){
+  if(RSP.abierto){
+    if(ev.key==='ArrowDown'){ev.preventDefault();RSP.sel=Math.min(RSP.sel+1,RSP.lista.length-1);return rsPintar()}
+    if(ev.key==='ArrowUp'){ev.preventDefault();RSP.sel=Math.max(RSP.sel-1,0);return rsPintar()}
+    if((ev.key==='Enter'||ev.key==='Tab')&&!ev.shiftKey){ev.preventDefault();if(RS.cargado&&RSP.lista.length)rsUsar(RSP.lista[RSP.sel].id);return}
+    if(ev.key==='Escape'){ev.preventDefault();RSP.abierto=false;return rsPintar()}}
+  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();enviar()}}
 // ---- Envio fluido: la burbuja aparece al instante con un circulito "Enviando…"; despues "✓ Enviado" y, cuando el cliente lo lee, "✓✓ Visto" ----
 let PEND=[],ENVQ=Promise.resolve();
 function enviar(){
@@ -3410,7 +3509,7 @@ function falloCarga(e){
   b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
 function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
 if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
-setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
+setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom','almacen'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
 
 // ===== Dropi en vivo (pestaña Pedidos) =====
