@@ -928,6 +928,7 @@ label i.er{color:var(--badt)}
 .dr-card .acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dr-card .acc button{white-space:nowrap}.dr-ok{color:var(--okt);font-size:11.5px;font-weight:800}
 @media(max-width:760px){.dr-card{grid-template-columns:1fr}.dr-card .acc{justify-content:flex-start}}
 .dr-conn{background:linear-gradient(135deg,var(--s1),var(--pubg));border:1px solid var(--ln);border-radius:18px;padding:18px;max-width:620px}.dr-conn h3{margin:0 0 6px}.dr-conn ol{margin:8px 0 14px 18px;padding:0;color:var(--t1);font-size:13.5px;line-height:1.7}.dr-conn input{width:100%;margin:4px 0 10px}.dr-conn details{margin:6px 0 12px;font-size:13px;color:var(--t2)}
+#drm .plsug{background:var(--s1);border:1px dashed var(--lk);border-radius:10px;padding:10px;margin-top:8px}#drm .plsugt{white-space:pre-wrap;margin:6px 0 8px;font-size:13px;color:var(--tx)}
 #drm .dr-var{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}#drm .dr-var .g{padding:7px 10px;font-size:12.5px}#drm .dr-var .g.on{background:var(--lk);color:#fff;border-color:var(--lk)}
 #drm{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:95;display:flex;align-items:center;justify-content:center;padding:14px}#drm .drc{background:var(--s0);border-radius:18px;width:min(640px,100%);max-height:94vh;overflow:auto;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 #drm h3{margin:0 0 4px}#drm .res{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:12.5px;margin:10px 0}#drm .res span{color:var(--t2)}#drm textarea{width:100%;min-height:170px;margin:6px 0;color:var(--tx)!important;-webkit-text-fill-color:var(--tx);background:var(--s1)!important}
@@ -3480,7 +3481,7 @@ function drOtraVariante(){const o=drOrden(DR.sel);if(!o)return;const i=DR_OF.ind
 function drWaTienda(o){const w=(DR.cfg&&DR.cfg.wa_tienda)||{},p=o&&o.pais&&o.pais.id;return p&&w[p]?w[p]:''}
 function drFmtTel(n){n=String(n||'').replace(/\D/g,'');return n.startsWith('57')&&n.length===12?`+57 ${n.slice(2,5)} ${n.slice(5)}`:(n?'+'+n:'')}
 function drAbrir(id){const o=drOrden(id);if(!o)return;DR.sel=id;DR.detalle=null;const k=o.categoria==='oficina'?drVariante(o):o.categoria;DR.cat=k;DR.msg=drRellenar(DR.cfg.plantillas[k]||DR.cfg.plantillas.otro,o);drModalPintar()}
-function drCerrar(){DR.sel=null;DR.ed=false;const m=document.getElementById('drm');if(m)m.remove();drPintar()}
+function drCerrar(){DR.sel=null;DR.ed=false;Object.keys(DRM).forEach(k=>delete DRM[k]);const m=document.getElementById('drm');if(m)m.remove();drPintar()}
 function drModalAct(){const m=document.getElementById('drm');if(!m||!DR.sel)return;const t=m.querySelector('textarea');if(document.activeElement===t)return;drModalPintar(true)}
 function drModalPintar(conservar){const o=drOrden(DR.sel);if(!o)return drCerrar();const C=DR.cfg.categorias;
   let m=document.getElementById('drm');if(!m){m=document.createElement('div');m.id='drm';m.onclick=e=>{if(e.target===m)drCerrar()};document.body.appendChild(m)}
@@ -3506,8 +3507,22 @@ function drPlantillas(){DR.ed=true;let m=document.getElementById('drm');if(!m){m
   m.innerHTML=`<div class="drc"><div style="display:flex;justify-content:space-between"><h3>✏️ Plantillas de mensajes</h3><button class="g" onclick="drCerrar()">✕</button></div>
   <p class="help">Una por cada estado del pedido. Puedes usar: <code>{nombre}</code> <code>{pedido}</code> <code>{guia}</code> <code>{transportadora}</code> <code>{ciudad}</code> <code>{estado}</code> <code>{total}</code>. Si falta un dato (por ejemplo la guía), esa línea se omite sola.</p>
   <div class="pl"><b>📲 WhatsApp de la tienda · Colombia</b><input class="t" id="wat-colombia" style="display:block;width:100%;margin-top:8px" inputmode="tel" placeholder="Ej: 57 318 4326530" value="${esc(drFmtTel((DR.cfg.wa_tienda||{}).colombia))}"><p class="help" style="margin:6px 0 0">Es el número desde el que le escribes a los clientes de Colombia. Al enviar una plantilla de un pedido de Colombia, el panel te recuerda este número y abre el chat del cliente en WhatsApp. Ábrelo en el celular o en el WhatsApp Web que tenga esta cuenta.</p></div>
-  ${Object.keys(C).map(k=>`${k==='oficina'?'<p class="help" style="margin:10px 0 4px"><b>🏢 Reclama en oficina:</b> 4 variantes del aviso (se reparten solas entre pedidos para no mandar siempre lo mismo) y 2 recordatorios.</p>':''}<div class="pl"><b>${C[k].icono} ${esc(C[k].nombre)}</b> <button class="g" style="float:right;font-size:12px" onclick="document.getElementById('plt-${k}').value=DR.cfg.base_plantillas['${k}']">Restaurar</button><textarea class="t" id="plt-${k}" maxlength="1500">${esc(DR.cfg.plantillas[k])}</textarea></div>`).join('')}
+  ${Object.keys(C).map(k=>`${k==='oficina'?'<p class="help" style="margin:10px 0 4px"><b>🏢 Reclama en oficina:</b> 4 variantes del aviso (se reparten solas entre pedidos para no mandar siempre lo mismo) y 2 recordatorios.</p>':''}<div class="pl"><b>${C[k].icono} ${esc(C[k].nombre)}</b> <button class="g" style="float:right;font-size:12px" onclick="document.getElementById('plt-${k}').value=DR.cfg.base_plantillas['${k}']">Restaurar</button><textarea class="t" id="plt-${k}" maxlength="1500">${esc(DR.cfg.plantillas[k])}</textarea><div class="act" style="margin:6px 0 0"><button class="g" id="plb-${k}" onclick="drMejorar('${k}')">✨ Mejorar con IA</button></div><div id="plm-${k}">${drMejHTML(k)}</div></div>`).join('')}
   <div class="bt"><button class="ms" onclick="drGuardarPlantillas()">Guardar plantillas</button></div></div>`}
+// ✨ Mejorar con IA: la IA reescribe la plantilla sin tocar los datos del pedido ({nombre}, {pedido}, {guia}…); tu decides si la usas
+const DRM={};
+function drMejHTML(k){const m=DRM[k];if(!m)return '';
+  if(m.cargando)return '<p class="help" style="margin:6px 0 0">✨ La IA está mejorando tu plantilla…</p>';
+  if(m.err)return `<p class="help" style="margin:6px 0 0;color:var(--badt)">${esc(m.err)}</p>`;
+  return `<div class="plsug"><b>✨ Sugerencia de la IA</b><div class="plsugt">${esc(m.sug)}</div><div class="act" style="margin:0"><button class="b" onclick="drMejUsar('${k}')">Usar esta</button><button class="g" onclick="drMejCerrar('${k}')">Descartar</button></div></div>`}
+function drMejPintar(k){const e=document.getElementById('plm-'+k);if(e)e.innerHTML=drMejHTML(k);const b=document.getElementById('plb-'+k);if(b){b.disabled=!!(DRM[k]&&DRM[k].cargando);b.textContent=DRM[k]&&DRM[k].cargando?'Mejorando…':'✨ Mejorar con IA'}}
+async function drMejorar(k){const t=((document.getElementById('plt-'+k)||{}).value||'').trim();
+  if(!t)return toast('Escribe primero la plantilla',true);
+  DRM[k]={cargando:true};drMejPintar(k);
+  try{const r=await api('POST',{accion:'dropi_mejorar_plantilla',clave:k,texto:t});DRM[k]={sug:r.texto}}catch(e){if(e.auth)throw e;DRM[k]={err:e.message}}
+  drMejPintar(k)}
+function drMejUsar(k){const m=DRM[k],t=document.getElementById('plt-'+k);if(m&&m.sug&&t)t.value=m.sug;delete DRM[k];drMejPintar(k);toast('Listo: recuerda pulsar «Guardar plantillas»')}
+function drMejCerrar(k){delete DRM[k];drMejPintar(k)}
 async function drGuardarPlantillas(){const C=DR.cfg.categorias,p={};Object.keys(C).forEach(k=>{p[k]=(document.getElementById('plt-'+k)||{}).value||''});
   try{DR.cfg=await api('POST',{accion:'dropi_plantillas',plantillas:p,wa_tienda:{colombia:(document.getElementById('wat-colombia')||{}).value||''}});toast('Plantillas guardadas ✓');drCerrar()}catch(e){if(e.auth)throw e;toast(e.message,true)}}
 setInterval(()=>{if(KEY&&D&&tab==='pedidos'&&DR.vista==='dropi'&&DR.cfg&&DR.cfg.conectado&&!document.hidden&&!DR.sel&&!DR.ed&&!DR.cargando)drCargar(true,false)},60000);
