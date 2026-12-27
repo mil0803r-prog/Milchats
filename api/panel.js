@@ -129,7 +129,7 @@ async function inner(req, res) {
           meta.comprobar(await meta.enviarMensaje(b.psid, texto));
           await store.push('log:mensajes', { psid: b.psid, rol: 'humano', texto, por: yo.nombre, ts: ahora() });
         }
-        await require('../lib/pausa').pausarAuto(b.psid); // escribir tu pausa el bot 24 h, pero nunca pisa un «apagado» manual
+        await require('../lib/pausa').pausar(b.psid); // escribirle tu al cliente apaga el bot en ese chat hasta que lo enciendas
         return res.status(200).json({ ok: true, fotos: fotos.length });
       }
       if (b.accion === 'procesar_recordatorios') {
@@ -162,7 +162,7 @@ async function inner(req, res) {
         if (b.activo) await store.borrar('bot:apagado'); else await store.set('bot:apagado', { por: yo.nombre, ts: ahora() }, 0);
         return res.status(200).json({ ok: true, botActivo: !!b.activo });
       }
-      if (b.accion === 'pausar' && b.psid) { await require('../lib/pausa').pausarManual(b.psid); return res.status(200).json({ ok: true }); }
+      if (b.accion === 'pausar' && b.psid) { await require('../lib/pausa').pausar(b.psid); return res.status(200).json({ ok: true }); }
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----

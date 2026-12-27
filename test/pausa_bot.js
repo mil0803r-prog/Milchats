@@ -24,14 +24,14 @@ async function call(body, token) {
   // 1) apagado con el interruptor del chat: silencio total
   salio.length = 0; const ia0 = ia;
   await call({ accion: 'pausar', psid: 'P1' }, adm);
-  assert.strictEqual(await pausa.estado('P1'), 'manual');
+  assert(await pausa.pausada('P1'));
   await bot.procesar(msg('P1', 'a1', 'hola, quiero el set')); await bot.procesar(msg('P1', 'a2', 'precio?'));
   assert.deepStrictEqual(salio, [], 'apagado: ni una palabra'); assert.strictEqual(ia, ia0, 'ni siquiera gasta IA');
   // 2) no se vence solo (antes duraba 24 h)
-  const v = await store.get('humano:P1'); assert.strictEqual(v, 'manual');
+  assert.strictEqual(await store.get('humano:P1'), 'manual', 'sin plazo: se guarda sin vencimiento');
   // 3) escribirle tu desde el panel NO lo reactiva ni lo vuelve temporal
   await call({ accion: 'enviar_mensaje', psid: 'P1', texto: 'Hola, te escribo yo' }, adm);
-  assert.strictEqual(await pausa.estado('P1'), 'manual', 'escribir desde el panel no pisa el apagado manual');
+  assert(await pausa.pausada('P1'), 'escribir desde el panel no lo enciende');
   // 4) apagado a mitad de camino: la IA ya estaba pensando cuando lo apagaste
   salio.length = 0;
   const f = global.fetch; let apagado = false;
@@ -42,11 +42,13 @@ async function call(body, token) {
   // 5) medios y botones de un flujo tambien callan
   await bot.ioMensajesParaPrueba('P1').medio('imagen', 'https://x/y.jpg', 'foto'); await bot.ioMensajesParaPrueba('P1').boton('Escribenos', 'WhatsApp', 'https://wa.me/1');
   assert.deepStrictEqual(salio, [], 'ni fotos ni botones');
-  // 6) pausa AUTOMATICA (una persona escribio): dura 24 h y no pisa la manual
-  await pausa.pausarAuto('P3'); assert.strictEqual(await pausa.estado('P3'), 'auto');
-  await pausa.pausarAuto('P1'); assert.strictEqual(await pausa.estado('P1'), 'manual', 'la automatica no pisa la manual');
+  // 6) cuando tu le escribes al cliente o el bot lo pasa a una persona: tambien queda apagado, sin plazo
+  await pausa.pausar('P3'); assert.strictEqual(await store.get('humano:P3'), 'manual');
+  // 6b) un chat apagado con la version vieja (plazo de 24 h) pasa a ser permanente al revisarlo
+  await store.set('humano:P5', 1, 3600); assert(await pausa.pausada('P5')); assert.strictEqual(await store.get('humano:P5'), 'manual');
+  salio.length = 0; await bot.procesar(msg('P5', 'd1', 'hola')); assert.deepStrictEqual(salio, [], 'el chat viejo tambien calla');
   // 7) reanudar: vuelve a responder
-  await call({ accion: 'reanudar', psid: 'P1' }, adm); assert.strictEqual(await pausa.estado('P1'), '');
+  await call({ accion: 'reanudar', psid: 'P1' }, adm); assert(!(await pausa.pausada('P1')));
   await bot.procesar(msg('P1', 'a9', 'hola otra vez')); assert(salio.length > 0, 'encendido: responde');
   // 8) bot general apagado: nadie responde
   salio.length = 0; await store.set('bot:apagado', 1, 0); await bot.procesar(msg('P4', 'c1', 'hola')); assert.deepStrictEqual(salio, []); await store.borrar('bot:apagado');
