@@ -149,7 +149,7 @@ async function inner(req, res) {
       }
       if (b.accion === 'historial_estado') {
         const h = require('../lib/historial');
-        return res.status(200).json({ ok: true, estado: await h.leer() });
+        return res.status(200).json({ ok: true, estado: await h.estadoCompleto() });
       }
       if (b.accion === 'chat_historial') {
         // Todo el historial de UNA persona (el panel solo trae lo mas reciente de todos los chats)

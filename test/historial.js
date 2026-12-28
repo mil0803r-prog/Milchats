@@ -46,5 +46,10 @@ const h = require('../lib/historial');
   // contactos viejos salen en la lista aunque no tengan mensajes recientes
   const viejos = await h.sinMensajesRecientes(['U1']);
   assert.deepStrictEqual(viejos.map((x) => x.psid), ['U2']); assert(viejos[0]._hist);
+  // ya terminado: sigue completando fotos que faltaron (sin pedirlas para siempre a quien no tiene)
+  const ix = await h.contactos(); ix.X9 = { nm: 'Sin foto', f: 0, t: 'x', r: 'cliente', ts: '2026-01-01T00:00:00.000Z' }; await store.set('historial:contactos', ix, 0);
+  assert.strictEqual((await h.estadoCompleto()).fotosFaltan, 1, 'cuenta las fotos que faltan');
+  let e3 = await h.paso(); assert.strictEqual(e3.fin, true); assert.strictEqual(e3.fotosFaltan, 1, 'primer intento: sigue faltando');
+  e3 = await h.paso(); assert.strictEqual(e3.fotosFaltan, 0, 'tras 2 intentos se deja de insistir');
   console.log('historial ok');
 })().catch((e) => { console.error(e); process.exit(1); });
