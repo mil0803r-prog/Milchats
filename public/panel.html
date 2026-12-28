@@ -1423,6 +1423,11 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 #pbm .dots i:nth-child(2){animation-delay:.15s}#pbm .dots i:nth-child(3){animation-delay:.3s}
 @keyframes glDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
 @media(max-width:760px){#pbm{inset:0!important;width:auto;height:auto;background:var(--s0)!important}#pbm .pbc{border-radius:0!important;background:var(--s0)!important;-webkit-backdrop-filter:none;backdrop-filter:none}body:has(#pbm) #pbfab{display:none}}
+/* Tableros por país: solo el título a la vista, lo demás se despliega */
+.ps .psr[onclick]{cursor:pointer;user-select:none}
+.ps .psbody{display:none}.ps.abre .psbody{display:block}
+.ps .pschev{font-style:normal;font-size:16px;opacity:.6;transition:transform .25s var(--gl-ease)}.ps.abre .pschev{transform:rotate(180deg)}
+.ps .psr .tb{display:none}.ps.abre .psr .tb{display:inline}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -1826,7 +1831,10 @@ const PS={abierto:{},agregados:[],prueba:'',res:null,cargando:false};
 const psNuevo=()=>({activo:true,mensaje:'',prompt:'',medios:[]});
 const psRecom=n=>`Atiende a clientes de ${n}.\n- Usa la moneda, los precios y los tiempos de entrega de ${n} que están en la información del negocio. Si falta algún dato de ${n}, no lo inventes: dile que lo confirmas y pasa la conversación a una persona.\n- Recuerda que el pago es contra entrega.\n- Pide los datos de envío con el formato de direcciones de ${n}: ciudad, departamento o provincia, barrio o zona y una referencia.\n- Mensajes cortos, tono cercano y pocos emojis.`;
 function psInfo(id){const d=D.cfgComentarios;return d.catalogo.find(p=>p.id===id)||(d.extras||[]).find(p=>p.id===id)||{id,nombre:id.replace(/-/g,' ').replace(/\b\w/g,x=>x.toUpperCase()),bandera:'',departamentos:0}}
-function psIds(){const s=new Set(D.cfgComentarios.catalogo.map(p=>p.id));Object.keys(CC.venta.paises||{}).forEach(i=>s.add(i));PS.agregados.forEach(i=>s.add(i));return [...s]}
+// Países con tablero disponibles (los demás no se muestran, pero sus datos guardados no se tocan)
+const PS_OK=['mexico','peru','panama','guatemala','ecuador','colombia'];
+function psIds(){return PS_OK.filter(id=>D.cfgComentarios.catalogo.some(p=>p.id===id))}
+function psTog(id,el){PS.abierto[id]=!PS.abierto[id];const c=el.closest('.ps');if(c)c.classList.toggle('abre',!!PS.abierto[id])}
 function psEnsure(id){CC.venta.paises=CC.venta.paises||{};return CC.venta.paises[id]=CC.venta.paises[id]||psNuevo()}
 function paisesHTML(){
   const T=D.cfgComentarios.topes,P=(CC.venta.paises||{});
@@ -1834,10 +1842,10 @@ function paisesHTML(){
     const vi=psVinc(id).filter(x=>x!==fl);
     const est=fl?`<em class="st on">Flujo: ${esc(fl.nombre)} · ${fxCuenta(fl.id)} cliente${fxCuenta(fl.id)===1?'':'s'} entraron</em>`:vi.length?`<em class="st off">Flujo APAGADO: ${esc(vi[0].nombre)}</em>`:ant?'<em class="st off">Mensaje antiguo</em>':'<em class="st">Sin flujo todavía</em>';
     const apag=CC.venta.seguir_tableros===false||(CC.venta.tableros_off||[]).includes(id),cx=fl?(apag?'off':'on'):'no';
-    return `<div class="ps ${cx==='on'?'on':cx==='off'?'pausa':'sin'}" style="padding:12px 14px"><div class="psr"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${cx==='on'?'<span class="cx on" title="El agente reconoce el país, lo ubica en este tablero y arranca este flujo">✅ Conectado · Agente → Tablero → Flujo</span>':cx==='off'?'<span class="cx off" title="Tiene flujo, pero el tablero de este país está apagado en «Seguir el flujo del tablero por país»">⏸ Tiene flujo, pero el tablero está apagado</span>':'<span class="cx no" title="Aún no hay un flujo que empiece en este tablero">⚠️ Tablero sin conectar</span>'}${est}<span class="sp"></span><button class="g sel" onclick="psPick('${id}')">${PSP.pais===id?'Cerrar':'Seleccionar flujo'}</button>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
+    return `<div class="ps ${cx==='on'?'on':cx==='off'?'pausa':'sin'}${PS.abierto[id]?' abre':''}" style="padding:12px 14px"><div class="psr" onclick="psTog('${id}',this)" role="button" tabindex="0" title="Tocar para abrir o cerrar"><span class="fl">${esc(i.bandera||'🌎')}</span><b>${esc(i.nombre)}</b><span class="tb">Tablero ${esc(i.nombre)}</span>${cx==='on'?'<span class="cx on" title="El agente reconoce el país, lo ubica en este tablero y arranca este flujo">✅ Conectado · Agente → Tablero → Flujo</span>':cx==='off'?'<span class="cx off" title="Tiene flujo, pero el tablero de este país está apagado en «Seguir el flujo del tablero por país»">⏸ Tiene flujo, pero el tablero está apagado</span>':'<span class="cx no" title="Aún no hay un flujo que empiece en este tablero">⚠️ Tablero sin conectar</span>'}<span class="sp"></span><i class="pschev" aria-hidden="true">▾</i></div><div class="psbody"><div class="psr" style="margin-top:8px">${est}<span class="sp"></span><button class="g sel" onclick="psPick('${id}')">${PSP.pais===id?'Cerrar':'Seleccionar flujo'}</button>${fl?`<button class="g" onclick="fxIrFlujo('${fl.id}')">Abrir flujo</button>`:`<button class="b" onclick="fxCrearPais('${id}')">+ Crear flujo de ${esc(i.nombre)}</button>`}</div>
       ${PSP.pais===id?psPicker(id):''}
       ${waHTML(id,i.nombre)}
-      ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div>`}).join('');
+      ${ant?`<p class="help" style="margin:8px 0 0">Tiene un mensaje antiguo guardado aquí: se usa solo mientras no exista un flujo. <button class="mini" onclick="psQuitar('${id}')">Quitar mensaje antiguo</button></p>`:''}</div></div>`}).join('');
   const extras=(D.cfgComentarios.extras||[]).filter(e=>!psIds().includes(e.id));
   const r=PS.res;let rh='';
   if(PS.cargando)rh='<div class="pr">Buscando…</div>';
@@ -1852,7 +1860,7 @@ function paisesHTML(){
     ${(()=>{const ids=psIds(),ok=ids.filter(id=>fxParaPais(id)&&!(CC.venta.seguir_tableros===false||(CC.venta.tableros_off||[]).includes(id))).length;return `<div class="cxr ${ok===ids.length?'':'mal'}"><b>${ok} de ${ids.length} países conectados</b><span>${ok===ids.length?'Todos: el agente reconoce el país y sigue su flujo.':'Los que dicen «Tablero sin conectar» no tienen flujo de tablero (el WhatsApp es independiente y tiene su propio estado). Sin flujo no responden después de reconocer el país: crea su flujo con el botón azul.'}</span></div>`})()}
     ${(()=>{const sin=psIds().filter(id=>!fxParaPais(id)&&!psVinc(id).length).length;return sin?`<div class="cxr mal" style="justify-content:space-between"><span><b>${sin} país${sin===1?'':'es'} sin flujo</b> · crea de una vez el flujo por defecto de cada uno, dentro de su carpeta.</span><button class="b" onclick="fxDefectoTodos()">⭐ Crear el flujo por defecto de los ${sin}</button></div>`:''})()}
     ${tarjetas}
-    ${extras.length?`<div class="agpick"><span>AGREGAR OTRO PAÍS</span>${extras.map(e=>`<button onclick="psAdd('${e.id}')">${esc((e.bandera||'')+' '+e.nombre)}</button>`).join('')}</div>`:''}
+    
   </div>`}
 const pasoPais=()=>`<div class="cst"><div class="rl"><i class="gl">🗺</i><s></s></div><div class="bd"><div class="th"><b>Tableros por país<em>AUTOMÁTICO</em></b><p>Cuando el cliente responde su ciudad, departamento, provincia o estado, el bot lo valida, lo mueve al tablero de su país y arranca el flujo de ese tablero (lo dibujas en la sección Flujos).</p></div>${paisesHTML()}</div></div>`;
 const PSP={pais:''};
