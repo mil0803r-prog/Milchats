@@ -224,7 +224,8 @@ async function inner(req, res) {
         const ok = [];
         await Promise.race([Promise.all(reintentar.slice(0, 14).map(async (p) => { const r = await bot.asegurarPerfil(p, nombres[p], true); if (r && !r.fallo && (r.nombre || r.foto)) ok.push(p); })), new Promise((r) => setTimeout(r, 9000))]);
         const err = await store.get('perfil:error');
-        return res.status(200).json({ ok: true, revisados: Math.min(reintentar.length, 14), arreglados: ok.length, quedan: Math.max(0, reintentar.length - ok.length), error: err ? require('../lib/errores').explicar(err.msg) : undefined, detalle: err && err.msg });
+        const permisos = await require('../lib/permisostoken').revisar(meta.tokenActual ? meta.tokenActual() : (ctx.token() || process.env.PAGE_ACCESS_TOKEN));
+        return res.status(200).json({ ok: true, permisos, revisados: Math.min(reintentar.length, 14), arreglados: ok.length, quedan: Math.max(0, reintentar.length - ok.length), error: err ? require('../lib/errores').explicar(err.msg) : undefined, detalle: err && err.msg });
       }
       if (b.accion === 'refrescar_perfiles') {
         const ids = [...new Set((await store.lista('log:mensajes', 300)).map((m) => m.psid))].slice(0, 12);
@@ -354,7 +355,8 @@ async function inner(req, res) {
           let sus = { suscrita: false, campos: [] };
           try { sus = b.reparar ? await fb.suscribir(String(b.id), token) : await fb.revisarSuscripcion(String(b.id), token); } catch (e) { sus.error = e.message; }
           if (String(b.id) === paginas.principalId()) await paginas.guardarPrincipal({ nombre: v.nombre, foto: v.foto });
-          return res.status(200).json({ ok: true, tokenOk: true, nombre: v.nombre, suscrita: sus.suscrita, lecturas: sus.lecturas, campos: sus.campos, error: sus.error || '' });
+          const permisos = await require('../lib/permisostoken').revisar(token);
+          return res.status(200).json({ ok: true, tokenOk: true, nombre: v.nombre, suscrita: sus.suscrita, lecturas: sus.lecturas, campos: sus.campos, error: sus.error || '', permisos });
         } catch (e) { return res.status(200).json({ ok: true, tokenOk: false, error: e.message }); }
       }
       if (b.accion === 'probar_ubicacion') {
