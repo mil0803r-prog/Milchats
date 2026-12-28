@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc2ff"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
-    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f8ef1"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
-    <radialGradient id="gl" cx=".3" cy=".15" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071a52"/><stop offset=".55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+    <linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <radialGradient id="gl" cx=".25" cy=".08" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".55"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#06123a" flood-opacity=".38"/></filter>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#bg)"/>
   <rect width="512" height="512" rx="116" fill="url(#gl)"/>
-  <path d="M178 104H334A68 68 0 0 1 402 172V284A68 68 0 0 1 334 352H254L168 424V352H178A68 68 0 0 1 110 284V172A68 68 0 0 1 178 104Z" fill="#fff"/>
-  <path d="M170 290V196L256 262L342 196V290" fill="none" stroke="url(#m)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="404" cy="116" r="40" fill="#f0805a" stroke="#fff" stroke-width="12"/>
+  <path d="M176 112H336A70 70 0 0 1 406 182V292A70 70 0 0 1 336 362H262L172 436V362H176A70 70 0 0 1 106 292V182A70 70 0 0 1 176 112Z" fill="url(#bb)" filter="url(#sh)"/>
+  <path d="M168 300V204L256 276L344 204V300" fill="none" stroke="url(#m)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="392" cy="124" r="70" fill="url(#halo)"/>
+  <path d="M392 64C397 102 414 119 452 124C414 129 397 146 392 184C387 146 370 129 332 124C370 119 387 102 392 64Z" fill="#fff"/>
+  <path d="M452 196C454 210 460 216 474 218C460 220 454 226 452 240C450 226 444 220 430 218C444 216 450 210 452 196Z" fill="#fff" opacity=".9"/>
 </svg>
