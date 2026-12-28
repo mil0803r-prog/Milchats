@@ -51,6 +51,9 @@ async function inner(req, res) {
         const x = mediaLib.leer(m.texto);
         return x ? { ...m, texto: x.texto, media: { tipo: x.tipo, url: fotoLib.urlMedia(x.id) } } : m;
       });
+      // Contactos cuyo chat es viejo (traidos del historial de Messenger): salen en la lista con su ultimo mensaje
+      const viejos = await require('../lib/historial').sinMensajesRecientes([...new Set(mensajes.map((m) => m.psid))]).catch(() => []);
+      mensajes.push(...viejos.sort((a, b) => (a.ts < b.ts ? 1 : -1)).slice(0, 1500));
       const psids = [...new Set(mensajes.map((m) => m.psid))].slice(0, 200);
       const pausas = {};
       // "Visto" solo importa donde el ultimo mensaje del chat es nuestro (lo mas nuevo va primero): asi no se pide de mas
@@ -66,6 +69,8 @@ async function inner(req, res) {
       const previos = await store.getMany(ids.map((p) => `perfil:${p}`));
       const perfiles = {};
       ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
+      // Contactos del historial: nombre y foto salen del indice (sin una consulta por persona)
+      for (const v of viejos) if (!perfiles[v.psid] && (v._nm || v._f)) perfiles[v.psid] = { nombre: v._nm || '', foto: v._f ? fotoLib.url(v.psid) : '' };
       // Celular y nombre que el bot reconocio en el chat (si los interruptores estan encendidos). El nombre reconocido reemplaza al de Facebook solo aqui en el panel.
       const dc = require('../lib/datoscliente');
       const dm = await dc.mapas(ids, mensajes, pedidos);
@@ -73,7 +78,7 @@ async function inner(req, res) {
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
       const [tb, perr, apagado, adminDatos, resumenPag, bd, lim, notiP] = await Promise.all([
-        tablero.calcular({ ids, mensajes, comentarios, pedidos, pausas }),
+        tablero.calcular({ ids, mensajes: mensajes.filter((m) => !m._hist), comentarios, pedidos, pausas }),
         sinDatos ? store.get('perfil:error') : null,
         store.get('bot:apagado'),
         admin ? Promise.all([flujos.leerTodo(), tablero.columnas(), ai.producto(), ai.estado(), comentariosCfg.leer(), comentariosCfg.meta(), auth.listar(), apikeys.listar(), apikeys.registro(60)]) : null,
@@ -137,6 +142,28 @@ async function inner(req, res) {
         if (admin) require('../lib/etiquetasfb').sincronizar().catch(() => {});
         return res.status(200).json({ ok: true, ...r });
       }
+      if (b.accion === 'historial_paso') {
+        const h = require('../lib/historial');
+        const r = await h.paso({ reiniciar: !!b.reiniciar }).catch((e) => ({ error: e.message }));
+        return res.status(200).json({ ok: true, estado: r, error: r.error ? require('../lib/errores').explicar(r.error) : undefined, detalle: r.error });
+      }
+      if (b.accion === 'historial_estado') {
+        const h = require('../lib/historial');
+        return res.status(200).json({ ok: true, estado: await h.leer() });
+      }
+      if (b.accion === 'chat_historial') {
+        // Todo el historial de UNA persona (el panel solo trae lo mas reciente de todos los chats)
+        const psid = String(b.psid || '').slice(0, 60);
+        if (!psid) return res.status(400).json({ error: 'Falta la persona' });
+        const raw = (await store.listaPor('log:mensajes', 'psid', psid, 2000)).filter((m) => m && m.ts);
+        const mensajes = raw.map((m) => {
+          if (m.rol === 'bot' || m.rol === 'humano') { const u = mediaLib.leerUrl(m.texto); return u ? { ...m, texto: u.texto, media: { tipo: u.tipo, url: u.url } } : m; }
+          if (m.rol !== 'cliente') return m;
+          const x = mediaLib.leer(m.texto);
+          return x ? { ...m, texto: x.texto, media: { tipo: x.tipo, url: fotoLib.urlMedia(x.id) } } : m;
+        });
+        return res.status(200).json({ ok: true, mensajes });
+      }
       if (b.accion === 'sync_etiquetas') {
         const r = await require('../lib/etiquetasfb').sincronizar({ forzar: true }).catch((e) => ({ error: e.message, mapa: {} }));
         return res.status(200).json({ ok: true, ts: r.ts, total: r.total, fuente: r.fuente, error: r.error ? require('../lib/errores').explicar(r.error) : undefined, detalle: r.error });
@@ -166,7 +193,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {

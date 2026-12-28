@@ -1478,6 +1478,8 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
   .hero .hero-b{padding:8px 14px!important;font-size:13px!important}
   #pbfab{right:14px;bottom:14px;height:48px;min-width:48px;padding:0;justify-content:center;border-radius:24px}#pbfab span{display:none}
 }
+/* historial de Messenger */
+.hbtn{margin-left:6px}.hmsg{font-size:12px;color:var(--t2);margin-left:8px}.hmsg.err{color:#b91c1c}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -2059,7 +2061,7 @@ function render(){
     const nom=v=>esc(nomCli(v.psid));
     const grupo=(tit,arr,tipo,sel)=>arr.length?`<div class="ftg"><span>${tit}</span><div class="ftc">${arr.map(x=>`<button class="tg ${sel===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}</div></div>`:'';
     const nAct=(mfP?1:0)+(mfC?1:0)+(mfF?1:0);
-    const barraTg=`<div class="fbar ${cls()} ${fbAb?'abierta':'cerrada'}"><button class="fbtog" onclick="fbAb=!fbAb;animar=false;render()">🏷 Filtros y etiquetas${nAct?` <b>${nAct}</b>`:''} <span>${fbAb?'▴':'▾'}</span></button>${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}</div></div>`;
+    const barraTg=`<div class="fbar ${cls()} ${fbAb?'abierta':'cerrada'}"><button class="fbtog" onclick="fbAb=!fbAb;animar=false;render()">🏷 Filtros y etiquetas${nAct?` <b>${nAct}</b>`:''} <span>${fbAb?'▴':'▾'}</span></button>${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}${esAdm()?`<button class="g mini hbtn" ${HIST.run?'disabled':''} onclick="histTraer()" title="Trae de Messenger los nombres, fotos y todos los mensajes viejos">${HIST.run?'Trayendo…':'📥 Traer historial'}</button>`:''}${HIST.msg?`<span class="hmsg ${HIST.err?'err':''}">${esc(HIST.msg)}</span>`:''}</div></div>`;
     b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+barraTg+`<div class="inbox ${cls()} ${cur?'abierto':''}"><div class="ib-list">
       <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre o celular…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
@@ -2351,7 +2353,39 @@ const AV_P={};
 const TGC=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#4f46e5','#0d9488'];
 const tgColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return TGC[h%TGC.length]};
 function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);return pi&&pi.bandera?` <span class="flag" title="${esc(pi.nombre)}">${esc(pi.bandera)}</span>`:''}
-function chatAbrir(id,sinRender){if(sel!==id)IMGS=[];sel=id;animar=false;if(matchMedia('(max-width:900px)').matches)history.pushState({chat:1},'');if(sinRender)return;render();const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
+const HIST={run:false,msg:'',err:false,cargados:{}};
+// Trae por tandas todo el historial de Messenger (nombres, fotos y mensajes) y lo guarda en la app
+async function histTraer(reiniciar){
+  if(HIST.run)return;HIST.run=true;HIST.err=false;HIST.msg='Empezando…';animar=false;render();
+  try{
+    for(let i=0;i<400;i++){
+      const r=await api('POST',{accion:'historial_paso',reiniciar:i===0&&!!reiniciar});
+      const e=r.estado||{};
+      if(r.error){HIST.err=true;HIST.msg=(r.error.titulo||'No se pudo traer el historial')+(r.error.que_hacer?' · '+r.error.que_hacer:r.detalle?' · '+r.detalle:'');break}
+      HIST.msg=`Trayendo… ${e.conversaciones||0} conversaciones · ${e.mensajes||0} mensajes`;
+      const h=document.querySelector('.hmsg');if(h)h.textContent=HIST.msg;
+      if(e.fin){HIST.msg=`Listo ✓ ${e.conversaciones||0} conversaciones y ${e.mensajes||0} mensajes viejos guardados`;break}
+    }
+  }catch(e){HIST.err=true;HIST.msg='No se pudo: '+(e.message||e)}
+  HIST.run=false;
+  try{D=await api('GET')}catch{}
+  animar=false;render();
+}
+// Al abrir un chat se pide TODO su historial (el panel solo trae lo más reciente de cada persona)
+async function chatCompleto(id){
+  if(HIST.cargados[id])return;HIST.cargados[id]=1;
+  try{
+    const r=await api('POST',{accion:'chat_historial',psid:id});
+    const todos=r.mensajes||[];if(!todos.length)return;
+    const clave=m=>m.rol+'|'+m.ts+'|'+(m.texto||'');
+    const tengo=new Set(D.mensajes.filter(m=>m.psid===id).map(clave));
+    const nuevos=todos.filter(m=>!tengo.has(clave(m)));
+    if(!nuevos.length)return;
+    D.mensajes=D.mensajes.filter(m=>!(m.psid===id&&m._hist)).concat(nuevos).sort((a,b)=>(a.ts<b.ts?1:-1));
+    if(sel===id){animar=false;const c=document.getElementById('chat'),alto=c?c.scrollHeight:0,top=c?c.scrollTop:0;render();const c2=document.getElementById('chat');if(c2)c2.scrollTop=top+(c2.scrollHeight-alto)}
+  }catch{}
+}
+function chatAbrir(id,sinRender){if(sel!==id)IMGS=[];sel=id;animar=false;if(matchMedia('(max-width:900px)').matches)history.pushState({chat:1},'');if(sinRender)return;render();const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight;chatCompleto(id)}
 function chatVolver(){if(history.state&&history.state.chat)history.back();else{sel=null;animar=false;render()}}
 addEventListener('popstate',()=>{if(sel&&typeof tab!=='undefined'&&tab==='mensajes'){sel=null;animar=false;render()}});
 function msgTags(psid){
