@@ -1241,6 +1241,58 @@ body:not(.claro) #pbm .pbi input::placeholder{color:#7f90ad!important;-webkit-te
   #app .content[data-tab=mensajes] .fbar.abierta{max-height:60vh;overflow-y:auto}
   #app .fbar .ib-etq{flex-wrap:wrap;width:100%;margin-left:0}#app .fbar .ib-etq button{flex:none}
 }
+
+/* ===== DISEÑO «VIDRIO» (inspirado en Glassy Dashboard) · azul · movimiento suave =====
+   Va al final a propósito: solo pinta encima (superficies, bordes, sombras, movimiento); no cambia ninguna función. */
+:root{--gl-ease:cubic-bezier(.22,1,.36,1);--gl-r:22px;--gl-blur:18px;--ac-grad:linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#4f8cff 100%)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(60vmax 60vmax at 8% -10%,rgba(37,99,235,.34),transparent 60%),radial-gradient(50vmax 50vmax at 100% 10%,rgba(79,140,255,.22),transparent 60%),radial-gradient(55vmax 55vmax at 60% 115%,rgba(29,78,216,.30),transparent 62%);
+  animation:glDrift 26s ease-in-out infinite alternate}
+body.claro::before{background:radial-gradient(60vmax 60vmax at 8% -10%,rgba(37,99,235,.20),transparent 60%),radial-gradient(50vmax 50vmax at 100% 10%,rgba(96,165,250,.26),transparent 60%),radial-gradient(55vmax 55vmax at 60% 115%,rgba(147,197,253,.38),transparent 62%)}
+@keyframes glDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2%,1.5%,0) scale(1.06)}}
+#app{position:relative;z-index:1}
+/* superficies de vidrio */
+#app .rail{background:rgba(15,24,42,.55);-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(140%);backdrop-filter:blur(var(--gl-blur)) saturate(140%);border-color:rgba(255,255,255,.07)}
+body.claro #app .rail{background:rgba(255,255,255,.62);border-color:rgba(37,99,235,.10)}
+/* la barra de arriba siempre fue azul con letras blancas: se queda azul, ahora de vidrio */
+#app .top{background:linear-gradient(135deg,rgba(29,78,216,.94),rgba(59,130,246,.86));-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(150%);backdrop-filter:blur(var(--gl-blur)) saturate(150%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 8px 26px rgba(37,99,235,.28)}
+#app .card,#app .stat,#app .kcard,#app .cest,#app .ib-row,#app .mk,#app .mcp,#app .pc{background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(130%);backdrop-filter:blur(var(--gl-blur)) saturate(130%);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(2,8,23,.28),inset 0 1px 0 rgba(255,255,255,.09)}
+body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #app .cest,body.claro #app .ib-row,body.claro #app .mk,body.claro #app .mcp,body.claro #app .pc{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(37,99,235,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+#app .card,#app .stat{border-radius:var(--gl-r)}
+#app .card,#app .stat,#app .kcard,#app .ib-row,#app button,#app .rail nav button{transition:transform .38s var(--gl-ease),box-shadow .38s var(--gl-ease),background-color .25s,border-color .25s,color .2s}
+#app .card:hover,#app .kcard:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.12);border-color:rgba(120,170,255,.35)}
+/* tarjeta destacada: la primera cifra, con degradado azul como la roja del video */
+#app .stats .stat:first-child{background:var(--ac-grad);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:0 16px 38px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+#app .stats .stat:first-child b,#app .stats .stat:first-child span{color:#fff}
+#app .stats .stat:first-child .ic{background:rgba(255,255,255,.22);color:#fff}
+#app .stat b{background:none;-webkit-text-fill-color:currentColor}
+/* menú lateral: el elemento activo es una píldora clara con sombra, como en el video */
+#app .rail nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(230,240,255,.92));color:#1d4ed8;box-shadow:0 8px 20px rgba(37,99,235,.35);transform:translateY(-1px)}
+body.claro #app .rail nav button.on{background:var(--ac-grad);color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+#app .rail nav button:hover:not(.on){background:rgba(120,170,255,.14);transform:translateX(2px)}
+/* botones principales con degradado azul y brillo al pasar */
+#app .b,#app button.b{background:var(--ac-grad);border:0;box-shadow:0 8px 20px rgba(37,99,235,.35);position:relative;overflow:hidden}
+#app .b:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(37,99,235,.45)}
+#app .b:active:not(:disabled){transform:translateY(0) scale(.98);transition-duration:.12s}
+#app .b::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--gl-ease)}
+#app .b:hover::after{transform:translateX(120%)}
+/* entrada escalonada: solo cuando cambias de pestaña (el panel ya pone la clase .in) */
+@keyframes glIn{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:glIn .7s var(--gl-ease) both}
+#main.ent>*{animation:glIn .7s var(--gl-ease) both}
+#main.ent>*:nth-child(2){animation-delay:.06s}#main.ent>*:nth-child(3){animation-delay:.12s}#main.ent>*:nth-child(4){animation-delay:.18s}#main.ent>*:nth-child(5){animation-delay:.24s}#main.ent>*:nth-child(n+6){animation-delay:.30s}
+.stats.ent .stat{animation:glIn .7s var(--gl-ease) both}
+.stats.ent .stat:nth-child(2){animation-delay:.08s}.stats.ent .stat:nth-child(3){animation-delay:.16s}.stats.ent .stat:nth-child(4){animation-delay:.24s}.stats.ent .stat:nth-child(n+5){animation-delay:.32s}
+/* el interruptor del bot y los puntos «en vivo» respiran suave */
+#app .live b{animation:glBreath 2.4s ease-in-out infinite}
+@keyframes glBreath{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+/* barras de desplazamiento finas y suaves */
+#app *{scrollbar-width:thin;scrollbar-color:rgba(120,170,255,.35) transparent}
+html{scroll-behavior:smooth}
+/* celular: menos desenfoque (cuida la batería) y entradas más cortas */
+@media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
 
 </head>
@@ -3645,6 +3697,31 @@ setInterval(()=>{if(KEY&&D&&tab==='pedidos'&&DR.vista==='dropi'&&DR.cfg&&DR.cfg.
 function temaAplicar(c){document.body.classList.toggle('claro',c);var b=document.getElementById('tema');if(b)b.textContent=c?'🌙':'☀️';var r=document.getElementById('temaR');if(r)r.textContent=c?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('tema',c?'claro':'oscuro')}catch(e){}}
 function temaCambiar(){temaAplicar(!document.body.classList.contains('claro'))}
 try{temaAplicar(localStorage.getItem('tema')==='claro')}catch(e){}
+
+// ---- Cifras que cuentan hacia arriba (como en el video): solo al entrar a una pestaña, no en cada refresco ----
+function glContar(raiz){
+  try{
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    (raiz||document).querySelectorAll('#main .stat b,#main .cest b').forEach(function(el){
+      if(el.dataset.gl||el.children.length)return;
+      var t=el.textContent.trim(),m=t.match(/^(\D*)(\d[\d.,]*)(\D*)$/);if(!m)return;
+      var num=parseFloat(m[2].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));if(!isFinite(num)||num<2||num>1e9)return;
+      el.dataset.gl='1';var dec=(m[2].match(/[.,](\d{1,2})$/)||[,''])[1].length,t0=performance.now(),dur=900;
+      (function paso(n){var k=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-k,3),v=num*e;
+        el.textContent=m[1]+(dec?v.toFixed(dec):Math.round(v).toLocaleString('es'))+m[3];
+        if(k<1)requestAnimationFrame(paso);else el.textContent=t;})(t0);
+    });
+  }catch(e){}
+}
+// Entrada escalonada + cuenta de cifras: solo cuando el panel la pide (cambio de pestaña). Se lee la bandera ANTES de pintar,
+// porque render() la apaga al terminar; así los refrescos automáticos no parpadean ni vuelven a contar.
+(function(){var _r=render;
+  render=function(){var anim=(typeof animar!=='undefined')&&animar;if(!anim){var m0=document.getElementById('main');if(m0){m0.classList.remove('ent');var s0=m0.querySelector('.stats');if(s0)s0.classList.remove('ent')}}var r=_r.apply(this,arguments);
+    if(anim){var main=document.getElementById('main');if(main){main.classList.remove('ent');void main.offsetWidth;main.classList.add('ent');
+      var st=main.querySelector('.stats');if(st){st.classList.remove('ent');void st.offsetWidth;st.classList.add('ent')}
+      glContar(main);clearTimeout(window._glT);window._glT=setTimeout(function(){main.classList.remove('ent')},1400)}}
+    return r}
+})();
 
 function menuAbrir(){document.body.classList.add('menuab')}
 function menuCerrar(){document.body.classList.remove('menuab')}
