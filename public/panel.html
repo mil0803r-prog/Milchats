@@ -1440,22 +1440,36 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
   #app .fxabre.on{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
   #app .fxsl{display:none;margin-top:10px;max-height:46vh;overflow:auto}
   #app .fxsl.abre{display:block}
-  /* barra del editor en filas claras */
-  #app .fxtb{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  /* barra del editor: una fila con lo esencial; lo demás en «⋯»; la pizarra manda */
+  #main[data-tab=flujos] .hero,#main[data-tab=flujos] .ph p{display:none}
+  #main[data-tab=flujos] .ph{margin-bottom:6px}
+  #app .fxtb{display:grid!important;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center}
   #app .fxtb .sp{display:none}
-  #app .fxtb .fxnm{grid-column:1/-1;width:100%}
-  #app .fxtb .sw{grid-column:1;justify-content:flex-start}
-  #app .fxtb .fxcs{grid-column:2;width:100%;min-width:0}
-  #app .fxtb .fxam{grid-column:1}#app .fxtb .fxam>button{width:100%}
-  #app .fxtb .fxz{grid-column:2;display:flex;justify-content:space-around}
-  #app .fxtb .fxst{grid-column:1/-1;text-align:center}
-  #app .fxtb>.b,#app .fxtb>.g,#app .fxtb>.mini{width:100%}
-  #app .fxtb>.b{grid-column:1/-1}
-  #app .fxtb>.g{grid-column:1}#app .fxtb>.mini.del{grid-column:2}
-  #app .fxtb>.b,#app .fxtb>.g,#app .fxtb>.mini{font-size:14px;padding:11px 14px;border-radius:12px}
-  #app .fxtb .fxst{padding:7px 10px;font-size:12.5px}
+  #app .fxtb .fxam,#app .fxtb .fxz{display:none}
+  #app .fx.full .fxtb .fxam,#app .fxtb.mas .fxam{display:block;grid-column:1/3;grid-row:2}#app .fx.full .fxtb .fxz,#app .fxtb.mas .fxz{display:flex;grid-column:3/5;grid-row:2;justify-content:space-around}
+  #app .fxtb .fxam>button{width:100%}
+  #app .fxtb .fx2{display:none}
+  #app .fxtb.mas .fx2{display:flex}
+  #app .fxtb .fxnm{grid-column:1;grid-row:1;width:100%;min-width:0}
+  #app .fxtb .fxsv{grid-column:2;grid-row:1;padding:10px 14px}
+  #app .fxtb .fxfs{grid-column:3;grid-row:1;padding:10px 12px;white-space:nowrap}
+  #app .fxtb .fxmore{display:block;grid-column:4;grid-row:1;padding:10px 12px}
+  #app .fxtb.mas .fx2.fxst{display:block;grid-column:1/-1;text-align:center}
+  #app .fxtb.mas .sw{grid-column:1/-1}
+  #app .fxtb.mas .fxcs{grid-column:1/-1;width:100%}
+  #app .fxtb.mas .fxdup{grid-column:1/3}#app .fxtb.mas .mini.del{grid-column:3}
+  #app .fxsv.d{box-shadow:0 0 0 3px rgba(245,158,11,.45)}
+  #app .fxc{height:calc(100vh - 230px)!important;min-height:420px!important}
   #app .fxay{display:none}
+  /* pizarra a pantalla completa */
+  #app .fx.full .fxs{display:none}
+  #app .fx.full .fxm{position:fixed;inset:0;z-index:92;background:var(--s0);padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  #app .fx.full .fxm .fxcw{flex:1;min-height:0;display:flex}
+  #app .fx.full .fxm .fxc{flex:1;height:auto!important;min-height:0!important;width:100%}
+  #app .fx.full .fxfs{background:#fee2e2;color:#b91c1c}
+  body.fxfull #pbfab{display:none}
 }
+@media(min-width:901px){#app .fxfs,#app .fxmore{display:none}}
 @media(max-width:760px){
   .hero{grid-template-columns:1fr auto!important;gap:12px!important;padding:16px 18px!important;border-radius:24px!important}
   .hero h2{font-size:19px!important;line-height:1.2}
@@ -2948,7 +2962,7 @@ function nuevaCol(){const n=(prompt('Nombre de la nueva columna (puedes añadir 
 function renCol(id){const c=D.tablero.columnas.find(x=>x.id===id);const n=(prompt('Nuevo nombre de la columna:',c.nombre)||'').trim();if(n)guardarCols(D.tablero.columnas.map(x=>x.id===id?{...x,nombre:n}:x),'Renombrada ✓')}
 function delCol(id){const c=D.tablero.columnas.find(x=>x.id===id);if(D.tablero.columnas.length<2)return toast('Debe quedar al menos una columna',true);if(confirm('¿Eliminar la columna "'+c.nombre+'"? Sus clientes volverán a su etapa automática.'))guardarCols(D.tablero.columnas.filter(x=>x.id!==id),'Columna eliminada')}
 // ===== Flujos: pizarra =====
-let FXlistaAb=false,FX=null,FXsel='',FXnodo='',FXview={},FXdirty=false,FXmenu=false,FXcarp={},FXdrag=null,FXsub={},FXbor=null,FXchk=false,FXv=0;
+let FXfull=false,FXmas=false,FXlistaAb=false,FX=null,FXsel='',FXnodo='',FXview={},FXdirty=false,FXmenu=false,FXcarp={},FXdrag=null,FXsub={},FXbor=null,FXchk=false,FXv=0;
 const FXT={
  inicio:{n:'Inicio',c:'#16a34a',g:'▶'},
  mensaje:{n:'Mensaje',c:'#2563eb',g:'💬'},
@@ -3043,24 +3057,25 @@ function fxLienzo(){
   const f=fxF();
   if(!f)return `<div class="fxvacio"><b>Crea tu primer flujo</b><p>Un flujo es un dibujo de pasos conectados: cuando el cliente escribe una palabra, o entra al tablero de un país, el bot sigue tus pasos.</p><div class="act"><button class="b" onclick="fxNuevo('','palabra')">+ Flujo por palabra clave</button><button class="g" onclick="fxNuevo('','pais')">+ Flujo de un país</button><button class="fxbia" style="width:auto;margin:0" onclick="fxIAAbrir()">✨ Crear flujo con IA</button></div></div>`;
   const v=FXview[f.id]=FXview[f.id]||{x:30,y:30,z:1,nuevo:true};
-  return `<div class="fxtb"><input class="t fxnm" value="${esc(f.nombre)}" maxlength="80" placeholder="Nombre del flujo" oninput="fxSetF('nombre',this.value)">
-    <label class="sw"><input type="checkbox" ${f.activo!==false?'checked':''} onchange="fxSetF('activo',this.checked)"><i></i>Activo</label>
-    <select class="t fxcs" title="Carpeta" onchange="fxSetF('carpeta',this.value)"><option value="">📁 Sin carpeta</option>${FX.carpetas.map(c=>`<option value="${c.id}" ${f.carpeta===c.id?'selected':''}>📁 ${esc(c.nombre)}</option>`).join('')}</select>
+  return `<div class="fxtb ${FXmas?'mas':''}"><input class="t fxnm" value="${esc(f.nombre)}" maxlength="80" placeholder="Nombre del flujo" oninput="fxSetF('nombre',this.value)">
+    <label class="sw fx2"><input type="checkbox" ${f.activo!==false?'checked':''} onchange="fxSetF('activo',this.checked)"><i></i>Activo</label>
+    <select class="t fxcs fx2" title="Carpeta" onchange="fxSetF('carpeta',this.value)"><option value="">📁 Sin carpeta</option>${FX.carpetas.map(c=>`<option value="${c.id}" ${f.carpeta===c.id?'selected':''}>📁 ${esc(c.nombre)}</option>`).join('')}</select>
     <span class="sp"></span>
     <div class="fxam"><button class="g" onclick="FXmenu=!FXmenu;fxPintar()">+ Agregar paso ▾</button>${FXmenu?`<div class="fxmn">${Object.keys(FXT).filter(k=>k!=='inicio').map(k=>`<button onclick="fxAgregar('${k}')"><i style="background:${FXT[k].c}">${FXT[k].g}</i>${FXT[k].n}</button>`).join('')}</div>`:''}</div>
-    <span class="fxz"><button title="Alejar" onclick="fxZoom(-1)">−</button><button title="Acercar" onclick="fxZoom(1)">+</button><button title="Ver todo" onclick="fxAjustar()">⤢</button></span>
-    <span id="fxst" class="fxst ${FXdirty?'d':''}">${FXdirty?'Cambios sin guardar':'Todo guardado'}</span>
-    <button class="b" onclick="fxGuardar()">Guardar</button>
-    <button class="g" title="Duplicar este flujo" onclick="fxDup()">Duplicar</button><button class="mini del" onclick="fxEliminar()">Eliminar</button></div>
+    <span class="fxz"><button title="Alejar" onclick="fxZoom(-1)">−</button><button title="Acercar" onclick="fxZoom(1)">+</button><button title="Ver todo" onclick="fxAjustar(false,true)">⤢</button></span>
+    <span id="fxst" class="fxst fx2 ${FXdirty?'d':''}">${FXdirty?'Cambios sin guardar':'Todo guardado'}</span>
+    <button class="b fxsv ${FXdirty?'d':''}" onclick="fxGuardar()">Guardar${FXdirty?' •':''}</button>
+    <button class="g fxfs" onclick="fxPizarra()" title="Ver la pizarra a pantalla completa">${FXfull?'✕ Salir':'⛶ Pizarra'}</button><button class="g fxmore" onclick="FXmas=!FXmas;fxPintar()" title="Más opciones">${FXmas?'▴':'⋯'}</button>
+    <button class="g fx2 fxdup" title="Duplicar este flujo" onclick="fxDup()">Duplicar</button><button class="mini del fx2" onclick="fxEliminar()">Eliminar</button></div>
   ${FXnota?`<div class="fxnota"><span>✨ <b>Flujo creado con IA (apagado).</b> ${esc(FXnota)}</span><button class="mini" onclick="FXnota='';fxPintar()">Entendido</button></div>`:''}<div class="fxcw"><div class="fxc" id="fxc"><div class="fxw" id="fxw" style="transform:translate(${v.x}px,${v.y}px) scale(${v.z})"><svg class="fxl" id="fxl"></svg>${f.nodos.map(fxNodoHTML).join('')}</div>
     <div class="fxay">Arrastra el fondo para moverte · rueda del mouse para acercar · línea en movimiento = conectado · roja y quieta = hay un error · arrastra el punto de un paso hasta otro para conectarlos</div></div><div class="fxd" id="fxd"></div></div>`}
 function fxPintar(){
   const r=document.getElementById('fxroot');if(!r)return;fxIni();
   const ban=FXbor?`<div class="fxnota" style="background:#fff7ed;border-color:#fdba74"><span>🛟 <b>Encontré cambios que no llegaste a guardar</b> (${esc(new Date(FXbor.ts).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}). ¿Los recupero?</span><span><button class="b mini" onclick="fxBorRecuperar()">Recuperarlos</button> <button class="g mini" onclick="fxBorDescartar()">Descartar</button></span></div>`:'';
-  r.innerHTML=`${ban}<div class="fx"><div class="fxs">${fxLado()}</div><section class="fxm">${fxLienzo()}</section></div>`;
+  r.innerHTML=`${ban}<div class="fx ${FXfull?'full':''}"><div class="fxs">${fxLado()}</div><section class="fxm">${fxLienzo()}</section></div>`;
   const c=document.getElementById('fxc');
   if(c){c.addEventListener('pointerdown',fxDown);c.addEventListener('pointermove',fxMove);c.addEventListener('pointerup',fxUp);c.addEventListener('pointercancel',fxUp);c.addEventListener('wheel',fxRueda,{passive:false});
-    const v=FXview[FXsel];if(v&&v.nuevo){delete v.nuevo;fxAjustar(true)}fxLineas();fxDrawer()}
+    const v=FXview[FXsel];if(v&&v.nuevo){delete v.nuevo;fxAjustar(true)}else if(v&&innerWidth<=900&&!v.fit){v.fit=true;fxAjustar(true)}fxLineas();fxDrawer()}
 }
 const FXDEF='<defs><marker id="fxar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8aa5"/></marker></defs>';
 function fxPunto(el,wr,z){const r=el.getBoundingClientRect();return [(r.left+r.width/2-wr.left)/z,(r.top+r.height/2-wr.top)/z]}
@@ -3117,9 +3132,12 @@ function fxRueda(e){e.preventDefault();fxZoomEn(e.deltaY<0?1.12:1/1.12,e.clientX
 function fxZoomEn(k,cx,cy){const v=FXview[FXsel],c=document.getElementById('fxc'),r=c.getBoundingClientRect(),nz=Math.max(.35,Math.min(1.6,v.z*k)),px=cx-r.left,py=cy-r.top;
   v.x=px-(px-v.x)*(nz/v.z);v.y=py-(py-v.y)*(nz/v.z);v.z=nz;fxVista()}
 function fxZoom(d){const c=document.getElementById('fxc'),r=c.getBoundingClientRect();fxZoomEn(d>0?1.2:1/1.2,r.left+r.width/2,r.top+r.height/2)}
-function fxAjustar(sinMarcar){const f=fxF(),c=document.getElementById('fxc'),v=FXview[FXsel];if(!f||!c||!f.nodos.length)return;
+function fxAjustar(sinMarcar,todo){const f=fxF(),c=document.getElementById('fxc'),v=FXview[FXsel];if(!f||!c||!f.nodos.length)return;
   const xs=f.nodos.map(n=>n.x),ys=f.nodos.map(n=>n.y),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs)+240,y1=Math.max(...ys)+170,W=c.clientWidth||800,H=c.clientHeight||500;
-  const z=Math.max(.4,Math.min(1,(W-60)/(x1-x0),(H-60)/(y1-y0)));v.z=z;v.x=(W-(x1-x0)*z)/2-x0*z;v.y=Math.max(20,(H-(y1-y0)*z)/2-y0*z);fxVista();fxLineas()}
+  const z=Math.max(innerWidth<=900?.2:.4,Math.min(1,(W-60)/(x1-x0),(H-60)/(y1-y0)));v.z=z;v.x=(W-(x1-x0)*z)/2-x0*z;v.y=Math.max(20,(H-(y1-y0)*z)/2-y0*z);
+  // En celular se abre a un tamaño que se LEE, empezando en el paso Inicio; el botón ⤢ muestra todo
+  if(innerWidth<=900&&!todo){const zl=Math.max(z,.72);v.z=zl;v.x=18-x0*zl;v.y=44-y0*zl}
+  fxVista();fxLineas()}
 function fxSel(id){FXnodo=id;document.querySelectorAll('.fxn').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));fxDrawer()}
 function fxUnirDesde(val){const n=fxN(FXnodo);if(!n||!val)return;const [de,p]=val.split('|');fxEnlazar(de,p||'',n.id)}
 function fxDesunir(de,p){fxEnlazar(de,p||'','')}
@@ -3149,6 +3167,7 @@ async function fxAutoGuardar(){if(!FX)return;const v0=FXv;
   catch(e){toast('No pude guardar el flujo nuevo: '+e.message,true)}}
 function fxMarca(){FXv++;fxBorrador();FXdirty=true;const e=document.getElementById('fxst');if(e){e.textContent='Cambios sin guardar';e.className='fxst d'}}
 function fxSetF(k,v){const f=fxF();f[k]=v;fxMarca();if(k==='nombre'||k==='activo'||k==='carpeta'){const s=document.querySelector('.fxs');if(s)s.innerHTML=fxLado()}}
+function fxPizarra(){FXfull=!FXfull;document.body.classList.toggle('fxfull',FXfull);fxPintar();setTimeout(()=>{const c=document.getElementById('fxc');if(c)fxAjustar(true)},60)}
 function fxAbrir(id){FXlistaAb=false;FXnota='';FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
 function fxNuevaCarpeta(){const n=(prompt('Nombre de la carpeta (por ejemplo: Colombia)')||'').trim();if(!n)return;if(FX.carpetas.length>=20)return toast('Máximo 20 carpetas',true);FX.carpetas.push({id:fxRid(),nombre:n.slice(0,40)});fxMarca();fxPintar()}
 function fxRenCarpeta(id){const c=FX.carpetas.find(x=>x.id===id),n=(prompt('Nuevo nombre',c.nombre)||'').trim();if(!n)return;c.nombre=n.slice(0,40);fxMarca();fxPintar()}
