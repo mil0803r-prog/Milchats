@@ -2658,14 +2658,20 @@ async function pgNombrePrincipal(){if(_pn||!esAdm())return;const p=(D.paginas||[
 function fbAbrir(){FB.abierto=true;FB.paso=1;FB.error='';FB.res=null;tab='ajustes';const m=$('#pgm');if(m)m.hidden=true;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function fbCerrar(){FB.abierto=false;FB.cand=null;FB.res=null;FB.error='';render()}
 function fbPaso(n){FB.paso=n;FB.error='';render()}
+// Un solo clic: va a Facebook y, al volver, conecta SOLA esa pagina con el acceso nuevo
+function pgReconectar(id){sessionStorage.setItem('reconId',id);fbLogin()}
 async function fbLogin(){FB.cargando=true;FB.error='';render();
   try{const r=await api('POST',{accion:'fb_login_url'});location.href=r.url}catch(e){FB.cargando=false;FB.error=e.message;render()}}
 async function fbInit(){const q=new URLSearchParams(location.search),f=q.get('fb');if(!f)return;history.replaceState(null,'',location.pathname);
   if(!esAdm())return;tab='ajustes';FB.abierto=true;
   if(f==='error'){FB.paso=2;FB.error=q.get('m')||'No se pudo conectar con Facebook';render();return}
   FB.paso=3;FB.nonce=f;FB.cargando=true;render();
-  try{const r=await api('POST',{accion:'fb_candidatas',nonce:f});FB.cand=r;FB.persona=r.persona||'';FB.sel={}}catch(e){FB.error=e.message;FB.paso=2}
-  FB.cargando=false;render();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({block:'start'})},60)}
+  let auto='';
+  try{const r=await api('POST',{accion:'fb_candidatas',nonce:f});FB.cand=r;FB.persona=r.persona||'';FB.sel={};
+    const rid=sessionStorage.getItem('reconId');sessionStorage.removeItem('reconId');
+    if(rid){if((r.paginas||[]).some(p=>p.id===rid)){FB.sel[rid]=true;auto=rid}else{FB.error='Esa página no salió en tu lista de Facebook. Vuelve a intentarlo y marca todas las páginas cuando Facebook te las pregunte.'}}
+  }catch(e){FB.error=e.message;FB.paso=2}
+  FB.cargando=false;render();if(auto)fbConectar();setTimeout(()=>{const e=$('#fbw');if(e)e.scrollIntoView({block:'start'})},60)}
 async function fbToken(){const t=($('#fbtk')||{}).value||FB.tok||'';FB.tok=t;if(!t.trim()){FB.error='Pega el token primero';render();return}
   FB.cargando=true;FB.error='';render();
   try{const r=await api('POST',{accion:'fb_token',token:t});FB.tok='';FB.nonce=r.nonce;FB.paso=3;
@@ -2674,7 +2680,17 @@ async function fbToken(){const t=($('#fbtk')||{}).value||FB.tok||'';FB.tok=t;if(
   FB.cargando=false;render()}
 function fbMarca(id,v){FB.sel[id]=v;const n=Object.values(FB.sel).filter(Boolean).length,b=$('#fbgo');if(b){b.disabled=!n;b.textContent=n?'Conectar '+n+(n===1?' página':' páginas'):'Marca al menos una página'}}
 async function fbConectar(){const ids=Object.keys(FB.sel).filter(k=>FB.sel[k]);if(!ids.length)return;FB.cargando=true;FB.error='';render();
-  try{const r=await api('POST',{accion:'fb_conectar',nonce:FB.nonce,ids});FB.res=r.resultados;FB.paso=4;await cargar()}
+  try{const r=await api('POST',{accion:'fb_conectar',nonce:FB.nonce,ids});FB.res=r.resultados;FB.paso=4;await cargar();
+    // Todo activo de una vez: suscribe a mensajes, comentarios y «Visto», comprueba los permisos y limpia los fallos viejos de fotos/nombres
+    const faltan=[];
+    for(const x of (r.resultados||[]).filter(x=>x.ok)){
+      try{const v=await api('POST',{accion:'pagina_revisar',id:x.id,reparar:true});PGR[x.id]=v;if(v.permisos&&v.permisos.ok&&v.permisos.faltan.length)faltan.push((x.nombre||x.id)+': '+v.permisos.faltan.join(', '))}catch{}
+    }
+    try{await api('POST',{accion:'reparar_errores'})}catch{}
+    if(faltan.length)toast('Conectada, pero a su acceso le faltan permisos → '+faltan.join(' · ')+'. Al reconectar, acepta TODOS los permisos que pide Facebook.',true);
+    else if((r.resultados||[]).some(x=>x.ok))toast('Listo ✓ Conectada con todos los permisos y eventos activos');
+    HIST.auto=false;
+  }
   catch(e){FB.error=e.message}
   FB.cargando=false;render()}
 function copiar(t){navigator.clipboard.writeText(t).then(()=>toast('Copiado ✓'),()=>toast('No se pudo copiar',true))}
@@ -2732,7 +2748,7 @@ function pgsHTML(){if(!D.paginas)return '';
     const prm=(r.permisos&&r.permisos.ok)?(r.permisos.faltan.length?`<span class="chip no" title="Tu acceso de la página fue creado antes de que Meta aprobara los permisos nuevos">✗ Acceso viejo: le faltan ${esc(r.permisos.faltan.join(', '))}. Pulsa «Reconectar con Facebook»</span>`:'<span class="chip ok">✓ Permisos completos</span>'):'';
     return `<div class="pgr ${p.id===D.paginaActual?'cur':''}">${pgAv(p)}<div class="pgi"><b>${esc(p.nombre)}</b> ${p.principal?'<span class="chip">Principal</span>':`<span class="chip bm">${esc((p.bm&&p.bm.nombre)||'Otro BM')}</span>`}${p.id===D.paginaActual?'<span class="chip ok">Viendo esta</span>':''}
       <small>ID ${esc(p.id)}${p.por?' · conectada por '+esc(p.por):''}${p.desde?' · '+esc(new Date(p.desde).toLocaleDateString('es')):''}</small>${est?`<div style="margin-top:4px">${est}</div>`:''}</div>
-      ${typeof prm!=='undefined'?prm:''}<div class="act" style="margin:0">${p.id!==D.paginaActual?`<button class="g" onclick="pgIr('${esc(p.id)}')">Abrir</button>`:''}<button class="g" onclick="pgRevisar('${esc(p.id)}')">Revisar conexión</button>${r.tokenOk&&(!r.suscrita||r.lecturas===false)?`<button class="b" onclick="pgRevisar('${esc(p.id)}',true)">Reparar</button>`:''}<button class="g" onclick="pgRenombrar('${esc(p.id)}')">Renombrar</button>${p.principal?'':`<button class="g" onclick="pgQuitar('${esc(p.id)}')">Desconectar</button>`}</div></div>`}).join('');
+      ${typeof prm!=='undefined'?prm:''}<div class="act" style="margin:0">${p.id!==D.paginaActual?`<button class="g" onclick="pgIr('${esc(p.id)}')">Abrir</button>`:''}<button class="b" onclick="pgReconectar('${esc(p.id)}')">🔄 Reconectar</button><button class="g" onclick="pgRevisar('${esc(p.id)}')">Revisar conexión</button>${r.tokenOk&&(!r.suscrita||r.lecturas===false)?`<button class="b" onclick="pgRevisar('${esc(p.id)}',true)">Reparar</button>`:''}<button class="g" onclick="pgRenombrar('${esc(p.id)}')">Renombrar</button>${p.principal?'':`<button class="g" onclick="pgQuitar('${esc(p.id)}')">Desconectar</button>`}</div></div>`}).join('');
   return `<div class="card pgs ${cls()}"><div class="row"><div class="pname">🔗 Páginas y Business Managers <span class="chip">${D.paginas.length} ${D.paginas.length===1?'página':'páginas'}</span></div>
     <div class="act" style="margin:0"><button class="b fbb" onclick="${FB.abierto?'fbCerrar()':'fbAbrir()'}">${FB.abierto?'Cerrar':'＋ Agregar otro BM o página'}</button></div></div>
     <p class="help" style="margin:6px 0 10px">Cada página tiene sus propios chats, comentarios, pedidos, tablero, producto y configuración. La IA, el equipo y el panel son los mismos. Cambia de página con el selector de arriba.</p>
