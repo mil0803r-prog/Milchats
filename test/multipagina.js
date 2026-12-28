@@ -189,6 +189,12 @@ const ultimoToken = () => { const l = llamadas.filter((x) => x.ruta === '/me/mes
   assert(!JSON.stringify(await paginas.resumen()).includes(tokNuevo), 'el panel nunca ve el token');
   await paginas.guardarPrincipal({ nombre: 'Otro nombre', foto: '' });
   assert.strictEqual(await paginas.tokenDe('PRINCIPAL'), tokNuevo, 'cambiar el nombre no pierde el acceso');
+  assert((await paginas.resumen())[0].actualizada, 'la principal muestra cuando se renovo su acceso');
+  const p3a = (await paginas.listar()).find((x) => x.id === 'P3'); await new Promise((r) => setTimeout(r, 15));
+  await paginas.agregar({ id: 'P3', nombre: 'Tienda Tres', token: 'TOK-P3-NUEVO', por: 'Admin', bm: { id: 'B3', nombre: 'BM Tres' } });
+  const p3b = (await paginas.resumen()).find((x) => x.id === 'P3');
+  assert.strictEqual(p3b.desde, p3a.ts, 'la fecha de la primera conexion no se pierde'); assert(p3b.actualizada > p3a.ts, 'la fecha de renovacion se actualiza');
+  await paginas.agregar({ id: 'P3', nombre: 'Tienda Tres', token: 'TOK-P3', por: 'Admin', bm: { id: 'B3', nombre: 'BM Tres' } });
   assert.strictEqual(r.data.resultados.find((x) => x.id === 'NOESTA').ok, false);
   const sus = llamadas.find((x) => x.metodo === 'POST' && x.ruta === '/P3/subscribed_apps');
   assert(sus && sus.token === 'TOK-P3' && sus.campos === 'messages,messaging_postbacks,message_echoes,feed,message_reads', 'suscribe la pagina con su propio token (y a las lecturas, para el "Visto")');
