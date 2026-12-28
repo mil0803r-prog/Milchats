@@ -328,7 +328,7 @@ async function inner(req, res) {
           if (!cand) { resultados.push({ id, ok: false, error: 'No esta en la lista' }); continue; }
           if (id === paginas.principalId()) {
             // La pagina principal: el acceso nuevo de Facebook reemplaza al de Vercel (que puede ser viejo y sin los permisos nuevos)
-            try { const v = await fb.verificar(id, cand.token); const sus = await fb.suscribir(id, cand.token); await paginas.guardarTokenPrincipal(cand.token); resultados.push({ id, nombre: v.nombre || cand.nombre, ok: true, suscrita: sus.suscrita, campos: sus.campos }); }
+            try { const v = await fb.verificar(id, cand.token); const sus = await fb.suscribir(id, cand.token); await paginas.guardarTokenPrincipal(cand.token); resultados.push({ id, nombre: v.nombre || cand.nombre, ok: true, principal: true, suscrita: sus.suscrita, campos: sus.campos }); }
             catch (e) { resultados.push({ id, nombre: cand.nombre, ok: false, error: e.message }); }
             continue;
           }
