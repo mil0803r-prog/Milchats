@@ -193,7 +193,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -210,6 +210,21 @@ async function inner(req, res) {
       if (b.accion === 'guardar_columnas') {
         try { await tablero.guardarColumnas(b.columnas); return res.status(200).json({ ok: true }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'reparar_errores') {
+        // Con los permisos ya aprobados: olvida los fallos viejos, vuelve a pedir nombres y fotos y dice la causa REAL si sigue fallando
+        await require('../lib/limite').liberar();
+        await store.borrar('perfil:error').catch(() => {});
+        const ids = [...new Set((await store.lista('log:mensajes', 400)).map((m) => m.psid))].slice(0, 40);
+        const previos = await store.getMany(ids.map((p) => `perfil:${p}`));
+        const reintentar = ids.filter((p, i) => { const v = previos[i]; return !v || v.fallo || !v.nombre || !v.foto; });
+        for (const p of reintentar) { const v = previos[ids.indexOf(p)]; if (v && v.fallo) await store.borrar(`perfil:${p}`).catch(() => {}); }
+        const coms = await store.lista('log:comentarios', 200);
+        const nombres = {}; for (const c of coms) if (c.autor_id && c.autor) nombres[c.autor_id] = c.autor;
+        const ok = [];
+        await Promise.race([Promise.all(reintentar.slice(0, 14).map(async (p) => { const r = await bot.asegurarPerfil(p, nombres[p], true); if (r && !r.fallo && (r.nombre || r.foto)) ok.push(p); })), new Promise((r) => setTimeout(r, 9000))]);
+        const err = await store.get('perfil:error');
+        return res.status(200).json({ ok: true, revisados: Math.min(reintentar.length, 14), arreglados: ok.length, quedan: Math.max(0, reintentar.length - ok.length), error: err ? require('../lib/errores').explicar(err.msg) : undefined, detalle: err && err.msg });
       }
       if (b.accion === 'refrescar_perfiles') {
         const ids = [...new Set((await store.lista('log:mensajes', 300)).map((m) => m.psid))].slice(0, 12);
