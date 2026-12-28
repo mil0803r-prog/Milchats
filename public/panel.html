@@ -1356,6 +1356,18 @@ body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #a
 .ring b{font-size:30px;line-height:1;margin-top:-6px}.ring small{position:absolute;bottom:34px;font-size:11px;opacity:.85}
 @keyframes glRing{from{stroke-dasharray:0 100}}
 @media(max-width:700px){.hero{grid-template-columns:1fr;padding:20px}.hero h2{font-size:23px}.ring{justify-self:start;width:104px;height:104px}}
+/* engranaje junto a Salir (Ajustes) y menú sin Avisos */
+#app .rail .footrow{display:flex;align-items:center;gap:8px;width:100%}
+#app .rail .footrow .out{flex:1;width:auto}
+#app .gearb{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#1e3a8a;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(37,99,235,.14)}
+#app .gearb[hidden]{display:none}
+#app .gearb svg{width:20px;height:20px;transition:transform .6s var(--gl-ease)}
+#app .gearb:hover svg{transform:rotate(90deg)}
+#app .gearb.on{background:var(--ac-grad);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(37,99,235,.4)}
+body:not(.claro) #app .gearb{color:#cfe0ff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+/* globitos de número dentro de la píldora activa: siempre con letra y color */
+body.claro #app .rail nav button.on .n,body #app .rail nav button.on .n{background:#2563eb;color:#fff}body.claro #app .rail nav button.on .n.alert,body #app .rail nav button.on .n.alert{background:#e11d48;color:#fff}
+#app .gstrip{margin-top:4px}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -1405,7 +1417,7 @@ body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #a
     <div class="rlogo"><span class="logo"><img src="/logo.svg?v=2" alt=""></span></div>
     <div class="acct"><span class="dot"></span><div class="aw" id="acctw"></div><small>Página activa</small></div>
     <div id="tabs" class="navwrap"></div>
-    <div class="rail-foot"><button class="out temaR" onclick="temaCambiar()" title="Cambiar entre modo claro y oscuro"><span id="temaR">☀️ Modo claro</span></button><button class="out pbmini" onclick="pbAbrir()" title="Escribe como si fueras un cliente y mira cómo responde tu bot (no se envía nada a Facebook)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar asistente</span></button><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button></div>
+    <div class="rail-foot"><button class="out temaR" onclick="temaCambiar()" title="Cambiar entre modo claro y oscuro"><span id="temaR">☀️ Modo claro</span></button><button class="out pbmini" onclick="pbAbrir()" title="Escribe como si fueras un cliente y mira cómo responde tu bot (no se envía nada a Facebook)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar asistente</span></button><div class="footrow"><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button><button class="gearb" id="gearbtn" onclick="ir('ajustes')" title="Ajustes" aria-label="Ajustes" hidden></button></div></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -1860,10 +1872,11 @@ function render(){
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],['avisos','Avisos',I.bell,D.avisos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:''],['ajustes','Ajustes',I.gear,'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''} ${k==='equipo'||k==='ajustes'?'g2':'sub'}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
+  {const g=$('#gearbtn');if(g){g.hidden=!ADM;g.innerHTML=I.gear;g.classList.toggle('on',tab==='ajustes')}}
   $('#bell').innerHTML=I.bell+(D.avisos.length?'<i>'+D.avisos.length+'</i>':'');
   {const er=[];if(D.almacen==='memoria')er.push('Sin base de datos conectada');if(ADM&&D.limiteMeta)er.push('Facebook limitó tu app por exceso de consultas');if(ADM&&D.perfilError&&D.sinPerfil)er.push('No se pudieron traer fotos o nombres de Facebook');const e=$('#errtag');if(e){e.hidden=!er.length;e.title=er.join(' · ')+' — toca para ver el detalle'}}
   pintarBot();
@@ -3791,8 +3804,23 @@ function glContar(raiz){
     if(anim){var main=document.getElementById('main');if(main){main.classList.remove('ent');void main.offsetWidth;main.classList.add('ent');
       var st=main.querySelector('.stats');if(st){st.classList.remove('ent');void st.offsetWidth;st.classList.add('ent')}
       glContar(main);clearTimeout(window._glT);window._glT=setTimeout(function(){main.classList.remove('ent')},1400)}}
-    return r}
+    glTira();return r}
 })();
+
+// Tira de cifras al inicio de cada sección (como las tarjetas del video): la primera, azul destacada. Solo datos que el panel ya tiene.
+function glTira(){
+  try{
+    var main=document.getElementById('main');if(!main||main.querySelector(':scope>.gstrip'))return;
+    var it=null,hoy=new Date().toDateString();
+    var FL=(typeof FX!=='undefined'&&FX&&FX.flujos)||D.flujos||null;
+    if(tab==='flujos'&&FL){it=[[I.bolt,FL.length,'Flujos creados'],[I.chat,FL.filter(function(f){return f.activo!==false}).length,'Encendidos'],[I.board,FL.filter(function(f){return f.activo===false}).length,'Apagados']]}
+    if(!it)return;
+    var h='<div class="stats gstrip">'+it.map(function(x){return '<div class="stat"><div class="ic">'+x[0]+'</div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>'}).join('')+'</div>';
+    var head=main.querySelector(':scope>.ph,:scope>.pgh,:scope>h1,:scope>.top2')||null;
+    if(head&&head.nextSibling)head.parentNode.insertBefore(Object.assign(document.createElement('div'),{innerHTML:h}).firstChild,head.nextSibling);else main.insertAdjacentHTML('afterbegin',h);
+    glContar(main);
+  }catch(e){}
+}
 
 function menuAbrir(){document.body.classList.add('menuab')}
 function menuCerrar(){document.body.classList.remove('menuab')}
