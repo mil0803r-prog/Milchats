@@ -1368,6 +1368,32 @@ body:not(.claro) #app .gearb{color:#cfe0ff;background:rgba(255,255,255,.08);bord
 /* globitos de número dentro de la píldora activa: siempre con letra y color */
 body.claro #app .rail nav button.on .n,body #app .rail nav button.on .n{background:#2563eb;color:#fff}body.claro #app .rail nav button.on .n.alert,body #app .rail nav button.on .n.alert{background:#e11d48;color:#fff}
 #app .gstrip{margin-top:4px}
+.hero{flex:none!important;min-height:max-content}
+/* tarjeta destacada compacta (Messenger, Tablero, Flujos: no le quita espacio al chat ni a los editores) */
+.hero.mini{padding:14px 24px;margin-bottom:12px;border-radius:24px}
+.hero.mini .hero-pill{font-size:11px;padding:3px 10px}
+.hero.mini h2{font-size:21px;margin:6px 0 2px}
+.hero.mini p{margin:0;font-size:12.5px}
+.hero.mini .hero-b{display:none}
+.hero.mini .ring{width:74px;height:74px}.hero.mini .ring b{font-size:19px;margin-top:-2px}.hero.mini .ring small{display:none}
+.hero .hero-t p:empty{display:none}
+@media(max-width:700px){.hero.mini .ring{width:60px;height:60px}.hero.mini h2{font-size:17px}}
+/* logo de MILCHATS + logo y nombre de la página al costado: una sola fila, sin caja ni «Página activa» (ahorra espacio) */
+#app .rlogo::after{display:none!important}
+#app .rail .rlogo{display:flex!important;align-items:center;gap:10px;padding:4px 12px 12px!important}
+#app .rail .rlogo .logo{flex:none;width:40px;height:40px;border-radius:13px}
+#app .rail .acct{display:block!important;position:relative;flex:1;min-width:0;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#app .rail .acct .dot,#app .rail .acct small{display:none!important}
+#app .rail .acct .pgwrap{display:block;width:100%}
+#app .rail .acct .pgb{display:flex;align-items:center;gap:8px;width:100%;max-width:none;padding:4px 10px 4px 4px!important;border-radius:14px;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;color:#0f1b33!important;font-weight:700;font-size:13.5px;box-shadow:0 4px 12px rgba(37,99,235,.10)}
+body:not(.claro) #app .rail .acct .pgb{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#eaf1ff!important}
+#app .rail .acct .pgb span#pgn{flex:1;text-align:left}
+#app .rail .acct .pgb em{opacity:.6}
+#app .pgavw{position:relative;flex:none;display:block;width:30px;height:30px;font-style:normal}
+#app .pgavw .av2{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#1d4ed8,#4f8cff);color:#fff;font-size:13px;font-weight:700}
+#app .pgavw .av2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#app .pgavw::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+#app .rail .acct .pgm{left:-52px;min-width:250px;z-index:60}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -1414,15 +1440,14 @@ body.claro #app .rail nav button.on .n,body #app .rail nav button.on .n{backgrou
 <div id="app" hidden>
   <div class="rbd" onclick="menuCerrar()"></div>
   <aside class="rail">
-    <div class="rlogo"><span class="logo"><img src="/logo.svg?v=2" alt=""></span></div>
-    <div class="acct"><span class="dot"></span><div class="aw" id="acctw"></div><small>Página activa</small></div>
+    <div class="rlogo"><span class="logo"><img src="/logo.svg?v=2" alt=""></span><div class="acct"><div class="aw" id="acctw"></div></div></div>
     <div id="tabs" class="navwrap"></div>
     <div class="rail-foot"><button class="out temaR" onclick="temaCambiar()" title="Cambiar entre modo claro y oscuro"><span id="temaR">☀️ Modo claro</span></button><button class="out pbmini" onclick="pbAbrir()" title="Escribe como si fueras un cliente y mira cómo responde tu bot (no se envía nada a Facebook)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar asistente</span></button><div class="footrow"><button class="out" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Salir</span></button><button class="gearb" id="gearbtn" onclick="ir('ajustes')" title="Ajustes" aria-label="Ajustes" hidden></button></div></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
       <button class="burger" id="burger" onclick="menuAbrir()" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="crumb"><b>MILCHATS</b><i>›</i><div class="pgwrap"><button class="pgb" id="pgb" onclick="pgMenu(event)" title="Cambiar de página"><span id="pgn">MilStore</span><em>▾</em></button><div class="pgm" id="pgm" hidden></div></div><i>›</i><span id="crumb">Comentarios</span></div>
+      <div class="crumb"><b>MILCHATS</b><i>›</i><div class="pgwrap"><button class="pgb" id="pgb" onclick="pgMenu(event)" title="Cambiar de página"><i id="pgav" class="pgavw"></i><span id="pgn">MilStore</span><em>▾</em></button><div class="pgm" id="pgm" hidden></div></div><i>›</i><span id="crumb">Comentarios</span></div>
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar..." autocomplete="off"><kbd>Ctrl K</kbd></label>
       <div class="topr">
         <button class="botsw" id="botsw" onclick="toggleBot()" title="Encender o apagar las respuestas automáticas"><span class="tk"></span><span id="botlbl">Bot encendido</span></button>
@@ -2449,7 +2474,7 @@ const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:fal
 const PGR={};let _pn=false;
 const esAdm=()=>!!(D&&D.yo&&D.yo.rol==='admin');
 function pgNombre(){const p=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);return p?p.nombre:'MilStore'}
-function pgActualizar(){const n=$('#pgn');if(n)n.textContent=pgNombre();const b=$('#pgb');if(b)b.classList.toggle('multi',((D&&D.paginas)||[]).length>1)}
+function pgActualizar(){const n=$('#pgn');if(n)n.textContent=pgNombre();{const v=$('#pgav'),pg=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);if(v)v.innerHTML=pg?pgAv(pg):pgAv({nombre:pgNombre()})}const b=$('#pgb');if(b)b.classList.toggle('multi',((D&&D.paginas)||[]).length>1)}
 const pgAv=p=>`<span class="av2">${p.foto?`<img src="${esc(p.foto)}" alt="" onerror="this.remove()">`:''}${esc((p.nombre||'?').trim()[0]||'?')}</span>`;
 function pgMenu(e){e.stopPropagation();const m=$('#pgm');if(!m.hidden){m.hidden=true;return}
   m.innerHTML=D.paginas.map(p=>`<button class="${p.id===D.paginaActual?'on':''}" onclick="pgIr('${esc(p.id)}')">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>${p.principal?'Página principal':esc((p.bm&&p.bm.nombre)||'Otro BM')}</small></span>${p.id===D.paginaActual?'<em>✓</em>':''}</button>`).join('')+(esAdm()?`<hr><button class="add" onclick="fbAbrir()"><span><b>＋ Agregar otro BM o página</b><small>Inicia sesión con Facebook y elige</small></span></button>`:'');
@@ -3807,21 +3832,43 @@ function glContar(raiz){
     glTira();return r}
 })();
 
-// Tira de cifras al inicio de cada sección (como las tarjetas del video): la primera, azul destacada. Solo datos que el panel ya tiene.
+// Tarjeta azul destacada al inicio de cada sección (como la roja del video), con las cifras reales de esa sección.
+function glHeroDatos(){
+  var V,es,P,FL,R,n,a,T=D.tablero||{},num=function(x){return '<em>'+x+'</em>'},pc=function(x,y){return y?Math.round(x*100/y):0};
+  switch(tab){
+    case 'mensajes':V=convs();es=V.filter(function(v){return D.pausas[v.psid]}).length;
+      return{mini:1,pill:'Messenger · '+(es?es+' esperan a una persona':'todo atendido'),h:'Tienes '+num(V.length)+' conversaciones',p:(V.length-es)+' las atiende el bot',pct:pc(V.length-es,V.length),lbl:'con el bot',b:['Ver tablero',"ir('tablero')"]};
+    case 'tablero':n=Object.keys(T.col||{}).length;a=Object.keys(T.col||{}).filter(function(id){return !(T.paisId||{})[id]}).length;
+      return{mini:1,pill:'Tablero · '+((T.columnas||[]).length)+' columnas',h:num(n)+' clientes en tu tablero',p:a+' sin país asignado',pct:pc(n-a,n),lbl:'con país'};
+    case 'pedidos':P=D.pedidos||[];a=P.filter(function(x){return x.ts&&new Date(x.ts).toDateString()===new Date().toDateString()}).length;
+      return{mini:1,pill:'Pedidos',h:num(P.length)+' pedidos registrados',p:a+' llegaron hoy · con los datos del cliente listos para despachar',b:['Ir a Messenger',"ir('mensajes')"]};
+    case 'avisos':n=(D.avisos||[]).length;
+      return{pill:'Avisos',h:n?'Tienes '+num(n)+' avisos por revisar':'Todo al día '+num('✓'),p:n?'Pedidos nuevos, clientes que esperan y errores del bot':'No hay nada pendiente por ahora'};
+    case 'recordatorios':R=(D.recordatorios&&D.recordatorios.items)||[];a=R.filter(function(x){return x.activo}).length;
+      return{pill:'Recordatorios',h:num(a)+' de '+R.length+' recordatorios encendidos',p:'El bot vuelve a escribirle al cliente que no respondió, dentro de las 24 horas de Meta',pct:pc(a,R.length),lbl:'encendidos'};
+    case 'almacen':n=(typeof RS!=='undefined'&&RS.items)?RS.items.length:0;
+      return{pill:'Almacenamiento',h:num(n)+' mensajes guardados',p:'En cualquier chat escribe / o # y el número o la palabra para usarlos'};
+    case 'flujos':FL=(typeof FX!=='undefined'&&FX&&FX.flujos)||D.flujos||[];a=FL.filter(function(f){return f.activo!==false}).length;
+      return{mini:1,pill:'Flujos',h:num(a)+' de '+FL.length+' flujos encendidos',p:'Cada flujo es una conversación que el bot sigue paso a paso',pct:pc(a,FL.length),lbl:'encendidos'};
+    case 'producto':P=(D.productos||{}).items||[];a=P.filter(function(x){return x.activo!==false}).length;
+      return{pill:'Producto',h:num(a)+' de '+P.length+' productos activos',p:'Lo que el bot sabe y puede vender: datos, precios por país y prompt',pct:pc(a,P.length),lbl:'activos'};
+    case 'cfgcom':return{pill:'Comentarios IA',h:'Así piensa y responde tu '+num('asistente'),p:'Moderación, respuesta pública y venta por privado, todo editable aquí'};
+    case 'equipo':n=(D.equipo||[]).length;return{pill:'Equipo',h:num(n)+' personas en tu equipo',p:'Los agentes atienden chats; solo el administrador cambia la configuración'};
+    case 'ajustes':n=(D.paginas||[]).length;return{pill:'Ajustes',h:num(n)+' páginas conectadas',p:'Claves de IA, Dropi, llaves MCP y la conexión con Facebook'};
+  }
+  return null;
+}
 function glTira(){
   try{
-    var main=document.getElementById('main');if(!main||main.querySelector(':scope>.gstrip'))return;
-    var it=null,hoy=new Date().toDateString();
-    var FL=(typeof FX!=='undefined'&&FX&&FX.flujos)||D.flujos||null;
-    if(tab==='flujos'&&FL){it=[[I.bolt,FL.length,'Flujos creados'],[I.chat,FL.filter(function(f){return f.activo!==false}).length,'Encendidos'],[I.board,FL.filter(function(f){return f.activo===false}).length,'Apagados']]}
-    if(!it)return;
-    var h='<div class="stats gstrip">'+it.map(function(x){return '<div class="stat"><div class="ic">'+x[0]+'</div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>'}).join('')+'</div>';
-    var head=main.querySelector(':scope>.ph,:scope>.pgh,:scope>h1,:scope>.top2')||null;
-    if(head&&head.nextSibling)head.parentNode.insertBefore(Object.assign(document.createElement('div'),{innerHTML:h}).firstChild,head.nextSibling);else main.insertAdjacentHTML('afterbegin',h);
-    glContar(main);
+    var main=document.getElementById('main');if(!main||main.querySelector(':scope>.hero'))return;
+    var d=glHeroDatos();if(!d)return;
+    var h='<div class="hero'+(d.mini?' mini':'')+'"><div class="hero-t"><span class="hero-pill">'+esc(d.pill)+'</span><h2>'+d.h+'</h2><p>'+esc(d.p||'')+'</p>'+(d.b?'<button class="hero-b" onclick="'+d.b[1]+'">'+esc(d.b[0])+'</button>':'')+'</div>'+
+      (d.pct!==undefined?'<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rt"/><circle cx="60" cy="60" r="50" class="rf" pathLength="100" style="stroke-dasharray:'+d.pct+' 100"/></svg><b>'+d.pct+'%</b><small>'+esc(d.lbl||'')+'</small></div>':'')+'</div>';
+    var t=document.createElement('div');t.innerHTML=h;var el=t.firstChild;
+    var head=main.querySelector(':scope>.ph');
+    if(head)head.parentNode.insertBefore(el,head.nextSibling);else main.insertBefore(el,main.firstChild);
   }catch(e){}
 }
-
 function menuAbrir(){document.body.classList.add('menuab')}
 function menuCerrar(){document.body.classList.remove('menuab')}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')menuCerrar()});
