@@ -326,7 +326,12 @@ async function inner(req, res) {
         for (const id of ids) {
           const cand = c.paginas.find((x) => x.id === id);
           if (!cand) { resultados.push({ id, ok: false, error: 'No esta en la lista' }); continue; }
-          if (id === paginas.principalId()) { resultados.push({ id, nombre: cand.nombre, ok: false, error: 'Es tu pagina principal: ya esta conectada con las variables de Vercel' }); continue; }
+          if (id === paginas.principalId()) {
+            // La pagina principal: el acceso nuevo de Facebook reemplaza al de Vercel (que puede ser viejo y sin los permisos nuevos)
+            try { const v = await fb.verificar(id, cand.token); const sus = await fb.suscribir(id, cand.token); await paginas.guardarTokenPrincipal(cand.token); resultados.push({ id, nombre: v.nombre || cand.nombre, ok: true, suscrita: sus.suscrita, campos: sus.campos }); }
+            catch (e) { resultados.push({ id, nombre: cand.nombre, ok: false, error: e.message }); }
+            continue;
+          }
           try {
             const v = await fb.verificar(id, cand.token);
             const sus = await fb.suscribir(id, cand.token);
@@ -348,7 +353,7 @@ async function inner(req, res) {
       }
       if (b.accion === 'pagina_revisar') {
         const lista = await paginas.listar(), p = lista.find((x) => x.id === String(b.id));
-        const token = p ? p.token : (String(b.id) === paginas.principalId() ? process.env.PAGE_ACCESS_TOKEN : '');
+        const token = p ? p.token : (String(b.id) === paginas.principalId() ? await paginas.tokenDe(b.id) : '');
         if (!token) return res.status(400).json({ error: 'Esa pagina no esta conectada' });
         try {
           const v = await fb.verificar(String(b.id), token);

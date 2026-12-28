@@ -181,7 +181,14 @@ const ultimoToken = () => { const l = llamadas.filter((x) => x.ruta === '/me/mes
   r = await call('POST', { accion: 'fb_conectar', nonce, ids: ['P3', 'PRINCIPAL', 'NOESTA'] }, adm);
   const res3 = r.data.resultados.find((x) => x.id === 'P3');
   assert(res3.ok && res3.suscrita, JSON.stringify(res3));
-  assert(r.data.resultados.find((x) => x.id === 'PRINCIPAL').error.includes('principal'));
+  const resPr = r.data.resultados.find((x) => x.id === 'PRINCIPAL');
+  assert(resPr.ok, 'la principal TAMBIEN se reconecta: ' + JSON.stringify(resPr));
+  const tokNuevo = await paginas.tokenDe('PRINCIPAL');
+  assert.notStrictEqual(tokNuevo, 'TOKEN-PRINCIPAL', 'el acceso nuevo de Facebook reemplaza al de Vercel');
+  assert.strictEqual(await paginas.correr('PRINCIPAL', async () => meta.tokenActual()), tokNuevo, 'el bot usa el acceso nuevo de la principal');
+  assert(!JSON.stringify(await paginas.resumen()).includes(tokNuevo), 'el panel nunca ve el token');
+  await paginas.guardarPrincipal({ nombre: 'Otro nombre', foto: '' });
+  assert.strictEqual(await paginas.tokenDe('PRINCIPAL'), tokNuevo, 'cambiar el nombre no pierde el acceso');
   assert.strictEqual(r.data.resultados.find((x) => x.id === 'NOESTA').ok, false);
   const sus = llamadas.find((x) => x.metodo === 'POST' && x.ruta === '/P3/subscribed_apps');
   assert(sus && sus.token === 'TOK-P3' && sus.campos === 'messages,messaging_postbacks,message_echoes,feed,message_reads', 'suscribe la pagina con su propio token (y a las lecturas, para el "Visto")');

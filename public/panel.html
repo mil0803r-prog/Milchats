@@ -496,7 +496,7 @@ select.t:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .fbbtn:hover{transform:translateY(-1px)}.fbbtn[disabled]{opacity:.7;cursor:wait}.fbbtn svg{width:22px;height:22px;fill:#fff}
 .fbg{display:flex;flex-direction:column;gap:6px}.fbh{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--lk)}
 .fbp{display:flex;align-items:center;gap:10px;background:var(--s0);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;cursor:pointer}
-.fbp:hover{border-color:#93b4f8}.fbp.ya{opacity:.6;cursor:default}.fbp input{width:18px;height:18px;accent-color:#1877f2}
+.fbp:hover{border-color:#93b4f8}.fbp.ya{opacity:1}.fbp input{width:18px;height:18px;accent-color:#1877f2}
 .fbp span:not(.av2){display:flex;flex-direction:column}.fbp small{color:var(--mut);font-size:11.5px}
 .fbr{display:flex;flex-direction:column;gap:8px}.fbr div{background:var(--s0);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
 .fbr .ok{border-color:var(--ln);background:var(--okbg)}.fbr .ok b{color:var(--okt)}.fbr .no{border-color:var(--ln);background:var(--badbg)}.fbr .no b{color:var(--badt)}
@@ -2771,7 +2771,7 @@ function fbWizard(){const F=D.fb||{},pasos=['Prepara tu app','Inicia sesión','E
     else if(!FB.cand)c='<p class="help">La sesión de Facebook caducó.</p><div class="act"><button class="b" onclick="fbPaso(2)">Iniciar sesión otra vez</button></div>';
     else{const bms={};FB.cand.paginas.forEach(p=>{const k=(p.bm&&p.bm.nombre)||'Páginas sin Business Manager';(bms[k]=bms[k]||[]).push(p)});
       const n=Object.values(FB.sel).filter(Boolean).length;
-      c=`<p class="help" style="margin:0">Sesión iniciada${FB.persona?' como <b>'+esc(FB.persona)+'</b>':''}. Marca las páginas que quieres conectar:</p>`+Object.entries(bms).map(([bm,l])=>`<div class="fbg"><div class="fbh">🏢 ${esc(bm)}</div>${l.map(p=>`<label class="fbp ${p.ya?'ya':''}"><input type="checkbox" ${p.ya?'disabled':''} ${FB.sel[p.id]?'checked':''} onchange="fbMarca('${esc(p.id)}',this.checked)">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>ID ${esc(p.id)}${p.ya?' · ya está conectada':''}</small></span></label>`).join('')}</div>`).join('')+
+      c=`<p class="help" style="margin:0">Sesión iniciada${FB.persona?' como <b>'+esc(FB.persona)+'</b>':''}. Marca las páginas que quieres conectar:</p>`+Object.entries(bms).map(([bm,l])=>`<div class="fbg"><div class="fbh">🏢 ${esc(bm)}</div>${l.map(p=>`<label class="fbp ${p.ya?'ya':''}"><input type="checkbox" ${FB.sel[p.id]?'checked':''} onchange="fbMarca('${esc(p.id)}',this.checked)">${pgAv(p)}<span><b>${esc(p.nombre)}</b><small>ID ${esc(p.id)}${p.ya?' · ya está conectada: se renueva su acceso':''}</small></span></label>`).join('')}</div>`).join('')+
         `<div class="act"><button class="b" id="fbgo" onclick="fbConectar()" ${n&&!FB.cargando?'':'disabled'}>${FB.cargando?'Conectando…':n?'Conectar '+n+(n===1?' página':' páginas'):'Marca al menos una página'}</button><button class="g" onclick="fbPaso(2)">Elegir otra cuenta</button></div>`}}
   if(FB.paso===4){const ok=(FB.res||[]).filter(x=>x.ok);
     c=`<div class="fbr">${(FB.res||[]).map(x=>`<div class="${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'} ${esc(x.nombre||x.id)}</b><span>${x.ok?(x.suscrita?'Conectada y recibiendo mensajes y comentarios':'Conectada, pero Facebook no confirmó todos los eventos: usa «Revisar conexión» y «Reparar»'):esc(x.error||'No se pudo')}</span></div>`).join('')}</div>
