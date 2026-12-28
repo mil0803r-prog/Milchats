@@ -1271,6 +1271,8 @@ body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #a
 #app .rail nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(230,240,255,.92));color:#1d4ed8;box-shadow:0 8px 20px rgba(37,99,235,.35);transform:translateY(-1px)}
 body.claro #app .rail nav button.on{background:var(--ac-grad);color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
 #app .rail nav button:hover:not(.on){background:rgba(120,170,255,.14);transform:translateX(2px)}
+/* el menú se vuelve a pintar en cada refresco: sin animación de entrada para que la píldora no parpadee */
+#app .rail nav button,#app .rail nav button.on{animation:none!important}
 /* botones principales con degradado azul y brillo al pasar */
 #app .b,#app button.b{background:var(--ac-grad);border:0;box-shadow:0 8px 20px rgba(37,99,235,.35);position:relative;overflow:hidden}
 #app .b:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(37,99,235,.45)}
@@ -1291,6 +1293,14 @@ body.claro #app .rail nav button.on{background:var(--ac-grad);color:#fff;box-sha
 #app *{scrollbar-width:thin;scrollbar-color:rgba(120,170,255,.35) transparent}
 html{scroll-behavior:smooth}
 /* celular: menos desenfoque (cuida la batería) y entradas más cortas */
+/* vidrio también en: lista y lienzo de Flujos, productos, páginas de Ajustes, columnas del Tablero, bandeja de Messenger */
+#app .fxs,#app .fxc,#app .pri,#app .pgr,#app .kcol,#app .inbox,#app .fbar,#app .rs-ayuda,#app .rsm{background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(130%);backdrop-filter:blur(var(--gl-blur)) saturate(130%);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(2,8,23,.26),inset 0 1px 0 rgba(255,255,255,.08)}
+body.claro #app .fxs,body.claro #app .fxc,body.claro #app .pri,body.claro #app .pgr,body.claro #app .kcol,body.claro #app .inbox,body.claro #app .fbar,body.claro #app .rs-ayuda,body.claro #app .rsm{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(37,99,235,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+#app .pri,#app .pgr,#app .kcol{transition:transform .38s var(--gl-ease),box-shadow .38s var(--gl-ease),border-color .25s}
+#app .pri:hover,#app .pgr:hover{transform:translateY(-2px);border-color:rgba(120,170,255,.35)}
+/* las listas se encienden una tras otra al entrar a la pestaña */
+#main.ent .pri,#main.ent .pgr,#main.ent .kcol,#main.ent .fxs{animation:glIn .7s var(--gl-ease) both}
+#main.ent .pri:nth-child(2),#main.ent .pgr:nth-child(2),#main.ent .kcol:nth-child(2){animation-delay:.07s}#main.ent .pri:nth-child(3),#main.ent .kcol:nth-child(3){animation-delay:.14s}#main.ent .kcol:nth-child(4){animation-delay:.21s}#main.ent .kcol:nth-child(5){animation-delay:.28s}#main.ent .kcol:nth-child(n+6){animation-delay:.35s}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
