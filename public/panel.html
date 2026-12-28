@@ -1255,8 +1255,6 @@ body.claro::before{background:radial-gradient(60vmax 60vmax at 8% -10%,rgba(37,9
 /* superficies de vidrio */
 #app .rail{background:rgba(15,24,42,.55);-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(140%);backdrop-filter:blur(var(--gl-blur)) saturate(140%);border-color:rgba(255,255,255,.07)}
 body.claro #app .rail{background:rgba(255,255,255,.62);border-color:rgba(37,99,235,.10)}
-/* la barra de arriba siempre fue azul con letras blancas: se queda azul, ahora de vidrio */
-#app .top{background:linear-gradient(135deg,rgba(29,78,216,.94),rgba(59,130,246,.86));-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(150%);backdrop-filter:blur(var(--gl-blur)) saturate(150%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 8px 26px rgba(37,99,235,.28)}
 #app .card,#app .stat,#app .kcard,#app .cest,#app .ib-row,#app .mk,#app .mcp,#app .pc{background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(var(--gl-blur)) saturate(130%);backdrop-filter:blur(var(--gl-blur)) saturate(130%);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(2,8,23,.28),inset 0 1px 0 rgba(255,255,255,.09)}
 body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #app .cest,body.claro #app .ib-row,body.claro #app .mk,body.claro #app .mcp,body.claro #app .pc{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(37,99,235,.10),inset 0 1px 0 rgba(255,255,255,.9)}
 #app .card,#app .stat{border-radius:var(--gl-r)}
@@ -1301,6 +1299,63 @@ body.claro #app .fxs,body.claro #app .fxc,body.claro #app .pri,body.claro #app .
 /* las listas se encienden una tras otra al entrar a la pestaña */
 #main.ent .pri,#main.ent .pgr,#main.ent .kcol,#main.ent .fxs{animation:glIn .7s var(--gl-ease) both}
 #main.ent .pri:nth-child(2),#main.ent .pgr:nth-child(2),#main.ent .kcol:nth-child(2){animation-delay:.07s}#main.ent .pri:nth-child(3),#main.ent .kcol:nth-child(3){animation-delay:.14s}#main.ent .kcol:nth-child(4){animation-delay:.21s}#main.ent .kcol:nth-child(5){animation-delay:.28s}#main.ent .kcol:nth-child(n+6){animation-delay:.35s}
+/* ===== DISEÑO DEL VIDEO (Glassy Dashboard) en azul: menú y panel flotantes de vidrio, barra transparente, tarjeta destacada con anillo ===== */
+body.claro{background:linear-gradient(135deg,#c7dcff 0%,#dbe8ff 40%,#b4cdfb 100%)}
+body.claro::before{background:radial-gradient(48vmax 48vmax at 12% 8%,rgba(255,255,255,.75),transparent 60%),radial-gradient(52vmax 52vmax at 92% 18%,rgba(96,165,250,.45),transparent 60%),radial-gradient(56vmax 56vmax at 55% 112%,rgba(37,99,235,.38),transparent 62%)}
+#app{background:transparent!important}
+#app .top{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0;color:var(--tx)}
+#app .top .crumb,#app .top .crumb b,#app .top .me b,#app .top .me small,#app .top .live,#app .top .botsw,#app .top .pgb{color:var(--tx)}
+#app .top .search{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+body:not(.claro) #app .top .search{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+#app .top .search input{color:var(--tx)}
+#app .top .botsw,#app .top .live,#app .top button:not(.errtag):not(.burger){background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(37,99,235,.10)}
+body:not(.claro) #app .top .botsw,body:not(.claro) #app .top .live,body:not(.claro) #app .top button:not(.errtag):not(.burger){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+#app .top .crumb,#app .top .crumb #crumb,#app .top .crumb .pgb,#app .top .crumb .pgb span,#app .top .crumb em,#app .top .search svg,#app .top .search input,#app .top .search kbd,#app .top .bell,#app .top .tema,#app .top .botsw #botlbl,#app .top .live span{color:var(--tx)!important}
+#app .top .crumb b{color:var(--ac2)!important}
+#app .crumb::before{color:var(--tx)!important;font-size:17px}
+#app .top .burger{color:var(--tx)!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.75)!important}#app .top .burger svg{stroke:currentColor!important}
+body:not(.claro) #app .top .burger{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important}
+#app .top .crumb i{color:var(--mut)!important}
+#app .top .search input::placeholder{color:var(--mut)!important}
+#app .top .search svg,#app .top .bell svg{stroke:currentColor!important}
+#app .top .search kbd{background:rgba(37,99,235,.10);border:0}
+#app .top .errtag{background:#e11d48!important;color:#fff!important;border:0;box-shadow:0 6px 16px rgba(225,29,72,.35)}
+#app .top .pgb{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(min-width:901px){
+  #app{padding:14px;gap:14px;height:100vh;box-sizing:border-box;grid-template-columns:232px 1fr!important}
+  #app .rail{width:232px!important;position:sticky;top:14px;align-self:start;height:calc(100vh - 28px)!important;border-radius:30px;border:1px solid rgba(255,255,255,.6);background:rgba(70,110,200,.20);box-shadow:0 18px 50px rgba(37,99,235,.18),inset 0 1px 0 rgba(255,255,255,.55)}
+  body:not(.claro) #app .rail{background:rgba(15,24,42,.55);border-color:rgba(255,255,255,.08)}
+  #app .mainwrap{height:calc(100vh - 28px)!important;border-radius:34px;background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:0 24px 70px rgba(37,99,235,.20),inset 0 1px 0 rgba(255,255,255,.8)}
+  body:not(.claro) #app .mainwrap{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09);box-shadow:0 24px 70px rgba(2,8,23,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+  #app .top{height:74px;padding:0 30px}
+  #app .content{padding:6px 30px 40px}
+}
+/* menú: texto azul marino sobre vidrio, y el activo es una píldora BLANCA con icono azul, como en el video */
+body.claro #app .rail nav button,body.claro #app .rail .out,body.claro #app .rail .pbmini,body.claro #app .acct small,body.claro #app .rail .logo+*{color:#1e3a8a}
+body.claro #app .rail nav button.on{background:#fff;color:#1d4ed8;box-shadow:0 10px 24px rgba(37,99,235,.28)}
+body.claro #app .rail nav button:hover:not(.on){background:rgba(255,255,255,.5)}
+body.claro #app .rail .acct,body.claro #app .rail .aw{color:#0f1b33}
+body.claro #app .rail .acct{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7)}
+/* tarjetas más redondas y claras, como las del video */
+body.claro #app .card,body.claro #app .stat,body.claro #app .kcard,body.claro #app .cest,body.claro #app .ib-row,body.claro #app .pri,body.claro #app .pgr,body.claro #app .kcol,body.claro #app .inbox,body.claro #app .fxs,body.claro #app .fxc{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:26px;box-shadow:0 12px 34px rgba(37,99,235,.10),inset 0 1px 0 #fff}
+/* títulos grandes como «Good afternoon» */
+#app .content h1,#app .ph h1,#app .pgh h1{font-size:34px;letter-spacing:-.02em;font-weight:700}
+/* TARJETA DESTACADA con degradado azul y anillo de porcentaje (la roja del video) */
+.hero{position:relative;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;overflow:hidden;margin-bottom:18px;padding:26px 30px;border-radius:30px;color:#fff;background:radial-gradient(90% 140% at 100% 0%,rgba(147,197,253,.55),transparent 60%),linear-gradient(135deg,#1d4ed8 0%,#2563eb 50%,#4f8cff 100%);box-shadow:0 22px 50px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.4)}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.10);filter:blur(2px)}
+.hero-pill{display:inline-block;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35)}
+.hero h2{margin:12px 0 8px;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:700;max-width:560px}
+.hero h2 em{font-family:Georgia,serif;font-weight:400;font-style:italic}
+.hero p{margin:0 0 16px;opacity:.9;font-size:14px}
+.hero-b{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:700;font-size:13.5px;color:#1d4ed8;background:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(2,8,23,.18)}
+.hero-b:hover{transform:translateY(-2px)}
+.ring{position:relative;width:132px;height:132px;display:grid;place-items:center;text-align:center;z-index:1}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rt{fill:none;stroke:rgba(255,255,255,.25);stroke-width:9}
+.ring .rf{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;animation:glRing 1.2s var(--gl-ease) both}
+.ring b{font-size:30px;line-height:1;margin-top:-6px}.ring small{position:absolute;bottom:34px;font-size:11px;opacity:.85}
+@keyframes glRing{from{stroke-dasharray:0 100}}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:20px}.hero h2{font-size:23px}.ring{justify-self:start;width:104px;height:104px}}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -1490,7 +1545,13 @@ function comEstHTML(Cp,ADM){
   const chip=(f,ic,v,t,cl)=>v?`<button class="chp ${cl||''}" onclick="filtro='${f}';animar=true;render()"><i>${ic}</i><b>${v}</b><span>${t}</span></button>`:'';
   const lkBar=(v,cl)=>v?`<div class="sg ${cl}" style="flex:${v}"></div>`:'';
   const chips=[chip('error','⚠',nE,'con error','er'),chip('humano','🙋',nH,'esperan a una persona'),chip('ignorar','🚫',nI,'ignorados'),chip('apagado','⏸',nA,'con el bot apagado'),nX>0?`<span class="chp"><i>•</i><b>${nX}</b><span>otros</span></span>`:''].join('');
-  return `<div class="cest"><div class="cesth"><b>Resumen de comentarios</b><div class="cper">${[['hoy','Hoy'],['7d','7 días'],['todo','Todo'],['rango','📅 Fechas']].map(([k,l])=>`<button class="${CPER===k?'on':''}" onclick="CPER='${k}';animar=true;render()">${l}</button>`).join('')}</div>${ADM?`<button class="${MS.on?'b':'g'}" onclick="msModo()">${MS.on?'✓ Selección activa':'☑ Seleccionar comentarios'}</button>`:''}</div>
+  const act2=n-nO,pct=act2?Math.round(res*100/act2):0,hh=new Date().getHours(),sal=hh<12?'Buenos días':hh<19?'Buenas tardes':'Buenas noches',nom=(D.yo&&D.yo.nombre||'').split(' ')[0];
+  const hero=`<div class="hero"><div class="hero-t"><span class="hero-pill">${esc(pgNombre())} · ${nE?nE+' con error':'todo en orden'}</span>
+    <h2>${sal}${nom?', '+esc(nom):''}. Tu asistente respondió <em>${res}</em> de ${act2} comentarios</h2>
+    <p>${nB} los respondió el bot · ${nP} una persona · ${nF} faltan por responder${nO?' · '+nO+' ocultos':''}</p>
+    ${nE?`<button class="hero-b" onclick="filtro='error';animar=true;render()">Ver ${nE} con error</button>`:`<button class="hero-b" onclick="filtro='todos';animar=true;render()">Ver todos</button>`}</div>
+    <div class="ring" style="--p:${pct}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rt"/><circle cx="60" cy="60" r="50" class="rf" pathLength="100" style="stroke-dasharray:${pct} 100"/></svg><b>${pct}%</b><small>respondido</small></div></div>`;
+  return hero+`<div class="cest"><div class="cesth"><b>Resumen de comentarios</b><div class="cper">${[['hoy','Hoy'],['7d','7 días'],['todo','Todo'],['rango','📅 Fechas']].map(([k,l])=>`<button class="${CPER===k?'on':''}" onclick="CPER='${k}';animar=true;render()">${l}</button>`).join('')}</div>${ADM?`<button class="${MS.on?'b':'g'}" onclick="msModo()">${MS.on?'✓ Selección activa':'☑ Seleccionar comentarios'}</button>`:''}</div>
     ${CPER==='rango'?`<div class="crg"><label>Desde<input type="date" id="cdesde" value="${CDESDE}" max="${CHASTA||ymd(new Date())}" onchange="cFecha('d',this.value)"></label><label>Hasta<input type="date" id="chasta" value="${CHASTA}" min="${CDESDE}" max="${ymd(new Date())}" onchange="cFecha('h',this.value)"></label><div class="crq"><button onclick="cRango('ayer')">Ayer</button><button onclick="cRango('30')">Últimos 30 días</button><button onclick="cRango('mes')">Este mes</button><button onclick="cRango('mespasado')">Mes pasado</button><button onclick="cRango('')">Borrar fechas</button></div></div>`:''}
     <div class="cs-top"><div class="cs-big"><span>Comentarios que llegaron</span><b>${n}</b><small>${CPER==='hoy'?'hoy':CPER==='7d'?'en los últimos 7 días':CPER==='rango'?(CDESDE||CHASTA?(CDESDE===CHASTA?'el '+fcorta(CDESDE):(CDESDE?'del '+fcorta(CDESDE):'hasta')+(CHASTA?' al '+fcorta(CHASTA):' hoy')):'elige las fechas'):'en total'}</small></div>
       <div class="cs-flow"><div class="cs-seg">${seg(nB,'g','Respondió el bot')}${seg(nP,'p','Respondió una persona')}${seg(nF,'o','Faltan por responder')}${seg(nO,'x','Ocultos')}${n?'':'<div class="sg" style="flex:1"></div>'}</div>
@@ -3704,9 +3765,9 @@ setInterval(()=>{if(KEY&&D&&tab==='pedidos'&&DR.vista==='dropi'&&DR.cfg&&DR.cfg.
 
 ;(function(){try{if(true){var w=document.querySelector('.pgwrap'),t=document.getElementById('acctw');if(w&&t)t.appendChild(w)}}catch(e){}})();
 
-function temaAplicar(c){document.body.classList.toggle('claro',c);var b=document.getElementById('tema');if(b)b.textContent=c?'🌙':'☀️';var r=document.getElementById('temaR');if(r)r.textContent=c?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('tema',c?'claro':'oscuro')}catch(e){}}
+function temaAplicar(c){document.body.classList.toggle('claro',c);var b=document.getElementById('tema');if(b)b.textContent=c?'🌙':'☀️';var r=document.getElementById('temaR');if(r)r.textContent=c?'🌙 Modo oscuro':'☀️ Modo claro';try{localStorage.setItem('tema2',c?'claro':'oscuro')}catch(e){}}
 function temaCambiar(){temaAplicar(!document.body.classList.contains('claro'))}
-try{temaAplicar(localStorage.getItem('tema')==='claro')}catch(e){}
+try{temaAplicar(localStorage.getItem('tema2')!=='oscuro')}catch(e){}
 
 // ---- Cifras que cuentan hacia arriba (como en el video): solo al entrar a una pestaña, no en cada refresco ----
 function glContar(raiz){
