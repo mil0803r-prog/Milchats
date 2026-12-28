@@ -1428,6 +1428,42 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .ps .psbody{display:none}.ps.abre .psbody{display:block}
 .ps .pschev{font-style:normal;font-size:16px;opacity:.6;transition:transform .25s var(--gl-ease)}.ps.abre .pschev{transform:rotate(180deg)}
 .ps .psr .tb{display:none}.ps.abre .psr .tb{display:inline}
+/* FLUJOS en celular: lista de carpetas plegable arriba, barra del editor ordenada, tarjeta azul compacta */
+#app .fxabre{display:none}
+@media(max-width:900px){
+  #app .fxs{max-height:none!important;min-height:0!important;overflow:visible!important;padding:12px!important}
+  #app .fxsh{margin-bottom:10px}
+  #app .fxbia{margin-bottom:8px}
+  #app .fxabre{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--s0);color:var(--lk);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}
+  #app .fxabre span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #app .fxabre em{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--t2)}
+  #app .fxabre.on{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  #app .fxsl{display:none;margin-top:10px;max-height:46vh;overflow:auto}
+  #app .fxsl.abre{display:block}
+  /* barra del editor en filas claras */
+  #app .fxtb{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  #app .fxtb .sp{display:none}
+  #app .fxtb .fxnm{grid-column:1/-1;width:100%}
+  #app .fxtb .sw{grid-column:1;justify-content:flex-start}
+  #app .fxtb .fxcs{grid-column:2;width:100%;min-width:0}
+  #app .fxtb .fxam{grid-column:1}#app .fxtb .fxam>button{width:100%}
+  #app .fxtb .fxz{grid-column:2;display:flex;justify-content:space-around}
+  #app .fxtb .fxst{grid-column:1/-1;text-align:center}
+  #app .fxtb>.b,#app .fxtb>.g,#app .fxtb>.mini{width:100%}
+  #app .fxtb>.b{grid-column:1/-1}
+  #app .fxtb>.g{grid-column:1}#app .fxtb>.mini.del{grid-column:2}
+  #app .fxtb>.b,#app .fxtb>.g,#app .fxtb>.mini{font-size:14px;padding:11px 14px;border-radius:12px}
+  #app .fxtb .fxst{padding:7px 10px;font-size:12.5px}
+  #app .fxay{display:none}
+}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr auto!important;gap:12px!important;padding:16px 18px!important;border-radius:24px!important}
+  .hero h2{font-size:19px!important;line-height:1.2}
+  .hero p{font-size:12.5px!important;margin-top:4px}
+  .hero .ring{width:64px!important;height:64px!important}.hero .rt{font-size:15px!important}.hero .rt small,.hero .ring small{display:none}
+  .hero .hero-b{padding:8px 14px!important;font-size:13px!important}
+  #pbfab{right:14px;bottom:14px;height:48px;min-width:48px;padding:0;justify-content:center;border-radius:24px}#pbfab span{display:none}
+}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -2912,7 +2948,7 @@ function nuevaCol(){const n=(prompt('Nombre de la nueva columna (puedes añadir 
 function renCol(id){const c=D.tablero.columnas.find(x=>x.id===id);const n=(prompt('Nuevo nombre de la columna:',c.nombre)||'').trim();if(n)guardarCols(D.tablero.columnas.map(x=>x.id===id?{...x,nombre:n}:x),'Renombrada ✓')}
 function delCol(id){const c=D.tablero.columnas.find(x=>x.id===id);if(D.tablero.columnas.length<2)return toast('Debe quedar al menos una columna',true);if(confirm('¿Eliminar la columna "'+c.nombre+'"? Sus clientes volverán a su etapa automática.'))guardarCols(D.tablero.columnas.filter(x=>x.id!==id),'Columna eliminada')}
 // ===== Flujos: pizarra =====
-let FX=null,FXsel='',FXnodo='',FXview={},FXdirty=false,FXmenu=false,FXcarp={},FXdrag=null,FXsub={},FXbor=null,FXchk=false,FXv=0;
+let FXlistaAb=false,FX=null,FXsel='',FXnodo='',FXview={},FXdirty=false,FXmenu=false,FXcarp={},FXdrag=null,FXsub={},FXbor=null,FXchk=false,FXv=0;
 const FXT={
  inicio:{n:'Inicio',c:'#16a34a',g:'▶'},
  mensaje:{n:'Mensaje',c:'#2563eb',g:'💬'},
@@ -2973,7 +3009,7 @@ function fxLado(){
   const item=f=>`<button class="fxfi ${f.id===FXsel?'on':''}" onclick="fxAbrir('${f.id}')"><i class="${f.activo===false?'off':'on'}"></i><span><b>${esc(f.nombre||'Sin nombre')}</b><small>${esc(fxTrig(f))}</small></span></button>`;
   const grupo=(id,nombre)=>{const fl=FX.flujos.filter(f=>(f.carpeta||'')===id),ab=!FXcarp[id||'_'];
     return `<div class="fxg"><div class="fxgh" onclick="FXcarp['${id||'_'}']=${ab};fxPintar()"><em>${ab?'▾':'▸'}</em><span>📁 ${esc(nombre)}</span><u>${fl.length}</u>${id?`<span class="fxga"><button title="Cambiar el nombre de la carpeta" onclick="event.stopPropagation();fxRenCarpeta('${id}')">✎</button><button title="Duplicar la carpeta con todos sus flujos" onclick="event.stopPropagation();fxDupCarpeta('${id}')">⧉</button><button class="del" title="Eliminar la carpeta" onclick="event.stopPropagation();fxDelCarpeta('${id}')">🗑</button></span>`:''}</div>${ab?`<div class="fxgl">${fl.map(item).join('')||'<p class="fxv">Vacía</p>'}</div>`:''}</div>`};
-  return `<div class="fxsh"><b>Flujos</b><span><button class="g" onclick="fxNuevaCarpeta()">+ Carpeta</button><button class="b" onclick="fxNuevo('')">+ Flujo</button></span></div><button class="fxbia" onclick="fxIAAbrir()">✨ Crear flujo con IA</button><div class="fxsl">${grupo('','Sin carpeta')}${FX.carpetas.map(c=>grupo(c.id,c.nombre)).join('')}</div>`}
+  return `<div class="fxsh"><b>Flujos</b><span><button class="g" onclick="fxNuevaCarpeta()">+ Carpeta</button><button class="b" onclick="fxNuevo('')">+ Flujo</button></span></div><button class="fxbia" onclick="fxIAAbrir()">✨ Crear flujo con IA</button>${(()=>{const a=FX.flujos.find(f=>f.id===FXsel),c=a&&a.carpeta?FX.carpetas.find(x=>x.id===a.carpeta):null;return `<button class="fxabre ${FXlistaAb?'on':''}" onclick="FXlistaAb=!FXlistaAb;fxPintar()"><span>📁 ${a?esc((c?c.nombre:'Sin carpeta')+' › '+(a.nombre||'Sin nombre')):'Carpetas y flujos'}</span><em>${FX.flujos.length} flujo${FX.flujos.length===1?'':'s'} ${FXlistaAb?'▴':'▾'}</em></button>`})()}<div class="fxsl ${FXlistaAb?'abre':''}">${grupo('','Sin carpeta')}${FX.carpetas.map(c=>grupo(c.id,c.nombre)).join('')}</div>`}
 // Etiqueta del paso Inicio de un flujo de pais: dice si el agente ya lo conecta con ese tablero.
 function fxConexion(n){
   if(n.tipo!=='inicio'||n.modo!=='tablero')return '';
@@ -3113,7 +3149,7 @@ async function fxAutoGuardar(){if(!FX)return;const v0=FXv;
   catch(e){toast('No pude guardar el flujo nuevo: '+e.message,true)}}
 function fxMarca(){FXv++;fxBorrador();FXdirty=true;const e=document.getElementById('fxst');if(e){e.textContent='Cambios sin guardar';e.className='fxst d'}}
 function fxSetF(k,v){const f=fxF();f[k]=v;fxMarca();if(k==='nombre'||k==='activo'||k==='carpeta'){const s=document.querySelector('.fxs');if(s)s.innerHTML=fxLado()}}
-function fxAbrir(id){FXnota='';FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
+function fxAbrir(id){FXlistaAb=false;FXnota='';FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
 function fxNuevaCarpeta(){const n=(prompt('Nombre de la carpeta (por ejemplo: Colombia)')||'').trim();if(!n)return;if(FX.carpetas.length>=20)return toast('Máximo 20 carpetas',true);FX.carpetas.push({id:fxRid(),nombre:n.slice(0,40)});fxMarca();fxPintar()}
 function fxRenCarpeta(id){const c=FX.carpetas.find(x=>x.id===id),n=(prompt('Nuevo nombre',c.nombre)||'').trim();if(!n)return;c.nombre=n.slice(0,40);fxMarca();fxPintar()}
 function fxDupCarpeta(id){const c=FX.carpetas.find(x=>x.id===id);if(!c)return;
