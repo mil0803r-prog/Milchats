@@ -104,8 +104,8 @@ const HERR = {
   async listar_comentarios(a, k) {
     const ini = a.solo_hoy ? hoyIni() : '';
     const datos = k.permisos.includes('datos_personales');
-    return (await store.lista('log:comentarios', 500)).filter((c) => c.texto && (!ini || c.ts >= ini)).slice(0, lim(a.limite, 20, 50))
-      .map((c) => ({ id: c.comment_id, ts: c.ts, texto: corto(c.texto, 500), accion: c.accion || null, motivo: c.motivo ? corto(c.motivo, 200) : null, ...(datos ? { autor: c.autor || null } : {}) }));
+    return (await store.lista('log:comentarios', 500)).filter((c) => (c.texto || c.accion === 'error') && (!ini || (c.ts || '') >= ini)).slice(0, lim(a.limite, 20, 50))
+      .map((c) => ({ id: c.comment_id, ts: c.ts, texto: corto(c.texto || '', 500), accion: c.accion || null, motivo: c.motivo ? corto(c.motivo, c.accion === 'error' ? 500 : 200) : null, ...(datos ? { autor: c.autor || null } : {}) }));
   },
   async listar_mensajes(a, k) {
     const datos = k.permisos.includes('datos_personales');
