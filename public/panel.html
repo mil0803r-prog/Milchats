@@ -1494,7 +1494,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .igd{color:#16a34a;font-weight:600;font-size:11.5px}
 .igb{margin-top:auto;width:100%;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#22c55e;color:#fff}
 .igb.azul{background:linear-gradient(90deg,#0ea5e9,#2563eb)}
-.igb.off{background:var(--s1);color:var(--mut);cursor:default;border:1px dashed var(--bd)}
+.igb.sec{background:var(--s1);color:var(--ac,#2563eb);border:1px solid var(--bd);margin-top:8px}.igb.off{background:var(--s1);color:var(--mut);cursor:default;border:1px dashed var(--bd)}
 .ig.sel{box-shadow:0 0 0 2px #2563eb inset}.intgp{margin-top:16px;background:var(--s0);border:1px solid var(--bd);border-radius:18px;padding:18px}.intgp h3{display:flex;align-items:center;gap:10px;margin:0}.igm svg{width:34px;height:34px;display:block;border-radius:9px;box-shadow:0 3px 8px rgba(15,23,42,.18)}.intgp .t{width:100%;max-width:560px;box-sizing:border-box}.intgp label{display:block;margin:12px 0 4px;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.04em}.intge{color:#b91c1c;font-weight:700}.intgp .bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .asi{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .as{background:var(--s0);border:1px solid var(--bd);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh1,0 1px 3px rgba(15,23,42,.06))}
@@ -2030,9 +2030,9 @@ function render(){
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['integraciones','Mis integraciones','<svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>',''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['asistentes','Mis asistentes','<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/><path d="M18.500 3.500l.6 1.400 1.400.6-1.400.6-.6 1.400-.6-1.400-1.400-.6 1.400-.6z"/></svg>',asisOn()?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['integraciones','Mis integraciones','<svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>',''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['asistentes','Mis asistentes','<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/><path d="M18.500 3.500l.6 1.400 1.400.6-1.400.6-.6 1.400-.6-1.400-1.400-.6 1.400-.6z"/></svg>',asisOn()?'✓':''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:'']]:[]);
   const q=($('#q').value||'').toLowerCase();
-  const item=([k,l,ic,n,al],i)=>`<button class="${(tab===k||(k==='asistentes'&&tab==='cfgcom'))?'on':''} ${k==='equipo'||k==='ajustes'?'g2':'sub'}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
+  const item=([k,l,ic,n,al],i)=>`<button class="${(tab===k||(k==='asistentes'&&(tab==='cfgcom'||tab==='producto')))?'on':''} ${k==='equipo'||k==='ajustes'?'g2':'sub'}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
   {const g=$('#gearbtn');if(g){g.hidden=!ADM;g.innerHTML=I.gear;g.classList.toggle('on',tab==='ajustes')}}
   $('#bell').innerHTML=I.bell+(D.avisos.length?'<i>'+D.avisos.length+'</i>':'');
@@ -2161,9 +2161,13 @@ function render(){
   if(tab==='integraciones')b+=intgHTML();
   if(tab==='asistentes')b+=asisHTML();
   if(tab==='recordatorios'){if(!esAdm())b+=vacio('Solo el administrador edita los recordatorios.');else{RCini();b+=rcHTML()}}
-  if(tab==='producto'&&D.productos){PRini();b+=prodHTML()}
+  if(tab==='producto'&&D.productos){PRini();
+    const wa=ASIS_DE==='wa';
+    b+=`<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="g" onclick="ir('asistentes')">← Mis asistentes</button><span class="chip ok">${wa?'📱 Asistente de WhatsApp':'💬 Mediadora de comentarios'} · Productos y países</span></div>`
+      +(wa?`<div class="card ${cls()}" style="margin-bottom:12px;border-color:#f59e0b"><p class="help" style="margin:0"><b>El asistente de WhatsApp todavía no responde.</b> Meta no ha aprobado los permisos de WhatsApp. Aquí dejas listos sus productos y cada país, y se usarán tal cual cuando se active. Hoy estos mismos productos los usa la Mediadora en Messenger.</p></div>`:'')
+      +prodHTML()}
   if(tab==='cfgcom'&&D.cfgComentarios){
-    b+=`<div style="margin-bottom:12px"><button class="g" onclick="ir('asistentes')">← Mis asistentes</button></div>`;
+    b+=`<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="ir('asistentes')">← Mis asistentes</button><button class="g" onclick="asisProd('com')">📦 Productos y países</button></div>`;
     ccIni();const c=CC,T=D.cfgComentarios.topes,R=D.cfgComentarios.recomendado,m=D.cfgComentarios.meta;
     const secs=[['negocio','Información del negocio','País, contacto y envíos'],['neg','Comentarios negativos','Qué se oculta y qué no'],['pub','Respuesta pública','Cómo contesta en la publicación'],['venta','Venta conversacional','Qué hace por mensaje privado'],['anun','📣 Anuncios (videos de publicidad)','Otro producto, otra respuesta · apagado']];
     const resumen=ccResumen();
@@ -2317,19 +2321,20 @@ function asisArte(k,i){
   if(k==='llam')s+=chipD(16,18,30,70,46,`${[10,22,14,30,18,26,12].map((h,n)=>`<rect x="${28+n*8}" y="${53-h/2}" width="4.500" height="${h}" rx="2.200" ${F(n%2?'#38bdf8':'#2563eb')}/>`).join('')}`)+chip(236,32,70,38,`<circle cx="252" cy="51" r="9" ${F('#2563eb')}/><path d="M247.600 47.600l2.600-.6 1.300 3-1.600 1a6.500 6.500 0 0 0 3 3l1-1.600 3 1.300-.6 2.600c-5.500.8-10.200-3.900-8.700-8.700z" ${F('#fff')} transform="translate(-.4 -.4)"/><text x="266" y="56" font-family="Inter,Arial,sans-serif" font-size="13.500" font-weight="800" ${F('#0f172a')}>24/7</text>`)+chip(240,92,64,28,`<circle cx="253" cy="106" r="7" ${F('#22c55e')}/><rect x="265" y="100" width="30" height="5" rx="2.500" ${F('#cbd5e1')}/><rect x="265" y="109" width="20" height="5" rx="2.500" ${F('#e2e8f0')}/>`);
   return s+'</svg>';
 }
+function asisProd(w){ASIS_DE=w;ir('producto')}
 function asisHTML(){
   const on=asisOn(),pg=pgNombre();
   const L=[
-   {n:'Mediadora de comentarios',foto:'/asistentes/comentarios.webp',d:'Convierte comentarios en oportunidades, protege tu reputación online y genera ventas desde Messenger.',ic:'com',g:['#0ea5e9','#2563eb'],eq:1,on,ir:"ir('cfgcom')"},
-   {n:'Experta en ventas por WhatsApp',foto:'/asistentes/whatsapp.webp',d:'Escala tus ventas por WhatsApp con seguimiento personalizado a cada cliente.',ic:'wa',g:['#34d399','#059669']},
+   {n:'Mediadora de comentarios',foto:'/asistentes/comentarios.webp',d:'Convierte comentarios en oportunidades, protege tu reputación online y genera ventas desde Messenger.',ic:'com',g:['#0ea5e9','#2563eb'],eq:1,on,ir:"ir('cfgcom')",ir2:"asisProd('com')"},
+   {n:'Experta en ventas por WhatsApp',foto:'/asistentes/whatsapp.webp',d:'Escala tus ventas por WhatsApp con seguimiento personalizado a cada cliente.',ic:'wa',g:['#34d399','#059669'],prep:1,ir:"asisProd('wa')"},
    {n:'Experto en logística',foto:'/asistentes/logistica.webp',d:'Confirmación de pedidos, seguimiento de guías y solución de novedades.',ic:'log',g:['#fb923c','#ea580c']},
    {n:'Especialista en recuperar carritos',foto:'/asistentes/carritos.webp',d:'Recupera carritos abandonados y conviértelos en ventas con estrategias probadas.',ic:'car',g:['#a78bfa','#6d28d9']},
    {n:'Especialista en remarketing y fidelización',foto:'/asistentes/remarketing.webp',d:'Convierte clientes ocasionales en fieles defensores de tu marca.',ic:'rem',g:['#f472b6','#be185d']},
    {n:'Especialista en llamadas IA',foto:'/asistentes/llamadas.webp',d:'Atiende a tus clientes por llamada, 24/7, con respuestas inteligentes.',ic:'llam',g:['#64748b','#334155']}];
   return `<div class="asi">${L.map((x,i)=>`<div class="as ${x.eq?(x.on?'on':'off'):'pr'} ${cls()}" ${d(i)}>
-    <div class="asf" style="background:linear-gradient(135deg,${x.g[0]},${x.g[1]})"><span class="ast ${x.eq?(x.on?'ok':'no'):'no'}"><i></i>${x.eq?(x.on?'En tu equipo · Activo':'En tu equipo · Apagado'):'Próximamente'}</span>${x.foto?`<img class="art" src="${x.foto}" alt="${esc(x.n)}" loading="lazy">`:asisArte(x.ic,i)}</div>
+    <div class="asf" style="background:linear-gradient(135deg,${x.g[0]},${x.g[1]})"><span class="ast ${x.eq?(x.on?'ok':'no'):'no'}"><i></i>${x.eq?(x.on?'En tu equipo · Activo':'En tu equipo · Apagado'):(x.prep?'En preparación':'Próximamente')}</span>${x.foto?`<img class="art" src="${x.foto}" alt="${esc(x.n)}" loading="lazy">`:asisArte(x.ic,i)}</div>
     <div class="asb"><h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.eq?`<small class="igd" style="color:${x.on?'#16a34a':'#b45309'}">${x.on?'✓ Conectado a '+esc(pg)+' y respondiendo':'No está respondiendo ahora'}</small>`:''}
-    ${x.eq?`<button class="igb" onclick="${x.ir}">⚙️ Configurar</button>`:'<button class="igb off" disabled>Próximamente</button>'}</div></div>`).join('')}</div>`}
+    ${x.eq?`<button class="igb" onclick="${x.ir}">⚙️ Configurar</button><button class="igb sec" onclick="${x.ir2}">📦 Productos y países</button>`:x.prep?`<small class="igd" style="color:#b45309">Aún no responde: falta la aprobación de Meta</small><button class="igb sec" onclick="${x.ir}">📦 Productos y países</button>`:'<button class="igb off" disabled>Próximamente</button>'}</div></div>`).join('')}</div>`}
 // ===== Mis integraciones: todo lo conectable, con su logo y su estado REAL =====
 const IL={
  dropi:'<svg viewBox="0 0 48 48"><defs><linearGradient id="gdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#gdr)"/><path d="M24 6.500v4.500" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cx="24" cy="6.500" r="2.400" fill="#fff"/><rect x="9" y="12" width="30" height="26" rx="10" fill="#fff"/><circle cx="18" cy="24" r="3.400" fill="#ea580c"/><circle cx="30" cy="24" r="3.400" fill="#ea580c"/><circle cx="19" cy="23" r="1.100" fill="#fff"/><circle cx="31" cy="23" r="1.100" fill="#fff"/><path d="M18.500 31.500q5.500 3.800 11 0" stroke="#ea580c" stroke-width="2.600" fill="none" stroke-linecap="round"/><rect x="4" y="22" width="3.500" height="9" rx="1.750" fill="#fff"/><rect x="40.500" y="22" width="3.500" height="9" rx="1.750" fill="#fff"/></svg>',
@@ -3734,6 +3739,7 @@ function ccAgCont(id){const a=(CC.venta.agentes||[]).find(x=>x.id===id),n=docume
 function ccRec(k){const o={prompt_neg:['negativos','prompt'],prompt_pub:['publica','prompt'],prompt_venta:['venta','prompt'],prompt_segunda:['venta','segunda_prompt']}[k];CC[o[0]][o[1]]=D.cfgComentarios.recomendado[k];ccMarca();render()}
 async function ccGuardar(){try{const r=await api('POST',{accion:'guardar_cfg_comentarios',cfg:CC});ccDirty=false;toast('Configuración guardada ✓');await cargar()}catch(e){toast('No se pudo: '+e.message,true);const el=$('#ccst');if(el){el.textContent='✗ No se pudo guardar: '+e.message;el.className='d'}}}
 // ===== Productos (catalogo, secciones y prompt completo) =====
+let ASIS_DE='com';
 let PR=null,PRsel=null,PRsec='basico',PRdirty=false,PRavz=false;
 const PRT=()=>D.productos.topes;
 const PRit=()=>PR&&PR.items.find(x=>x.id===PRsel);
@@ -4230,7 +4236,7 @@ function glHeroDatos(){
     case 'flujos':FL=(typeof FX!=='undefined'&&FX&&FX.flujos)||D.flujos||[];a=FL.filter(function(f){return f.activo!==false}).length;
       return{mini:1,pill:'Flujos',h:num(a)+' de '+FL.length+' flujos encendidos',p:'Cada flujo es una conversación que el bot sigue paso a paso',pct:pc(a,FL.length),lbl:'encendidos'};
     case 'producto':P=(D.productos||{}).items||[];a=P.filter(function(x){return x.activo!==false}).length;
-      return{pill:'Producto',h:num(a)+' de '+P.length+' productos activos',p:'Lo que el bot sabe y puede vender: datos, precios por país y prompt',pct:pc(a,P.length),lbl:'activos'};
+      return{pill:'Productos y países',h:num(a)+' de '+P.length+' productos activos',p:'Lo que el asistente sabe y puede vender: datos, precios por país y prompt',pct:pc(a,P.length),lbl:'activos'};
     case 'cfgcom':return{pill:'Comentarios IA',h:'Así piensa y responde tu '+num('asistente'),p:'Moderación, respuesta pública y venta por privado, todo editable aquí'};
     case 'equipo':n=(D.equipo||[]).length;return{pill:'Equipo',h:num(n)+' personas en tu equipo',p:'Los agentes atienden chats; solo el administrador cambia la configuración'};
     case 'ajustes':n=(D.paginas||[]).length;return{pill:'Ajustes',h:num(n)+' páginas conectadas',p:'Claves de IA, Dropi, llaves MCP y la conexión con Facebook'};
