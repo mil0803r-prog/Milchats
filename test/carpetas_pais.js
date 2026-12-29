@@ -14,6 +14,7 @@ const flujos = require('../lib/flujos');
       { id: 'libre-mexico-a', nombre: 'Excepcion MX', carpeta: 'libre-mexico', activo: true, nodos, enlaces: [] },
       { id: 'wa-colombia', nombre: 'WA CO', carpeta: 'wa-colombia', activo: true, nodos, enlaces: [] }],
   }, 't');
+  assert.strictEqual(fp.necesitaOrden(await flujos.leerTodo()), true, 'detecta las carpetas sueltas');
   const r = await fp.ordenarCarpetas('t');
   assert.strictEqual(r.unidas, 3, 'junta las 3 carpetas sueltas');
   const v = await flujos.leerTodo();
@@ -26,6 +27,7 @@ const flujos = require('../lib/flujos');
   assert.strictEqual(v.flujos.find((f) => f.id === 'wa-colombia').carpeta, 'pais-colombia');
   assert.strictEqual(v.flujos.find((f) => f.id === 'completo').activo, false, 'no enciende lo que estaba apagado');
   const colores = v.carpetas.map((c) => c.color); assert.strictEqual(new Set(colores).size, colores.length, 'cada carpeta tiene un color distinto');
+  assert.strictEqual(fp.necesitaOrden(v), false, 'ya ordenado: no hay que volver a tocar nada');
   const r2 = await fp.ordenarCarpetas('t'); assert.strictEqual(r2.unidas, 0); assert.strictEqual(r2.pintadas, 0, 'repetir no cambia nada');
   // un flujo nuevo del pais cae en la misma carpeta, no crea otra
   await fp.guardarWhatsapp({ pais: 'guatemala', activo: true, numero: '+502 5555 1234' }, 't');
