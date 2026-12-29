@@ -22,7 +22,7 @@ async function call(body, token) {
   assert.strictEqual(r.status, 200);
   let v = await flujos.leerTodo();
   assert(v.flujos.some((f) => f.id === 'wa-colombia'), 'el flujo de WhatsApp sigue');
-  assert(v.carpetas.some((c) => c.id === 'wa-colombia'), 'y su carpeta');
+  assert(v.carpetas.some((c) => c.id === v.flujos.find((f) => f.id === 'wa-colombia').carpeta), 'y su carpeta');
   assert.strictEqual(v.flujos.find((f) => f.id === 'mio').nombre, 'Mio editado', 'lo editado si se guarda');
   assert(r.data.flujos.flujos.some((f) => f.id === 'wa-colombia'), 'la respuesta trae lo que se conservo');
   // borrar a proposito un flujo que el editor ya conocia SI se borra

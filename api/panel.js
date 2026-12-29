@@ -512,6 +512,11 @@ async function inner(req, res) {
         try { return res.status(200).json({ ok: true, recordatorios: await require('../lib/recordatorios').guardar(b.config, yo.nombre) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
       }
+      // Deja UNA carpeta por pais (con su color e icono): junta las de WhatsApp y Libre en la del pais
+      if (b.accion === 'ordenar_carpetas') {
+        try { await require('../lib/paisesextra').cargar().catch(() => []); return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').ordenarCarpetas(yo.nombre)) }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
       // Crea el flujo por defecto (Inicio del tablero -> Agente) en la carpeta de un pais, o de todos los que aun no tienen flujo
       if (b.accion === 'crear_flujo_defecto') {
         try {

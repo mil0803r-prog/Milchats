@@ -7,10 +7,10 @@ const flujoexec = require('../lib/flujoexec');
 (async () => {
   await assert.rejects(flujopais.guardarWhatsapp({ pais: 'colombia', activo: true, numero: '123' }), /número de WhatsApp/);
   const r = await flujopais.guardarWhatsapp({ pais: 'colombia', activo: true, numero: '+57 300-123 4567', boton: 'Escribirnos por WhatsApp ahora mismo', texto: '¡Perfecto {nombre}! Si prefieres, escríbenos 👇', texto_wa: 'Hola, vengo de Messenger' }, 'prueba');
-  assert.strictEqual(r.flujo, 'wa-colombia'); assert(/WhatsApp/.test(r.carpeta));
+  assert.strictEqual(r.flujo, 'wa-colombia'); assert.strictEqual(r.carpeta, 'Colombia', 'cae en la carpeta del pais');
   const w = (await flujopais.leerWhatsapp()).colombia;
   assert(w && w.activo && w.numero === '573001234567' && w.boton.length <= 20 && w.texto_wa === 'Hola, vengo de Messenger', 'se guarda limpio');
-  assert((await flujos.leerTodo()).carpetas.some((c) => c.id === 'wa-colombia'), 'queda en su carpeta');
+  assert((await flujos.leerTodo()).carpetas.some((c) => c.id === 'pais-colombia' && c.color && c.icono), 'queda en su carpeta, con color e icono');
 
   const f = await flujos.porId('wa-colombia'); assert(f, 'flujo activo');
   const dicho = [];

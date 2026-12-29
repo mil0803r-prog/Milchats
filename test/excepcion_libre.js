@@ -5,8 +5,8 @@ const flujos = require('../lib/flujos');
 const fp = require('../lib/flujopais');
 (async () => {
   let r = await fp.agregarExcepcion({ pais: 'guatemala', palabras: 'ubicacion, donde estan', respuesta: 'Estamos en Guatemala 📍\n---\nEnvío gratis' }, 't');
-  assert(r.nuevo && !r.cualquiera && /Libre/.test(r.carpeta) && /Guatemala/.test(r.carpeta), 'carpeta propia: ' + r.carpeta);
-  const v0 = await flujos.leerTodo(); assert(v0.carpetas.some((c) => c.id === 'libre-guatemala') && v0.flujos.find((x) => x.id === r.flujo).carpeta === 'libre-guatemala');
+  assert(r.nuevo && !r.cualquiera && r.carpeta === 'Guatemala', 'va a la carpeta del pais: ' + r.carpeta);
+  const v0 = await flujos.leerTodo(); assert(v0.carpetas.some((c) => c.id === 'pais-guatemala' && c.color && c.icono) && v0.flujos.find((x) => x.id === r.flujo).carpeta === 'pais-guatemala', 'una sola carpeta por pais, con color e icono');
   const nodo2 = v0.flujos.find((x) => x.id === r.flujo).nodos.find((n) => n.id === 'n2');
   assert(nodo2.tipo === 'ia' && /Estamos en Guatemala/.test(nodo2.instrucciones), 'la excepcion se guarda como Agente de IA, no como Mensaje');
   let f = await flujos.buscar('donde estan ustedes', 'mensajes', 'guatemala', 'U1');
@@ -34,6 +34,6 @@ const fp = require('../lib/flujopais');
   await assert.rejects(extra.agregar({ nombre: 'Chipre' }, 't'), /ya está/);
   ubic.setCustom([]); await new Promise((r) => setTimeout(r, 3100)); await extra.cargar(); assert.strictEqual(ubic.infoPais('chipre').nombre, 'Chipre', 'se recuerda al recargar');
   const x = await fp.agregarExcepcion({ pais: 'chipre', palabras: 'hola', respuesta: 'Ola' }, 't');
-  assert(/Libre · Chipre/.test(x.carpeta));
+  assert.strictEqual(x.carpeta, 'Chipre');
   console.log('excepcion_libre OK');
 })().catch((e) => { console.error(e); process.exit(1); });
