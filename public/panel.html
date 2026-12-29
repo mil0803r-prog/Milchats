@@ -1499,7 +1499,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .asi{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .as{background:var(--s0);border:1px solid var(--bd);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh1,0 1px 3px rgba(15,23,42,.06))}
 .as.on{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e inset,0 8px 22px rgba(34,197,94,.14)}.as.pr{opacity:.8}
-.asf{position:relative;height:170px;overflow:hidden}.asf svg.art{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none}
+.asf{position:relative;height:170px;overflow:hidden}.asf img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 6%}.asf svg.art{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none}
 .asi-ic{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(4px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.asi-ic svg{width:50px;height:50px;stroke:#fff;fill:none}
 .ast{position:absolute;z-index:2;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.92)}
 .ast i{width:6px;height:6px;border-radius:50%;background:currentColor}.ast.ok{color:#16a34a}.ast.no{color:#64748b}
@@ -2321,13 +2321,13 @@ function asisHTML(){
   const on=asisOn(),pg=pgNombre();
   const L=[
    {n:'Mediadora de comentarios',d:'Convierte comentarios en oportunidades, protege tu reputación online y genera ventas desde Messenger.',ic:'com',g:['#0ea5e9','#2563eb'],eq:1,on,ir:"ir('cfgcom')"},
-   {n:'Experta en ventas por WhatsApp',d:'Escala tus ventas por WhatsApp con seguimiento personalizado a cada cliente.',ic:'wa',g:['#34d399','#059669']},
+   {n:'Experta en ventas por WhatsApp',foto:'/asistentes/whatsapp.webp',d:'Escala tus ventas por WhatsApp con seguimiento personalizado a cada cliente.',ic:'wa',g:['#34d399','#059669']},
    {n:'Experto en logística',d:'Confirmación de pedidos, seguimiento de guías y solución de novedades.',ic:'log',g:['#fb923c','#ea580c']},
    {n:'Especialista en recuperar carritos',d:'Recupera carritos abandonados y conviértelos en ventas con estrategias probadas.',ic:'car',g:['#a78bfa','#6d28d9']},
    {n:'Especialista en remarketing y fidelización',d:'Convierte clientes ocasionales en fieles defensores de tu marca.',ic:'rem',g:['#f472b6','#be185d']},
    {n:'Especialista en llamadas IA',d:'Atiende a tus clientes por llamada, 24/7, con respuestas inteligentes.',ic:'llam',g:['#64748b','#334155']}];
   return `<div class="asi">${L.map((x,i)=>`<div class="as ${x.eq?(x.on?'on':'off'):'pr'} ${cls()}" ${d(i)}>
-    <div class="asf" style="background:linear-gradient(135deg,${x.g[0]},${x.g[1]})"><span class="ast ${x.eq?(x.on?'ok':'no'):'no'}"><i></i>${x.eq?(x.on?'En tu equipo · Activo':'En tu equipo · Apagado'):'Próximamente'}</span>${asisArte(x.ic,i)}</div>
+    <div class="asf" style="background:linear-gradient(135deg,${x.g[0]},${x.g[1]})"><span class="ast ${x.eq?(x.on?'ok':'no'):'no'}"><i></i>${x.eq?(x.on?'En tu equipo · Activo':'En tu equipo · Apagado'):'Próximamente'}</span>${x.foto?`<img class="art" src="${x.foto}" alt="${esc(x.n)}" loading="lazy">`:asisArte(x.ic,i)}</div>
     <div class="asb"><h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.eq?`<small class="igd" style="color:${x.on?'#16a34a':'#b45309'}">${x.on?'✓ Conectado a '+esc(pg)+' y respondiendo':'No está respondiendo ahora'}</small>`:''}
     ${x.eq?`<button class="igb" onclick="${x.ir}">⚙️ Configurar</button>`:'<button class="igb off" disabled>Próximamente</button>'}</div></div>`).join('')}</div>`}
 // ===== Mis integraciones: todo lo conectable, con su logo y su estado REAL =====
