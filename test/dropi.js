@@ -129,7 +129,7 @@ async function llamar(h, req) {
   assert.strictEqual(cat('ENTREGADO EN OFICINA'), 'entregado'); assert.strictEqual(cat('NO ENTREGADO EN OFICINA'), 'novedad'); assert.strictEqual(cat('DEVOLUCION DESDE OFICINA'), 'devolucion');
   const OF = ['oficina', 'oficina_v2', 'oficina_v3', 'oficina_v4'], REC = ['oficina_r1', 'oficina_r2'];
   assert.strictEqual(new Set(OF.map((k) => dropi.PLANTILLAS_BASE[k])).size, 4, '4 variantes distintas');
-  for (const k of [...OF, ...REC]) { const t = dropi.PLANTILLAS_BASE[k]; assert(/\{nombre\}/.test(t) && /\{pedido\}/.test(t) && /\{ciudad\}/.test(t) && /\{total\}/.test(t), k + ' trae nombre, pedido, ciudad y total'); assert(t.length < 600, k + ' corta'); }
+  for (const k of [...OF, ...REC]) { const t = dropi.PLANTILLAS_BASE[k]; assert(/\{nombre\}/.test(t) && /\{pedido\}/.test(t) && /\{ciudad\}/.test(t) && (k === 'oficina_r2' || /\{total\}/.test(t)), k + ' trae nombre, pedido, ciudad y total (el ultimo aviso va sin guia ni valor)'); assert(t.length < 600, k + ' corta'); }
   assert(dropi.CATEGORIAS.oficina_r1.plantilla_de === 'oficina' && dropi.CATEGORIAS.oficina_r2.plantilla_de === 'oficina' && !dropi.CATEGORIAS.oficina.plantilla_de, 'los recordatorios son solo plantillas, no estados de Dropi');
   // "En camino" es estar en transito (sin pedir atencion al celular); eso va en "En reparto". Quien guardo el texto de fabrica viejo recibe el nuevo.
   assert(!/celular/i.test(dropi.PLANTILLAS_BASE.transito), 'en camino no pide estar atento al celular'); assert(/celular/i.test(dropi.PLANTILLAS_BASE.reparto) && /repartidor/i.test(dropi.PLANTILLAS_BASE.reparto), 'en reparto si');
