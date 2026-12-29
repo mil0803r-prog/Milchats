@@ -1515,7 +1515,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .pcx{position:absolute;top:8px;right:8px;display:flex;gap:6px}.pcx button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.95);display:grid;place-items:center;padding:0;cursor:pointer;color:#2563eb}
 .pcx button.del{color:#dc2626}.pcx svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pcn{font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
-.pcm{display:flex;justify-content:space-between;align-items:center}.pcm small{color:var(--mut)}.pcp{font-size:13px;color:var(--tx);min-height:18px}.pcp i{color:var(--mut)}
+.pcm{display:flex;justify-content:space-between;align-items:center}.pcs{display:flex;align-items:center;gap:8px;cursor:pointer}.pcm small{color:var(--mut)}.pcp{font-size:13px;color:var(--tx);min-height:18px}.pcp i{color:var(--mut)}
 .pcb{margin-top:auto;border:0;border-radius:10px;padding:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}.pcb:hover{background:#1d4ed8}
 .pc0{border:2px dashed #93c5fd;background:transparent;align-items:center;justify-content:center;text-align:center;cursor:pointer;min-height:240px;color:#2563eb;gap:12px}.pc0:hover{background:rgba(37,99,235,.06)}
 .pcplus{width:56px;height:56px;border-radius:50%;background:#dbeafe;display:grid;place-items:center;font-size:30px;font-weight:400}
@@ -4015,7 +4015,7 @@ function prodHTML(){
   const PPx=D.productos.paises||[],pnx=(PPx.find(x=>x[0]===PRpa)||[])[1]||'';
   const precioDe=x=>{const f=x.precios||[],e=PRpa?f.find(y=>y.pais===PRpa):f[0];return e?e.texto:''};
   const tarj=x=>{const pr=precioDe(x);return `<div class="pcd ${x.activo?'':'off'} ${x.id===PRsel?'sel':''}"><div class="pci" onclick="PRir('${x.id}')">${x.imagen?`<img src="${esc(x.imagen)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pcv',textContent:'${esc((x.nombre||'?')[0].toUpperCase())}'}))">`:`<span class="pcv">${esc((x.nombre||'?')[0].toUpperCase())}</span>`}<div class="pcx"><button title="Duplicar" onclick="event.stopPropagation();PRdup('${x.id}')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button><button class="del" title="Eliminar" onclick="event.stopPropagation();PRdel('${x.id}')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>
-    <div class="pcn" title="${esc(x.nombre)}">${esc(x.nombre)}</div><div class="pcm"><span class="chip ${x.activo?'ok':'no'}">${x.activo?'Activo':'Inactivo'}</span><small>físico</small></div>
+    <div class="pcn" title="${esc(x.nombre)}">${esc(x.nombre)}</div><div class="pcm"><label class="pcs" title="Encender o apagar este producto"><span class="sw"><input type="checkbox" ${x.activo?'checked':''} onchange="PRact('${x.id}',this.checked)"><i></i></span><span class="chip ${x.activo?'ok':'no'}">${x.activo?'Activo':'Inactivo'}</span></label><small>físico</small></div>
     <div class="pcp">${pr?esc(pr.slice(0,70)):`<i>Sin precio${PRpa?' en '+esc(pnx):''}</i>`}</div><button class="pcb" onclick="PRir('${x.id}')">Configurar</button></div>`};
   const lista=`<div class="pcd pc0" onclick="PRnuevo()"><span class="pcplus">+</span><small>Agregar nuevo producto</small></div>`+PR.items.map(tarj).join('');
   const prod=D.producto||{},tx=prod.texto||'';
@@ -4033,7 +4033,7 @@ function prodHTML(){
     if(!PR.items.length)return vistas+`<div class="card ${cls()}"><p class="help" style="margin:0">Primero crea un producto en la pestaña <b>General → Productos</b>. Después aquí le pones su mensaje inicial, fotos, pregunta, prompt y recordatorios para ${esc(pn)}.</p><div class="act"><button class="b" onclick="PRpaisIr('')">Ir a General</button></div></div>`;
     if(!PRsel||!PR.items.some(x=>x.id===PRsel))PRsel=PR.items[0].id;
     const cur=PRit();
-    return vistas+`<div class="card ${cls()}"><div class="pname">📦 Producto en ${esc(pn)}</div><p class="help" style="margin:2px 0 8px">Elige el producto. Todo lo de abajo es solo para clientes de ${esc(pn)}.</p><div class="pchips">${PR.items.map(x=>`<button class="${x.id===PRsel?'on':''}" onclick="PRsel='${x.id}';PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};render()">${esc(x.nombre)}${x.activo?'':' (apagado)'}</button>`).join('')}</div></div>
+    return vistas+`<div class="pet" style="margin:0 0 10px">Editando para <b>${esc(pn)}</b>: <b>${esc(cur.nombre)}</b> <span class="chip ${cur.activo?'ok':'no'}">${cur.activo?'Activo':'Inactivo'}</span></div>
       <div class="card ${cls()}"><div class="ccf" style="display:grid;gap:12px">${PRentradaHTML(cur)}</div></div>`+pie;}
   return vistas+`<div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
       <div class="pcg">${lista}</div></div>
