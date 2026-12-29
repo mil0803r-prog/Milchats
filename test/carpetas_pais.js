@@ -19,6 +19,8 @@ const flujos = require('../lib/flujos');
   const v = await flujos.leerTodo();
   assert.deepStrictEqual(v.carpetas.map((c) => c.id).sort(), ['l4ofxtq', 'pais-colombia', 'pais-mexico'].sort(), 'queda una carpeta por pais (reusa la de GUATEMALA)');
   const gt = v.carpetas.find((c) => c.id === 'l4ofxtq');
+  assert.strictEqual(gt.nombre, 'Guatemala', 'la carpeta lleva solo el pais, sin mayusculas raras');
+  for (const c of v.carpetas) assert(!/libre|whatsapp/i.test(c.nombre), 'ninguna carpeta dice Libre ni WhatsApp: ' + c.nombre);
   assert(gt.color && gt.icono, 'la carpeta de Guatemala recibe color e icono');
   assert.strictEqual(v.flujos.find((f) => f.id === 'libre-guatemala-a').carpeta, 'l4ofxtq', 'el flujo suelto pasa a la carpeta del pais');
   assert.strictEqual(v.flujos.find((f) => f.id === 'wa-colombia').carpeta, 'pais-colombia');
