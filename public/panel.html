@@ -1480,6 +1480,21 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 }
 /* historial de Messenger */
 .hbtn{margin-left:6px}.hmsg{font-size:12px;color:var(--t2);margin-left:8px}.hmsg.err{color:#b91c1c}
+
+.intg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ig{position:relative;background:var(--s0);border:1px solid var(--bd);border-radius:18px;padding:34px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--sh1,0 1px 3px rgba(15,23,42,.06))}
+.ig.on{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e inset,0 6px 18px rgba(34,197,94,.12)}
+.ig .igs{position:absolute;top:10px;left:12px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.igs i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.igs.ok{background:rgba(34,197,94,.14);color:#16a34a}.igs.no{background:var(--s1);color:var(--mut)}
+.igl{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--s1);border:1px solid var(--bd);margin:4px 0 4px}
+.igl svg{width:40px;height:40px}
+.ig h4{margin:2px 0 0;font-size:15px}.ig p{margin:0;font-size:12px;color:var(--mut);line-height:1.45;min-height:34px}
+.igd{color:#16a34a;font-weight:600;font-size:11.5px}
+.igb{margin-top:auto;width:100%;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#22c55e;color:#fff}
+.igb.azul{background:linear-gradient(90deg,#0ea5e9,#2563eb)}
+.igb.off{background:var(--s1);color:var(--mut);cursor:default;border:1px dashed var(--bd)}
+@media (max-width:760px){.intg{grid-template-columns:repeat(2,1fr);gap:10px}.ig{padding:32px 10px 14px}.ig p{font-size:11.5px}}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
@@ -1999,11 +2014,11 @@ function agentesHTML(donde){
 }
 function render(){
   const ADM=!!(D.yo&&D.yo.rol==='admin');
-  if(!ADM&&['equipo','ajustes','producto','flujos','cfgcom','recordatorios','almacen'].includes(tab))tab='comentarios';
+  if(!ADM&&['equipo','ajustes','producto','flujos','cfgcom','recordatorios','almacen','integraciones'].includes(tab))tab='comentarios';
   $('#me').innerHTML=D.yo?`<span class="av">${esc(ini(D.yo.nombre))}</span><div><b>${esc(D.yo.nombre)}</b><small>${ADM?'Administrador':'Agente'}</small></div>`:'';
   const C=comentarios(),V=convs(),esperan=V.filter(v=>D.pausas[v.psid]).length;
   const hoy=new Date().toDateString(),nHoy=C.filter(c=>new Date(c.ts).toDateString()===hoy).length;
-  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:'']]:[]);
+  const tabs=[['comentarios','Comentarios',I.chat,C.length],['mensajes','Messenger',I.msg,V.length,esperan],['tablero','Tablero',I.board,''],['pedidos','Pedidos',I.bag,D.pedidos.length],].concat(ADM?[['recordatorios','Recordatorios',I.clock,D.recordatorios&&D.recordatorios.items.some(x=>x.activo)?'✓':''],['almacen','Almacenamiento',I.arch,RS.items&&RS.items.length?RS.items.length:''],['integraciones','Mis integraciones','<svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>',''],['flujos','Flujos',I.bolt,D.flujos&&D.flujos.length?D.flujos.length:''],['producto','Producto',I.bag,D.producto&&D.producto.texto?'✓':''],['cfgcom','Comentarios IA',I.gear,''],['equipo','Equipo',I.users,D.equipo?D.equipo.length:'']]:[]);
   const q=($('#q').value||'').toLowerCase();
   const item=([k,l,ic,n,al],i)=>`<button class="${tab===k?'on':''} ${k==='equipo'||k==='ajustes'?'g2':'sub'}" style="animation-delay:${i*50}ms" onclick="ir('${k}')">${ic}<span>${l}</span>${n===''?'':`<span class="n ${al?'alert':''}">${al||n}</span>`}</button>`;
   $('#tabs').innerHTML='<nav>'+tabs.map(item).join('')+'</nav>';
@@ -2018,6 +2033,7 @@ function render(){
     avisos:['Avisos',I.bell,'Casos que necesitan a una persona','Avisos','requieren atención'],
     equipo:['Equipo',I.users,'Las personas que atienden contigo, cada una con su usuario','Miembros del equipo','solo tú, como admin, ves esto'],
     tablero:['Tablero',I.board,'Mira en qué etapa va cada cliente. Arrastra las tarjetas para cambiarlas de columna','Etapas de tus clientes','arrastra una tarjeta para moverla'],
+    integraciones:['Mis integraciones','<svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>','Todo lo que conectas a MILCHATS: tus pedidos, tu IA, Facebook, WhatsApp y más','Tus conexiones','las conectadas salen en verde'],
     almacen:['Almacenamiento de mensajes',I.arch,'Mensajes con fotos listos para enviar con un clic desde el chat de Messenger','Mensajes guardados','escribe / en el chat'],
     recordatorios:['Recordatorios',I.clock,'Si el cliente deja de responder, el bot le escribe de nuevo pasado el tiempo que elijas (con texto, fotos o videos)','Mensajes de seguimiento','solo dentro de las 24 horas que permite Messenger'],
     flujos:['Flujos',I.bolt,'Dibuja paso a paso cómo conversa el bot: cuando el cliente escribe una palabra o cuando entra al tablero de un país','Pizarra de flujos','arrastra los pasos y conéctalos'],
@@ -2129,6 +2145,7 @@ function render(){
   }
   if(tab==='flujos'){ if(!esAdm()){b+=vacio('Solo el administrador edita los flujos.')} else {fxIni();b+='<div id="fxroot"></div>'} }
   if(tab==='almacen')b+=rsHTML();
+  if(tab==='integraciones')b+=intgHTML();
   if(tab==='recordatorios'){if(!esAdm())b+=vacio('Solo el administrador edita los recordatorios.');else{RCini();b+=rcHTML()}}
   if(tab==='producto'&&D.productos){PRini();b+=prodHTML()}
   if(tab==='cfgcom'&&D.cfgComentarios){
@@ -2211,7 +2228,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','comentarios','almacen'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
+  $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','comentarios','almacen','integraciones'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;if(el.type!=='date')el.focus();if(keep==='msgx')msgAuto(el)}}
   const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
@@ -2235,6 +2252,43 @@ async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await ca
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
 function ir(k){tab=k;animar=true;render()}
+// ===== Mis integraciones: todo lo conectable, con su logo y su estado REAL =====
+const IL={
+ dropi:'<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="15" fill="#f97316"/><circle cx="24" cy="25" r="10" fill="#fff"/><circle cx="20" cy="24" r="2.3" fill="#1e293b"/><circle cx="28" cy="24" r="2.3" fill="#1e293b"/><path d="M19 29q5 4 10 0" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="7" r="3" fill="#f97316"/><path d="M24 10v3" stroke="#f97316" stroke-width="2.4"/></svg>',
+ openai:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"><path d="M24 6l15 8.7v17.3L24 40.7 9 32V14.7z"/><path d="M24 6v13M39 14.7L27.5 21.4M39 32L27.5 25.5M24 40.7V28M9 32l11.5-6.5M9 14.7l11.5 6.8"/><circle cx="24" cy="23.5" r="4.5"/></svg>',
+ capi:'<svg viewBox="0 0 48 48" fill="none" stroke="#0866ff" stroke-width="5" stroke-linecap="round"><path d="M24 24C20 17 16 12 11.5 12 7 12 5 17 5 24s2 12 6.500 12C16 36 20 31 24 24c4-7 8-12 12.500-12C41 12 43 17 43 24s-2 12-6.500 12C32 36 28 31 24 24z"/></svg>',
+ aud:'<svg viewBox="0 0 48 48" fill="#2563eb"><circle cx="24" cy="15" r="6"/><circle cx="10" cy="19" r="4.500" opacity=".75"/><circle cx="38" cy="19" r="4.500" opacity=".75"/><path d="M12 38c0-7 5-12 12-12s12 5 12 12z"/><path d="M1 36c0-5 3-9 8-10 -3 3-4 6-4 10zM47 36c0-5-3-9-8-10 3 3 4 6 4 10z" opacity=".75"/></svg>',
+ fb:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#1877f2"/><path d="M26.500 38V26h4l.7-4.700h-4.700v-3c0-1.400.6-2.400 2.500-2.400h2.400V11.700c-.4-.1-1.900-.2-3.500-.2-3.600 0-6 2.200-6 6.200v3.600h-4V26h4v12z" fill="#fff"/></svg>',
+ ig:'<svg viewBox="0 0 48 48"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".65" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="11" fill="url(#igg)"/><rect x="14" y="14" width="20" height="20" rx="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="4.800" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31.500" cy="16.500" r="1.800" fill="#fff"/></svg>',
+ wa:'<svg viewBox="0 0 48 48"><path d="M24 5a19 19 0 0 0-16.300 28.700L5 43l9.600-2.500A19 19 0 1 0 24 5z" fill="#22c55e"/><path d="M17.500 15c-.6 0-1.400.2-2 1-.7.800-1.700 2.200-.8 4.600 1 2.700 3.400 5.700 6.700 7.600 3.700 2.100 5.200 1.700 6.300 1.400 1.200-.3 2.800-1.500 3.200-3 .2-.7.2-1.200 0-1.400l-3.200-1.600c-.5-.2-.9-.1-1.200.3l-1.300 1.600c-.2.300-.6.300-1 .2-1.400-.6-3.800-2.500-4.800-4.300-.2-.4-.1-.7.100-.9l.9-1.100c.3-.4.300-.8.100-1.200l-1.300-2.900c-.2-.4-.5-.5-1-.5z" fill="#fff"/></svg>',
+ tt:'<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="10" fill="#0f172a"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500" fill="none" stroke="#25f4ee" stroke-width="3.600" stroke-linecap="round" transform="translate(-1.500 1)"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500M26 11c.6 4 3 6.400 7.500 6.800" fill="none" stroke="#fe2c55" stroke-width="3.600" stroke-linecap="round" transform="translate(1.500 -1)"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500M26 11c.6 4 3 6.400 7.500 6.800" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/></svg>'};
+// Lista con el estado REAL de cada integracion: solo sale "Conectado" si de verdad lo esta
+function intgLista(){
+  const pgs=(D&&D.paginas)||[],ia=D&&D.ia&&D.ia.proveedores&&D.ia.proveedores.openai;
+  const wa=Object.values((D&&D.waPais)||{}).some(w=>w&&w.activo&&String(w.numero||'').replace(/\D/g,'').length>=8);
+  const dr=!!(DR&&DR.cfg&&DR.cfg.conectado);
+  return [
+   {id:'dropi',n:'Dropi',d:'Conecta con la plataforma logística para la gestión de pedidos',on:dr,det:dr?'Pedidos en vivo':'',ir:()=>{DR.vista='dropi';ir('pedidos');drVista('dropi')},btn:'Configurar'},
+   {id:'openai',n:'OpenAI',d:'Potencia tus asistentes con inteligencia artificial avanzada',on:!!(ia&&ia.tieneKey),det:ia&&ia.tieneKey?'Clave '+(ia.keyFin||''):'',ir:()=>ir('ajustes'),btn:'Configurar'},
+   {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?pgs.length+(pgs.length===1?' página':' páginas'):'',ir:()=>ir('ajustes'),btn:'Configurar'},
+   {id:'wa',n:'WhatsApp',d:'Envía a tus clientes a WhatsApp con un botón y un número por país',on:wa,det:wa?'Número configurado':'',ir:()=>ir('flujos'),btn:'Configurar'},
+   {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:false,pronto:1},
+   {id:'aud',n:'Audiencias de Meta',d:'Sincroniza y gestiona audiencias personalizadas para tus campañas',on:false,pronto:1},
+   {id:'ig',n:'Instagram',d:'Responde comentarios y mensajes de Instagram con tus bots',on:false,pronto:1},
+   {id:'tt',n:'TikTok',d:'Conecta tu cuenta de TikTok con tus bots',on:false,pronto:1}];
+}
+const INTG={};
+function intgHTML(){
+  if(esAdm()&&!DR.cfg&&!INTG.pidio){INTG.pidio=1;api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r;if(tab==='integraciones'){animar=false;render()}}).catch(()=>{})}
+  const L=intgLista();window.INTGL=L;
+  const c=L.filter(x=>x.on).length;
+  return `<div class="intg">${L.map((x,i)=>`<div class="ig ${x.on?'on':''} ${cls()}" ${d(i)}>
+    <span class="igs ${x.on?'ok':'no'}"><i></i>${x.on?'Conectado':x.pronto?'Próximamente':'Desconectado'}</span>
+    <div class="igl">${IL[x.id]}</div>
+    <h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.det?`<small class="igd">${esc(x.det)}</small>`:''}
+    ${x.pronto?'<button class="igb off" disabled>Disponible pronto</button>':`<button class="igb ${x.on?'':'azul'}" onclick="INTGL[${i}].ir()">${x.on?'Configurar':'Conectar'}</button>`}
+  </div>`).join('')}</div>`}
+
 // ===== Colores de cada pais (para los avisos de los tableros) =====
 const PAISC={
   peru:{c:'#d91023',b:'#fef2f2',p:'#d91023',bar:'linear-gradient(#d91023 0 33%,#fff 33% 67%,#d91023 67%)'},
@@ -3878,7 +3932,7 @@ function falloCarga(e){
   b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
 function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
 if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
-setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom','almacen'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
+setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom','almacen','integraciones'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
 
 // ===== Dropi en vivo (pestaña Pedidos) =====
@@ -4050,6 +4104,7 @@ function glHeroDatos(){
       return{pill:'Avisos',h:n?'Tienes '+num(n)+' avisos por revisar':'Todo al día '+num('✓'),p:n?'Pedidos nuevos, clientes que esperan y errores del bot':'No hay nada pendiente por ahora'};
     case 'recordatorios':R=(D.recordatorios&&D.recordatorios.items)||[];a=R.filter(function(x){return x.activo}).length;
       return{pill:'Recordatorios',h:num(a)+' de '+R.length+' recordatorios encendidos',p:'El bot vuelve a escribirle al cliente que no respondió, dentro de las 24 horas de Meta',pct:pc(a,R.length),lbl:'encendidos'};
+    case 'integraciones':{const L=intgLista(),c=L.filter(function(x){return x.on}).length;return{pill:'Mis integraciones',h:num(c)+' de '+L.length+' integraciones conectadas',p:'Dropi, tu IA, Facebook y WhatsApp se configuran aquí; las demás están por llegar'}}
     case 'almacen':n=(typeof RS!=='undefined'&&RS.items)?RS.items.length:0;
       return{pill:'Almacenamiento',h:num(n)+' mensajes guardados',p:'En cualquier chat escribe / o # y el número o la palabra para usarlos'};
     case 'flujos':FL=(typeof FX!=='undefined'&&FX&&FX.flujos)||D.flujos||[];a=FL.filter(function(f){return f.activo!==false}).length;
