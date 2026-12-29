@@ -27,6 +27,13 @@ const evIG = (cid, desde = 'U1') => ({ object: 'instagram', entry: [{ id: 'IG1',
   assert(filas.some((c) => c.accion === 'privado'), 'queda en el panel como cualquier comentario');
   assert(filas.every((c) => c.canal === 'instagram'), 'cada fila queda marcada como de Instagram');
   assert((await require('../lib/instagram').ids()).includes('U1'), 'quien comenta por Instagram queda marcado para la insignia del panel');
+  // los mensajes de Instagram llegan en `messaging` (reales) o en `changes` con field "messages" (prueba de Meta): los dos se guardan
+  for (const [i, forma] of ['messaging', 'changes'].entries()) {
+    const ev = { sender: { id: 'IGS' + i }, recipient: { id: 'IG1' }, timestamp: Date.now(), message: { mid: 'mid-ig-' + i, text: 'hola ig ' + i } };
+    await bot.procesar({ object: 'instagram', entry: [forma === 'messaging' ? { id: 'IG1', messaging: [ev] } : { id: 'IG1', changes: [{ field: 'messages', value: ev }] }] });
+    const ms = await store.lista('log:mensajes', 100);
+    assert(ms.some((m) => m.psid === 'IGS' + i && m.texto === 'hola ig ' + i), 'guarda el mensaje de Instagram que llega en ' + forma);
+  }
   // un comentario de la propia cuenta no se responde (evita bucles)
   llamadas.length = 0;
   await bot.procesar(evIG('IC2', 'IG1'));
