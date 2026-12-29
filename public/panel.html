@@ -1515,6 +1515,12 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 #app .content[data-tab=mensajes] .rgw .crg{padding:8px 12px;background:linear-gradient(135deg,rgba(37,99,235,.07),rgba(59,130,246,.03));border:1px solid rgba(37,99,235,.18);border-radius:12px;margin:0}
 #app .content[data-tab=mensajes] .rgt{margin-bottom:6px}
 @media (min-width:900px){#app .content[data-tab=mensajes]{position:relative}#app .content[data-tab=mensajes] .rgw{margin-bottom:0}#app .content[data-tab=mensajes] .rgw .rgt{position:absolute;top:-2px;right:250px;margin:0;z-index:3}#app .content[data-tab=mensajes] .rgw .crg{margin-bottom:10px}}
+/* Instagram: resultado de las llamadas de prueba */
+#app .igp{display:grid;gap:8px;margin:10px 0}
+#app .igpl{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;display:grid;gap:2px;background:var(--s0)}
+#app .igpl.ok{border-color:rgba(22,163,74,.4);background:rgba(22,163,74,.07)}
+#app .igpl.no{border-color:rgba(220,38,38,.4);background:rgba(220,38,38,.06)}
+#app .igpl small{color:var(--mut);font-family:monospace}#app .igpl span{font-size:13px}#app .igpl em{font-size:11px;color:var(--mut);font-style:normal;word-break:break-word}
 /* carpetas de flujos: una por pais, con su color e icono */
 .fxg{border-left:4px solid var(--cc,#94a3b8);border-radius:10px;margin-bottom:6px;background:color-mix(in srgb,var(--cc,#94a3b8) 7%,transparent)}
 .fxg .fxgh>span:first-of-type{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -2387,12 +2393,12 @@ function intgLista(){
    {id:'wa',n:'WhatsApp API',d:'Integra WhatsApp Business (API oficial de Meta) con tus asistentes',on:wa,det:wa?(INTG.wa.numero||'Número conectado'):'',ir:A('wa')},
    {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:false,pronto:1},
    {id:'aud',n:'Audiencias de Meta',d:'Sincroniza y gestiona audiencias personalizadas para tus campañas',on:false,pronto:1},
-   {id:'ig',n:'Instagram',d:'Responde comentarios y mensajes de Instagram con tus bots',on:false,pronto:1},
+   {id:'ig',n:'Instagram',d:'Responde comentarios y mensajes de Instagram con tus bots',on:!!(INTG.ig&&INTG.ig.conectado),det:INTG.ig&&INTG.ig.cuenta?'@'+(INTG.ig.cuenta.username||INTG.ig.cuenta.id):'',ir:A('ig')},
    {id:'tt',n:'TikTok',d:'Conecta tu cuenta de TikTok con tus bots',on:false,pronto:1}];
 }
 function intgHTML(){
   if(esAdm()&&!INTG.pidio){INTG.pidio=1;
-    api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r}).catch(()=>{}).then(()=>api('POST',{accion:'wa_api_estado'})).then(r=>{INTG.wa=r}).catch(()=>{}).then(()=>{if(tab==='integraciones'){animar=false;render()}})}
+    api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r}).catch(()=>{}).then(()=>api('POST',{accion:'wa_api_estado'})).then(r=>{INTG.wa=r}).catch(()=>{}).then(()=>api('POST',{accion:'instagram_estado'})).then(r=>{INTG.ig=r}).catch(()=>{}).then(()=>{if(tab==='integraciones'){animar=false;render()}})}
   const L=intgLista();window.INTGL=L;
   return `<div class="intg">${L.map((x,i)=>`<div class="ig ${x.on?'on':''} ${INTG.abierta===x.id?'sel':''} ${cls()}" ${d(i)}>
     <span class="igs ${x.on?'ok':'no'}"><i></i>${x.on?'Conectado':x.pronto?'Próximamente':'Desconectado'}</span>
@@ -2400,6 +2406,10 @@ function intgHTML(){
     <h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.det?`<small class="igd">${esc(x.det)}</small>`:''}
     ${x.pronto?'<button class="igb off" disabled>Disponible pronto</button>':`<button class="igb ${x.on?'':'azul'}" onclick="INTGL[${i}].ir()">${x.on?'Configurar':'Conectar'}</button>`}
   </div>`).join('')}</div>${intgPanel()}`}
+async function intgIgProbar(b){if(b){b.disabled=true;b.textContent='Probando…'}
+  try{const r=await api('POST',{accion:'instagram_probar'});INTG.igp=r.pasos?r:{pasos:[{ok:false,que:'Conexión con Instagram',permiso:'',titulo:(r.explicacion&&r.explicacion.titulo)||'No se pudo probar',error:r.error||''}]};INTG.ig={conectado:!!r.cuenta,cuenta:r.cuenta||null}}
+  catch(e){if(e&&e.auth)throw e;INTG.err=e.message||'No se pudo probar'}
+  animar=false;render()}
 function intgAbrir(id){INTG.abierta=INTG.abierta===id?'':id;INTG.err='';animar=false;render();if(INTG.abierta)setTimeout(()=>{const e=$('#intgp');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function intgPanel(){
   const id=INTG.abierta;if(!id)return'';
@@ -2419,6 +2429,12 @@ function intgPanel(){
       ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgOpenai(this)">${p.tieneKey?'Guardar y probar':'Guardar y probar la clave'}</button>${p.fuente==='panel'?'<button class="g" onclick="intgOpenaiQuitar()">Quitar clave</button>':''}${p.saldoUrl?`<a class="g" style="text-decoration:none" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}</div><div id="iores"></div>`}
   else if(id==='fb'){
     h=`<p class="help">Esta es la página de este Business Manager (cada uno tiene la suya, independiente). Para ver otra, cámbiala con el selector de arriba a la izquierda.</p>${pgsHTML(D.paginaActual)}`}
+  else if(id==='ig'){const g=INTG.ig||{},c=g.cuenta,pr=INTG.igp;
+    h=`<p class="help">Instagram se conecta <b>por tu página de Facebook</b>: la cuenta de Instagram debe ser profesional y estar ligada a esa página (Facebook → Configuración de la página → Cuentas vinculadas → Instagram). No hay otra clave que pegar.</p>
+      <p class="help">${c?`✓ Cuenta encontrada: <b>@${esc(c.username||c.id)}</b>${c.nombre?' · '+esc(c.nombre):''}`:g.error?`⚠️ ${esc((g.explicacion&&g.explicacion.titulo)||g.error)}`:'Aún no se encontró una cuenta de Instagram ligada a la página.'}</p>
+      ${pr?`<div class="igp">${pr.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
+      ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgIgProbar(this)">${pr?'Probar de nuevo':'Probar la conexión con Instagram'}</button><button class="g" onclick="fbLogin()">Reconectar con Facebook</button></div>
+      <p class="help" style="font-size:11.5px">«Probar» hace las llamadas que Meta pide para la revisión de permisos: leer la cuenta, las publicaciones y los comentarios. Después de hacerlas, Meta tarda hasta 24 horas en mostrarlas como hechas.</p>`}
   else if(id==='wa'){const w=INTG.wa||{};
     h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
       <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
