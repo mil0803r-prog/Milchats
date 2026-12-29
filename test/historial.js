@@ -8,7 +8,7 @@ global.fetch = async (u) => {
   const j = (o, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => o, text: async () => JSON.stringify(o) });
   if (/\/C1\/messages/.test(u)) return j({ data: [{ message: 'mensaje muy viejo', from: { id: 'U1' }, created_time: '2026-01-01T10:00:00+0000' }] });
   if (/\/PAGE\/conversations/.test(u)) {
-    if (/after=P2/.test(u)) return j({ data: [{ id: 'C2', participants: { data: [{ id: 'PAGE' }, { id: 'U2', name: 'Luis Pérez' }] }, messages: { data: [{ message: 'Hola', from: { id: 'U2' }, created_time: '2026-02-01T10:00:00+0000' }, { attachments: { data: [{ mime_type: 'image/jpeg' }] }, from: { id: 'U2' }, created_time: '2026-02-01T10:01:00+0000' }] } }] });
+    if (/after=P2/.test(u)) return j({ data: [{ id: 'C2', participants: { data: [{ id: 'PAGE' }, { id: 'U2', name: 'Luis Pérez' }] }, messages: { data: [{ message: 'Hola', from: { id: 'U2' }, created_time: '2026-02-01T10:00:00+0000' }, { attachments: { data: [{ mime_type: 'image/jpeg' }] }, from: { id: 'U2' }, created_time: '2026-02-01T10:01:00+0000' }, { message: 'llamame al 300 555 1234', from: { id: 'U2' }, created_time: '2026-02-01T10:02:00+0000' }, { message: 'nuestro cel 311 222 3333', from: { id: 'PAGE' }, created_time: '2026-02-01T10:03:00+0000' }] } }] });
     return j({ data: [{ id: 'C1', updated_time: '2026-03-01T10:00:00+0000', participants: { data: [{ id: 'PAGE' }, { id: 'U1', name: 'Ana Torres' }] },
       messages: { data: [
         { message: 'Hola, precio?', from: { id: 'U1' }, created_time: '2026-02-10T10:00:00+0000' },
@@ -39,6 +39,7 @@ const h = require('../lib/historial');
   assert((await store.get('perfil:U1')).nombre, 'nombre de Ana guardado');
   assert((await store.get('perfil:U1')).foto, 'foto de Ana traida');
   const idx = await h.contactos(); assert(idx.U1 && idx.U2, 'indice de contactos');
+  assert.deepStrictEqual(idx.U2.tl, ['005551234'], 'anota el celular que escribio el cliente (no el de la pagina)');
   // repetir no duplica nada
   const antes = (await store.lista('log:mensajes', 1000)).length;
   await h.paso({ reiniciar: true }); await h.paso();

@@ -215,5 +215,9 @@ async function llamar(h, req) {
   await store.set('historial:contactos', { HIST1: { nm: 'Rosa Quintero', f: 0, t: 'hola', r: 'cliente', ts: new Date().toISOString() } }, 0);
   const hh = await dropi.enlazar([{ id: '960', nombre: 'Rosa Elena Quintero Perez', telefono: '3010000000' }], '57');
   assert.strictEqual(hh[0].psid, 'HIST1', 'lo encuentra por el nombre en el historial'); assert.strictEqual(hh[0].puedeMessenger, true);
+  // un celular escrito en un chat VIEJO (solo en el indice del historial) tambien enlaza el pedido
+  await store.set('historial:contactos', { HIST2: { nm: 'Zeta', tl: ['151112299'], t: 'x', r: 'cliente', ts: new Date().toISOString() } }, 0);
+  const hc = await dropi.enlazar([{ id: '970', nombre: 'Otro Distinto', telefono: '+57 315 111 2299' }], '57');
+  assert.strictEqual(hc[0].psid, 'HIST2', 'lo encuentra por el celular que el cliente escribio en un chat viejo'); assert.strictEqual(hc[0].via, 'celular');
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });
