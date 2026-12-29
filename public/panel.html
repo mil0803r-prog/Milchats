@@ -1494,6 +1494,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .igb{margin-top:auto;width:100%;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#22c55e;color:#fff}
 .igb.azul{background:linear-gradient(90deg,#0ea5e9,#2563eb)}
 .igb.off{background:var(--s1);color:var(--mut);cursor:default;border:1px dashed var(--bd)}
+.ig.sel{box-shadow:0 0 0 2px #2563eb inset}.intgp{margin-top:16px;background:var(--s0);border:1px solid var(--bd);border-radius:18px;padding:18px}.intgp h3{display:flex;align-items:center;gap:10px;margin:0}.igm svg{width:28px;height:28px;display:block}.intgp .t{width:100%;max-width:560px;box-sizing:border-box}.intgp label{display:block;margin:12px 0 4px;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.04em}.intge{color:#b91c1c;font-weight:700}.intgp .bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 @media (max-width:760px){.intg{grid-template-columns:repeat(2,1fr);gap:10px}.ig{padding:32px 10px 14px}.ig p{font-size:11.5px}}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
@@ -2262,32 +2263,72 @@ const IL={
  ig:'<svg viewBox="0 0 48 48"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".65" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="11" fill="url(#igg)"/><rect x="14" y="14" width="20" height="20" rx="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="4.800" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31.500" cy="16.500" r="1.800" fill="#fff"/></svg>',
  wa:'<svg viewBox="0 0 48 48"><path d="M24 5a19 19 0 0 0-16.300 28.700L5 43l9.600-2.500A19 19 0 1 0 24 5z" fill="#22c55e"/><path d="M17.500 15c-.6 0-1.400.2-2 1-.7.800-1.700 2.200-.8 4.600 1 2.700 3.400 5.700 6.700 7.600 3.700 2.100 5.200 1.700 6.300 1.400 1.200-.3 2.800-1.500 3.200-3 .2-.7.2-1.200 0-1.400l-3.200-1.600c-.5-.2-.9-.1-1.200.3l-1.300 1.600c-.2.300-.6.300-1 .2-1.400-.6-3.800-2.500-4.800-4.300-.2-.4-.1-.7.100-.9l.9-1.100c.3-.4.300-.8.100-1.200l-1.300-2.900c-.2-.4-.5-.5-1-.5z" fill="#fff"/></svg>',
  tt:'<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="10" fill="#0f172a"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500" fill="none" stroke="#25f4ee" stroke-width="3.600" stroke-linecap="round" transform="translate(-1.500 1)"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500M26 11c.6 4 3 6.400 7.500 6.800" fill="none" stroke="#fe2c55" stroke-width="3.600" stroke-linecap="round" transform="translate(1.500 -1)"/><path d="M26 11v17.500a4.500 4.500 0 1 1-4.500-4.500M26 11c.6 4 3 6.400 7.500 6.800" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/></svg>'};
+const INTG={};
 // Lista con el estado REAL de cada integracion: solo sale "Conectado" si de verdad lo esta
 function intgLista(){
   const pgs=(D&&D.paginas)||[],ia=D&&D.ia&&D.ia.proveedores&&D.ia.proveedores.openai;
-  const wa=Object.values((D&&D.waPais)||{}).some(w=>w&&w.activo&&String(w.numero||'').replace(/\D/g,'').length>=8);
-  const dr=!!(DR&&DR.cfg&&DR.cfg.conectado);
+  const wa=!!(INTG.wa&&INTG.wa.conectado),dr=!!(DR&&DR.cfg&&DR.cfg.conectado);
+  const A=id=>()=>intgAbrir(id);
   return [
-   {id:'dropi',n:'Dropi',d:'Conecta con la plataforma logística para la gestión de pedidos',on:dr,det:dr?'Pedidos en vivo':'',ir:()=>{DR.vista='dropi';ir('pedidos');drVista('dropi')},btn:'Configurar'},
-   {id:'openai',n:'OpenAI',d:'Potencia tus asistentes con inteligencia artificial avanzada',on:!!(ia&&ia.tieneKey),det:ia&&ia.tieneKey?'Clave '+(ia.keyFin||''):'',ir:()=>ir('ajustes'),btn:'Configurar'},
-   {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?'📄 '+(((pgs.find(x=>x.id===D.paginaActual)||pgs[0])||{}).nombre||'Página conectada'):'',ir:()=>ir('ajustes'),btn:'Configurar'},
-   {id:'wa',n:'WhatsApp',d:'Envía a tus clientes a WhatsApp con un botón y un número por país',on:wa,det:wa?'Número configurado':'',ir:()=>ir('flujos'),btn:'Configurar'},
+   {id:'dropi',n:'Dropi',d:'Conecta con la plataforma logística para la gestión de pedidos',on:dr,det:dr?'Llave '+(DR.cfg.token_fin||''):'',ir:A('dropi')},
+   {id:'openai',n:'OpenAI',d:'Potencia tus asistentes con inteligencia artificial avanzada',on:!!(ia&&ia.tieneKey),det:ia&&ia.tieneKey?'Clave '+(ia.keyFin||''):'',ir:A('openai')},
+   {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?'📄 '+(((pgs.find(x=>x.id===D.paginaActual)||pgs[0])||{}).nombre||'Página conectada'):'',ir:A('fb')},
+   {id:'wa',n:'WhatsApp API',d:'Integra WhatsApp Business (API oficial de Meta) con tus asistentes',on:wa,det:wa?(INTG.wa.numero||'Número conectado'):'',ir:A('wa')},
    {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:false,pronto:1},
    {id:'aud',n:'Audiencias de Meta',d:'Sincroniza y gestiona audiencias personalizadas para tus campañas',on:false,pronto:1},
    {id:'ig',n:'Instagram',d:'Responde comentarios y mensajes de Instagram con tus bots',on:false,pronto:1},
    {id:'tt',n:'TikTok',d:'Conecta tu cuenta de TikTok con tus bots',on:false,pronto:1}];
 }
-const INTG={};
 function intgHTML(){
-  if(esAdm()&&!DR.cfg&&!INTG.pidio){INTG.pidio=1;api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r;if(tab==='integraciones'){animar=false;render()}}).catch(()=>{})}
+  if(esAdm()&&!INTG.pidio){INTG.pidio=1;
+    api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r}).catch(()=>{}).then(()=>api('POST',{accion:'wa_api_estado'})).then(r=>{INTG.wa=r}).catch(()=>{}).then(()=>{if(tab==='integraciones'){animar=false;render()}})}
   const L=intgLista();window.INTGL=L;
-  const c=L.filter(x=>x.on).length;
-  return `<div class="intg">${L.map((x,i)=>`<div class="ig ${x.on?'on':''} ${cls()}" ${d(i)}>
+  return `<div class="intg">${L.map((x,i)=>`<div class="ig ${x.on?'on':''} ${INTG.abierta===x.id?'sel':''} ${cls()}" ${d(i)}>
     <span class="igs ${x.on?'ok':'no'}"><i></i>${x.on?'Conectado':x.pronto?'Próximamente':'Desconectado'}</span>
     <div class="igl">${IL[x.id]}</div>
     <h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.det?`<small class="igd">${esc(x.det)}</small>`:''}
     ${x.pronto?'<button class="igb off" disabled>Disponible pronto</button>':`<button class="igb ${x.on?'':'azul'}" onclick="INTGL[${i}].ir()">${x.on?'Configurar':'Conectar'}</button>`}
-  </div>`).join('')}</div>`}
+  </div>`).join('')}</div>${intgPanel()}`}
+function intgAbrir(id){INTG.abierta=INTG.abierta===id?'':id;INTG.err='';animar=false;render();if(INTG.abierta)setTimeout(()=>{const e=$('#intgp');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function intgPanel(){
+  const id=INTG.abierta;if(!id)return'';
+  const x=intgLista().find(y=>y.id===id);if(!x)return'';
+  const err=INTG.err?`<p class="intge">⚠️ ${esc(INTG.err)}</p>`:'';
+  let h='';
+  if(id==='dropi'){const c=DR.cfg||{};
+    h=c.conectado?`<p class="help">✓ Dropi conectado${c.desde_vercel?' con la llave que pusiste en Vercel':''} · llave <b>${esc(c.token_fin||'')}</b>. Tus pedidos están en la sección <b>Pedidos</b>.</p>
+      <div class="bt">${c.desde_vercel?'<small class="help">Para cambiar la llave, cámbiala en Vercel (DROPI_TOKEN).</small>':'<button class="g" onclick="intgDropiQuitar()">Desconectar Dropi</button>'}</div>`
+    :`<ol class="help"><li>En <b>Dropi</b> → Configuración → Integraciones, pulsa <b>Generar token</b> y cópialo.</li><li>Pégalo aquí y toca <b>Conectar</b>.</li></ol>
+      <label>LLAVE (TOKEN) DE DROPI</label><input class="t" id="itk" type="password" autocomplete="off" placeholder="Pega aquí tu llave de Dropi">
+      <details><summary>Opciones (solo si tu cuenta no es de Colombia)</summary><label>DIRECCIÓN DE LA API</label><input class="t" id="ibs" value="${esc(c.base||'https://api.dropi.co')}"><label>PREFIJO DEL PAÍS PARA WHATSAPP</label><input class="t" id="ipf" value="${esc(c.prefijo||'57')}"></details>
+      ${err}<button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgDropi(this)">Conectar Dropi</button>`}
+  else if(id==='openai'){const p=(D.ia&&D.ia.proveedores&&D.ia.proveedores.openai)||{};
+    h=`<p class="help">${p.tieneKey?`✓ Clave <b>${esc(p.keyFin||'')}</b> · ${p.fuente==='env'?'puesta en Vercel':'guardada en el panel'}`:'Aún no hay una clave de OpenAI.'}</p>
+      <label>${p.tieneKey?'CAMBIAR LA CLAVE (opcional)':'CLAVE DE OPENAI'}</label><input class="t" id="iok" type="password" autocomplete="off" placeholder="sk-…">
+      ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgOpenai(this)">${p.tieneKey?'Guardar y probar':'Guardar y probar la clave'}</button>${p.fuente==='panel'?'<button class="g" onclick="intgOpenaiQuitar()">Quitar clave</button>':''}${p.saldoUrl?`<a class="g" style="text-decoration:none" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}</div><div id="iores"></div>`}
+  else if(id==='fb'){
+    h=`<p class="help">Aquí conectas y reconectas tus páginas de Facebook. Cada una trae sus comentarios y mensajes.</p>${pgsHTML()}`}
+  else if(id==='wa'){const w=INTG.wa||{};
+    h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
+      <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
+      <div class="bt">${w.desde_vercel?'<small class="help">Para cambiarlo, cambia WA_API_TOKEN en Vercel.</small>':'<button class="g" onclick="intgWaQuitar()">Desconectar</button>'}</div>${err}`
+    :`<p class="help">Conexión directa con la <b>API oficial de WhatsApp (Meta)</b>. Los datos están en <b>Meta for Developers → tu app → WhatsApp → Configuración de la API</b>.</p>
+      <label>IDENTIFICADOR DEL NÚMERO DE TELÉFONO</label><input class="t" id="iwp" inputmode="numeric" autocomplete="off" placeholder="Solo números (no es el celular)">
+      <label>IDENTIFICADOR DE LA CUENTA DE WHATSAPP BUSINESS (opcional)</label><input class="t" id="iww" inputmode="numeric" autocomplete="off" placeholder="Solo números">
+      <label>TOKEN DE ACCESO (de usuario del sistema, permanente)</label><input class="t" id="iwt" type="password" autocomplete="off" placeholder="Pega aquí el token">
+      <p class="help" style="font-size:11.5px">🔒 El token se guarda cifrado en tu servidor y no se vuelve a mostrar completo. Pégalo solo aquí. Para enviar mensajes, Meta debe tener aprobados los permisos <b>whatsapp_business_messaging</b> y <b>whatsapp_business_management</b>.</p>
+      ${err}<button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgWa(this)">Probar y conectar</button>`}
+  return `<div class="intgp ${cls()}" id="intgp"><div class="row"><h3>${IL[id]?`<span class="igm">${IL[id]}</span>`:''}${esc(x.n)}</h3><button class="g" onclick="intgAbrir('${id}')">Cerrar ✕</button></div>${h}</div>`}
+async function intgRun(btn,fn,ok){if(btn)btn.disabled=true;INTG.err='';
+  try{await fn();if(ok)toast(ok)}catch(e){if(e.auth)throw e;INTG.err=e.message}
+  if(btn)btn.disabled=false;animar=false;render()}
+const intgV=i=>(($(i)||{}).value||'').trim();
+function intgDropi(b){intgRun(b,async()=>{DR.cfg=await api('POST',{accion:'dropi_conectar',token:intgV('#itk'),base:intgV('#ibs'),prefijo:intgV('#ipf')})},'Dropi conectado ✓')}
+function intgDropiQuitar(){if(!confirm('¿Desconectar Dropi? Dejarás de ver los pedidos.'))return;intgRun(null,async()=>{DR.cfg=await api('POST',{accion:'dropi_desconectar'});DR.items=[]},'Dropi desconectado')}
+function intgOpenai(b){const k=intgV('#iok');intgRun(b,async()=>{if(k)await api('POST',{accion:'guardar_ia',proveedores:{openai:{key:k}}});await cargar();const r=await api('POST',{accion:'probar_ia',proveedor:'openai'});if(!r.ok)throw new Error(r.error||'La clave no funcionó');toast('OpenAI funciona ✓ ('+r.ms+' ms)')})}
+function intgOpenaiQuitar(){if(!confirm('¿Quitar la clave guardada en el panel?'))return;intgRun(null,async()=>{await api('POST',{accion:'guardar_ia',proveedores:{openai:{borrarKey:true}}});await cargar()},'Clave eliminada')}
+function intgWa(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',token:intgV('#iwt'),phone_id:intgV('#iwp'),waba_id:intgV('#iww')})},'WhatsApp API conectada ✓')}
+function intgWaQuitar(){if(!confirm('¿Desconectar la WhatsApp API?'))return;intgRun(null,async()=>{INTG.wa=await api('POST',{accion:'wa_api_desconectar'})},'WhatsApp API desconectada')}
 
 // ===== Colores de cada pais (para los avisos de los tableros) =====
 const PAISC={

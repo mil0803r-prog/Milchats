@@ -13,6 +13,7 @@ const bot = require('../lib/bot');
 const auth = require('../lib/auth');
 const storage = require('../lib/storage');
 const paginas = require('../lib/paginas');
+const waapi = require('../lib/waapi');
 const productosLib = require('../lib/productos');
 const limiteMeta = require('../lib/limite');
 const ctx = require('../lib/ctx');
@@ -193,7 +194,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['wa_api_estado', 'wa_api_conectar', 'wa_api_desconectar', 'dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -536,6 +537,13 @@ async function inner(req, res) {
       if (b.accion === 'guardar_imagenes_pais') {
         try { return res.status(200).json({ ok: true, ...(await require('../lib/flujopais').guardarImagenes(b.pais, b.items, yo.nombre)) }); }
         catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      // ---- WhatsApp API oficial de Meta (solo administrador): el token nunca vuelve al navegador ----
+      if (typeof b.accion === 'string' && b.accion.startsWith('wa_api_')) {
+        if (b.accion === 'wa_api_estado') return res.status(200).json({ ok: true, ...(await waapi.leer()) });
+        if (b.accion === 'wa_api_conectar') { try { return res.status(200).json({ ok: true, ...(await waapi.conectar({ token: b.token, phone_id: b.phone_id, waba_id: b.waba_id })) }); } catch (e) { return res.status(400).json({ error: e.message }); } }
+        if (b.accion === 'wa_api_desconectar') { try { return res.status(200).json({ ok: true, ...(await waapi.desconectar()) }); } catch (e) { return res.status(400).json({ error: e.message }); } }
+        return res.status(400).json({ error: 'Accion invalida' });
       }
       // ---- Dropi en vivo (solo administrador): la llave nunca vuelve al navegador ----
       if (typeof b.accion === 'string' && b.accion.startsWith('dropi_')) {
