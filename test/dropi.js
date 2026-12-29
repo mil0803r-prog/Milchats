@@ -188,5 +188,14 @@ async function llamar(h, req) {
     await assert.rejects(dropi.desconectar(), /Vercel/);
     delete process.env.DROPI_TOKEN;
   }
+  // enlazar a mano un pedido sin chat: queda guardado y vale para los siguientes pedidos de ese celular
+  const sin = await dropi.enlazar([{ id: '950', nombre: 'Nombre Raro Zeta', telefono: '3151112233' }], '57');
+  assert.strictEqual(sin[0].psid, '', 'sin chat parecido no se enlaza solo');
+  await assert.rejects(dropi.vincular('3151112233', 'NOEXISTE'), /No encuentro ese chat/);
+  await assert.rejects(dropi.vincular('12', 'U1'), /celular válido/);
+  await store.push('log:mensajes', { psid: 'PSID-MANUAL', rol: 'cliente', texto: 'hola', ts: new Date().toISOString() });
+  await dropi.vincular('3151112233', 'PSID-MANUAL');
+  const con = await dropi.enlazar([{ id: '951', nombre: 'Otro Nombre', telefono: '+57 315 111 2233' }], '57');
+  assert.strictEqual(con[0].psid, 'PSID-MANUAL'); assert.strictEqual(con[0].via, 'manual'); assert.strictEqual(con[0].puedeMessenger, true, 'su ultimo mensaje es de ahora: dentro de las 24 h');
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });

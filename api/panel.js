@@ -193,7 +193,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -562,6 +562,7 @@ async function inner(req, res) {
             const items = await dropi.enlazar(r.items, cfg.prefijo);
             return res.status(200).json({ ok: true, items, resumen: dropi.resumen(items), total: r.total, pagina: r.pagina, hayMas: r.hayMas, actualizado: r.actualizado });
           }
+          if (b.accion === 'dropi_vincular') { await dropi.vincular(b.telefono, b.psid); return res.status(200).json({ ok: true }); }
           if (b.accion === 'dropi_enviar_messenger') {
             const t = String(b.texto || '').trim();
             if (!b.psid || !t) return res.status(400).json({ error: 'Falta el mensaje' });

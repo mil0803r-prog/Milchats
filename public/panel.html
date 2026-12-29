@@ -3960,10 +3960,18 @@ function drModalPintar(conservar){const o=drOrden(DR.sel);if(!o)return drCerrar(
   <label>PLANTILLA</label><select class="t" onchange="drPlantilla(this.value)">${Object.keys(C).map(k=>`<option value="${k}" ${DR.cat===k?'selected':''}>${C[k].icono} ${esc(C[k].nombre)}</option>`).join('')}</select>
   ${(DR_OF.includes(DR.cat)||DR_OFR.includes(DR.cat))?`<div class="dr-var"><button class="g" onclick="drOtraVariante()" ${DR_OF.includes(DR.cat)?'':'disabled'}>🔀 Otra variante</button><button class="g ${DR.cat==='oficina_r1'?'on':''}" onclick="drPlantilla('oficina_r1')">⏰ Recordatorio 1</button><button class="g ${DR.cat==='oficina_r2'?'on':''}" onclick="drPlantilla('oficina_r2')">⏰ Recordatorio 2</button></div>`:''}
   <label style="margin-top:8px">MENSAJE (puedes editarlo antes de enviar)</label><textarea class="t" id="drtxt" oninput="DR.msg=this.value">${esc(txt)}</textarea>
-  <div class="bt"><div style="flex:1 1 180px"><button class="ms" style="width:100%" ${ms.ok?'':'disabled'} onclick="drMessenger()">💬 Enviar por Messenger</button><p class="why">${esc(ms.why)}</p></div>
+  <div class="bt"><div style="flex:1 1 180px"><button class="ms" style="width:100%" ${ms.ok?'':'disabled'} onclick="drMessenger()">💬 Enviar por Messenger</button><p class="why">${esc(ms.why)}</p>${o.psid?'':`<div class="drvin"><input class="t" id="drbus" placeholder="🔗 Buscar su chat de Messenger por nombre…" oninput="drBuscarChat(this.value)" autocomplete="off"><div id="drres"></div></div>`}</div>
   <div style="flex:1 1 180px"><button class="wa" style="width:100%" ${o.wa?'':'disabled'} onclick="drWhatsapp()">🟢 Enviar por WhatsApp</button><p class="why">${o.wa?(drWaTienda(o)?`Se abre el chat del cliente con el mensaje listo, para enviarlo desde tu WhatsApp ${esc(drFmtTel(drWaTienda(o)))}. Solo tocas enviar.`:'Se abre WhatsApp con el mensaje listo; solo tocas enviar.'):'Este pedido no trae un celular válido.'}</p></div></div>
   <div class="bt" style="margin-top:2px"><button class="g" style="flex:0 0 auto;border:1px solid var(--bd);background:var(--s1);color:var(--tx);padding:9px 12px;font-size:13px" onclick="drCopiar()">📋 Copiar</button><button class="g" style="flex:0 0 auto;border:1px solid var(--bd);background:var(--s1);color:var(--tx);padding:9px 12px;font-size:13px" onclick="drVerDatos()">🔎 Ver datos de Dropi</button></div>
   ${DR.detalle?`<pre>${esc(DR.detalle)}</pre>`:''}</div>`}
+// Cuando el celular y el nombre del pedido no coinciden con ningún chat, tú eliges el chat y queda enlazado
+function drBuscarChat(q){const box=document.getElementById('drres');if(!box)return;
+  const n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();q=n(q).trim();
+  if(q.length<2){box.innerHTML='';return}
+  const r=convs().filter(c=>n(nomCli(c.psid)).includes(q)).slice(0,6);
+  box.innerHTML=r.length?r.map(c=>`<button class="g" style="display:block;width:100%;text-align:left;margin-top:4px" onclick="drVincular('${esc(c.psid)}')">💬 ${esc(nomCli(c.psid))} <small style="color:var(--t3)">· ${esc(String(c.ult.texto||'').slice(0,40))}</small></button>`).join(''):'<small style="color:var(--t3)">No encuentro ese nombre entre tus chats.</small>'}
+async function drVincular(psid){const o=drOrden(DR.sel);if(!o)return;
+  try{await api('POST',{accion:'dropi_vincular',telefono:o.telefono,psid});toast('Chat enlazado ✓');await drCargar(true,true);drModalPintar(true)}catch(e){if(e.auth)throw e;toast(e.message,true)}}
 function drPlantilla(k){const o=drOrden(DR.sel);if(!o)return;DR.cat=k;DR.msg=drRellenar(DR.cfg.plantillas[k],o);drModalPintar()}
 async function drMessenger(){const o=drOrden(DR.sel),t=(document.getElementById('drtxt')||{}).value||'';if(!o||!t.trim())return;
   try{await api('POST',{accion:'dropi_enviar_messenger',psid:o.psid,texto:t,pedido:o.id});DR.enviados[o.id]='Messenger';toast('Enviado por Messenger ✓');drCerrar()}catch(e){if(e.auth)throw e;toast(e.message,true)}}
