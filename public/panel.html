@@ -2308,7 +2308,7 @@ function intgPanel(){
       <label>${p.tieneKey?'CAMBIAR LA CLAVE (opcional)':'CLAVE DE OPENAI'}</label><input class="t" id="iok" type="password" autocomplete="off" placeholder="sk-…">
       ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgOpenai(this)">${p.tieneKey?'Guardar y probar':'Guardar y probar la clave'}</button>${p.fuente==='panel'?'<button class="g" onclick="intgOpenaiQuitar()">Quitar clave</button>':''}${p.saldoUrl?`<a class="g" style="text-decoration:none" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}</div><div id="iores"></div>`}
   else if(id==='fb'){
-    h=`<p class="help">Aquí conectas y reconectas tus páginas de Facebook. Cada una trae sus comentarios y mensajes.</p>${pgsHTML()}`}
+    h=`<p class="help">Esta es la página de este Business Manager (cada uno tiene la suya, independiente). Para ver otra, cámbiala con el selector de arriba a la izquierda.</p>${pgsHTML(D.paginaActual)}`}
   else if(id==='wa'){const w=INTG.wa||{};
     h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
       <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
@@ -2838,14 +2838,15 @@ function mcpHTML(){const M=D.mcp;if(!M)return '';
     ${llaves?`<div style="margin-top:14px"><b>Llaves activas</b>${llaves}</div>`:''}
     ${reg}
     <p style="margin:12px 0 0;font-size:12.5px;color:#64748b">Máximo ${M.max} llaves. Cada llave solo ve las herramientas de sus permisos, tiene tope de 60 llamadas por minuto y todo lo que hace queda en el registro. La llave se guarda cifrada (solo queda su huella). Trátala como una contraseña.</p></div>`}
-function pgsHTML(){if(!D.paginas)return '';
-  const F=D.fb||{},filas=D.paginas.map((p,i)=>{const r=PGR[p.id]||{};
+function pgsHTML(solo){if(!D.paginas)return '';
+  const lista=solo?D.paginas.filter(p=>p.id===solo):D.paginas;
+  const F=D.fb||{},filas=lista.map((p,i)=>{const r=PGR[p.id]||{};
     const est=r.cargando?'<span class="chip">Revisando…</span>':r.error?`<span class="chip no">${esc(r.error)}</span>`:r.tokenOk===false?`<span class="chip no">Token no válido: ${esc(r.error||'')}</span>`:r.tokenOk?(r.suscrita?'<span class="chip ok">✓ Conectada y recibiendo mensajes</span>'+(r.lecturas===false?'<span class="chip no" title="Pulsa Activar «Visto» para que el panel muestre cuando el cliente ya leyó">Falta activar «Visto»</span>':''):`<span class="chip no">Conectada, pero sin suscripción al webhook${r.error?': '+esc(r.error):''}</span>`):'';
     const prm=(r.permisos&&r.permisos.ok)?(r.permisos.faltan.length?`<span class="chip no" title="Tu acceso de la página fue creado antes de que Meta aprobara los permisos nuevos">✗ Acceso viejo: le faltan ${esc(r.permisos.faltan.join(', '))}. Pulsa «Reconectar con Facebook»</span>`:'<span class="chip ok">✓ Permisos completos</span>'):'';
     return `<div class="pgr ${p.id===D.paginaActual?'cur':''}">${pgAv(p)}<div class="pgi"><b>${esc(p.nombre)}</b> ${p.principal?'<span class="chip">Principal</span>':`<span class="chip bm">${esc((p.bm&&p.bm.nombre)||'Otro BM')}</span>`}${p.id===D.paginaActual?'<span class="chip ok">Viendo esta</span>':''}
       <small>ID ${esc(p.id)}${p.por?' · conectada por '+esc(p.por):''}</small><small style="display:block;margin-top:2px">${p.desde?'📅 Conectada: '+esc(new Date(p.desde).toLocaleDateString('es'))+' · ':''}${p.actualizada?'🔄 Acceso renovado: '+esc(new Date(p.actualizada).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})):(p.principal?'🔑 Acceso: el de Vercel (sin renovar). Pulsa Reconectar':'')}</small>${est?`<div style="margin-top:4px">${est}</div>`:''}</div>
       ${typeof prm!=='undefined'?prm:''}<div class="act" style="margin:0">${p.id!==D.paginaActual?`<button class="g" onclick="pgIr('${esc(p.id)}')">Abrir</button>`:''}<button class="b" onclick="pgReconectar('${esc(p.id)}')">🔄 Reconectar</button><button class="g" onclick="pgRevisar('${esc(p.id)}')">Revisar conexión</button>${r.tokenOk&&(!r.suscrita||r.lecturas===false)?`<button class="b" onclick="pgRevisar('${esc(p.id)}',true)">Reparar</button>`:''}<button class="g" onclick="pgRenombrar('${esc(p.id)}')">Renombrar</button>${p.principal?'':`<button class="g" onclick="pgQuitar('${esc(p.id)}')">Desconectar</button>`}</div></div>`}).join('');
-  return `<div class="card pgs ${cls()}"><div class="row"><div class="pname">🔗 Páginas y Business Managers <span class="chip">${D.paginas.length} ${D.paginas.length===1?'página':'páginas'}</span></div>
+  return `<div class="card pgs ${cls()}"><div class="row"><div class="pname">${solo?'🔗 Página de este Business Manager':'🔗 Páginas y Business Managers'} <span class="chip">${lista.length} ${lista.length===1?'página':'páginas'}</span></div>
     <div class="act" style="margin:0"><button class="b fbb" onclick="${FB.abierto?'fbCerrar()':'fbAbrir()'}">${FB.abierto?'Cerrar':'＋ Agregar otro BM o página'}</button></div></div>
     <p class="help" style="margin:6px 0 10px">Cada página tiene sus propios chats, comentarios, pedidos, tablero, producto y configuración. La IA, el equipo y el panel son los mismos. Cambia de página con el selector de arriba.</p>
     <div class="pgl">${filas}</div>${FB.abierto?fbWizard():''}</div>`}
