@@ -211,5 +211,9 @@ async function llamar(h, req) {
   const logP2 = await paginas.correr('P2', () => store.lista('log:mensajes', 20));
   assert(logP2.some((m) => m.rol === 'humano' && m.psid === 'SINCHAT-P2'), 'queda anotado en el chat de la pagina dos');
   assert(!(await store.lista('log:mensajes', 50)).some((m) => m.psid === 'SINCHAT-P2' && m.rol === 'humano'), 'y NO en la principal');
+  // un contacto del historial (sin mensajes recientes) tambien se enlaza por nombre
+  await store.set('historial:contactos', { HIST1: { nm: 'Rosa Quintero', f: 0, t: 'hola', r: 'cliente', ts: new Date().toISOString() } }, 0);
+  const hh = await dropi.enlazar([{ id: '960', nombre: 'Rosa Elena Quintero Perez', telefono: '3010000000' }], '57');
+  assert.strictEqual(hh[0].psid, 'HIST1', 'lo encuentra por el nombre en el historial'); assert.strictEqual(hh[0].puedeMessenger, true);
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });

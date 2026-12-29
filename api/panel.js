@@ -562,10 +562,10 @@ async function inner(req, res) {
             const items = await dropi.enlazar(r.items, cfg.prefijo);
             // Con varias paginas: se busca el chat de cada cliente en TODAS y cada pedido dice por cual pagina se le escribe
             const lista = await paginas.resumen();
+            const actual = ctx.pagina() || paginas.principalId();
+            const nom = Object.fromEntries(lista.map((x) => [x.id, x.nombre]));
+            items.forEach((o) => { if (o.psid) o.pagina = { id: actual, nombre: nom[actual] || '' }; });
             if (lista.length > 1) {
-              const actual = ctx.pagina() || paginas.principalId();
-              const nom = Object.fromEntries(lista.map((x) => [x.id, x.nombre]));
-              items.forEach((o) => { if (o.psid) o.pagina = { id: actual, nombre: nom[actual] || '' }; });
               for (const pg of lista) {
                 if (pg.id === actual) continue;
                 let otros = []; try { otros = await paginas.correr(pg.id, () => dropi.enlazar(r.items, cfg.prefijo)); } catch { continue; }
