@@ -2270,7 +2270,7 @@ function intgLista(){
   return [
    {id:'dropi',n:'Dropi',d:'Conecta con la plataforma logística para la gestión de pedidos',on:dr,det:dr?'Pedidos en vivo':'',ir:()=>{DR.vista='dropi';ir('pedidos');drVista('dropi')},btn:'Configurar'},
    {id:'openai',n:'OpenAI',d:'Potencia tus asistentes con inteligencia artificial avanzada',on:!!(ia&&ia.tieneKey),det:ia&&ia.tieneKey?'Clave '+(ia.keyFin||''):'',ir:()=>ir('ajustes'),btn:'Configurar'},
-   {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?pgs.length+(pgs.length===1?' página':' páginas'):'',ir:()=>ir('ajustes'),btn:'Configurar'},
+   {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?'📄 '+(((pgs.find(x=>x.id===D.paginaActual)||pgs[0])||{}).nombre||'Página conectada'):'',ir:()=>ir('ajustes'),btn:'Configurar'},
    {id:'wa',n:'WhatsApp',d:'Envía a tus clientes a WhatsApp con un botón y un número por país',on:wa,det:wa?'Número configurado':'',ir:()=>ir('flujos'),btn:'Configurar'},
    {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:false,pronto:1},
    {id:'aud',n:'Audiencias de Meta',d:'Sincroniza y gestiona audiencias personalizadas para tus campañas',on:false,pronto:1},
