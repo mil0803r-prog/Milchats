@@ -2415,6 +2415,10 @@ function intgHTML(){
     <h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${x.det?`<small class="igd">${esc(x.det)}</small>`:''}
     ${x.pronto?'<button class="igb off" disabled>Disponible pronto</button>':`<button class="igb ${x.on?'':'azul'}" onclick="INTGL[${i}].ir()">${x.on?'Configurar':'Conectar'}</button>`}
   </div>`).join('')}</div>${intgPanel()}`}
+async function intgWaProbar(b){const el=$('#iwtel');INTG.watel=el?el.value.trim():'';if(b){b.disabled=true;b.textContent='Probando…'}
+  try{const r=await api('POST',{accion:'wa_api_probar',telefono:INTG.watel});INTG.wap=r.pasos?r:{pasos:[{ok:false,que:'Conexión con WhatsApp',permiso:'',titulo:'No se pudo probar',error:r.error||''}]}}
+  catch(e){if(e&&e.auth)throw e;INTG.err=e.message||'No se pudo probar'}
+  animar=false;render()}
 async function intgIgProbar(b){if(b){b.disabled=true;b.textContent='Probando…'}
   try{const r=await api('POST',{accion:'instagram_probar'});INTG.igp=r.pasos?r:{pasos:[{ok:false,que:'Conexión con Instagram',permiso:'',titulo:(r.explicacion&&r.explicacion.titulo)||'No se pudo probar',error:r.error||''}]};INTG.ig={conectado:!!r.cuenta,cuenta:r.cuenta||null}}
   catch(e){if(e&&e.auth)throw e;INTG.err=e.message||'No se pudo probar'}
@@ -2447,6 +2451,10 @@ function intgPanel(){
   else if(id==='wa'){const w=INTG.wa||{};
     h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
       <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
+      ${INTG.wap?`<div class="igp">${INTG.wap.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
+      <label>TU CELULAR PARA LA PRUEBA (con código de país, sin + ni espacios)</label><input class="t" id="iwtel" inputmode="numeric" autocomplete="off" placeholder="Ej: 51987654321" value="${esc(INTG.watel||'')}">
+      <div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgWaProbar(this)">${INTG.wap?'Probar de nuevo':'Probar la conexión con WhatsApp'}</button></div>
+      <p class="help" style="font-size:11.5px">«Probar» hace las llamadas que Meta pide para la revisión: leer el número, la cuenta y las plantillas, y enviarte un mensaje de prueba (la plantilla «hello_world»). Después de hacerlas, Meta tarda hasta 24 horas en mostrarlas como hechas.</p>
       <div class="bt">${w.desde_vercel?'<small class="help">Para cambiarlo, cambia WA_API_TOKEN en Vercel.</small>':'<button class="g" onclick="intgWaQuitar()">Desconectar</button>'}</div>${err}`
     :`<p class="help">Conexión directa con la <b>API oficial de WhatsApp (Meta)</b>. Los datos están en <b>Meta for Developers → tu app → WhatsApp → Configuración de la API</b>.</p>
       <label>IDENTIFICADOR DEL NÚMERO DE TELÉFONO</label><input class="t" id="iwp" inputmode="numeric" autocomplete="off" placeholder="Solo números (no es el celular)">
