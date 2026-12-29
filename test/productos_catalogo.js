@@ -121,5 +121,16 @@ const msg = (psid, texto, mid) => ({ object: 'page', entry: [{ id: 'PAGE', messa
   assert.strictEqual((await productos.leer()).items[0].imagen, 'https://ejemplo.com/a.webp', 'la foto se guarda');
   await assert.rejects(() => productos.guardar({ items: [{ nombre: 'Mala foto', imagen: 'http://x.com/a.png' }] }, 'test'), /https/, 'una foto sin https se rechaza');
   void okImg;
+  // cada producto es de UN pais: se infiere en los viejos, se filtra por pais y el mismo nombre puede existir en dos paises
+  assert.strictEqual(productos.inferirPais({ entrada: { guatemala: { prompt: 'x' } } }), 'guatemala', 'se infiere el pais donde ya tiene prompt');
+  assert.strictEqual(productos.inferirPais({ precios: [{ pais: 'peru', texto: 'S/ 89' }] }), 'peru', 'o el del precio');
+  assert.strictEqual(productos.inferirPais({}), '', 'sin pistas queda sin pais');
+  await productos.guardar({ items: [{ nombre: 'Set', pais: 'guatemala' }, { nombre: 'Set', pais: 'peru' }, { nombre: 'Viejo' }] }, 'test');
+  const catP = await productos.leer();
+  assert.deepStrictEqual(catP.items.map((i) => i.pais), ['guatemala', 'peru', ''], 'el mismo nombre vale en dos paises');
+  assert.deepStrictEqual(productos.paraPais(catP.items, 'peru').map((i) => i.pais), ['peru', ''], 'un cliente de Peru no ve el producto de Guatemala');
+  assert.deepStrictEqual(productos.paraPais(catP.items, 'ecuador').map((i) => i.nombre), ['Viejo'], 'en un pais sin productos solo valen los que no tienen pais');
+  assert.strictEqual(productos.paraPais(catP.items, '').length, 3, 'sin pais conocido no se filtra');
+  await assert.rejects(() => productos.guardar({ items: [{ nombre: 'Igual', pais: 'peru' }, { nombre: 'igual', pais: 'peru' }] }, 'test'), /mismo país/, 'dos iguales en el mismo pais se rechazan');
   console.log('OK: catalogo de productos');
 })().catch((e) => { console.error(e); process.exit(1); });
