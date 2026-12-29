@@ -197,5 +197,19 @@ async function llamar(h, req) {
   await dropi.vincular('3151112233', 'PSID-MANUAL');
   const con = await dropi.enlazar([{ id: '951', nombre: 'Otro Nombre', telefono: '+57 315 111 2233' }], '57');
   assert.strictEqual(con[0].psid, 'PSID-MANUAL'); assert.strictEqual(con[0].via, 'manual'); assert.strictEqual(con[0].puedeMessenger, true, 'su ultimo mensaje es de ahora: dentro de las 24 h');
+  // varias paginas: cada pedido dice en cual pagina esta el chat de ese cliente y se envia DESDE esa pagina
+  const paginas = require('../lib/paginas');
+  await paginas.agregar({ id: 'P2', nombre: 'Tienda Dos', token: 'TOK2', por: 'test' });
+  await paginas.correr('P2', async () => { await store.push('log:mensajes', { psid: 'SINCHAT-P2', rol: 'cliente', texto: 'mi cel es 3999999999', ts: new Date().toISOString() }); });
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_listar', forzar: true } });
+  const o103 = x.body.items.find((i) => i.id === '103'), o101 = x.body.items.find((i) => i.id === '101');
+  assert.strictEqual(o103.psid, 'SINCHAT-P2', 'lo encuentra en la otra pagina'); assert.strictEqual(o103.pagina.id, 'P2'); assert.strictEqual(o103.pagina.nombre, 'Tienda Dos');
+  assert.strictEqual(o101.pagina.id, 'PAGE', 'el chat de Ana esta en la pagina principal'); assert.strictEqual(o103.puedeMessenger, true);
+  const antes = enviados.length;
+  x = await llamar(panel, { method: 'POST', headers: H, body: { accion: 'dropi_enviar_messenger', psid: 'SINCHAT-P2', texto: 'Hola desde la pagina dos', pedido: '103', pagina: 'P2' } });
+  assert.strictEqual(x.status, 200, JSON.stringify(x.body)); assert.strictEqual(enviados.length, antes + 1);
+  const logP2 = await paginas.correr('P2', () => store.lista('log:mensajes', 20));
+  assert(logP2.some((m) => m.rol === 'humano' && m.psid === 'SINCHAT-P2'), 'queda anotado en el chat de la pagina dos');
+  assert(!(await store.lista('log:mensajes', 50)).some((m) => m.psid === 'SINCHAT-P2' && m.rol === 'humano'), 'y NO en la principal');
   console.log('dropi OK');
 })().catch((e) => { console.error(e); process.exit(1); });

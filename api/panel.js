@@ -560,6 +560,18 @@ async function inner(req, res) {
             const cfg = await dropi.leer();
             const r = await dropi.listar({ pagina: b.pagina, estado: String(b.estado || '').slice(0, 80), forzar: !!b.forzar });
             const items = await dropi.enlazar(r.items, cfg.prefijo);
+            // Con varias paginas: se busca el chat de cada cliente en TODAS y cada pedido dice por cual pagina se le escribe
+            const lista = await paginas.resumen();
+            if (lista.length > 1) {
+              const actual = ctx.pagina() || paginas.principalId();
+              const nom = Object.fromEntries(lista.map((x) => [x.id, x.nombre]));
+              items.forEach((o) => { if (o.psid) o.pagina = { id: actual, nombre: nom[actual] || '' }; });
+              for (const pg of lista) {
+                if (pg.id === actual) continue;
+                let otros = []; try { otros = await paginas.correr(pg.id, () => dropi.enlazar(r.items, cfg.prefijo)); } catch { continue; }
+                otros.forEach((x, i) => { if (!items[i].psid && x.psid) Object.assign(items[i], { psid: x.psid, via: x.via, puedeMessenger: x.puedeMessenger, minutosMessenger: x.minutosMessenger, pagina: { id: pg.id, nombre: nom[pg.id] || '' } }); });
+              }
+            }
             return res.status(200).json({ ok: true, items, resumen: dropi.resumen(items), total: r.total, pagina: r.pagina, hayMas: r.hayMas, actualizado: r.actualizado });
           }
           if (b.accion === 'dropi_vincular') { await dropi.vincular(b.telefono, b.psid); return res.status(200).json({ ok: true }); }
@@ -567,9 +579,13 @@ async function inner(req, res) {
             const t = String(b.texto || '').trim();
             if (!b.psid || !t) return res.status(400).json({ error: 'Falta el mensaje' });
             if (t.length > dropi.MAX_TEXTO) return res.status(400).json({ error: 'El mensaje es muy largo' });
-            if (!(await dropi.puedeMessenger(String(b.psid)))) return res.status(400).json({ error: 'Pasaron más de 24 horas desde el último mensaje de este cliente (regla de Meta). Envíalo por WhatsApp.' });
-            meta.comprobar(await meta.enviarMensaje(String(b.psid), t));
-            await store.push('log:mensajes', { psid: String(b.psid), rol: 'humano', texto: t, por: yo.nombre, dropi: String(b.pedido || '').slice(0, 30), ts: ahora() });
+            // Se envia desde la pagina donde esta el chat de ese cliente (puede ser distinta a la que miras arriba)
+            const enPagina = (fn) => (b.pagina ? paginas.correr(String(b.pagina), fn) : fn());
+            await enPagina(async () => {
+              if (!(await dropi.puedeMessenger(String(b.psid)))) throw new Error('Pasaron más de 24 horas desde el último mensaje de este cliente (regla de Meta). Envíalo por WhatsApp.');
+              meta.comprobar(await meta.enviarMensaje(String(b.psid), t));
+              await store.push('log:mensajes', { psid: String(b.psid), rol: 'humano', texto: t, por: yo.nombre, dropi: String(b.pedido || '').slice(0, 30), ts: ahora() });
+            });
             return res.status(200).json({ ok: true });
           }
         } catch (e) { return res.status(400).json({ error: e.message }); }
