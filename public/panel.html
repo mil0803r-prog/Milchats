@@ -1506,6 +1506,21 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 .asb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1;text-align:center}.asb h4{margin:0;font-size:15px;color:#0284c7}.asb p{margin:0;font-size:12px;color:var(--mut);line-height:1.45}
 .asb .igb{margin-top:auto}
 @media (max-width:760px){.asi{grid-template-columns:1fr}}
+/* tarjetas de producto */
+.pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:14px}
+.pcd{background:var(--s0);border:1px solid var(--bd);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s,transform .2s}
+.pcd:hover{box-shadow:0 10px 26px rgba(37,99,235,.14);transform:translateY(-2px)}.pcd.sel{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}.pcd.off .pci{filter:grayscale(.35);opacity:.9}
+.pci{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#e0e7ff);display:grid;place-items:center;cursor:pointer}
+.pci img{width:100%;height:100%;object-fit:cover}.pcv{font-size:44px;font-weight:800;color:#2563eb;opacity:.7}
+.pcx{position:absolute;top:8px;right:8px;display:flex;gap:6px}.pcx button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.95);display:grid;place-items:center;padding:0;cursor:pointer;color:#2563eb}
+.pcx button.del{color:#dc2626}.pcx svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pcn{font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.pcm{display:flex;justify-content:space-between;align-items:center}.pcm small{color:var(--mut)}.pcp{font-size:13px;color:var(--tx);min-height:18px}.pcp i{color:var(--mut)}
+.pcb{margin-top:auto;border:0;border-radius:10px;padding:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}.pcb:hover{background:#1d4ed8}
+.pc0{border:2px dashed #93c5fd;background:transparent;align-items:center;justify-content:center;text-align:center;cursor:pointer;min-height:240px;color:#2563eb;gap:12px}.pc0:hover{background:rgba(37,99,235,.06)}
+.pcplus{width:56px;height:56px;border-radius:50%;background:#dbeafe;display:grid;place-items:center;font-size:30px;font-weight:400}
+.pim{display:flex;gap:12px;align-items:center}.pim img,.pim .pcv{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#e0e7ff;display:grid;place-items:center;font-size:30px;flex:none}
+@media (max-width:760px){.pcg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pc0{min-height:180px}}
 @media (max-width:760px){.intg{grid-template-columns:repeat(2,1fr);gap:10px}.ig{padding:32px 10px 14px}.ig p{font-size:11.5px}}
 @media (max-width:760px){:root{--gl-blur:10px}.in,#main.ent>*{animation-duration:.5s}#app .card:hover,#app .kcard:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){body::before,.in,#main.ent>*,.stats.ent .stat,#app .live b{animation:none!important}#app *{transition-duration:.01ms!important}html{scroll-behavior:auto}}
@@ -3746,9 +3761,15 @@ const PRit=()=>PR&&PR.items.find(x=>x.id===PRsel);
 function PRini(){if(PR&&PRdirty)return;PR={items:JSON.parse(JSON.stringify(D.productos.items||[])),respuesta:{...D.productos.respuesta},asistente:{rol:'',restricciones:'',analisis:false,analisis_prompt:'',...(D.productos.asistente||{})},asistentePais:JSON.parse(JSON.stringify(D.productos.asistentePais||{}))};if(PRsel&&!PR.items.some(x=>x.id===PRsel))PRsel=null}
 function PRmarca(){PRdirty=true;const e=$('#prst');if(e){e.className='d';e.textContent='Cambios sin guardar'}}
 const PRid=()=>'p_'+Math.random().toString(16).slice(2,12);
-function PRvacio(n){return {id:PRid(),nombre:n,activo:true,alias:[],resumen:'',beneficios:'',incluye:'',uso:'',precios:[],envio:[],pago:'',garantia:'',faq:[],objeciones:[],no_decir:'',enlace:'',prompt:'',mensajes:null,entrada:{}}}
+function PRvacio(n){return {id:PRid(),nombre:n,imagen:'',activo:true,alias:[],resumen:'',beneficios:'',incluye:'',uso:'',precios:[],envio:[],pago:'',garantia:'',faq:[],objeciones:[],no_decir:'',enlace:'',prompt:'',mensajes:null,entrada:{}}}
 function PRnombreLibre(base){let n=base,i=2;const usados=new Set(PR.items.map(x=>x.nombre.toLowerCase()));while(usados.has(n.toLowerCase()))n=base+' '+(i++);return n}
 function PRnuevo(){if(PR.items.length>=PRT().productos)return toast('Puedes tener hasta '+PRT().productos+' productos',true);const it=PRvacio(PRnombreLibre('Producto nuevo'));PR.items.push(it);PRsel=it.id;PRsec='basico';PRmarca();render()}
+async function PRimg(inp){const f0=(inp.files||[])[0];inp.value='';const it=PRit();if(!f0||!it)return;if(!/^image\//.test(f0.type))return toast('Elige una foto (JPG, PNG o WEBP)',true);
+  try{toast('Subiendo foto…');const f=await imgReducir(f0),mime=f.type||'image/jpeg';
+    const r=await api('POST',{accion:'subir_medio_url',nombre:f.name||'foto.jpg',mime,size:f.size});
+    await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('No se pudo subir la foto ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión. Intenta otra vez.'));x.setRequestHeader('Content-Type',mime);x.send(f)});
+    it.imagen=r.publicUrl;PRmarca();animar=false;render();toast('Foto lista ✓ · pulsa Guardar productos')}catch(e){toast(e.message||'No se pudo subir',true)}}
+function PRir(id){PRsel=id;PRsec='basico';if(PRpa)PRsub='producto';render();if(!PRpa)setTimeout(()=>{const e=document.querySelector('.pet');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function PRabrir(id){PRsel=PRsel===id?null:id;PRsec='basico';render()}
 function PRavzTog(){PRavz=!PRavz;if(!PRavz&&!['basico','prompt'].includes(PRsec))PRsec='basico';render()}
 function PRdup(id){const o=PR.items.find(x=>x.id===id);if(!o||PR.items.length>=PRT().productos)return;const c=JSON.parse(JSON.stringify(o));c.id=PRid();c.nombre=PRnombreLibre(o.nombre+' (copia)');PR.items.push(c);PRsel=c.id;PRmarca();render()}
@@ -3854,7 +3875,7 @@ function rcHTML(){
 // ----- Entrada por pais: mensaje inicial, multimedia, pregunta de entrada e instrucciones (prompt) de la IA para ese pais -----
 let PRpe='',PRpa='',PRsub='productos',PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};
 function PRe(){const it=PRit();if(!it)return null;it.entrada=it.entrada||{};PRpe=PRpa;if(!PRpe)return null;const e=it.entrada[PRpe]||(it.entrada[PRpe]={bienvenida:'',medios:[],pregunta:'',prompt:''});if(!Array.isArray(e.recordatorios))e.recordatorios=[];while(e.recordatorios.length<2)e.recordatorios.push({activo:false,valor:e.recordatorios.length?12:2,unidad:'horas',texto:'',medios:[]});return e}
-function PRpaisIr(id){PRpa=id;PRpe=id;PRaspais=id;PRsub=id?'asistente':'productos';PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};render()}
+function PRpaisIr(id){PRpa=id;PRpe=id;PRaspais=id;PRsub='productos';PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};render()}
 function PRent(k,v){const e=PRe();if(!e)return;e[k]=v;PRmarca();const n=document.getElementById('prn-e'+k),mx=PRT()['entrada_'+k]||0;if(n){n.textContent=v.length.toLocaleString('es')+(mx?' / '+mx.toLocaleString('es'):'');n.className=mx&&v.length>mx?'er':''}}
 function PRmedUrl(){const e=PRe();if(!e)return;const u=prompt('Pega el enlace https de la imagen o video');if(!u)return;if(!/^https:\/\/\S+$/i.test(u.trim()))return toast('El enlace debe empezar con https://',true);if(e.medios.length>=PRT().entrada_medios)return toast('Máximo '+PRT().entrada_medios+' archivos',true);e.medios.push({medio:/\.(mp4|mov|webm)(\?|$)/i.test(u)?'video':'imagen',url:u.trim()});PRmarca();render()}
 function PRmedDel(k){const e=PRe();if(!e)return;e.medios.splice(k,1);PRmarca();render()}
@@ -3979,6 +4000,7 @@ function prodHTML(){
   let f='';
   if(it){
     if(PRsec==='basico')f=`<div><label>NOMBRE DEL PRODUCTO</label><input class="t" value="${esc(it.nombre)}" oninput="PRf('nombre',this.value)"></div>
+      <div><label>FOTO DEL PRODUCTO</label><div class="pim">${it.imagen?`<img src="${esc(it.imagen)}" alt="">`:'<span class="pcv">📷</span>'}<div style="display:grid;gap:6px;flex:1"><input class="t" value="${esc(it.imagen||'')}" placeholder="https://… (o sube la foto)" oninput="PRf('imagen',this.value.trim())"><div><label class="g" style="display:inline-block;cursor:pointer;padding:8px 12px">📤 Subir foto<input type="file" accept="image/*" hidden onchange="PRimg(this)"></label>${it.imagen?' <button class="g" onclick="PRf(\'imagen\',\'\');render()">Quitar</button>':''}</div></div></div></div>
       <div><label>CON QUÉ NOMBRES LO LLAMAN LOS CLIENTES<i></i></label><input class="t" value="${esc((it.alias||[]).join(', '))}" placeholder="cajita, set llave, regalo para mamá" oninput="PRal(this.value)"><p class="help" style="margin:4px 0 0">Separados por coma. Cuando el cliente escribe una de estas palabras (o el nombre), la IA sabe de qué producto habla y carga sus datos.</p></div>`+
       (PRavz?fld('resumen','QUÉ ES Y PARA QUÉ SIRVE (CORTO)',3,'Pulsera con dije en forma de llave y corazón, ideal para regalar…')+fld('beneficios','BENEFICIOS',5,'- …')+fld('incluye','QUÉ INCLUYE',3,'Pulsera + caja de regalo + tarjeta')+fld('uso','CÓMO SE USA',3,''):'');
     if(PRsec==='precios')f=`<div><label>PRECIOS POR PAÍS (con su moneda; deja vacío donde no vendes)</label><div class="prg">${filas('precios','Por ejemplo: 1 unidad S/ 89 · 2 unidades S/ 150')}</div></div>
@@ -3990,19 +4012,23 @@ function prodHTML(){
     if(PRsec==='prompt')f=`<div><label>PROMPT COMPLETO DE ESTE PRODUCTO<i id="prn-prompt"></i></label><textarea class="t prmono" rows="16" spellcheck="false" placeholder="Pega aquí todo lo que la IA debe saber y cómo debe vender este producto…" oninput="PRf('prompt',this.value)">${esc(it.prompt||'')}</textarea></div>
       <p class="help" style="margin:0">Máximo ${T.prompt.toLocaleString('es')} caracteres. La IA solo lee este texto cuando el cliente habla de este producto. ${it.prompt.trim()?'':'<button class="g" onclick="PRplantilla()">Cargar estructura sugerida</button>'}</p>`;
   }
-  const lista=PR.items.map(x=>`<div class="pri ${x.id===PRsel?'on':''} ${x.activo?'':'off'}"><div class="pa" onclick="PRabrir('${x.id}')"><span class="pav">${esc((x.nombre||'?')[0].toUpperCase())}</span><span class="pn"><b>${esc(x.nombre)}</b><small>${esc((x.resumen||'Sin descripción corta').slice(0,90))}</small></span></div>
-    <div class="pm"><span class="chip ${x.activo?'ok':'no'}">${x.activo?'Activo':'Apagado'}</span><span class="chip">${(x.precios||[]).length} ${(x.precios||[]).length===1?'país':'países'}</span><span class="chip ${x.prompt?'ok':''}">prompt ${(x.prompt||'').length.toLocaleString('es')}</span></div>
-    <div class="pb"><label class="sw"><input type="checkbox" ${x.activo?'checked':''} onchange="PRact('${x.id}',this.checked)"><i></i></label><button class="g" onclick="PRabrir('${x.id}')">${x.id===PRsel?'Cerrar':'Editar'}</button><button class="g" title="Duplicar" onclick="PRdup('${x.id}')">⧉</button><button class="g" title="Eliminar" onclick="PRdel('${x.id}')">✕</button></div></div>`).join('');
+  const PPx=D.productos.paises||[],pnx=(PPx.find(x=>x[0]===PRpa)||[])[1]||'';
+  const precioDe=x=>{const f=x.precios||[],e=PRpa?f.find(y=>y.pais===PRpa):f[0];return e?e.texto:''};
+  const tarj=x=>{const pr=precioDe(x);return `<div class="pcd ${x.activo?'':'off'} ${x.id===PRsel?'sel':''}"><div class="pci" onclick="PRir('${x.id}')">${x.imagen?`<img src="${esc(x.imagen)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pcv',textContent:'${esc((x.nombre||'?')[0].toUpperCase())}'}))">`:`<span class="pcv">${esc((x.nombre||'?')[0].toUpperCase())}</span>`}<div class="pcx"><button title="Duplicar" onclick="event.stopPropagation();PRdup('${x.id}')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button><button class="del" title="Eliminar" onclick="event.stopPropagation();PRdel('${x.id}')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>
+    <div class="pcn" title="${esc(x.nombre)}">${esc(x.nombre)}</div><div class="pcm"><span class="chip ${x.activo?'ok':'no'}">${x.activo?'Activo':'Inactivo'}</span><small>físico</small></div>
+    <div class="pcp">${pr?esc(pr.slice(0,70)):`<i>Sin precio${PRpa?' en '+esc(pnx):''}</i>`}</div><button class="pcb" onclick="PRir('${x.id}')">Configurar</button></div>`};
+  const lista=`<div class="pcd pc0" onclick="PRnuevo()"><span class="pcplus">+</span><small>Agregar nuevo producto</small></div>`+PR.items.map(tarj).join('');
   const prod=D.producto||{},tx=prod.texto||'';
   setTimeout(()=>{['resumen','beneficios','incluye','uso','pago','garantia','no_decir','prompt'].forEach(PRcont);contarProd()},0);
   const PP=D.productos.paises||[],pn=(PP.find(x=>x[0]===PRpa)||[])[1]||'';
   const tiene=id=>{const a=id?PR.asistentePais[id]:PR.asistente;return (a&&(a.rol||a.restricciones||a.analisis_prompt))||(id&&PR.items.some(x=>x.entrada&&x.entrada[id]&&(x.entrada[id].prompt||x.entrada[id].bienvenida)))};
-  const subs=PRpa?[['asistente','⚙️ Asistente de '+pn],['producto','📦 Producto en '+pn]]:[['productos','📦 Productos'],['asistente','⚙️ Asistente general']];
+  const subs=PRpa?[['productos','📦 Productos'],['asistente','⚙️ Asistente de '+pn]].concat(PRsub==='producto'&&PRit()?[['producto','✏️ '+PRit().nombre+' en '+pn]]:[]):[['productos','📦 Productos'],['asistente','⚙️ Asistente general']];
   if(!subs.some(x=>x[0]===PRsub))PRsub=subs[0][0];
   const vistas=`<div class="pchips" style="margin-bottom:12px"><button class="${!PRpa?'on':''}" onclick="PRpaisIr('')">🌎 General${tiene('')?' ✓':''}</button>${PP.map(([id,n])=>`<button class="${id===PRpa?'on':''}" onclick="PRpaisIr('${id}')">${tiene(id)?'✓ ':''}${esc(n)}</button>`).join('')}</div>
     <div class="psubs">${subs.map(([k,t])=>`<button class="${PRsub===k?'on':''}" onclick="PRvistaIr('${k}')">${t}</button>`).join('')}</div>`;
   const pie=`<div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar</button></div>`;
   if(PRsub==='asistente')return vistas+asistenteHTML()+pie;
+  if(PRpa&&PRsub==='productos')return vistas+`<div class="card ${cls()}"><div class="pname">📦 Productos en ${esc(pn)} <span class="chip">${PR.items.length} de ${T.productos}</span></div><p class="help" style="margin:2px 0 0">Cada tarjeta muestra el precio para ${esc(pn)}. Pulsa <b>Configurar</b> para editar lo de este país: mensaje inicial, fotos, pregunta, prompt y recordatorios.</p><div class="pcg">${lista}</div></div>`+pie;
   if(PRsub==='producto'){
     if(!PR.items.length)return vistas+`<div class="card ${cls()}"><p class="help" style="margin:0">Primero crea un producto en la pestaña <b>General → Productos</b>. Después aquí le pones su mensaje inicial, fotos, pregunta, prompt y recordatorios para ${esc(pn)}.</p><div class="act"><button class="b" onclick="PRpaisIr('')">Ir a General</button></div></div>`;
     if(!PRsel||!PR.items.some(x=>x.id===PRsel))PRsel=PR.items[0].id;
@@ -4010,7 +4036,7 @@ function prodHTML(){
     return vistas+`<div class="card ${cls()}"><div class="pname">📦 Producto en ${esc(pn)}</div><p class="help" style="margin:2px 0 8px">Elige el producto. Todo lo de abajo es solo para clientes de ${esc(pn)}.</p><div class="pchips">${PR.items.map(x=>`<button class="${x.id===PRsel?'on':''}" onclick="PRsel='${x.id}';PRev={msg:'',err:'',cargando:false,flujoId:'',sub:''};render()">${esc(x.nombre)}${x.activo?'':' (apagado)'}</button>`).join('')}</div></div>
       <div class="card ${cls()}"><div class="ccf" style="display:grid;gap:12px">${PRentradaHTML(cur)}</div></div>`+pie;}
   return vistas+`<div class="card ${cls()}"><div class="row"><div class="pname">📦 Mis productos <span class="chip">${PR.items.length} de ${T.productos}</span></div><div class="act" style="margin:0"><button class="b" onclick="PRnuevo()">+ Agregar producto</button></div></div>
-      <div class="prl">${lista||'<p class="help" style="margin:12px 0 0">Aún no tienes productos. Pulsa <b>+ Agregar producto</b>: cada uno lleva sus datos, precios por país, preguntas frecuentes y su prompt completo. Mientras no agregues ninguno, la IA usa el texto general de abajo.</p>'}</div></div>
+      <div class="pcg">${lista}</div></div>
     ${it?`<div class="cc ${cls()}"><div class="ccm">${secs.map(([k,t,sb])=>`<button class="${PRsec===k?'on':''}" onclick="PRsecIr('${k}')"><span>${ok[k]?'✓ ':''}${t}<small>${sb}</small></span></button>`).join('')}</div><div class="ccf"><div class="pet">Editando: <b>${esc(it.nombre)}</b></div>${f}</div></div><div style="margin:8px 0 0"><button class="g" onclick="PRavzTog()">${PRavz?'▲ Ocultar secciones avanzadas':'▼ Mostrar secciones avanzadas (datos, precios, preguntas, reglas)'}</button> <small style="color:var(--mut)">${PRavz?'':'No hacen falta si el prompt ya lo dice todo.'}</small></div>`:''}
     <div class="ccb" style="margin-top:14px"><span id="prst" class="${PRdirty?'d':''}">${PRdirty?'Cambios sin guardar':'Todo guardado'}</span><button class="b" onclick="PRguardar()">Guardar productos</button></div>
     <p class="help">${D.productos.ts?'Última vez guardado por '+esc(D.productos.por||'—')+' · '+esc(new Date(D.productos.ts).toLocaleString('es'))+'. ':''}Se aplica al instante, sin redesplegar. La IA solo afirma lo que esté escrito aquí: si falta un dato, no lo inventa y pasa el chat a una persona.</p>

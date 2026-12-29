@@ -116,5 +116,10 @@ const msg = (psid, texto, mid) => ({ object: 'page', entry: [{ id: 'PAGE', messa
   const leido = await productos.leer();
   assert.strictEqual(leido.asistentePais.guatemala.rol, 'Rol Guatemala', 'el rol del pais se guarda desde el panel');
   assert.strictEqual(leido.asistentePais.guatemala.restricciones, 'No regalar envio');
+  // foto del producto: solo enlaces https; se guarda y se lee igual
+  const okImg = await productos.guardar({ items: [{ nombre: 'Con foto', imagen: 'https://ejemplo.com/a.webp' }] }, 'test');
+  assert.strictEqual((await productos.leer()).items[0].imagen, 'https://ejemplo.com/a.webp', 'la foto se guarda');
+  await assert.rejects(() => productos.guardar({ items: [{ nombre: 'Mala foto', imagen: 'http://x.com/a.png' }] }, 'test'), /https/, 'una foto sin https se rechaza');
+  void okImg;
   console.log('OK: catalogo de productos');
 })().catch((e) => { console.error(e); process.exit(1); });
