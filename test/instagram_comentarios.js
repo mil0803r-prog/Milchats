@@ -26,6 +26,7 @@ const evIG = (cid, desde = 'U1') => ({ object: 'instagram', entry: [{ id: 'IG1',
   const filas = (await store.lista('log:comentarios', 50)).filter((c) => c.comment_id === 'IC1');
   assert(filas.some((c) => c.accion === 'privado'), 'queda en el panel como cualquier comentario');
   assert(filas.every((c) => c.canal === 'instagram'), 'cada fila queda marcada como de Instagram');
+  assert((await require('../lib/instagram').ids()).includes('U1'), 'quien comenta por Instagram queda marcado para la insignia del panel');
   // un comentario de la propia cuenta no se responde (evita bucles)
   llamadas.length = 0;
   await bot.procesar(evIG('IC2', 'IG1'));
