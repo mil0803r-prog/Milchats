@@ -604,7 +604,8 @@ async function inner(req, res) {
       }
       // ---- WhatsApp API oficial de Meta (solo administrador): el token nunca vuelve al navegador ----
       if (typeof b.accion === 'string' && b.accion.startsWith('wa_api_')) {
-      if (b.accion === 'wa_api_estado') return res.status(200).json({ ok: true, ...(await waapi.leer()) });
+      if (b.accion === 'wa_api_estado') return res.status(200).json({ ok: true, ...(await waapi.leer()), suscrita: await waapi.estaSuscrita().catch(() => null) });
+      if (b.accion === 'wa_api_suscribir') { try { await waapi.suscribir(); return res.status(200).json({ ok: true, ...(await waapi.leer()), suscrita: true }); } catch (e) { return res.status(400).json({ error: e.message }); } }
         if (b.accion === 'wa_api_conectar') { try { return res.status(200).json({ ok: true, ...(await waapi.conectar({ token: b.token, phone_id: b.phone_id, waba_id: b.waba_id })) }); } catch (e) { return res.status(400).json({ error: e.message }); } }
         if (b.accion === 'wa_api_probar') { try { return res.status(200).json({ ok: true, ...(await waapi.probar({ telefono: b.telefono, phone_id: b.phone_id })) }); } catch (e) { return res.status(200).json({ ok: false, error: e.message }); } }
         if (b.accion === 'wa_api_quitar') { try { return res.status(200).json({ ok: true, ...(await waapi.quitarNumero(b.phone_id)) }); } catch (e) { return res.status(400).json({ error: e.message }); } }
