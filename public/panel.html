@@ -2451,6 +2451,7 @@ function intgPanel(){
   else if(id==='capi'){const c=INTG.capi||{},pr=INTG.capip;
     h=c.conectado?`<p class="help">✓ Pixel <b>${esc(c.pixel_id)}</b>${c.nombre?' · '+esc(c.nombre):''} conectado · token <b>${esc(c.token_fin||'')}</b>${c.test_code?' · modo prueba <b>'+esc(c.test_code)+'</b>':''}</p>
       ${pr?`<div class="igp">${pr.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
+      <label>CÓDIGO DEL ANUNCIO «CLIC A WHATSAPP» (ctwa_clid, opcional)</label><input class="t" id="iccl" autocomplete="off" placeholder="Si lo tienes, pégalo aquí" value="${esc(INTG.ccl||'')}">
       ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgCapiProbar(this)">${pr?'Enviar otra prueba':'Enviar un evento de prueba'}</button>${c.desde_vercel?'':'<button class="g" onclick="intgCapiQuitar()">Desconectar</button>'}</div>
       <p class="help" style="font-size:11.5px">«Enviar un evento de prueba» manda una compra de prueba al Pixel por WhatsApp. Es la llamada que Meta pide para <b>whatsapp_business_manage_events</b>. Míralo en Events Manager → tu Pixel → <b>Probar eventos</b>. Después de hacerla, Meta tarda hasta 24 horas en mostrarla como hecha.</p>`
     :`<ol class="help"><li>En <b>Events Manager</b> abre tu Pixel → <b>Configuración</b> → <b>API de Conversiones</b> → <b>Generar token de acceso</b> y cópialo.</li><li>El <b>ID del Pixel</b> está en esa misma pantalla (solo números).</li><li>Si quieres ver los eventos al instante, copia también el <b>código de evento de prueba</b> (pestaña «Probar eventos»). Es opcional.</li></ol>
@@ -2486,8 +2487,8 @@ function intgOpenai(b){const k=intgV('#iok');intgRun(b,async()=>{if(k)await api(
 function intgOpenaiQuitar(){if(!confirm('¿Quitar la clave guardada en el panel?'))return;intgRun(null,async()=>{await api('POST',{accion:'guardar_ia',proveedores:{openai:{borrarKey:true}}});await cargar()},'Clave eliminada')}
 function intgCapi(b){intgRun(b,async()=>{INTG.capi=await api('POST',{accion:'capi_conectar',token:intgV('#ict'),pixel_id:intgV('#icp'),test_code:intgV('#icc')})},'Pixel conectado ✓')}
 function intgCapiQuitar(){if(!confirm('¿Desconectar el Pixel?'))return;intgRun(null,async()=>{INTG.capi=await api('POST',{accion:'capi_desconectar'});INTG.capip=null},'Pixel desconectado')}
-async function intgCapiProbar(b){if(b){b.disabled=true;b.textContent='Enviando…'}
-  try{const r=await api('POST',{accion:'capi_probar'});INTG.capip=r}catch(e){if(e&&e.auth)throw e;INTG.capip={pasos:[{ok:false,que:'Enviar un evento de prueba',permiso:'whatsapp_business_manage_events',titulo:'No se pudo enviar',error:e.message||''}]}}
+async function intgCapiProbar(b){const el=$('#iccl');INTG.ccl=el?el.value.trim():'';if(b){b.disabled=true;b.textContent='Enviando…'}
+  try{const r=await api('POST',{accion:'capi_probar',ctwa_clid:INTG.ccl});INTG.capip=r}catch(e){if(e&&e.auth)throw e;INTG.capip={pasos:[{ok:false,que:'Enviar un evento de prueba',permiso:'whatsapp_business_manage_events',titulo:'No se pudo enviar',error:e.message||''}]}}
   animar=false;render()}
 function intgWa(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',token:intgV('#iwt'),phone_id:intgV('#iwp'),waba_id:intgV('#iww')})},'WhatsApp API conectada ✓')}
 function intgWaAgregar(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',phone_id:intgV('#iwp2')})},'Número agregado ✓')}
