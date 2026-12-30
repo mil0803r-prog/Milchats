@@ -1734,6 +1734,31 @@ body.claro .wapp .wav svg{fill:#fff}
 .wapp .wcomp{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 @media(max-width:900px){.wapp.abierto{position:fixed;inset:0;z-index:200;height:100vh;height:100dvh;margin:0;border-radius:0;border:0}.wapp{grid-template-columns:1fr;height:calc(100vh - 170px)}.wapp.abierto .wl{display:none}.wapp:not(.abierto) .wch{display:none}.wapp .wback{display:block}.wapp .wmsgs{padding:12px 4%}.wapp .wmsg{max-width:84%}}
 
+/* Distribucion de 4 columnas (como el chat en vivo de Chatea Pro): filtros | chats | conversacion | datos del cliente */
+body.watab #app .top .crumb,body.watab #app .top .search,body.watab #app .top .botsw,body.watab #app .top .live,body.watab #app .top .tema,body.watab #app .top .errtag,body.watab #app .top .bell{display:none!important}
+body.watab #app .top{height:46px;padding:0 16px;justify-content:flex-end}body.watab #app .top .topr{margin-left:auto}
+body.watab #app .content{padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+body.watab .wapp{grid-template-rows:minmax(0,1fr);grid-template-columns:218px minmax(270px,330px) minmax(0,1fr) 316px;flex:1 1 0;height:auto;min-height:0;margin:0;border-radius:0;border-width:1px 0 0 0}
+.wapp .wnav{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:auto;padding:14px 12px;border-right:1px solid var(--wb);background:var(--wl)}
+.wapp .wnt{display:flex;align-items:center;gap:10px;padding:2px 6px 12px}.wapp .wnt b{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.wapp .wlogo.s{width:32px;height:32px;margin:0;border-radius:10px;display:grid;place-items:center;background:#00a884;flex:none}.wapp .wlogo.s svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wapp .wks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.wapp .wks div{background:var(--wh);border-radius:10px;padding:8px 10px}
+.wapp .wks b{display:block;font-size:20px;font-weight:700;line-height:1.1}.wapp .wks span{display:block;font-size:10.5px;color:var(--wm);line-height:1.25;margin-top:2px}.wapp .wks .al{background:#fff1d6}.wapp .wks .al b{color:#b45309}body:not(.claro) .wapp .wks .al{background:#3a2d12}
+.wapp .wnh{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--wm);padding:10px 8px 4px}
+.wapp .wfi{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:var(--wt);padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left;font-family:inherit}
+.wapp .wfi:hover{background:var(--whov)}.wapp .wfi.on{background:var(--wsel);font-weight:700;color:#00a884}.wapp .wfi span{width:20px;text-align:center}.wapp .wfi em{font-style:normal;flex:1}.wapp .wfi i{font-style:normal;font-size:12px;color:var(--wm)}
+.wapp .wcli{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;padding:18px 16px;border-left:1px solid var(--wb);background:var(--wl)}
+.wapp .wcav{width:76px;height:76px;border-radius:50%;background:var(--wav);display:grid;place-items:center;margin:0 auto}.wapp .wcav svg{width:60%;height:60%}
+.wapp .wcn{text-align:center;font-size:17px;font-weight:700;margin-top:6px}.wapp .wcnum{text-align:center;font-size:13px;color:var(--wm)}
+.wapp .wct{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}.wapp .wct span{font-size:11.5px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border-radius:999px;padding:3px 10px}
+.wapp .wch2{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--wm);margin:14px 0 4px;display:flex;align-items:center;gap:6px}.wapp .wch2 i{font-style:normal;background:var(--wh);border-radius:999px;padding:1px 8px;font-size:11px}
+.wapp .wcf{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:3px 0}.wapp .wcf span{color:var(--wm);flex:none}.wapp .wcf b{font-weight:600;text-align:right;word-break:break-word}
+.wapp .wcp{background:var(--wh);border-radius:12px;padding:11px 12px;margin-bottom:8px}.wapp .wcph{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:13.5px}
+.wapp .wcpe{font-size:10.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:999px;padding:2px 9px;white-space:nowrap}.wapp .wcpt{font-size:18px;font-weight:800;margin:4px 0 4px;color:#00a884}.wapp .wcpd{font-size:11px;color:var(--wm);margin-top:5px}
+.wapp .wcv{color:var(--wm);font-size:13px;text-align:center;padding:30px 10px}.wapp .wcv.s{padding:14px 6px;background:var(--wh);border-radius:12px}
+@media(max-width:1360px){body.watab .wapp{grid-template-columns:minmax(270px,330px) minmax(0,1fr) 300px}.wapp .wnav{display:none}}
+@media(max-width:1060px){body.watab .wapp{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}.wapp .wcli{display:none}}
+@media(max-width:900px){body.watab #app .top{height:56px;justify-content:space-between}body.watab #app .top .topr{margin-left:auto}body.watab .wapp{grid-template-columns:1fr;height:auto}body.watab .wapp.abierto{height:100vh}}
 /* Barra de WhatsApp: fotos y plantillas */
 .wapp .wclip{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wapp .wclip svg{width:22px;height:22px;fill:none;stroke:var(--wm);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.wapp .wclip.on svg,.wapp .wclip:hover svg{stroke:#00a884}
 .wapp .wprev{display:flex;gap:8px;padding:8px 16px;background:var(--wh);overflow-x:auto}
@@ -2413,7 +2438,7 @@ function waDia(ts){const d=new Date(ts),h=new Date(),ay=new Date(h);ay.setDate(h
  if(d.toDateString()===h.toDateString())return 'Hoy';if(d.toDateString()===ay.toDateString())return 'Ayer';
  return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 // Cuantos mensajes seguidos del cliente siguen sin respuesta (el numerito verde de WhatsApp)
-const waSinResp=v=>{let n=0;for(let i=v.ms.length-1;i>=0&&v.ms[i].rol==='cliente';i--)n++;return n};
+const waSinResp=v=>{let n=0;const m=v.ms.filter(x=>x.rol!=='nota');for(let i=m.length-1;i>=0&&m[i].rol==='cliente';i--)n++;return n};
 function waPalomitas(v,m){if(m.rol==='cliente')return '';const vt=(D.vistos||{})[v.psid]||0;return vt&&Date.parse(m.ts)<=vt?`<span class="leido">${WASVG.dos}</span>`:WASVG.uno}
 function waMsgsHTML(v){
   let out='',dia='',prev='';
@@ -2430,14 +2455,23 @@ function waPanel(VW){
   const cur=VW.find(v=>v.psid===sel);
   const q=WAQ.trim().toLowerCase();
   const esperan=VW.filter(v=>D.pausas[v.psid]).length;
-  const L=VW.filter(v=>(WAF==='todos'||D.pausas[v.psid])&&(!q||(waNom(v.psid)+' '+waNum(v.psid)+' '+prevMsg(v.ult)).toLowerCase().includes(q)));
+  const hoyS=new Date().toDateString(),conPed=new Set((D.pedidos||[]).map(p=>p.psid));
+  const FIL={todos:()=>true,espera:v=>!!D.pausas[v.psid],sinresp:v=>waSinResp(v)>0,hoy:v=>v.ms.some(m=>m.rol==='cliente'&&new Date(m.ts).toDateString()===hoyS),pedido:v=>conPed.has(v.psid)};
+  const L=VW.filter(v=>(FIL[WAF]||FIL.todos)(v)&&(!q||(waNom(v.psid)+' '+waNum(v.psid)+' '+prevMsg(v.ult)).toLowerCase().includes(q)));
   const fila=v=>{const n=waSinResp(v),hum=!!D.pausas[v.psid],ult=v.ult,out=ult.rol!=='cliente';
     const tick=out?`<span class="wk ${((D.vistos||{})[v.psid]||0)>=Date.parse(ult.ts)?'leido':''}">${((D.vistos||{})[v.psid]||0)>=Date.parse(ult.ts)?WASVG.dos:WASVG.uno}</span>`:'';
     const pre=ult.rol==='bot'?'🤖 '+prevMsg(ult):ult.rol==='humano'?'Tú: '+prevMsg(ult):prevMsg(ult);
     return `<div class="wrow ${v.psid===sel?'on':''} ${n?'nuevo':''}" onclick="chatAbrir('${esc(v.psid)}')"><div class="wav">${WASVG.persona}</div><div class="wrb"><div class="wr1"><b>${esc(waNom(v.psid))}</b><time>${waHoraLista(ult.ts)}</time></div><div class="wr2">${tick}<em>${esc(pre)}</em>${hum?'<span class="wbadge h" title="Espera a una persona">👤</span>':n?`<span class="wbadge">${n}</span>`:''}</div></div></div>`};
+  const nHoy=VW.filter(FIL.hoy).length,nSin=VW.filter(FIL.sinresp).length,nPed=VW.filter(FIL.pedido).length;
+  const fi=(k,ic,t,n)=>`<button class="wfi ${WAF===k?'on':''}" onclick="WAF='${k}';animar=false;render()"><span>${ic}</span><em>${t}</em><i>${n}</i></button>`;
+  const nav=`<aside class="wnav"><div class="wnt"><div class="wlogo s"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></div><b>WhatsApp</b></div>
+    <div class="wks"><div><b>${nHoy}</b><span>chats que llegaron hoy</span></div><div><b>${VW.length}</b><span>conversaciones</span></div><div class="${esperan?'al':''}"><b>${esperan}</b><span>esperan a una persona</span></div><div><b>${(D.pedidos||[]).filter(p=>esWA(p.psid)).length}</b><span>pedidos tomados</span></div></div>
+    <div class="wnh">Conversaciones</div>
+    ${fi('todos','💬','Todos',VW.length)}${fi('hoy','🕘','Llegaron hoy',nHoy)}${fi('sinresp','✉️','Sin responder',nSin)}${fi('espera','👤','Esperan a una persona',esperan)}
+    <div class="wnh">Pedidos</div>
+    ${fi('pedido','🛍','Con pedido',nPed)}</aside>`;
   const lista=`<div class="wl"><div class="wltop"><b>Chats</b><span>${VW.length} conversaci${VW.length===1?'ón':'ones'}</span></div>
     <div class="wsearch">${WASVG.lupa}<input id="waq" placeholder="Busca un chat o un número" value="${esc(WAQ)}" oninput="waBuscar(this.value)"></div>
-    <div class="wpills"><button class="${WAF==='todos'?'on':''}" onclick="WAF='todos';animar=false;render()">Todos</button><button class="${WAF==='espera'?'on':''}" onclick="WAF='espera';animar=false;render()">Esperan a una persona${esperan?' '+esperan:''}</button></div>
     <div class="wrows">${L.length?L.map(fila).join(''):`<div class="wlvacio">${VW.length?'Ningún chat coincide con tu búsqueda.':'Aún no ha escrito nadie por WhatsApp.<br>Cuando un cliente escriba al número conectado, su chat aparecerá aquí y el asistente le contestará.'}</div>`}</div></div>`;
   const EMO=['😀','😊','😉','😍','🙏','👍','👌','🙌','😅','😂','🥰','😘','🤝','💪','🎉','✅','📦','🚚','💳','📍','⭐','❤️','🔥','👋'];
   const chat=cur?`<div class="wch"><div class="wtopb"><button class="wback" onclick="chatVolver()" aria-label="Volver a los chats">←</button><div class="wav">${WASVG.persona}</div><div class="wn"><b>${esc(waNom(cur.psid))}</b><small>${esc(waNum(cur.psid))}</small></div>
@@ -2448,7 +2482,24 @@ function waPanel(VW){
     <div class="wtabs"><button type="button" class="${NOTAM?'':'on'}" onclick="notaModo(false)">Responder</button><button type="button" class="n ${NOTAM?'on':''}" onclick="notaModo(true)">Nota</button><span>${NOTAM?'Solo la ve tu equipo · no se envía al cliente':''}</span></div>
     <div class="wcomp ${NOTAM?'nota':''}"><button class="wemo" onclick="WAEMO=!WAEMO;animar=false;render()" aria-label="Emojis" title="Emojis">😊</button>${NOTAM?'':`<label class="wemo wclip" title="Enviar fotos" aria-label="Enviar fotos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><input type="file" accept="image/*" multiple hidden onchange="waImgSel(this)"></label><button class="wemo wclip ${WT.abierto?'on':''}" type="button" onclick="waTplToggle()" title="Plantillas de WhatsApp (para escribir pasadas las 24 horas)" aria-label="Plantillas"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></button>`}<textarea id="wax" rows="1" placeholder="${NOTAM?'Escribe una nota interna…':'Escribe un mensaje'}" oninput="waAuto(this)" onkeydown="waTecla(event)">${esc(WADRAFT)}</textarea><button class="wsend" onclick="waEnviar()" aria-label="${NOTAM?'Guardar nota':'Enviar'}">${WASVG.enviar}</button></div></div>`
     :`<div class="wch"><div class="wvacio"><div class="wdood"></div><div class="wv"><div class="wlogo"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></div><h3>WhatsApp en MILCHATS</h3><p>Elige un chat de la izquierda para ver la conversación completa.<br>El asistente contesta por ti; si escribes tú, se apaga solo en ese chat.</p>${VW.length?'':'<button class="wcon" onclick="ir(\'integraciones\')">Conectar WhatsApp</button>'}<div class="wsec">🔒 Conectado a la API oficial de WhatsApp</div></div></div></div>`;
-  return `<div class="wapp ${cur?'abierto':''}">${lista}${chat}</div>`}
+  return `<div class="wapp ${cur?'abierto':''}">${nav}${lista}${chat}${waClienteHTML(cur)}</div>`}
+// Columna derecha: datos del cliente y sus pedidos (como el panel de contacto de Chatea Pro)
+function waClienteHTML(cur){
+  if(!cur)return `<aside class="wcli"><div class="wcv">Elige un chat para ver los datos del cliente y sus pedidos.</div></aside>`;
+  const ED=D.estadosDef||{},pk=p=>p.psid+'|'+p.ts,es=p=>((D.estadosPedido||{})[pk(p)]||{}).estado||'nuevo';
+  const P=(D.pedidos||[]).filter(p=>p.psid===cur.psid).sort((a,b)=>a.ts<b.ts?1:-1);
+  const real=cur.ms.filter(m=>m.rol!=='nota'),cl=real.filter(m=>m.rol==='cliente'),prim=real[0],ult=real[real.length-1];
+  const pa=banderaDe(cur.psid),tags=msgTags(cur.psid);
+  const fila=(k,v)=>v?`<div class="wcf"><span>${k}</span><b>${v}</b></div>`:'';
+  const ped=P.length?P.map(p=>{const e=ED[es(p)]||{nombre:es(p),color:'#94a3b8'};return `<div class="wcp"><div class="wcph"><b>${esc(p.producto||'Pedido')}${p.cantidad?' × '+esc(String(p.cantidad)):''}</b><span class="wcpe" style="--c:${e.color||'#94a3b8'}">${esc(e.nombre||'')}</span></div>
+      ${p.total?`<div class="wcpt">${esc(String(p.total))}</div>`:''}
+      ${fila('Nombre',esc(p.nombre||''))}${fila('Celular',esc(p.telefono||''))}${fila('País',esc(p.pais||''))}${fila('Ciudad',esc(p.ciudad||''))}${fila('Dirección',esc(p.direccion||''))}
+      <div class="wcpd">${hora(p.ts)}</div></div>`}).join(''):'<div class="wcv s">Este cliente todavía no tiene pedidos.</div>';
+  return `<aside class="wcli"><div class="wcav">${WASVG.persona}</div><div class="wcn">${esc(waNom(cur.psid))}${pa}</div><div class="wcnum">${esc(waNum(cur.psid))}</div>
+    <div class="wct">${tags.map(x=>`<span style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[cur.psid]?'<span style="--tc:#b45309">Espera a una persona</span>':''}</div>
+    <div class="wch2">Datos</div>
+    ${fila('Asistente',D.pausas[cur.psid]?'Apagado en este chat':'Activo')}${fila('Mensajes del cliente',String(cl.length))}${fila('Primer mensaje',prim?esc(hora(prim.ts)):'')}${fila('Último mensaje',ult?esc(hora(ult.ts)):'')}
+    <div class="wch2">Pedidos del cliente <i>${P.length}</i></div>${ped}</aside>`}
 function waBuscar(v){WAQ=v;clearTimeout(waBuscar._t);waBuscar._t=setTimeout(()=>{animar=false;render();const e=document.getElementById('waq');if(e){e.focus();e.setSelectionRange(v.length,v.length)}},220)}
 let WAIMGS=[],WT={abierto:false,cargando:false,lista:null,err:'',sel:null,vars:[],enviando:false};
 function waPrevHTML(){return WAIMGS.length?`<div class="wprev">${WAIMGS.map(x=>`<div class="ibp ${x.err?'err':''}" title="${esc(x.err||x.nombre)}"><img src="${esc(x.local)}" alt=""><button onclick="waImgQuitar('${x.id}')" aria-label="Quitar">✕</button>${x.err?'<em>!</em>':x.url?'':`<i style="width:${x.pct}%"></i>`}</div>`).join('')}</div>`:''}
@@ -2543,8 +2594,9 @@ function render(){
   const lim=(ADM&&D.limiteMeta)?`<div class="aviso" style="border-color:#fecaca;background:#fef2f2"><b>⚠ Facebook limitó tu app por exceso de consultas por hora</b><br><span style="font-size:13px">Mientras dure, el panel no pide fotos ni nombres y la app puede fallar al responder o conectar páginas. Se libera sola, aprox. a las <b>${new Date(D.limiteMeta.hasta).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</b> (puede tardar hasta 1 hora). No hace falta hacer nada.</span></div>`:'';
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<details class="aviso avd" ${PERR_OPEN?'open':''} ontoggle="PERR_OPEN=this.open"><summary><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook</b><em>Ver detalle</em></summary><div class="avb"><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Si Meta ya aprobó los permisos, este aviso es de ANTES: pulsa «Reparar ahora» y se borra solo si ya funciona. Si vuelve a salir, el acceso de la página es viejo: pulsa «Reconectar con Facebook» para generar uno nuevo. Mientras tanto el bot funciona igual.</span><div class="act" style="margin:8px 0 0"><button class="b" onclick="repararErrores(this)">🔧 Reparar ahora</button><button class="g" onclick="fbAbrir()">Reconectar con Facebook</button></div></div></details>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  let h=(tab==='avisos'?alm+lim+perr:'')+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]}${({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]?' <span class="serif">'+({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]+'</span>':''}</h2><p>${meta[2]}</p></div>
-    <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`;
+  document.body.classList.toggle('watab',tab==='whatsapp');
+  let h=(tab==='whatsapp'?'':(tab==='avisos'?alm+lim+perr:'')+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]}${({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]?' <span class="serif">'+({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]+'</span>':''}</h2><p>${meta[2]}</p></div>
+    <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`);
   let pills='',b='';
   if(tab==='comentarios'){
     pills=`<div class="pills">${['todos','privado','responder','humano','ocultar','ignorar','apagado','error'].map(f=>`<button class="${filtro===f?'on':''}${f==='error'?' pe':''}" onclick="filtro='${f}';animar=true;render()">${f}<i>${f==='todos'?C.length:C.filter(c=>c.accion===f).length}</i></button>`).join('')}</div>`;
@@ -2734,6 +2786,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
+  if(tab==='whatsapp')$('#main').innerHTML=b;else
   $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','asistentes','comentarios','almacen','integraciones'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;if(el.type!=='date')el.focus();if(keep==='msgx')msgAuto(el)}}
