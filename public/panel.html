@@ -850,7 +850,7 @@ label i.er{color:var(--badt)}
 #app .fxm{min-width:0;display:flex;flex-direction:column;gap:10px;position:relative}
 #app .fxtb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #app .fxtb .sp{flex:1}
-#app .fxnm{width:270px;font-weight:700}#app .fxcs{width:170px}
+#app .fxnm{width:270px;font-weight:700}#app .fxcs{width:170px}#app .fxfija{display:inline-flex;align-items:center;gap:6px;width:auto;max-width:210px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--s1);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
 #app .fxam{position:relative}
 #app .fxmn{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:240px;background:var(--s0);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.18);padding:6px;display:flex;flex-direction:column;animation:fxpop .18s var(--ease)}
 @keyframes fxpop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -4048,7 +4048,7 @@ function fxLienzo(){
   const v=FXview[f.id]=FXview[f.id]||{x:30,y:30,z:1,nuevo:true};
   return `<div class="fxtb ${FXmas?'mas':''}"><input class="t fxnm" value="${esc(f.nombre)}" maxlength="80" placeholder="Nombre del flujo" oninput="fxSetF('nombre',this.value)">
     <label class="sw fx2"><input type="checkbox" ${f.activo!==false?'checked':''} onchange="fxSetF('activo',this.checked)"><i></i>Activo</label>
-    <select class="t fxcs fx2" title="Carpeta" onchange="fxSetF('carpeta',this.value)"><option value="">📁 Sin carpeta</option>${FX.carpetas.map(c=>`<option value="${c.id}" ${f.carpeta===c.id?'selected':''}>📁 ${esc(c.nombre)}</option>`).join('')}</select>
+    ${fxCarpetaFija(f)?`<span class="fxcs fx2 fxfija" title="Este flujo pertenece a la carpeta de su país y no se cambia de carpeta">${fxCarpetaFija(f).icono?esc(fxCarpetaFija(f).icono):'📁'} ${esc(fxCarpetaFija(f).nombre)} 🔒</span>`:`<select class="t fxcs fx2" title="Carpeta" onchange="fxSetF('carpeta',this.value)"><option value="">📁 Sin carpeta</option>${FX.carpetas.map(c=>`<option value="${c.id}" ${f.carpeta===c.id?'selected':''}>📁 ${esc(c.nombre)}</option>`).join('')}</select>`}
     <span class="sp"></span>
     <div class="fxam"><button class="g" onclick="FXmenu=!FXmenu;fxPintar()">+ Agregar paso ▾</button>${FXmenu?`<div class="fxmn">${Object.keys(FXT).filter(k=>k!=='inicio').map(k=>`<button onclick="fxAgregar('${k}')"><i style="background:${FXT[k].c}">${FXT[k].g}</i>${FXT[k].n}</button>`).join('')}</div>`:''}</div>
     <span class="fxz"><button title="Alejar" onclick="fxZoom(-1)">−</button><button title="Acercar" onclick="fxZoom(1)">+</button><button title="Ver todo" onclick="fxAjustar(false,true)">⤢</button></span>
@@ -4155,7 +4155,9 @@ async function fxAutoGuardar(){if(!FX)return;const v0=FXv;
     D.flujos={carpetas:r.flujos.carpetas,flujos:r.flujos.flujos}}
   catch(e){toast('No pude guardar el flujo nuevo: '+e.message,true)}}
 function fxMarca(){FXv++;fxBorrador();FXdirty=true;const e=document.getElementById('fxst');if(e){e.textContent='Cambios sin guardar';e.className='fxst d'}}
-function fxSetF(k,v){const f=fxF();f[k]=v;fxMarca();if(k==='nombre'||k==='activo'||k==='carpeta'){const s=document.querySelector('.fxs');if(s)s.innerHTML=fxLado()}}
+// Un flujo que ya esta en la carpeta de un pais se queda ahi (no se mueve a otra carpeta, ni al cambiar el selector, ni al duplicar)
+function fxCarpetaFija(f){const c=f&&f.carpeta&&(FX.carpetas||[]).find(x=>x.id===f.carpeta);return c&&(/^pais-/.test(c.id)||c.icono)?c:null}
+function fxSetF(k,v){const f=fxF();if(k==='carpeta'&&fxCarpetaFija(f)&&v!==f.carpeta)return toast('Este flujo se queda en la carpeta de su país',true);f[k]=v;fxMarca();if(k==='nombre'||k==='activo'||k==='carpeta'){const s=document.querySelector('.fxs');if(s)s.innerHTML=fxLado()}}
 function fxPizarra(){FXfull=!FXfull;document.body.classList.toggle('fxfull',FXfull);fxPintar();setTimeout(()=>{const c=document.getElementById('fxc');if(c)fxAjustar(true)},60)}
 function fxAbrir(id){FXlistaAb=false;FXnota='';FXsel=id;FXnodo='';FXmenu=false;fxPintar()}
 async function fxOrdenar(){
