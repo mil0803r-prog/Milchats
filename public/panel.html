@@ -45,7 +45,7 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ---------- LOGIN ---------- */
-#login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+#login{display:grid;place-items:center;min-height:100vh;position:relative;overflow:hidden;padding:24px;background:radial-gradient(900px 560px at 12% 0%,#1e3a8a 0,transparent 62%),radial-gradient(900px 600px at 92% 100%,#1d4ed8 0,transparent 58%),#060d1c}
 .hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#1e3a8a 0%,#1e40af 45%,#3b82f6 110%);padding:38px 50px;display:flex;flex-direction:column}
 .blob{position:absolute;background:rgba(255,255,255,.14);border-radius:38%}
 .blob.a{width:340px;height:340px;top:-90px;right:-60px;animation:float1 14s ease-in-out infinite}
@@ -84,11 +84,38 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 .go:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(37,99,235,.42)}
 .go:hover svg{transform:translateX(4px)}.go svg{transition:.3s var(--ease)}
 .go.load svg{display:none}.go.load::after{content:"";width:16px;height:16px;border:2px solid var(--ln);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-.gor{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mut);font-size:12px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:var(--line,#e5e7eb)}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line,#d1d5db);border-radius:12px;background:#fff;color:#1f2937;font-weight:600;text-decoration:none;font-size:14px}.gbtn:hover{background:#f9fafb}
 .secure{margin-top:20px;text-align:center;color:var(--mut);font-size:12px;display:flex;gap:6px;justify-content:center;align-items:center}
 .secure svg{width:13px;height:13px}
 #err{color:var(--bad);font-size:13px;min-height:18px;margin:10px 0 0;text-align:center}
+/* --- login centrado, con movimiento de fondo --- */
+.lbg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.lbg .blob{background:rgba(96,165,250,.10)}
+.fi{position:absolute;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);box-shadow:0 14px 34px rgba(0,0,0,.28);animation:lfloat 7s ease-in-out var(--d,0s) infinite alternate}
+.fi svg{width:30px;height:30px}
+.fi.sm{width:46px;height:46px;border-radius:14px}.fi.sm svg{width:24px;height:24px}
+.fi.st svg{fill:none;stroke:#cfe0ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes lfloat{0%{transform:translateY(0) rotate(var(--r,-4deg))}100%{transform:translateY(-22px) rotate(calc(var(--r,-4deg) * -1))}}
+.nc{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:15px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#e7efff;font-size:13px;line-height:1.25;box-shadow:0 16px 40px rgba(0,0,0,.3);opacity:0;animation:nchip 24s ease-in-out var(--d,0s) infinite}
+.nc i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)}
+.nc i svg{width:20px;height:20px}.nc i.st svg{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nc b{display:block;font-weight:600}.nc span{color:#a9c2f5;font-size:12px}
+@keyframes nchip{0%{opacity:0;transform:translateY(16px) scale(.96)}2.5%{opacity:1;transform:translateY(0) scale(1)}12%{opacity:1;transform:translateY(-4px) scale(1)}15%{opacity:0;transform:translateY(-14px) scale(.98)}100%{opacity:0}}
+.lmid{position:relative;z-index:1;width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
+.lcard{max-width:410px;width:100%;text-align:left}
+.lcard .brand{justify-content:center}.lcard h1,.lcard .sub{text-align:center}
+.ltag{margin:18px 0 0;text-align:center;color:#9fb6e6;font-size:13px}.ltag .serif{color:#cfe0ff}
+.gor{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#8aa0c6;font-size:12px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
+/* boton oficial "Iniciar sesion con Google": fondo blanco, borde #747775, texto #1F1F1F, logo G a color */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:44px;margin-top:12px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font:500 14px/20px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.25px;text-decoration:none;cursor:pointer;transition:background .2s,box-shadow .2s}
+.gbtn:hover{background:#f6f7f9;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.gbtn:active{background:#eceff3}.gbtn svg{width:20px;height:20px;flex:none}
+.lsw{margin:16px 0 0;text-align:center;font-size:13px;color:#9fb6e6}.lsw a{color:#8cb4ff;font-weight:600;cursor:pointer;text-decoration:none}.lsw a:hover{text-decoration:underline}
+.lnote{margin:10px 0 0;font-size:12px;color:#9fb6e6;text-align:center}
+.lok{color:#4ade80;font-size:13px;text-align:center;margin:0 0 6px}
+#rdone{text-align:center;padding:6px 0 2px}#rdone .okc{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4)}#rdone .okc svg{width:28px;height:28px;fill:none;stroke:#4ade80;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1000px){.nc{display:none}.fi{opacity:.5}}
+@media(max-width:520px){#login{padding:14px}.fi{display:none}.lcard{padding:26px 20px}}
+
 
 /* ---------- APP (claro, azul) ---------- */
 #app{--bg:#eef3fb;--card:#fff;--bd:#e3e9f3;--tx:#0f1b33;--mut:#6b7a93;--ac:#2563eb;--ac2:#1d4ed8;--soft:#e8f0ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;
@@ -1560,38 +1587,48 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 
 <!-- ================= LOGIN ================= -->
 <div id="login" hidden>
-  <section class="hero">
-    <i class="blob a"></i><i class="blob b"></i><i class="blob c"></i>
-    <div class="brand rise"><span class="logo"><img src="/logo.svg?v=2" alt=""></span>MILCHATS</div>
-    <div class="hero-body">
-      <h2 class="rise" style="animation-delay:.15s">Tus ventas en Facebook, <span class="serif">claras</span> y en vivo.</h2>
-      <p class="rise" style="animation-delay:.3s">Comentarios, Messenger y pedidos de tu página atendidos por IA, todo en un solo lugar.</p>
-      <ul class="feats">
-        <li class="rise" style="animation-delay:.45s"><i><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Responde comentarios y chats al instante</li>
-        <li class="rise" style="animation-delay:.6s"><i><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg></i>Toma pedidos contra entrega por ti</li>
-        <li class="rise" style="animation-delay:.75s"><i><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></i>Tú tomas el control cuando quieras</li>
-      </ul>
-    </div>
-    <small>© Milchats · Plataforma de ventas con IA</small>
-  </section>
-  <section class="formside">
-    <form class="lcard rise" id="lcard" style="animation-delay:.2s" onsubmit="entrar();return false">
+  <div class="lbg" aria-hidden="true"><i class="blob a"></i><i class="blob b"></i><i class="blob c"></i><div class="fi " style="left:7%;top:14%;--d:0s;--r:-6deg"><i class="lic" data-i="wa"></i></div><div class="fi sm st" style="left:19%;top:70%;--d:1.2s;--r:5deg"><i class="lic" data-i="cart"></i></div><div class="fi g" style="left:13%;top:42%;--d:2.1s;--r:-4deg"><i class="lic" data-i="ig"></i></div><div class="fi " style="left:88%;top:16%;--d:0.6s;--r:5deg"><i class="lic" data-i="fb"></i></div><div class="fi  st" style="left:80%;top:64%;--d:1.8s;--r:-5deg"><i class="lic" data-i="pkg"></i></div><div class="fi sm st" style="left:93%;top:44%;--d:2.6s;--r:4deg"><i class="lic" data-i="bell"></i></div><div class="fi sm st" style="left:4%;top:82%;--d:0.9s;--r:-3deg"><i class="lic" data-i="check"></i></div><div class="fi sm st" style="left:72%;top:10%;--d:2.9s;--r:5deg"><i class="lic" data-i="truck"></i></div><div class="nc" style="left:5%;top:28%;--d:0s"><i class="lic st" data-i="cart" style="background:#2563eb"></i><div><b>Nuevo pedido</b><span>Lima · S/ 129.00</span></div></div><div class="nc" style="left:75%;top:30%;--d:3s"><i class="lic" data-i="wa" style=""></i><div><b>Mensaje nuevo</b><span>¿Tienen envío a Cusco?</span></div></div><div class="nc" style="left:8%;top:60%;--d:6s"><i class="lic st" data-i="cart" style="background:#7c3aed"></i><div><b>Carrito recuperado</b><span>+ S/ 89.00 en ventas</span></div></div><div class="nc" style="left:78%;top:50%;--d:9s"><i class="lic st" data-i="truck" style="background:#0ea5e9"></i><div><b>Pedido en camino</b><span>Guía 91827 · Olva</span></div></div><div class="nc" style="left:3%;top:74%;--d:12s"><i class="lic st" data-i="check" style="background:#16a34a"></i><div><b>Pago contra entrega</b><span>Confirmado por WhatsApp</span></div></div><div class="nc" style="left:72%;top:76%;--d:15s"><i class="lic" data-i="ig" style=""></i><div><b>Comentario respondido</b><span>Hace 2 segundos</span></div></div><div class="nc" style="left:10%;top:12%;--d:18s"><i class="lic st" data-i="pkg" style="background:#16a34a"></i><div><b>Pedido entregado</b><span>Quito · $ 38.50</span></div></div><div class="nc" style="left:70%;top:20%;--d:21s"><i class="lic" data-i="fb" style=""></i><div><b>Asistente IA</b><span>Respondió en 3 segundos</span></div></div></div>
+  <div class="lmid">
+    <form class="lcard rise" id="lcard" style="animation-delay:.1s" onsubmit="entrar();return false">
       <div class="brand"><span class="logo"><img src="/logo.svg?v=2" alt=""></span>MILCHATS</div>
       <h1>Bienvenido <span class="serif">de vuelta</span></h1>
-      <p class="sub">Ingresa con tu usuario o correo y tu contraseña. El dueño entra como <b>admin</b>.</p>
+      <p class="sub">Ingresa con tu usuario o correo y tu contraseña.</p>
       <label for="us">USUARIO O CORREO</label>
-      <div class="pw" style="margin-bottom:14px"><input id="us" type="text" autocomplete="username" placeholder="admin" autocapitalize="none" spellcheck="false"></div>
+      <div class="pw" style="margin-bottom:14px"><input id="us" type="text" autocomplete="username" placeholder="admin o tu@correo.com" autocapitalize="none" spellcheck="false"></div>
       <label for="pw">CONTRASEÑA</label>
       <div class="pw">
         <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••••" autofocus>
         <button type="button" id="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
       <button class="go" id="go" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-      <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.8-9.9 7-17z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuar con Google</a></div>
+      <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Iniciar sesión con Google</span></a></div>
       <p id="err"></p>
+      <p class="lsw">¿No tienes cuenta? <a onclick="loginModo('reg')">Crear cuenta</a></p>
       <div class="secure"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Conexión segura · sesión guardada en este equipo</div>
     </form>
-  </section>
+    <form class="lcard rise" id="rcard" hidden onsubmit="registrarse();return false">
+      <div class="brand"><span class="logo"><img src="/logo.svg?v=2" alt=""></span>MILCHATS</div>
+      <div id="rform">
+        <h1>Crea tu <span class="serif">cuenta</span></h1>
+        <p class="sub">Un administrador debe aprobarla antes de que puedas entrar.</p>
+        <label for="rn">NOMBRE</label>
+        <div class="pw" style="margin-bottom:14px"><input id="rn" type="text" autocomplete="name" placeholder="Ana Pérez" maxlength="60"></div>
+        <label for="re">CORREO</label>
+        <div class="pw" style="margin-bottom:14px"><input id="re" type="email" autocomplete="email" placeholder="tu@correo.com" autocapitalize="none" spellcheck="false"></div>
+        <label for="rp">CONTRASEÑA (mínimo 8)</label>
+        <div class="pw"><input id="rp" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="200"></div>
+        <button class="go" id="rgo" type="submit"><span>Crear cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <p id="rerr" style="color:var(--bad);font-size:13px;min-height:18px;margin:10px 0 0;text-align:center"></p>
+      </div>
+      <div id="rdone" hidden>
+        <div class="okc"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <h1>¡Solicitud <span class="serif">enviada!</span></h1>
+        <p class="sub">Te avisaremos cuando un administrador active tu cuenta. Después podrás entrar con tu correo y tu contraseña.</p>
+      </div>
+      <p class="lsw">¿Ya tienes cuenta? <a onclick="loginModo('in')">Iniciar sesión</a></p>
+    </form>
+    <p class="ltag">Tus ventas en Facebook, <span class="serif">claras</span> y en vivo.</p>
+  </div>
 </div>
 
 <!-- ================= APP ================= -->
@@ -1676,6 +1713,24 @@ $('#us').value=localStorage.getItem('pu')||'';
   if(c){try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_google',codigo:c})}),j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No se pudo entrar con Google');
     KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',j.usuario||'');$('#login').hidden=true;await cargar();fbInit();pushRef()}catch(x){KEY='';$('#login').hidden=false;$('#err').textContent=x.message}}})();
+// Iconos del fondo del login (los mismos de la app) y cambio entre entrar y crear cuenta
+const LIC={cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
+ pkg:'<svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>',
+ truck:'<svg viewBox="0 0 24 24"><path d="M1 4h13v12H1zM14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>'};
+function loginIconos(){document.querySelectorAll('#login .lic').forEach(e=>{const k=e.dataset.i;e.innerHTML=(typeof IL!=='undefined'&&IL[k])||LIC[k]||''})}
+function loginModo(m){$('#lcard').hidden=m!=='in';$('#rcard').hidden=m!=='reg';$('#err').textContent='';$('#rerr').textContent='';
+  if(m==='reg'){$('#rform').hidden=false;$('#rdone').hidden=true;setTimeout(()=>$('#rn').focus(),50)}else setTimeout(()=>$('#us').focus(),50)}
+async function registrarse(){
+  const go=$('#rgo'),nombre=$('#rn').value.trim(),email=$('#re').value.trim(),password=$('#rp').value;
+  if(!nombre||!email||!password){$('#rerr').textContent='Completa tu nombre, correo y contraseña';return}
+  go.classList.add('load');$('#rerr').textContent='';
+  try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'registro',nombre,email,password})}),j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'No se pudo crear la cuenta');
+    $('#rform').hidden=true;$('#rdone').hidden=false;$('#rn').value=$('#re').value=$('#rp').value='';$('#us').value=email}
+  catch(e){$('#rerr').textContent=e.message;const c=$('#rcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
+  go.classList.remove('load')}
 $('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
 
 function comentarios(){
@@ -2183,9 +2238,9 @@ function render(){
       <div class="roles"><div><b>Agente:</b> atiende comentarios y chats, ve pedidos y avisos.</div><div><b>Admin:</b> todo lo anterior + maneja el equipo y la IA.</div></div>
       <p class="help">Comparte la contraseña con la persona; no se puede volver a ver, solo cambiarla. Entran en la misma dirección del panel con su usuario.</p></div>`
     +(D.equipo.length?D.equipo.map((m,i)=>`<div class="card ${cls()}" ${d(i)}><div class="mem ${m.activo?'':'off'}"><span class="av">${esc(ini(m.nombre))}</span>
-      <div><div class="pname">${esc(m.nombre)} <span class="chip ${m.rol==='admin'?'adm':'age'}">${m.rol==='admin'?'Admin':'Agente'}</span>${m.activo?'':'<span class="chip off">Desactivado</span>'}</div>
+      <div><div class="pname">${esc(m.nombre)} <span class="chip ${m.rol==='admin'?'adm':'age'}">${m.rol==='admin'?'Admin':'Agente'}</span>${m.pendiente?'<span class="chip off" style="background:#fef3c7;color:#92400e">Pendiente de aprobación</span>':m.activo?'':'<span class="chip off">Desactivado</span>'}</div>
       <small>@${esc(m.usuario)}${m.email?' · '+esc(m.email):''} · ${m.ultimo?'último acceso '+hora(m.ultimo):'aún no ha entrado'}</small></div>
-      <div class="act" style="margin:0"><button class="g" onclick="correoMiembro('${esc(m.id)}','${esc(m.email||'')}')">Correo</button><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
+      <div class="act" style="margin:0"><button class="g" onclick="correoMiembro('${esc(m.id)}','${esc(m.email||'')}')">Correo</button><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':m.pendiente?'Aprobar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
   }
   if(tab==='tablero'&&D.tablero){
     const T=D.tablero,um=new Map(),uc=new Map();
@@ -4172,6 +4227,7 @@ function falloCarga(e){
   b.innerHTML=`<b>No pude cargar el panel.</b><span>${esc((e&&e.message)||'Error')}. Reintentando…</span><button onclick="reintentarCarga()">Reintentar ahora</button>`;
   b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
 function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
+loginIconos();
 if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
 setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom','asistentes','almacen','integraciones'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});

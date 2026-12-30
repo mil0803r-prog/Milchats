@@ -36,6 +36,10 @@ async function inner(req, res) {
       return res.status(200).json(r);
     }
 
+    if (req.method === 'POST' && b.accion === 'registro') {
+      try { return res.status(200).json(await auth.registrar({ nombre: b.nombre, email: b.email, password: b.password })); }
+      catch (e) { return res.status(400).json({ error: e.message }); }
+    }
     // Antes de entrar: que opciones de acceso hay, y el cambio del codigo de Google por la sesion (un solo uso)
     if (req.method === 'POST' && b.accion === 'login_opciones') return res.status(200).json({ google: require('../lib/google').configurado() });
     if (req.method === 'POST' && b.accion === 'login_google') {
@@ -747,7 +751,7 @@ module.exports = async function handler(req, res) {
   let pg = String((req.headers && req.headers['x-pagina']) || '').slice(0, 40);
   try {
     const b0 = req.body && typeof req.body === 'object' ? req.body : (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : {});
-    if (req.method === 'POST' && ['login', 'login_opciones', 'login_google'].includes(b0.accion)) pg = '';
+    if (req.method === 'POST' && ['login', 'login_opciones', 'login_google', 'registro'].includes(b0.accion)) pg = '';
   } catch { /* cuerpo no valido: lo resuelve el manejador */ }
   try { return await paginas.correr(pg, () => inner(req, res)); }
   catch (e) {
