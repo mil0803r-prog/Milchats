@@ -3804,7 +3804,15 @@ function notaModo(v){NOTAM=!!v;const el=document.getElementById('wax');if(el)WAD
 async function notaEnviar(){const el=document.getElementById('wax'),t=((el?el.value:WADRAFT)||'').trim();if(!t||!sel||!esWA(sel))return;
   try{await api('POST',{accion:'nota_chat',psid:sel,texto:t});WADRAFT='';animar=false;await cargar();render();bajarChat()}catch(e){if(e&&e.auth)throw e;toast('No se pudo guardar la nota: '+e.message,true)}}
 // Burbujas del chat + "Enviado / Visto" debajo del ultimo mensaje nuestro (solo si el ultimo del chat es nuestro, como en Messenger)
+// Chats viejos o sin pais: aviso interno (solo del panel, no se guarda) para que se vea por que no tienen banderita
+function notaSinPais(cur){
+  const ms=cur.ms;if(banderaDe(cur.psid)||ms.some(m=>m.rol==='nota'&&/pa[ií]s o la zona|reconoci[oó] el pa[ií]s/.test(m.texto||'')))return null;
+  const cl=ms.map((m,i)=>[m,i]).filter(([m])=>m.rol==='cliente'&&m.texto);if(cl.length<2)return null;
+  const [m,i]=cl[1],lug=String(m.texto).replace(/\s+/g,' ').slice(0,120);
+  return{i,nota:{rol:'nota',por:'Sistema',ts:m.ts,texto:`⚠️ El asistente no reconoció el país o la zona||El cliente escribió «${lug}» y este chat sigue sin país asignado. Escríbele para confirmar de dónde es.`}}}
 function msgsHTML(cur){
+  const sp=notaSinPais(cur),ms0=cur.ms;
+  if(sp){let k=sp.i+1;while(k<ms0.length&&ms0[k].rol==='nota')k++;cur={...cur,ms:[...ms0.slice(0,k),sp.nota,...ms0.slice(k)]}}
   const ms=cur.ms,vt=(D.vistos||{})[cur.psid]||0,rs=ms.filter(x=>x.rol!=='nota'),ultOut=rs.length&&rs[rs.length-1].rol!=='cliente';
   let seenI=-1,outI=-1;ms.forEach((m,i)=>{if(m.rol!=='cliente'){outI=i;if(vt&&Date.parse(m.ts)<=vt)seenI=i}});
   const mark=i=>!ultOut?'':i===seenI?`<div class="vis visto">✓✓ Visto</div>`:(i===outI&&outI>seenI?`<div class="vis">✓ Enviado</div>`:'');
