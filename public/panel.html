@@ -87,34 +87,93 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 .secure{margin-top:20px;text-align:center;color:var(--mut);font-size:12px;display:flex;gap:6px;justify-content:center;align-items:center}
 .secure svg{width:13px;height:13px}
 #err{color:var(--bad);font-size:13px;min-height:18px;margin:10px 0 0;text-align:center}
-/* --- login centrado, con movimiento de fondo --- */
-.lbg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.lbg .blob{background:rgba(96,165,250,.10)}
-.fi{position:absolute;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);box-shadow:0 14px 34px rgba(0,0,0,.28);animation:lfloat 7s ease-in-out var(--d,0s) infinite alternate}
-.fi svg{width:30px;height:30px}
-.fi.sm{width:46px;height:46px;border-radius:14px}.fi.sm svg{width:24px;height:24px}
-.fi.st svg{fill:none;stroke:#cfe0ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@keyframes lfloat{0%{transform:translateY(0) rotate(var(--r,-4deg))}100%{transform:translateY(-22px) rotate(calc(var(--r,-4deg) * -1))}}
-.nc{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:15px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#e7efff;font-size:13px;line-height:1.25;box-shadow:0 16px 40px rgba(0,0,0,.3);opacity:0;animation:nchip 24s ease-in-out var(--d,0s) infinite}
-.nc i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)}
-.nc i svg{width:20px;height:20px}.nc i.st svg{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nc b{display:block;font-weight:600}.nc span{color:#a9c2f5;font-size:12px}
-@keyframes nchip{0%{opacity:0;transform:translateY(16px) scale(.96)}2.5%{opacity:1;transform:translateY(0) scale(1)}12%{opacity:1;transform:translateY(-4px) scale(1)}15%{opacity:0;transform:translateY(-14px) scale(.98)}100%{opacity:0}}
-.lmid{position:relative;z-index:1;width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
-.lcard{max-width:410px;width:100%;text-align:left}
-.lcard .brand{justify-content:center}.lcard h1,.lcard .sub{text-align:center}
-.ltag{margin:18px 0 0;text-align:center;color:#9fb6e6;font-size:13px}.ltag .serif{color:#cfe0ff}
-.gor{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#8aa0c6;font-size:12px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
-/* boton oficial "Iniciar sesion con Google": fondo blanco, borde #747775, texto #1F1F1F, logo G a color */
-.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:44px;margin-top:12px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font:500 14px/20px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.25px;text-decoration:none;cursor:pointer;transition:background .2s,box-shadow .2s}
-.gbtn:hover{background:#f6f7f9;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
-.gbtn:active{background:#eceff3}.gbtn svg{width:20px;height:20px;flex:none}
-.lsw{margin:16px 0 0;text-align:center;font-size:13px;color:#9fb6e6}.lsw a{color:#8cb4ff;font-weight:600;cursor:pointer;text-decoration:none}.lsw a:hover{text-decoration:underline}
-.lnote{margin:10px 0 0;font-size:12px;color:#9fb6e6;text-align:center}
-.lok{color:#4ade80;font-size:13px;text-align:center;margin:0 0 6px}
-#rdone{text-align:center;padding:6px 0 2px}#rdone .okc{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4)}#rdone .okc svg{width:28px;height:28px;fill:none;stroke:#4ade80;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:1000px){.nc{display:none}.fi{opacity:.5}}
-@media(max-width:520px){#login{padding:14px}.fi{display:none}.lcard{padding:26px 20px}}
+/* --- LOGIN: aurora, particulas, tarjeta de cristal con borde de luz --- */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+#login{--a1:#6366f1;--a2:#8b5cf6;--a3:#22d3ee;--ink:#05060f;--glass:rgba(14,15,32,.58);--tx2:#a5b4d4;
+  display:grid;place-items:center;min-height:100vh;position:relative;overflow:hidden;padding:24px;background:var(--ink);color:#f1f5ff;perspective:1200px}
+#login .aur{position:absolute;inset:-20%;z-index:0;filter:blur(70px) saturate(130%);opacity:.9}
+#login .aur i{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+#login .aur i:nth-child(1){width:55vw;height:55vw;left:-8%;top:-12%;background:radial-gradient(circle,var(--a1),transparent 62%);animation:aur1 22s ease-in-out infinite alternate}
+#login .aur i:nth-child(2){width:48vw;height:48vw;right:-6%;top:8%;background:radial-gradient(circle,var(--a2),transparent 62%);animation:aur2 26s ease-in-out infinite alternate}
+#login .aur i:nth-child(3){width:46vw;height:46vw;left:28%;bottom:-18%;background:radial-gradient(circle,var(--a3),transparent 62%);opacity:.7;animation:aur3 30s ease-in-out infinite alternate}
+@keyframes aur1{to{transform:translate(18vw,12vh) scale(1.15)}}
+@keyframes aur2{to{transform:translate(-16vw,14vh) scale(.9)}}
+@keyframes aur3{to{transform:translate(-20vw,-12vh) scale(1.2)}}
+#login .grd{position:absolute;inset:0;z-index:0;opacity:.5;background-image:linear-gradient(rgba(148,163,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,255,.10) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 20%,transparent 75%);animation:grdmove 20s linear infinite}
+@keyframes grdmove{to{background-position:56px 56px,56px 56px}}
+#login canvas#lcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#login .ico-layer{position:absolute;inset:0;z-index:0;pointer-events:none}
+#login .pl{position:absolute;transform:translate(calc(var(--px,0) * var(--k,10) * 1px),calc(var(--py,0) * var(--k,10) * 1px));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#login .fi{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);animation:lfloat 7s ease-in-out var(--d,0s) infinite alternate}
+#login .fi svg{width:32px;height:32px}
+#login .fi.sm{width:46px;height:46px;border-radius:14px}#login .fi.sm svg{width:24px;height:24px}
+#login .fi.st svg{fill:none;stroke:#c7d2fe;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes lfloat{0%{transform:translateY(0) rotate(var(--r,-4deg))}100%{transform:translateY(-24px) rotate(calc(var(--r,-4deg) * -1))}}
+/* columnas de actividad que suben y bajan sin parar */
+#login .feed{position:absolute;top:0;bottom:0;width:260px;z-index:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);opacity:.92}
+#login .feed.fl{left:3.5%}#login .feed.fr{right:3.5%}
+#login .feed>div{display:flex;flex-direction:column;gap:14px;animation:fup 38s linear infinite}
+#login .feed.fr>div{animation-name:fdown;animation-duration:44s}
+@keyframes fup{to{transform:translateY(-50%)}}@keyframes fdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+#login .fc{display:flex;align-items:center;gap:11px;padding:11px 14px 11px 11px;border-radius:16px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);font-size:13px;line-height:1.25;color:#e8eeff;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+#login .fc i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+#login .fc i svg{width:21px;height:21px}#login .fc i.st svg{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#login .fc b{display:block;font-weight:600}#login .fc span{color:var(--tx2);font-size:12px}
+#login .fc em{margin-left:auto;font-style:normal;font-size:11px;color:#7dd3fc;white-space:nowrap}
+/* centro */
+#login .lmid{position:relative;z-index:2;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+#login .lpill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:12.5px;color:#d7defa;margin-bottom:18px;animation:rise .8s var(--ease) both}
+#login .lpill:before{content:"";width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:lpulse 1.8s ease-out infinite}
+@keyframes lpulse{to{box-shadow:0 0 0 10px rgba(52,211,153,0)}}
+#login .lhead{margin:0 0 22px;text-align:center;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;animation:rise .8s var(--ease) .08s both}
+#login .rot{display:inline-block;position:relative;vertical-align:bottom;height:1.18em;overflow:hidden;min-width:3.2em;text-align:left}
+#login .rot b{display:block;background:linear-gradient(90deg,var(--a3),var(--a2) 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.12em;line-height:1.05;transition:transform .55s cubic-bezier(.7,0,.2,1),opacity .55s}
+#login .rot b.out{transform:translateY(-110%);opacity:0}#login .rot b.pre{transform:translateY(110%);opacity:0;transition:none}
+#login #ltilt{width:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+#login .lcard{position:relative;width:100%;max-width:420px;padding:34px 32px 28px;border-radius:24px;background:var(--glass);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 90px rgba(2,3,20,.6),0 0 0 1px rgba(255,255,255,.02) inset;text-align:left;overflow:visible}
+#login .lcard::before{content:"";position:absolute;inset:-1px;border-radius:25px;padding:1.5px;background:conic-gradient(from var(--ang),transparent 0 55%,var(--a3),var(--a2),var(--a1),transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;animation:lspin 7s linear infinite}
+@keyframes lspin{to{--ang:360deg}}
+#login .lcard::after{content:"";position:absolute;inset:0;border-radius:24px;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(139,92,246,.20),transparent 62%);pointer-events:none;opacity:var(--sp,0);transition:opacity .3s}
+#login .lcard>*{position:relative;z-index:1}
+#login .lcard .brand{justify-content:center;margin-bottom:20px;animation:rise .7s var(--ease) .15s both}
+#login .lcard .logo{background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 28px rgba(99,102,241,.55)}
+#login .lcard h1{font-size:25px;text-align:center;margin:0 0 6px;color:#f8fafc;animation:rise .7s var(--ease) .22s both}
+#login .lcard h1 .serif{color:#a5b4fc;background:linear-gradient(90deg,#a5b4fc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#login .lcard .sub{text-align:center;color:var(--tx2);margin:0 0 22px;animation:rise .7s var(--ease) .28s both}
+#login .lcard label{color:#9aa8cc}
+#login .lcard .fld{animation:rise .7s var(--ease) both}
+#login .pw.ic svg.ii{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:#8793b8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s;pointer-events:none}
+#login .pw.ic input{padding-left:42px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#f1f5ff}
+#login .pw.ic input::placeholder{color:#6b7aa3}
+#login .pw.ic input:focus{background:rgba(255,255,255,.10);border-color:rgba(129,140,248,.8);box-shadow:0 0 0 4px rgba(99,102,241,.22),0 0 24px rgba(99,102,241,.25)}
+#login .pw.ic:focus-within svg.ii{stroke:#a5b4fc}
+#login .pw button{color:#8793b8}#login .pw button:hover{color:#e0e7ff}
+#login .go{position:relative;overflow:hidden;margin-top:18px;padding:14px;border-radius:13px;background:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3));background-size:220% 100%;animation:gshift 6s ease-in-out infinite alternate;box-shadow:0 12px 32px rgba(99,102,241,.45);letter-spacing:.2px}
+@keyframes gshift{to{background-position:100% 0}}
+#login .go::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:gshine 4.5s ease-in-out infinite}
+@keyframes gshine{0%,55%{left:-80%}100%{left:140%}}
+#login .go:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 18px 44px rgba(99,102,241,.6)}
+#login .go:active{transform:translateY(0) scale(.985)}
+#login .go .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+#login .gor{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#7d8bb3;font-size:12px}#login .gor:before,#login .gor:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+/* boton oficial "Iniciar sesion con Google": fondo blanco, borde #747775, texto #1F1F1F, logo G a color (no se altera por las normas de marca) */
+#login .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:44px;margin-top:12px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font:500 14px/20px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.25px;text-decoration:none;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s}
+#login .gbtn:hover{background:#f6f7f9;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);transform:translateY(-1px)}
+#login .gbtn:active{background:#eceff3;transform:none}#login .gbtn svg{width:20px;height:20px;flex:none}
+#login .lsw{margin:18px 0 0;text-align:center;font-size:13px;color:var(--tx2)}#login .lsw a{color:#a5b4fc;font-weight:600;cursor:pointer;text-decoration:none;position:relative}
+#login .lsw a:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s}#login .lsw a:hover:after{transform:scaleX(1)}
+#login .secure{color:#7d8bb3}
+#login #err{color:#fda4af}
+#login .ltag{margin:20px 0 0;text-align:center;color:#8e9cc4;font-size:13px;animation:rise .8s var(--ease) .5s both}
+#login .ltag .serif{color:#c7d2fe}
+#login #rdone{text-align:center;padding:6px 0 2px}#login #rdone .okc{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#login #rdone .okc svg{width:28px;height:28px;fill:none;stroke:#34d399;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .6s .25s ease-out forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}@keyframes draw{to{stroke-dashoffset:0}}
+@media(max-width:1180px){#login .feed{display:none}}
+@media(max-width:1180px){#login .pl{opacity:.45}}
+@media(max-width:520px){#login{padding:14px}#login .fi{display:none}#login .lcard{padding:26px 20px 22px}#login .lhead{font-size:25px}}
+@media (prefers-reduced-motion:reduce){#login .aur i,#login .feed>div,#login .fi,#login .go,#login .go::before,#login .lcard::before,#login .grd{animation:none!important}}
 
 
 /* ---------- APP (claro, azul) ---------- */
@@ -1587,19 +1646,27 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
 
 <!-- ================= LOGIN ================= -->
 <div id="login" hidden>
-  <div class="lbg" aria-hidden="true"><i class="blob a"></i><i class="blob b"></i><i class="blob c"></i><div class="fi " style="left:7%;top:14%;--d:0s;--r:-6deg"><i class="lic" data-i="wa"></i></div><div class="fi sm st" style="left:19%;top:70%;--d:1.2s;--r:5deg"><i class="lic" data-i="cart"></i></div><div class="fi g" style="left:13%;top:42%;--d:2.1s;--r:-4deg"><i class="lic" data-i="ig"></i></div><div class="fi " style="left:88%;top:16%;--d:0.6s;--r:5deg"><i class="lic" data-i="fb"></i></div><div class="fi  st" style="left:80%;top:64%;--d:1.8s;--r:-5deg"><i class="lic" data-i="pkg"></i></div><div class="fi sm st" style="left:93%;top:44%;--d:2.6s;--r:4deg"><i class="lic" data-i="bell"></i></div><div class="fi sm st" style="left:4%;top:82%;--d:0.9s;--r:-3deg"><i class="lic" data-i="check"></i></div><div class="fi sm st" style="left:72%;top:10%;--d:2.9s;--r:5deg"><i class="lic" data-i="truck"></i></div><div class="nc" style="left:5%;top:28%;--d:0s"><i class="lic st" data-i="cart" style="background:#2563eb"></i><div><b>Nuevo pedido</b><span>Lima · S/ 129.00</span></div></div><div class="nc" style="left:75%;top:30%;--d:3s"><i class="lic" data-i="wa" style=""></i><div><b>Mensaje nuevo</b><span>¿Tienen envío a Cusco?</span></div></div><div class="nc" style="left:8%;top:60%;--d:6s"><i class="lic st" data-i="cart" style="background:#7c3aed"></i><div><b>Carrito recuperado</b><span>+ S/ 89.00 en ventas</span></div></div><div class="nc" style="left:78%;top:50%;--d:9s"><i class="lic st" data-i="truck" style="background:#0ea5e9"></i><div><b>Pedido en camino</b><span>Guía 91827 · Olva</span></div></div><div class="nc" style="left:3%;top:74%;--d:12s"><i class="lic st" data-i="check" style="background:#16a34a"></i><div><b>Pago contra entrega</b><span>Confirmado por WhatsApp</span></div></div><div class="nc" style="left:72%;top:76%;--d:15s"><i class="lic" data-i="ig" style=""></i><div><b>Comentario respondido</b><span>Hace 2 segundos</span></div></div><div class="nc" style="left:10%;top:12%;--d:18s"><i class="lic st" data-i="pkg" style="background:#16a34a"></i><div><b>Pedido entregado</b><span>Quito · $ 38.50</span></div></div><div class="nc" style="left:70%;top:20%;--d:21s"><i class="lic" data-i="fb" style=""></i><div><b>Asistente IA</b><span>Respondió en 3 segundos</span></div></div></div>
+  <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grd" aria-hidden="true"></div>
+  <canvas id="lcv" aria-hidden="true"></canvas>
+  <div class="ico-layer" aria-hidden="true"><div class="pl" style="left:24.5%;top:11%;--k:28"><div class="fi" style="--d:0s;--r:-6deg"><i class="lic" data-i="wa"></i></div></div><div class="pl" style="left:28%;top:72%;--k:-22"><div class="fi sm st" style="--d:1.2s;--r:5deg"><i class="lic" data-i="cart"></i></div></div><div class="pl" style="left:21.5%;top:42%;--k:18"><div class="fi sm" style="--d:2.1s;--r:-4deg"><i class="lic" data-i="ig"></i></div></div><div class="pl" style="left:71%;top:13%;--k:-26"><div class="fi" style="--d:0.6s;--r:5deg"><i class="lic" data-i="fb"></i></div></div><div class="pl" style="left:67.5%;top:70%;--k:22"><div class="fi st" style="--d:1.8s;--r:-5deg"><i class="lic" data-i="pkg"></i></div></div><div class="pl" style="left:73.5%;top:44%;--k:-16"><div class="fi sm st" style="--d:2.6s;--r:4deg"><i class="lic" data-i="bell"></i></div></div><div class="pl" style="left:24%;top:88%;--k:14"><div class="fi sm st" style="--d:0.9s;--r:-3deg"><i class="lic" data-i="check"></i></div></div><div class="pl" style="left:64.5%;top:5%;--k:-18"><div class="fi sm st" style="--d:2.9s;--r:5deg"><i class="lic" data-i="truck"></i></div></div></div>
+  <div class="feed fl" aria-hidden="true"><div><div class="fc"><i class="lic st" data-i="cart" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"></i><div><b>Nuevo pedido</b><span>Lima · S/ 129.00</span></div><em>ahora</em></div><div class="fc"><i class="lic st" data-i="check" style="background:linear-gradient(135deg,#10b981,#059669)"></i><div><b>Pago contra entrega</b><span>Guatemala · Q 249.00</span></div><em>2 s</em></div><div class="fc"><i class="lic st" data-i="truck" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"></i><div><b>Pedido en camino</b><span>Guía 91827 · Olva</span></div><em>1 min</em></div><div class="fc"><i class="lic st" data-i="pkg" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></i><div><b>Pedido entregado</b><span>Quito · $ 38.50</span></div><em>3 min</em></div><div class="fc"><i class="lic st" data-i="cart" style="background:linear-gradient(135deg,#a855f7,#ec4899)"></i><div><b>Carrito recuperado</b><span>+ S/ 89.00 en ventas</span></div><em>5 min</em></div><div class="fc"><i class="lic st" data-i="check" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"></i><div><b>Pedido confirmado</b><span>Bogotá · $ 119.900</span></div><em>8 min</em></div><div class="fc"><i class="lic st" data-i="cart" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"></i><div><b>Nuevo pedido</b><span>Lima · S/ 129.00</span></div><em>ahora</em></div><div class="fc"><i class="lic st" data-i="check" style="background:linear-gradient(135deg,#10b981,#059669)"></i><div><b>Pago contra entrega</b><span>Guatemala · Q 249.00</span></div><em>2 s</em></div><div class="fc"><i class="lic st" data-i="truck" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"></i><div><b>Pedido en camino</b><span>Guía 91827 · Olva</span></div><em>1 min</em></div><div class="fc"><i class="lic st" data-i="pkg" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></i><div><b>Pedido entregado</b><span>Quito · $ 38.50</span></div><em>3 min</em></div><div class="fc"><i class="lic st" data-i="cart" style="background:linear-gradient(135deg,#a855f7,#ec4899)"></i><div><b>Carrito recuperado</b><span>+ S/ 89.00 en ventas</span></div><em>5 min</em></div><div class="fc"><i class="lic st" data-i="check" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"></i><div><b>Pedido confirmado</b><span>Bogotá · $ 119.900</span></div><em>8 min</em></div></div></div>
+  <div class="feed fr" aria-hidden="true"><div><div class="fc"><i class="lic" data-i="wa" style="background:rgba(255,255,255,.12)"></i><div><b>Mensaje nuevo</b><span>¿Tienen envío a Cusco?</span></div><em>ahora</em></div><div class="fc"><i class="lic" data-i="ig" style="background:rgba(255,255,255,.12)"></i><div><b>Comentario respondido</b><span>Hace 2 segundos</span></div><em>3 s</em></div><div class="fc"><i class="lic" data-i="fb" style="background:rgba(255,255,255,.12)"></i><div><b>Asistente IA</b><span>Respondió en 3 segundos</span></div><em>10 s</em></div><div class="fc"><i class="lic" data-i="wa" style="background:rgba(255,255,255,.12)"></i><div><b>Cliente interesado</b><span>Pidió el precio del set</span></div><em>1 min</em></div><div class="fc"><i class="lic st" data-i="bell" style="background:linear-gradient(135deg,#f59e0b,#f97316)"></i><div><b>Recordatorio enviado</b><span>Pedido en oficina</span></div><em>4 min</em></div><div class="fc"><i class="lic" data-i="ig" style="background:rgba(255,255,255,.12)"></i><div><b>Nuevo comentario</b><span>«¿Cuánto cuesta?»</span></div><em>6 min</em></div><div class="fc"><i class="lic" data-i="wa" style="background:rgba(255,255,255,.12)"></i><div><b>Mensaje nuevo</b><span>¿Tienen envío a Cusco?</span></div><em>ahora</em></div><div class="fc"><i class="lic" data-i="ig" style="background:rgba(255,255,255,.12)"></i><div><b>Comentario respondido</b><span>Hace 2 segundos</span></div><em>3 s</em></div><div class="fc"><i class="lic" data-i="fb" style="background:rgba(255,255,255,.12)"></i><div><b>Asistente IA</b><span>Respondió en 3 segundos</span></div><em>10 s</em></div><div class="fc"><i class="lic" data-i="wa" style="background:rgba(255,255,255,.12)"></i><div><b>Cliente interesado</b><span>Pidió el precio del set</span></div><em>1 min</em></div><div class="fc"><i class="lic st" data-i="bell" style="background:linear-gradient(135deg,#f59e0b,#f97316)"></i><div><b>Recordatorio enviado</b><span>Pedido en oficina</span></div><em>4 min</em></div><div class="fc"><i class="lic" data-i="ig" style="background:rgba(255,255,255,.12)"></i><div><b>Nuevo comentario</b><span>«¿Cuánto cuesta?»</span></div><em>6 min</em></div></div></div>
   <div class="lmid">
+    <div class="lpill">Asistente con IA · actividad de ejemplo en vivo</div>
+    <h2 class="lhead">Automatiza tus <span class="rot" id="rot"><b>ventas</b></span></h2>
+    <div id="ltilt">
     <form class="lcard rise" id="lcard" style="animation-delay:.1s" onsubmit="entrar();return false">
       <div class="brand"><span class="logo"><img src="/logo.svg?v=2" alt=""></span>MILCHATS</div>
       <h1>Bienvenido <span class="serif">de vuelta</span></h1>
       <p class="sub">Ingresa con tu usuario o correo y tu contraseña.</p>
-      <label for="us">USUARIO O CORREO</label>
-      <div class="pw" style="margin-bottom:14px"><input id="us" type="text" autocomplete="username" placeholder="admin o tu@correo.com" autocapitalize="none" spellcheck="false"></div>
-      <label for="pw">CONTRASEÑA</label>
-      <div class="pw">
+      <div class="fld" style="animation-delay:.34s"><label for="us">USUARIO O CORREO</label>
+      <div class="pw ic" style="margin-bottom:14px"><svg class="ii" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="us" type="text" autocomplete="username" placeholder="admin o tu@correo.com" autocapitalize="none" spellcheck="false"></div></div>
+      <div class="fld" style="animation-delay:.42s"><label for="pw">CONTRASEÑA</label>
+      <div class="pw ic"><svg class="ii" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••••" autofocus>
         <button type="button" id="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      </div>
+      </div></div>
       <button class="go" id="go" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
       <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Iniciar sesión con Google</span></a></div>
       <p id="err"></p>
@@ -1612,13 +1679,13 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
         <h1>Crea tu <span class="serif">cuenta</span></h1>
         <p class="sub">Un administrador debe aprobarla antes de que puedas entrar.</p>
         <label for="rn">NOMBRE</label>
-        <div class="pw" style="margin-bottom:14px"><input id="rn" type="text" autocomplete="name" placeholder="Ana Pérez" maxlength="60"></div>
+        <div class="pw ic" style="margin-bottom:14px"><svg class="ii" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="rn" type="text" autocomplete="name" placeholder="Ana Pérez" maxlength="60"></div>
         <label for="re">CORREO</label>
-        <div class="pw" style="margin-bottom:14px"><input id="re" type="email" autocomplete="email" placeholder="tu@correo.com" autocapitalize="none" spellcheck="false"></div>
+        <div class="pw ic" style="margin-bottom:14px"><svg class="ii" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="re" type="email" autocomplete="email" placeholder="tu@correo.com" autocapitalize="none" spellcheck="false"></div>
         <label for="rp">CONTRASEÑA (mínimo 8)</label>
-        <div class="pw"><input id="rp" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="200"></div>
+        <div class="pw ic"><svg class="ii" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="rp" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="200"></div>
         <button class="go" id="rgo" type="submit"><span>Crear cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-        <p id="rerr" style="color:var(--bad);font-size:13px;min-height:18px;margin:10px 0 0;text-align:center"></p>
+        <p id="rerr" style="color:#fda4af;font-size:13px;min-height:18px;margin:10px 0 0;text-align:center"></p>
       </div>
       <div id="rdone" hidden>
         <div class="okc"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
@@ -1627,6 +1694,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
       </div>
       <p class="lsw">¿Ya tienes cuenta? <a onclick="loginModo('in')">Iniciar sesión</a></p>
     </form>
+    </div>
     <p class="ltag">Tus ventas en Facebook, <span class="serif">claras</span> y en vivo.</p>
   </div>
 </div>
@@ -1720,6 +1788,48 @@ const LIC={cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circl
  check:'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>',
  truck:'<svg viewBox="0 0 24 24"><path d="M1 4h13v12H1zM14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>'};
 function loginIconos(){document.querySelectorAll('#login .lic').forEach(e=>{const k=e.dataset.i;e.innerHTML=(typeof IL!=='undefined'&&IL[k])||LIC[k]||''})}
+// Efectos del login: particulas, parallax, tarjeta que se inclina, brillo que sigue al cursor, palabras que cambian y onda en el boton
+function loginFX(){
+  const L=$('#login'),cv=$('#lcv');if(!L||!cv)return;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fino=matchMedia('(pointer:fine)').matches;
+  let mx=-999,my=-999;
+  // palabras que cambian en el titulo
+  const rot=$('#rot'),W=['ventas','mensajes','pedidos','comentarios','carritos'];let wi=0;
+  if(!reduce)setInterval(()=>{if(L.hidden)return;const o=rot.firstElementChild;o.classList.add('out');wi=(wi+1)%W.length;
+    setTimeout(()=>{const n=document.createElement('b');n.textContent=W[wi];n.className='pre';rot.append(n);void n.offsetWidth;n.classList.remove('pre');o.remove()},560)},2600);
+  // parallax + inclinacion + brillo
+  const tilt=$('#ltilt');
+  L.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(reduce||!fino)return;
+    const w=innerWidth,h=innerHeight,nx=(e.clientX/w-.5)*2,ny=(e.clientY/h-.5)*2;
+    L.style.setProperty('--px',nx.toFixed(3));L.style.setProperty('--py',ny.toFixed(3));
+    tilt.style.setProperty('--ry',(nx*4).toFixed(2)+'deg');tilt.style.setProperty('--rx',(-ny*3).toFixed(2)+'deg');
+    document.querySelectorAll('#login .lcard').forEach(c=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');c.style.setProperty('--sp',1)})});
+  L.addEventListener('mouseleave',()=>{mx=my=-999;tilt.style.setProperty('--ry','0deg');tilt.style.setProperty('--rx','0deg');document.querySelectorAll('#login .lcard').forEach(c=>c.style.setProperty('--sp',0))});
+  // onda al pulsar un boton principal
+  L.addEventListener('pointerdown',e=>{const b=e.target.closest('.go');if(!b||reduce)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.3,s=document.createElement('span');
+    s.className='rp';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(s);setTimeout(()=>s.remove(),650)});
+  if(reduce)return;
+  // red de particulas que reacciona al mouse (solo corre cuando el login se ve)
+  const ctx=cv.getContext('2d');let P=[],W2=0,H2=0,dpr=1;
+  const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);W2=cv.clientWidth;H2=cv.clientHeight;cv.width=W2*dpr;cv.height=H2*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.min(70,Math.round(W2*H2/18000));P=Array.from({length:n},()=>({x:Math.random()*W2,y:Math.random()*H2,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.6+.6}))};
+  addEventListener('resize',()=>{if(!L.hidden)fit()});
+  let ok=false;
+  (function tick(){
+    if(L.hidden||document.hidden){ok=false;return setTimeout(tick,400)}
+    if(!ok){fit();ok=true}
+    ctx.clearRect(0,0,W2,H2);
+    for(const p of P){
+      const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+      if(d2<14000){const f=(1-d2/14000)*.9;p.vx+=dx/Math.sqrt(d2+1)*f*.12;p.vy+=dy/Math.sqrt(d2+1)*f*.12}
+      p.vx*=.985;p.vy*=.985;if(Math.abs(p.vx)<.08)p.vx+=(Math.random()-.5)*.02;if(Math.abs(p.vy)<.08)p.vy+=(Math.random()-.5)*.02;
+      p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=W2+10;if(p.x>W2+10)p.x=-10;if(p.y<-10)p.y=H2+10;if(p.y>H2+10)p.y=-10}
+    for(let i=0;i<P.length;i++){const a=P[i];
+      for(let j=i+1;j<P.length;j++){const b=P[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+        if(d<16900){ctx.strokeStyle=`rgba(148,163,255,${(1-d/16900)*.28})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+      ctx.fillStyle='rgba(199,210,254,.85)';ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.283);ctx.fill()}
+    requestAnimationFrame(tick)})();
+}
 function loginModo(m){$('#lcard').hidden=m!=='in';$('#rcard').hidden=m!=='reg';$('#err').textContent='';$('#rerr').textContent='';
   if(m==='reg'){$('#rform').hidden=false;$('#rdone').hidden=true;setTimeout(()=>$('#rn').focus(),50)}else setTimeout(()=>$('#us').focus(),50)}
 async function registrarse(){
@@ -4227,7 +4337,7 @@ function falloCarga(e){
   b.innerHTML=`<b>No pude cargar el panel.</b><span>${esc((e&&e.message)||'Error')}. Reintentando…</span><button onclick="reintentarCarga()">Reintentar ahora</button>`;
   b.hidden=false;clearTimeout(window._rt);window._rt=setTimeout(reintentarCarga,5000)}
 function reintentarCarga(){clearTimeout(window._rt);const b=$('#cargaerr');if(b)b.hidden=true;cargar().then(fbInit).catch(falloCarga)}
-loginIconos();
+loginIconos();loginFX();
 if(KEY)cargar().then(fbInit).then(()=>pushRef()).catch(falloCarga);else $('#login').hidden=false;
 setInterval(()=>{if(kbDrag)return;if([...document.querySelectorAll('audio,video')].some(a=>!a.paused))return;if(document.hidden)return;if(KEY&&!['ajustes','equipo','producto','flujos','cfgcom','asistentes','almacen','integraciones'].includes(tab)&&!$('#app').hidden&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))cargar(true).catch(()=>{})},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!$('#app').hidden)cargar(true).catch(()=>{})});
