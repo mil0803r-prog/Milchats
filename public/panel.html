@@ -1735,18 +1735,18 @@ body.claro .wapp .wav svg{fill:#fff}
 @media(max-width:900px){.wapp.abierto{position:fixed;inset:0;z-index:200;height:100vh;height:100dvh;margin:0;border-radius:0;border:0}.wapp{grid-template-columns:1fr;height:calc(100vh - 170px)}.wapp.abierto .wl{display:none}.wapp:not(.abierto) .wch{display:none}.wapp .wback{display:block}.wapp .wmsgs{padding:12px 4%}.wapp .wmsg{max-width:84%}}
 
 /* Notas dentro del chat y pestañas Responder / Nota */
-#app .ib-send{flex-wrap:nowrap;align-self:stretch;width:100%;box-sizing:border-box;margin-top:0}#app .ib-send textarea{flex:1 1 auto;min-width:0}#app .ib-send .b{flex:none}
+.wapp .wtabs{display:flex;align-items:center;gap:18px;padding:0 16px;background:var(--wh);border-top:1px solid rgba(120,130,150,.25)}
+.wapp .wtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 2px 7px;font-size:13px;font-weight:700;color:var(--wm);cursor:pointer}
+.wapp .wtabs button.on{color:#00a884;border-bottom-color:#00a884}.wapp .wtabs button.n.on{color:#a16207;border-bottom-color:#eab308}
+.wapp .wtabs span{margin-left:auto;font-size:11.5px;color:#a16207}
+.wapp .wcomp.nota{background:#fff3c4}.wapp .wcomp.nota textarea{background:#fffbea;color:#3b2f04}
+body:not(.claro) .wapp .wcomp.nota{background:#2b2511}body:not(.claro) .wapp .wcomp.nota textarea{background:#3a3217;color:#f3e6b0}
 .nota{align-self:center;max-width:min(92%,640px);margin:10px auto;background:#fdf3d0;color:#4a3b06;border:1px solid #f0dc95;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .nota b{display:block;font-size:13.5px;margin-bottom:4px;color:#3b2f04}.nota p{margin:0 0 4px}
 .nota .nd{display:block;margin-top:4px;padding-top:6px;border-top:1px dashed #e2cb7c;color:#7a6a2c;font-size:11px;word-break:break-word}
 .nota time{display:block;text-align:right;color:#8a7a3a;font-size:10.5px;margin-top:4px}
 .nota.eq{background:#fff8dc;border-style:dashed}
 body:not(.claro) .nota{background:#3a3217;border-color:#6b5a1d;color:#f3e6b0}body:not(.claro) .nota b{color:#ffe9a0}body:not(.claro) .nota .nd{border-color:#6b5a1d;color:#cdb976}body:not(.claro) .nota time{color:#bda85c}
-.ib-tabs{display:flex;gap:18px;padding:0 16px;border-top:1px solid var(--bd,rgba(120,130,160,.22))}
-.ib-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 2px 7px;font-size:13px;font-weight:700;color:#64748b;cursor:pointer}
-.ib-tabs button.on{color:#2563eb;border-bottom-color:#2563eb}.ib-tabs button[data-m=n].on{color:#a16207;border-bottom-color:#eab308}
-.ib-send.nota{background:#fff7d6}.ib-send.nota textarea{background:#fffbea;border-color:#f0dc95}
-body:not(.claro) .ib-send.nota{background:#2b2511}body:not(.claro) .ib-send.nota textarea{background:#332b12;border-color:#6b5a1d;color:#f3e6b0}
 </style>
 
 </head>
@@ -2407,6 +2407,7 @@ function waMsgsHTML(v){
   let out='',dia='',prev='';
   v.ms.forEach(m=>{
     const d=new Date(m.ts).toDateString();if(d!==dia){dia=d;prev='';out+=`<div class="wday">${esc(waDia(m.ts))}</div>`}
+    if(m.rol==='nota'){prev='';out+=notaHTML(m);return}
     const lado=m.rol==='cliente'?'rx':'tx',primero=prev!==lado;prev=lado;
     const quien=m.rol==='bot'?'🤖 Asistente':m.rol==='humano'?esc(m.por||'Equipo'):'';
     out+=`<div class="wmsg ${lado} ${primero?'p':''}">${quien&&primero?`<span class="wsn">${quien}</span>`:''}${msgHTML(m)}<time>${waHoraMsg(m.ts)}${m.rol==='cliente'?'':' '+waPalomitas(v,m)}</time></div>`});
@@ -2431,7 +2432,8 @@ function waPanel(VW){
       <label class="wbot" title="Prende o apaga el asistente solo en este chat"><span>${D.pausas[cur.psid]?'Asistente apagado':'Asistente activo'}</span><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i></label></div>
     <div class="wmsgs" id="chat"><div class="wdood"></div>${waMsgsHTML(cur)}</div>
     ${WAEMO?`<div class="wemoji">${EMO.map(e=>`<button onclick="waEmoji('${e}')">${e}</button>`).join('')}</div>`:''}
-    <div class="wcomp"><button class="wemo" onclick="WAEMO=!WAEMO;animar=false;render()" aria-label="Emojis">😊</button><textarea id="wax" rows="1" placeholder="Escribe un mensaje" oninput="waAuto(this)" onkeydown="waTecla(event)">${esc(WADRAFT)}</textarea><button class="wsend" onclick="waEnviar()" aria-label="Enviar">${WASVG.enviar}</button></div></div>`
+    <div class="wtabs"><button type="button" class="${NOTAM?'':'on'}" onclick="notaModo(false)">Responder</button><button type="button" class="n ${NOTAM?'on':''}" onclick="notaModo(true)">Nota</button><span>${NOTAM?'Solo la ve tu equipo · no se envía al cliente':''}</span></div>
+    <div class="wcomp ${NOTAM?'nota':''}"><button class="wemo" onclick="WAEMO=!WAEMO;animar=false;render()" aria-label="Emojis">😊</button><textarea id="wax" rows="1" placeholder="${NOTAM?'Escribe una nota interna…':'Escribe un mensaje'}" oninput="waAuto(this)" onkeydown="waTecla(event)">${esc(WADRAFT)}</textarea><button class="wsend" onclick="waEnviar()" aria-label="${NOTAM?'Guardar nota':'Enviar'}">${WASVG.enviar}</button></div></div>`
     :`<div class="wch"><div class="wvacio"><div class="wdood"></div><div class="wv"><div class="wlogo"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></div><h3>WhatsApp en MILCHATS</h3><p>Elige un chat de la izquierda para ver la conversación completa.<br>El asistente contesta por ti; si escribes tú, se apaga solo en ese chat.</p>${VW.length?'':'<button class="wcon" onclick="ir(\'integraciones\')">Conectar WhatsApp</button>'}<div class="wsec">🔒 Conectado a la API oficial de WhatsApp</div></div></div></div>`;
   return `<div class="wapp ${cur?'abierto':''}">${lista}${chat}</div>`}
 function waBuscar(v){WAQ=v;clearTimeout(waBuscar._t);waBuscar._t=setTimeout(()=>{animar=false;render();const e=document.getElementById('waq');if(e){e.focus();e.setSelectionRange(v.length,v.length)}},220)}
@@ -2440,6 +2442,7 @@ function waTecla(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.prev
 function waEmoji(e){const t=document.getElementById('wax');WADRAFT=(t?t.value:WADRAFT)+e;WAEMO=false;animar=false;render();const x=document.getElementById('wax');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}
 function waPintarPend(){animar=false;render();bajarChat()}
 async function waEnviar(){
+  if(NOTAM)return notaEnviar();
   const el=document.getElementById('wax'),txt=((el?el.value:WADRAFT)||'').trim();if(!txt||!sel||!esWA(sel))return;
   const p={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),psid:sel,texto:txt,estado:'envio',error:'',ts:new Date().toISOString()};
   WAPEND.push(p);WADRAFT='';WAEMO=false;waPintarPend();waSubir(p)}
@@ -2528,8 +2531,7 @@ function render(){
       <div class="ib-chat">${cur?`<div class="ib-top"><button class="ib-back" onclick="chatVolver()" aria-label="Volver al historial">← Historial</button>${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}${banderaDe(cur.psid)}</b>${telHTML(cur.psid,1)}<small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div><label class="bsw ${D.pausas[cur.psid]?'':'on'}" title="Prende o apaga el bot solo en este chat"><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[cur.psid]?'Bot desactivado':'Bot activado'}</span></label></div>
         <div class="chat" id="chat">${msgsHTML(cur)}</div>
         <div class="ib-prev" id="ibprev">${imgPrevHTML()}</div>
-        <div class="ib-tabs"><button type="button" data-m="r" class="${NOTAM?'':'on'}" onclick="notaModo(false)">Responder</button><button type="button" data-m="n" class="${NOTAM?'on':''}" onclick="notaModo(true)">Nota</button></div>
-        <div class="act ib-send ${NOTAM?'nota':''}"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
+        <div class="act ib-send"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
@@ -3579,7 +3581,6 @@ function msgKey(ev){
 // ---- Envio fluido: la burbuja aparece al instante con un circulito "Enviando…"; despues "✓ Enviado" y, cuando el cliente lo lee, "✓✓ Visto" ----
 let PEND=[],ENVQ=Promise.resolve();
 function enviar(){
-  if(NOTAM)return notaEnviar();
   const el=$('#msgx'),txt=((el||{}).value||'').trim();
   if(IMGS.some(x=>!x.url&&!x.err))return toast('Espera: la foto todavía se está subiendo',true);
   const ok=IMGS.filter(x=>x.url);
@@ -3608,9 +3609,9 @@ function pendHTML(psid,ms){return PEND.filter(p=>p.psid===psid&&!pendYaEsta(p,ms
 function notaHTML(m){const p=String(m.texto||'').split('||'),eq=m.por&&m.por!=='Sistema';
   return `<div class="nota ${eq?'eq':''}"><b>${esc(p[0]||'Nota')}</b>${p[1]?`<p>${esc(p[1]).replace(/\n/g,'<br>')}</p>`:''}${p[2]?`<small class="nd">${esc(p[2])}</small>`:''}<time>${eq?esc(m.por)+' · ':''}${hora(m.ts)}</time></div>`}
 let NOTAM=false;
-function notaModo(v){NOTAM=!!v;const el=$('#msgx');document.querySelectorAll('.ib-tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='n')===NOTAM));const bx=document.querySelector('.ib-send');if(bx)bx.classList.toggle('nota',NOTAM);if(el){el.placeholder=NOTAM?'Nota interna: solo la ve tu equipo, no se envía al cliente':'Escribir como humano (pausa el bot). Escribe / para mensajes guardados';el.focus()}}
-async function notaEnviar(){const el=$('#msgx'),t=((el||{}).value||'').trim();if(!t||!sel)return;
-  try{await api('POST',{accion:'nota_chat',psid:sel,texto:t});if(el){el.value='';msgAuto(el)}animar=false;await cargar();render();bajarChat()}catch(e){if(e&&e.auth)throw e;toast('No se pudo guardar la nota: '+e.message,true)}}
+function notaModo(v){NOTAM=!!v;const el=document.getElementById('wax');if(el)WADRAFT=el.value;animar=false;render();const n=document.getElementById('wax');if(n){n.focus();waAuto(n)}}
+async function notaEnviar(){const el=document.getElementById('wax'),t=((el?el.value:WADRAFT)||'').trim();if(!t||!sel||!esWA(sel))return;
+  try{await api('POST',{accion:'nota_chat',psid:sel,texto:t});WADRAFT='';animar=false;await cargar();render();bajarChat()}catch(e){if(e&&e.auth)throw e;toast('No se pudo guardar la nota: '+e.message,true)}}
 // Burbujas del chat + "Enviado / Visto" debajo del ultimo mensaje nuestro (solo si el ultimo del chat es nuestro, como en Messenger)
 function msgsHTML(cur){
   const ms=cur.ms,vt=(D.vistos||{})[cur.psid]||0,rs=ms.filter(x=>x.rol!=='nota'),ultOut=rs.length&&rs[rs.length-1].rol!=='cliente';
