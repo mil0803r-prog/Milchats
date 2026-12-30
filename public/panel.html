@@ -1734,6 +1734,18 @@ body.claro .wapp .wav svg{fill:#fff}
 .wapp .wcomp{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 @media(max-width:900px){.wapp.abierto{position:fixed;inset:0;z-index:200;height:100vh;height:100dvh;margin:0;border-radius:0;border:0}.wapp{grid-template-columns:1fr;height:calc(100vh - 170px)}.wapp.abierto .wl{display:none}.wapp:not(.abierto) .wch{display:none}.wapp .wback{display:block}.wapp .wmsgs{padding:12px 4%}.wapp .wmsg{max-width:84%}}
 
+/* Barra de WhatsApp: fotos y plantillas */
+.wapp .wclip{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wapp .wclip svg{width:22px;height:22px;fill:none;stroke:var(--wm);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.wapp .wclip.on svg,.wapp .wclip:hover svg{stroke:#00a884}
+.wapp .wprev{display:flex;gap:8px;padding:8px 16px;background:var(--wh);overflow-x:auto}
+.wapp .wimg{display:block;max-width:240px;max-height:240px;border-radius:6px;margin:0 0 4px;object-fit:cover}
+.wapp .wtpl{background:var(--wh);border-top:1px solid rgba(120,130,150,.25);padding:10px 16px;max-height:46%;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.wapp .wtph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--wt)}.wapp .wtph button{background:none;border:0;color:#00a884;font-weight:700;cursor:pointer;font-size:13px}
+.wapp .wtpr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(120,130,150,.25);background:var(--win);color:var(--wt);cursor:pointer}
+.wapp .wtpr b{font-size:13px}.wapp .wtpr span{font-size:12.5px;color:var(--wm)}.wapp .wtpr em{font-size:11px;color:#a16207;font-style:normal}.wapp .wtpr.off{opacity:.55;cursor:not-allowed}.wapp .wtpr:not(.off):hover{border-color:#00a884}
+.wapp .wtpb{background:#d9fdd3;color:#111b21;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4}body:not(.claro) .wapp .wtpb{background:#005c4b;color:#e9edef}
+.wapp .wtpi{border:1px solid rgba(120,130,150,.3);border-radius:8px;padding:9px 12px;font-size:14px;background:var(--win);color:var(--wt);outline:none}
+.wapp .wtpa{display:flex;justify-content:flex-end}.wapp .wtps{background:#00a884;color:#fff;border:0;border-radius:20px;padding:9px 20px;font-weight:700;cursor:pointer}.wapp .wtps:disabled{opacity:.6}
+.wapp .wtpn{margin:4px 0;font-size:13px;color:var(--wm)}.wapp .wtpn.err{color:#b91c1c}
 /* Notas dentro del chat y pestañas Responder / Nota */
 .wapp .wtabs{display:flex;align-items:center;gap:18px;padding:0 16px;background:var(--wh);border-top:1px solid rgba(120,130,150,.25)}
 .wapp .wtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 2px 7px;font-size:13px;font-weight:700;color:var(--wm);cursor:pointer}
@@ -2412,7 +2424,7 @@ function waMsgsHTML(v){
     const quien=m.rol==='bot'?'🤖 Asistente':m.rol==='humano'?esc(m.por||'Equipo'):'';
     out+=`<div class="wmsg ${lado} ${primero?'p':''}">${quien&&primero?`<span class="wsn">${quien}</span>`:''}${msgHTML(m)}<time>${waHoraMsg(m.ts)}${m.rol==='cliente'?'':' '+waPalomitas(v,m)}</time></div>`});
   WAPEND.filter(p=>p.psid===v.psid).forEach(p=>{
-    out+=`<div class="wmsg tx pend ${p.estado==='error'?'err':''}" id="wp-${p.id}">${esc(p.texto)}<time>${p.estado==='envio'?WASVG.reloj:waHoraMsg(p.ts)}</time>${p.estado==='error'?`<span class="werr" onclick="waReintentar('${p.id}')">⚠ No se pudo enviar: ${esc(p.error||'')} · Toca para reintentar</span>`:''}</div>`});
+    out+=`<div class="wmsg tx pend ${p.estado==='error'?'err':''}" id="wp-${p.id}">${(p.locales||[]).map(u=>`<img class="wimg" src="${esc(u)}" alt="">`).join('')}${esc(p.texto)}<time>${p.estado==='envio'?WASVG.reloj:waHoraMsg(p.ts)}</time>${p.estado==='error'?`<span class="werr" onclick="waReintentar('${p.id}')">⚠ No se pudo enviar: ${esc(p.error||'')} · Toca para reintentar</span>`:''}</div>`});
   return out}
 function waPanel(VW){
   const cur=VW.find(v=>v.psid===sel);
@@ -2432,23 +2444,66 @@ function waPanel(VW){
       <label class="wbot" title="Prende o apaga el asistente solo en este chat"><span>${D.pausas[cur.psid]?'Asistente apagado':'Asistente activo'}</span><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i></label></div>
     <div class="wmsgs" id="chat"><div class="wdood"></div>${waMsgsHTML(cur)}</div>
     ${WAEMO?`<div class="wemoji">${EMO.map(e=>`<button onclick="waEmoji('${e}')">${e}</button>`).join('')}</div>`:''}
+    ${NOTAM?'':waPrevHTML()+(WT.abierto?waTplHTML():'')}
     <div class="wtabs"><button type="button" class="${NOTAM?'':'on'}" onclick="notaModo(false)">Responder</button><button type="button" class="n ${NOTAM?'on':''}" onclick="notaModo(true)">Nota</button><span>${NOTAM?'Solo la ve tu equipo · no se envía al cliente':''}</span></div>
-    <div class="wcomp ${NOTAM?'nota':''}"><button class="wemo" onclick="WAEMO=!WAEMO;animar=false;render()" aria-label="Emojis">😊</button><textarea id="wax" rows="1" placeholder="${NOTAM?'Escribe una nota interna…':'Escribe un mensaje'}" oninput="waAuto(this)" onkeydown="waTecla(event)">${esc(WADRAFT)}</textarea><button class="wsend" onclick="waEnviar()" aria-label="${NOTAM?'Guardar nota':'Enviar'}">${WASVG.enviar}</button></div></div>`
+    <div class="wcomp ${NOTAM?'nota':''}"><button class="wemo" onclick="WAEMO=!WAEMO;animar=false;render()" aria-label="Emojis" title="Emojis">😊</button>${NOTAM?'':`<label class="wemo wclip" title="Enviar fotos" aria-label="Enviar fotos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><input type="file" accept="image/*" multiple hidden onchange="waImgSel(this)"></label><button class="wemo wclip ${WT.abierto?'on':''}" type="button" onclick="waTplToggle()" title="Plantillas de WhatsApp (para escribir pasadas las 24 horas)" aria-label="Plantillas"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></button>`}<textarea id="wax" rows="1" placeholder="${NOTAM?'Escribe una nota interna…':'Escribe un mensaje'}" oninput="waAuto(this)" onkeydown="waTecla(event)">${esc(WADRAFT)}</textarea><button class="wsend" onclick="waEnviar()" aria-label="${NOTAM?'Guardar nota':'Enviar'}">${WASVG.enviar}</button></div></div>`
     :`<div class="wch"><div class="wvacio"><div class="wdood"></div><div class="wv"><div class="wlogo"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></div><h3>WhatsApp en MILCHATS</h3><p>Elige un chat de la izquierda para ver la conversación completa.<br>El asistente contesta por ti; si escribes tú, se apaga solo en ese chat.</p>${VW.length?'':'<button class="wcon" onclick="ir(\'integraciones\')">Conectar WhatsApp</button>'}<div class="wsec">🔒 Conectado a la API oficial de WhatsApp</div></div></div></div>`;
   return `<div class="wapp ${cur?'abierto':''}">${lista}${chat}</div>`}
 function waBuscar(v){WAQ=v;clearTimeout(waBuscar._t);waBuscar._t=setTimeout(()=>{animar=false;render();const e=document.getElementById('waq');if(e){e.focus();e.setSelectionRange(v.length,v.length)}},220)}
+let WAIMGS=[],WT={abierto:false,cargando:false,lista:null,err:'',sel:null,vars:[],enviando:false};
+function waPrevHTML(){return WAIMGS.length?`<div class="wprev">${WAIMGS.map(x=>`<div class="ibp ${x.err?'err':''}" title="${esc(x.err||x.nombre)}"><img src="${esc(x.local)}" alt=""><button onclick="waImgQuitar('${x.id}')" aria-label="Quitar">✕</button>${x.err?'<em>!</em>':x.url?'':`<i style="width:${x.pct}%"></i>`}</div>`).join('')}</div>`:''}
+function waPrev(){animar=false;const a=document.getElementById('wax'),v=a?a.value:'';WADRAFT=v;render();const n=document.getElementById('wax');if(n)waAuto(n)}
+function waImgQuitar(id){WAIMGS=WAIMGS.filter(x=>x.id!==id);waPrev()}
+async function waImgSel(inp){
+  const fs=[...inp.files].filter(f=>/^image\//.test(f.type));inp.value='';
+  if(!fs.length)return toast('Elige una foto (JPG, PNG o WEBP)',true);
+  for(const f0 of fs){
+    if(WAIMGS.length>=5){toast('Máximo 5 fotos por envío',true);break}
+    const id='i'+Math.random().toString(36).slice(2,8),it={id,nombre:f0.name,local:URL.createObjectURL(f0),pct:5,url:'',err:''};WAIMGS.push(it);waPrev();
+    try{const f=await imgReducir(f0),mime=f.type||'image/jpeg';
+      const r=await api('POST',{accion:'subir_medio_url',nombre:f.name||'foto.jpg',mime,size:f.size});
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',r.uploadUrl);x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('No se pudo subir la foto ('+x.status+')'));x.onerror=()=>no(new Error('Se cortó la conexión. Intenta otra vez.'));x.setRequestHeader('Content-Type',mime);x.send(f)});
+      it.url=r.publicUrl}
+    catch(e){it.err=e.message;toast(e.message,true)}
+    waPrev()}}
+// Plantillas aprobadas de WhatsApp: la unica forma de escribirle a un cliente pasadas las 24 horas de su ultimo mensaje
+function waTplHTML(){
+  if(WT.cargando)return `<div class="wtpl"><div class="wtph"><b>Plantillas de WhatsApp</b><button onclick="waTplToggle()">✕</button></div><p class="wtpn">Cargando tus plantillas aprobadas…</p></div>`;
+  if(WT.err)return `<div class="wtpl"><div class="wtph"><b>Plantillas de WhatsApp</b><button onclick="waTplToggle()">✕</button></div><p class="wtpn err">${esc(WT.err)}</p></div>`;
+  const L=WT.lista||[],t=WT.sel!=null?L[WT.sel]:null;
+  if(t){const prev=t.cuerpo.replace(/\{\{(\d+)\}\}/g,(m,n)=>WT.vars[n-1]?WT.vars[n-1]:m);
+    return `<div class="wtpl"><div class="wtph"><button onclick="WT.sel=null;waTplPintar()">← Plantillas</button><b>${esc(t.name)}</b><button onclick="waTplToggle()">✕</button></div>
+      <div class="wtpb">${esc(prev).replace(/\n/g,'<br>')}</div>
+      ${t.vars?Array.from({length:t.vars},(_,i)=>`<input class="wtpi" placeholder="Dato {{${i+1}}} (ej: nombre del cliente)" value="${esc(WT.vars[i]||'')}" oninput="WT.vars[${i}]=this.value;waTplVista()">`).join(''):''}
+      <div class="wtpa"><button class="wtps" ${WT.enviando?'disabled':''} onclick="waTplEnviar()">${WT.enviando?'Enviando…':'Enviar plantilla'}</button></div></div>`}
+  return `<div class="wtpl"><div class="wtph"><b>Plantillas de WhatsApp</b><button onclick="waTplToggle()">✕</button></div>${L.length?L.map((x,i)=>`<button class="wtpr ${x.soportada?'':'off'}" ${x.soportada?`onclick="waTplElegir(${i})"`:'disabled'}><b>${esc(x.name)}</b><span>${esc(x.cuerpo.slice(0,110))}${x.cuerpo.length>110?'…':''}</span>${x.soportada?'':'<em>Lleva foto, video o enlace con variable · todavía no se puede enviar desde aquí</em>'}</button>`).join(''):'<p class="wtpn">No tienes plantillas aprobadas. Créalas en Meta (WhatsApp Manager → Plantillas de mensajes) y aparecerán aquí cuando Meta las apruebe.</p>'}</div>`}
+function waTplPintar(){animar=false;const a=document.getElementById('wax');if(a)WADRAFT=a.value;render()}
+function waTplVista(){const b=document.querySelector('.wtpb'),t=WT.lista&&WT.lista[WT.sel];if(b&&t)b.innerHTML=esc(t.cuerpo.replace(/\{\{(\d+)\}\}/g,(m,n)=>WT.vars[n-1]?WT.vars[n-1]:m)).replace(/\n/g,'<br>')}
+async function waTplToggle(){WT.abierto=!WT.abierto;WT.sel=null;WT.err='';WAEMO=false;waTplPintar();
+  if(WT.abierto&&!WT.lista){WT.cargando=true;waTplPintar();
+    try{const r=await api('POST',{accion:'wa_plantillas'});WT.lista=r.plantillas||[]}catch(e){if(e&&e.auth)throw e;WT.err=e.message||'No se pudieron leer las plantillas'}
+    WT.cargando=false;waTplPintar()}}
+function waTplElegir(i){WT.sel=i;WT.vars=Array((WT.lista[i]||{}).vars||0).fill('');waTplPintar()}
+async function waTplEnviar(){const t=WT.lista[WT.sel];if(!t||!sel||WT.enviando)return;
+  if(t.vars&&WT.vars.some(x=>!String(x||'').trim()))return toast('Completa los '+t.vars+' dato'+(t.vars===1?'':'s')+' de la plantilla',true);
+  WT.enviando=true;waTplPintar();
+  try{await api('POST',{accion:'wa_enviar_plantilla',psid:sel,name:t.name,language:t.language,vars:t.vars?WT.vars:[]});WT.abierto=false;WT.sel=null;toast('Plantilla enviada ✓');try{await cargar()}catch(e){}animar=false;render();bajarChat()}
+  catch(e){if(e&&e.auth)throw e;toast('No se pudo enviar: '+e.message,true)}
+  WT.enviando=false;waTplPintar()}
 function waAuto(e){WADRAFT=e.value;e.style.height='auto';e.style.height=Math.min(e.scrollHeight,140)+'px'}
 function waTecla(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();waEnviar()}}
 function waEmoji(e){const t=document.getElementById('wax');WADRAFT=(t?t.value:WADRAFT)+e;WAEMO=false;animar=false;render();const x=document.getElementById('wax');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}
 function waPintarPend(){animar=false;render();bajarChat()}
 async function waEnviar(){
   if(NOTAM)return notaEnviar();
-  const el=document.getElementById('wax'),txt=((el?el.value:WADRAFT)||'').trim();if(!txt||!sel||!esWA(sel))return;
-  const p={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),psid:sel,texto:txt,estado:'envio',error:'',ts:new Date().toISOString()};
-  WAPEND.push(p);WADRAFT='';WAEMO=false;waPintarPend();waSubir(p)}
+  const el=document.getElementById('wax'),txt=((el?el.value:WADRAFT)||'').trim();if(!sel||!esWA(sel))return;
+  if(WAIMGS.some(x=>!x.url&&!x.err))return toast('Espera: la foto todavía se está subiendo',true);
+  const ok=WAIMGS.filter(x=>x.url);if(!txt&&!ok.length)return;
+  const p={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),psid:sel,texto:txt,fotos:ok.map(x=>x.url),locales:ok.map(x=>x.local),estado:'envio',error:'',ts:new Date().toISOString()};
+  WAPEND.push(p);WADRAFT='';WAEMO=false;WAIMGS=[];waPintarPend();waSubir(p)}
 async function waSubir(p){
   p.estado='envio';p.error='';
-  try{await api('POST',{accion:'enviar_mensaje',psid:p.psid,texto:p.texto});
+  try{await api('POST',{accion:'enviar_mensaje',psid:p.psid,texto:p.texto,imagenes:p.fotos||[]});
     WAPEND=WAPEND.filter(x=>x.id!==p.id);try{await cargar()}catch(e){}animar=false;render();bajarChat()}
   catch(e){if(e&&e.auth)throw e;p.estado='error';p.error=e.message||'Intenta otra vez';toast('No se pudo enviar: '+p.error,true);animar=false;render()}}
 function waReintentar(id){const p=WAPEND.find(x=>x.id===id);if(!p)return;p.estado='envio';animar=false;render();waSubir(p)}

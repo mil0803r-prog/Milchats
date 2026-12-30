@@ -156,6 +156,26 @@ async function inner(req, res) {
         await store.push('log:comentarios', { comment_id: b.comment_id, accion: 'ocultar', oculto: true, manual: true, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
       }
+      // Plantillas aprobadas de WhatsApp (para escribirle a un cliente despues de las 24 horas)
+      if (b.accion === 'wa_plantillas') {
+        try { return res.status(200).json({ ok: true, plantillas: await waapi.plantillas() }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+      }
+      if (b.accion === 'wa_enviar_plantilla') {
+        const psid = String(b.psid || '').slice(0, 60);
+        if (!waapi.esWA(psid)) return res.status(400).json({ error: 'Las plantillas son solo para chats de WhatsApp' });
+        const lista = await waapi.plantillas().catch((e) => { throw e; });
+        const t = lista.find((x) => x.name === String(b.name || '') && x.language === String(b.language || x.language));
+        if (!t) return res.status(400).json({ error: 'Esa plantilla ya no está aprobada' });
+        if (!t.soportada) return res.status(400).json({ error: 'Esta plantilla lleva foto, video o un enlace con variable; todavía no se puede enviar desde el panel' });
+        const vars = (Array.isArray(b.vars) ? b.vars : []).map((x) => String(x == null ? '' : x).trim());
+        if (vars.length !== t.vars || vars.some((x) => !x)) return res.status(400).json({ error: `Completa los ${t.vars} dato${t.vars === 1 ? '' : 's'} de la plantilla` });
+        meta.comprobar(await waapi.enviarPlantilla(psid, { name: t.name, language: t.language, vars }));
+        const texto = t.cuerpo.replace(/\{\{(\d+)\}\}/g, (m, n) => vars[Number(n) - 1] || m);
+        await store.push('log:mensajes', { psid, rol: 'humano', texto: `📋 ${texto}`.slice(0, 1900), por: yo.nombre, ts: ahora() });
+        await require('../lib/pausa').pausar(psid);
+        return res.status(200).json({ ok: true });
+      }
       // Nota interna del chat: la ve el equipo (fondo amarillo), no sale al cliente y no apaga el bot
       if (b.accion === 'nota_chat') {
         const t = String(b.texto || '').trim().slice(0, 1500), psid = String(b.psid || '').slice(0, 60);
