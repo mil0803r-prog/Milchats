@@ -2644,8 +2644,13 @@ function render(){
     const Vr=V.filter(v=>rgOk('mensajes',v.ult.ts));
     const mqq=mq.trim().toLowerCase();
     const Vb=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mqq||buscaCli(v.psid,nomCli(v.psid),mqq)));
-    const cuentaTg=(k)=>{const m=new Map();Vb.forEach(v=>msgTags(v.psid).filter(x=>x.k===k).forEach(x=>{const e=m.get(x.id)||{...x,n:0};e.n++;m.set(x.id,e)}));return[...m.values()].sort((a,b)=>b.n-a.n)};
-    const tgPtodos=cuentaTg('p'),tgP=tgPtodos.filter(x=>!PAISOC.includes(x.id)),nPocultos=tgPtodos.length-tgP.length,tgC=cuentaTg('c'),tgF=cuentaTg('f');
+    const okP=v=>!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP),okC=v=>!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC),okF=v=>!mfF||msgTags(v.psid).some(x=>x.k==='f'&&x.id===mfF);
+    const cuentaTg=(k,arr)=>{const m=new Map();(arr||Vb).forEach(v=>msgTags(v.psid).filter(x=>x.k===k).forEach(x=>{const e=m.get(x.id)||{...x,n:0};e.n++;m.set(x.id,e)}));return[...m.values()].sort((a,b)=>b.n-a.n)};
+    // Cada grupo cuenta solo lo que cumple los OTROS filtros: con Colombia elegido, las etapas muestran solo los de Colombia
+    const conSel=(lista,k,selId,todos)=>{if(selId&&!lista.some(x=>x.id===selId)){const e=todos.find(x=>x.id===selId);if(e)lista.push({...e,n:0})}return lista};
+    const tgPtodos=conSel(cuentaTg('p',Vb.filter(v=>okC(v)&&okF(v))),'p',mfP,cuentaTg('p')),tgP=tgPtodos.filter(x=>!PAISOC.includes(x.id)),nPocultos=tgPtodos.length-tgP.length,
+      tgC=conSel(cuentaTg('c',Vb.filter(v=>okP(v)&&okF(v))),'c',mfC,cuentaTg('c')),tgF=conSel(cuentaTg('f',Vb.filter(v=>okP(v)&&okC(v))),'f',mfF,cuentaTg('f'));
+    const Vq=Vr.filter(v=>okP(v)&&okC(v)&&okF(v)&&(!mqq||buscaCli(v.psid,nomCli(v.psid),mqq))),nTodoM=Vq.length,nEspM=Vq.filter(v=>D.pausas[v.psid]).length;
     const Vf=Vr.filter(v=>(mf==='todo'||D.pausas[v.psid])&&(!mfP||msgTags(v.psid).some(x=>x.k==='p'&&x.id===mfP))&&(!mfC||msgTags(v.psid).some(x=>x.k==='c'&&x.id===mfC))&&(!mfF||msgTags(v.psid).some(x=>x.k==='f'&&x.id===mfF))&&(!mqq||buscaCli(v.psid,nomCli(v.psid),mqq))&&(!q||((prevMsg(v.ult)+' '+v.ms.map(x=>x.texto||'').join(' '))+v.psid+nomCli(v.psid)).toLowerCase().includes(q)));
     const nom=v=>esc(nomCli(v.psid));
     const grupo=(tit,arr,tipo,sel)=>(arr.length||(tipo==='p'&&nPocultos))?`<div class="ftg"><span>${tit}</span><div class="ftc">${arr.map(x=>tipo==='p'?`<span class="tgw"><button class="tg ${sel===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button><button class="tgx" title="Ocultar este país" onclick="paisOcultar('${esc(x.id)}')">×</button></span>`:`<button class="tg ${sel===x.id?'on':''}" style="--tc:${x.c}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${esc(x.txt)} <i>${x.n}</i></button>`).join('')}${tipo==='p'&&nPocultos?`<button class="tg lim" onclick="paisMostrar()">👁 Mostrar ocultos (${nPocultos})</button>`:''}</div></div>`:'';
@@ -2657,7 +2662,7 @@ function render(){
     const tgM=(tit,arr,tipo,selv)=>(arr.length||(tipo==='p'&&nPocultos))?`<div class="wnh">${tit}</div>${arr.map(x=>`<div class="wfw"><button class="wfi ${selv===x.id?'on':''}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${tipo==='p'?`<span class="wfl">${flagIcon([...String(x.txt||'')].slice(0,2).join(''))}</span>`:`<span style="color:${x.c}">●</span>`}<em>${tipo==='p'?esc(tgSoloTxt(x.txt)):esc(x.txt)}</em><i>${x.n}</i></button>${tipo==='p'?`<button class="tgx" title="Ocultar este país" onclick="paisOcultar('${esc(x.id)}')">×</button>`:''}</div>`).join('')}${tipo==='p'&&nPocultos?`<button class="wfi lim" onclick="paisMostrar()"><span>👁</span><em>Mostrar ocultos</em><i>${nPocultos}</i></button>`:''}`:'';
     const navM=`<aside class="wnav"><div class="wnt"><div class="wlogo s m"><svg viewBox="0 0 24 24"><path d="M12 3C6.9 3 3 6.8 3 11.6c0 2.6 1.2 4.9 3.1 6.4V21l2.9-1.6c.9.3 1.9.4 3 .4 5.1 0 9-3.8 9-8.6S17.1 3 12 3z"/><path d="M7.5 13.5l3.2-3.4 2.3 2.2 3.5-2.2-3.3 3.6-2.3-2.2z"/></svg></div><b>Messenger</b></div>
       <div class="wks"><div><b>${nHoyM}</b><span>chats que llegaron hoy</span></div><div><b>${V.length}</b><span>conversaciones</span></div><div class="${esperan?'al':''}"><b>${esperan}</b><span>esperan a una persona</span></div><div><b>${(D.pedidos||[]).filter(p=>!esWA(p.psid)).length}</b><span>pedidos tomados</span></div></div>
-      <div class="wnh">Conversaciones</div>${fiM('todo','💬','Todos',V.length)}${fiM('espera','👤','Esperan a una persona',esperan)}
+      <div class="wnh">Conversaciones</div>${fiM('todo','💬','Todos',nTodoM)}${fiM('espera','👤','Esperan a una persona',nEspM)}
       ${tgM('🌎 País',tgP,'p',mfP)}${tgM('📍 Etapa',tgC,'c',mfC)}${tgM('🏷 Etiquetas de Messenger',tgF,'f',mfF)}
       ${(mfP||mfC||mfF)?`<button class="wfi lim" onclick="mfP='';mfC='';mfF='';animar=false;render()"><span>✕</span><em>Quitar filtros</em><i></i></button>`:''}
       <div class="wnh">Etiquetas y datos</div><small class="wns">${esc(etqEstado())}</small>
