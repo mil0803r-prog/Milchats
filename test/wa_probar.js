@@ -33,5 +33,15 @@ const waapi = require('../lib/waapi');
   assert(!r.ok && r.pasos.find((p) => !p.ok).que.includes('plantillas'), 'dice que paso fallo');
   falla = ''; r = await waapi.probar({});
   assert(!r.ok && /Falta el número/.test(r.pasos.find((p) => !p.ok).titulo), 'sin celular lo pide, no envia nada');
+  // varios numeros en el mismo BM: comparten cuenta y token; se puede probar y quitar uno a uno
+  await waapi.conectar({ phone_id: '555666777888' }); // sin pegar token otra vez: usa el guardado
+  let st = await waapi.leer();
+  assert(st.numeros.length === 2 && st.waba_id === '998877665544', 'agrega un segundo numero reutilizando cuenta y token');
+  llamadas.length = 0; r = await waapi.probar({ telefono: '51987654321', phone_id: '555666777888' });
+  assert(r.ok && llamadas.some((l) => l.m === 'POST' && l.u.includes('/555666777888/messages')), 'prueba el numero elegido');
+  st = await waapi.quitarNumero('123456789012');
+  assert(st.conectado && st.numeros.length === 1 && st.numeros[0].phone_id === '555666777888', 'quitar uno deja los demas conectados');
+  st = await waapi.quitarNumero('555666777888');
+  assert(!st.conectado && st.numeros.length === 0, 'al quitar el ultimo se desconecta todo');
   console.log('wa_probar OK');
 })().catch((e) => { console.error(e); process.exit(1); });

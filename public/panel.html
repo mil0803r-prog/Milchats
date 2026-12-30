@@ -2416,7 +2416,7 @@ function intgHTML(){
     ${x.pronto?'<button class="igb off" disabled>Disponible pronto</button>':`<button class="igb ${x.on?'':'azul'}" onclick="INTGL[${i}].ir()">${x.on?'Configurar':'Conectar'}</button>`}
   </div>`).join('')}</div>${intgPanel()}`}
 async function intgWaProbar(b){const el=$('#iwtel');INTG.watel=el?el.value.trim():'';if(b){b.disabled=true;b.textContent='Probando…'}
-  try{const r=await api('POST',{accion:'wa_api_probar',telefono:INTG.watel});INTG.wap=r.pasos?r:{pasos:[{ok:false,que:'Conexión con WhatsApp',permiso:'',titulo:'No se pudo probar',error:r.error||''}]}}
+  try{const r=await api('POST',{accion:'wa_api_probar',telefono:INTG.watel,phone_id:INTG.wapid||''});INTG.wap=r.pasos?r:{pasos:[{ok:false,que:'Conexión con WhatsApp',permiso:'',titulo:'No se pudo probar',error:r.error||''}]}}
   catch(e){if(e&&e.auth)throw e;INTG.err=e.message||'No se pudo probar'}
   animar=false;render()}
 async function intgIgProbar(b){if(b){b.disabled=true;b.textContent='Probando…'}
@@ -2460,13 +2460,15 @@ function intgPanel(){
       <p class="help" style="font-size:11.5px">🔒 El token se guarda cifrado en tu servidor y no se vuelve a mostrar completo. Pégalo solo aquí.</p>
       ${err}<button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgCapi(this)">Conectar el Pixel</button>`}
   else if(id==='wa'){const w=INTG.wa||{};
-    h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
-      <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
+    const nums=w.numeros||[];
+    h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''} · cuenta: <b>${esc(w.waba_id||'—')}</b> · token <b>${esc(w.token_fin||'')}</b> · <b>${nums.length}</b> número${nums.length===1?'':'s'} en este BM</p>
+      <div class="igp">${nums.map(n=>`<div class="igpl ${INTG.wapid===n.phone_id||(!INTG.wapid&&n===nums[0])?'ok':''}"><b>📱 ${esc(n.numero||n.phone_id)}${n.nombre?' · '+esc(n.nombre):''}</b><small>Identificador ${esc(n.phone_id)}${n.calidad?' · calidad '+esc(n.calidad):''}</small><span><button class="g" onclick="INTG.wapid='${esc(n.phone_id)}';INTG.wap=null;animar=false;render()">Elegir para probar</button> ${w.desde_vercel?'':`<button class="g" onclick="intgWaQuitarNum('${esc(n.phone_id)}')">Quitar</button>`}</span></div>`).join('')}</div>
+      ${w.desde_vercel?'':`<details><summary>➕ Agregar otro número de este mismo BM</summary><p class="help" style="font-size:12px">La cuenta y el token son los mismos. Solo pega el <b>identificador del número de teléfono</b> nuevo (Meta → WhatsApp → Configuración de la API, en «De»).</p><label>IDENTIFICADOR DEL NÚMERO NUEVO</label><input class="t" id="iwp2" inputmode="numeric" autocomplete="off" placeholder="Solo números"><div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgWaAgregar(this)">Agregar el número</button></div></details>`}
       ${INTG.wap?`<div class="igp">${INTG.wap.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
       <label>TU CELULAR PARA LA PRUEBA (con código de país, sin + ni espacios)</label><input class="t" id="iwtel" inputmode="numeric" autocomplete="off" placeholder="Ej: 51987654321" value="${esc(INTG.watel||'')}">
       <div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgWaProbar(this)">${INTG.wap?'Probar de nuevo':'Probar la conexión con WhatsApp'}</button></div>
       <p class="help" style="font-size:11.5px">«Probar» hace las llamadas que Meta pide para la revisión: leer el número, la cuenta y las plantillas, y enviarte un mensaje de prueba (la plantilla «hello_world»). Después de hacerlas, Meta tarda hasta 24 horas en mostrarlas como hechas.</p>
-      <div class="bt">${w.desde_vercel?'<small class="help">Para cambiarlo, cambia WA_API_TOKEN en Vercel.</small>':'<button class="g" onclick="intgWaQuitar()">Desconectar</button>'}</div>${err}`
+      <div class="bt">${w.desde_vercel?'<small class="help">Para cambiarlo, cambia WA_API_TOKEN en Vercel.</small>':'<button class="g" onclick="intgWaQuitar()">Desconectar todos los números</button>'}</div>${err}`
     :`<p class="help">Conexión directa con la <b>API oficial de WhatsApp (Meta)</b>. Los datos están en <b>Meta for Developers → tu app → WhatsApp → Configuración de la API</b>.</p>
       <label>IDENTIFICADOR DEL NÚMERO DE TELÉFONO</label><input class="t" id="iwp" inputmode="numeric" autocomplete="off" placeholder="Solo números (no es el celular)">
       <label>IDENTIFICADOR DE LA CUENTA DE WHATSAPP BUSINESS (opcional)</label><input class="t" id="iww" inputmode="numeric" autocomplete="off" placeholder="Solo números">
@@ -2488,6 +2490,8 @@ async function intgCapiProbar(b){if(b){b.disabled=true;b.textContent='Enviando�
   try{const r=await api('POST',{accion:'capi_probar'});INTG.capip=r}catch(e){if(e&&e.auth)throw e;INTG.capip={pasos:[{ok:false,que:'Enviar un evento de prueba',permiso:'whatsapp_business_manage_events',titulo:'No se pudo enviar',error:e.message||''}]}}
   animar=false;render()}
 function intgWa(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',token:intgV('#iwt'),phone_id:intgV('#iwp'),waba_id:intgV('#iww')})},'WhatsApp API conectada ✓')}
+function intgWaAgregar(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',phone_id:intgV('#iwp2')})},'Número agregado ✓')}
+function intgWaQuitarNum(id){if(!confirm('¿Quitar este número de WhatsApp? Los demás del BM siguen conectados.'))return;intgRun(null,async()=>{INTG.wa=await api('POST',{accion:'wa_api_quitar',phone_id:id});INTG.wap=null;INTG.wapid=''},'Número quitado')}
 function intgWaQuitar(){if(!confirm('¿Desconectar la WhatsApp API?'))return;intgRun(null,async()=>{INTG.wa=await api('POST',{accion:'wa_api_desconectar'})},'WhatsApp API desconectada')}
 
 // ===== Colores de cada pais (para los avisos de los tableros) =====
