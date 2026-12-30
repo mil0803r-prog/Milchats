@@ -1759,6 +1759,19 @@ body.watab .wapp{grid-template-rows:minmax(0,1fr);grid-template-columns:218px mi
 @media(max-width:1360px){body.watab .wapp{grid-template-columns:minmax(270px,330px) minmax(0,1fr) 300px}.wapp .wnav{display:none}}
 @media(max-width:1060px){body.watab .wapp{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}.wapp .wcli{display:none}}
 @media(max-width:900px){body.watab #app .top{height:56px;justify-content:space-between}body.watab #app .top .topr{margin-left:auto}body.watab .wapp{grid-template-columns:1fr;height:auto}body.watab .wapp.abierto{height:100vh}}
+/* Messenger con el mismo esquema de 4 columnas: filtros y etiquetas | chats | conversacion | datos del cliente */
+.mapp .wlogo.s.m{background:#1877f2}.mapp .wfi.on{color:#1877f2}.mapp .wcpt{color:#1877f2}
+.mapp .wfw{display:flex;align-items:center}.mapp .wfw .wfi{flex:1;min-width:0}.mapp .wfw .tgx{border:0;background:none;color:var(--wm);cursor:pointer;font-size:15px;padding:4px 8px}.mapp .wfw .tgx:hover{color:#dc2626}
+.mapp .wfi.lim{color:var(--wm)}.mapp .wfi:disabled{opacity:.6;cursor:default}.mapp .wns{display:block;padding:2px 10px 6px;font-size:11px;color:var(--wm);line-height:1.35}.mapp .wns.err{color:#b91c1c}
+.mapp .wcav .av{width:100%;height:100%;font-size:26px}.mapp .wnav .orc,.mapp .wnav .rgb{max-width:100%}
+#app .content[data-tab=mensajes] .mapp .rgw .rgt{position:static!important;margin:0 0 8px!important;right:auto!important;top:auto!important}#app .mapp .rgw{margin:0 4px}
+#app .mapp .ib-send{flex-wrap:nowrap;align-items:center;margin-top:0}#app .mapp .ib-send textarea{flex:1 1 auto;min-width:0}#app .mapp .ib-send .b{flex:none}
+.mapp .mmid{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--s1,var(--wl))}
+@media(min-width:901px){#app .mapp .inbox{flex:1;height:auto;min-height:0;margin:0;border:0;border-radius:0;grid-template-columns:330px minmax(0,1fr)}#app .mapp .ib-list{order:0;border-left:0;border-right:1px solid var(--bd)}}
+body.watab .wapp.mapp{grid-template-columns:218px minmax(0,1fr) 316px}
+@media(max-width:1360px){body.watab .wapp.mapp{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:1060px){body.watab .wapp.mapp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){body.watab .wapp.mapp{display:block;overflow:visible}.mapp .wnav,.mapp .wcli{display:none}}
 /* Barra de WhatsApp: fotos y plantillas */
 .wapp .wclip{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wapp .wclip svg{width:22px;height:22px;fill:none;stroke:var(--wm);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.wapp .wclip.on svg,.wapp .wclip:hover svg{stroke:#00a884}
 .wapp .wprev{display:flex;gap:8px;padding:8px 16px;background:var(--wh);overflow-x:auto}
@@ -2484,7 +2497,7 @@ function waPanel(VW){
     :`<div class="wch"><div class="wvacio"><div class="wdood"></div><div class="wv"><div class="wlogo"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></div><h3>WhatsApp en MILCHATS</h3><p>Elige un chat de la izquierda para ver la conversación completa.<br>El asistente contesta por ti; si escribes tú, se apaga solo en ese chat.</p>${VW.length?'':'<button class="wcon" onclick="ir(\'integraciones\')">Conectar WhatsApp</button>'}<div class="wsec">🔒 Conectado a la API oficial de WhatsApp</div></div></div></div>`;
   return `<div class="wapp ${cur?'abierto':''}">${nav}${lista}${chat}${waClienteHTML(cur)}</div>`}
 // Columna derecha: datos del cliente y sus pedidos (como el panel de contacto de Chatea Pro)
-function waClienteHTML(cur){
+function waClienteHTML(cur,m){
   if(!cur)return `<aside class="wcli"><div class="wcv">Elige un chat para ver los datos del cliente y sus pedidos.</div></aside>`;
   const ED=D.estadosDef||{},pk=p=>p.psid+'|'+p.ts,es=p=>((D.estadosPedido||{})[pk(p)]||{}).estado||'nuevo';
   const P=(D.pedidos||[]).filter(p=>p.psid===cur.psid).sort((a,b)=>a.ts<b.ts?1:-1);
@@ -2495,7 +2508,7 @@ function waClienteHTML(cur){
       ${p.total?`<div class="wcpt">${esc(String(p.total))}</div>`:''}
       ${fila('Nombre',esc(p.nombre||''))}${fila('Celular',esc(p.telefono||''))}${fila('País',esc(p.pais||''))}${fila('Ciudad',esc(p.ciudad||''))}${fila('Dirección',esc(p.direccion||''))}
       <div class="wcpd">${hora(p.ts)}</div></div>`}).join(''):'<div class="wcv s">Este cliente todavía no tiene pedidos.</div>';
-  return `<aside class="wcli"><div class="wcav">${WASVG.persona}</div><div class="wcn">${esc(waNom(cur.psid))}${pa}</div><div class="wcnum">${esc(waNum(cur.psid))}</div>
+  return `<aside class="wcli"><div class="wcav">${m?avImg(cur.psid,'',''):WASVG.persona}</div><div class="wcn">${esc(m?nomCli(cur.psid):waNom(cur.psid))}${pa}</div><div class="wcnum">${esc(m?(tel(cur.psid)||'Messenger'):waNum(cur.psid))}</div>
     <div class="wct">${tags.map(x=>`<span style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[cur.psid]?'<span style="--tc:#b45309">Espera a una persona</span>':''}</div>
     <div class="wch2">Datos</div>
     ${fila('Asistente',D.pausas[cur.psid]?'Apagado en este chat':'Activo')}${fila('Mensajes del cliente',String(cl.length))}${fila('Primer mensaje',prim?esc(hora(prim.ts)):'')}${fila('Último mensaje',ult?esc(hora(ult.ts)):'')}
@@ -2594,8 +2607,8 @@ function render(){
   const lim=(ADM&&D.limiteMeta)?`<div class="aviso" style="border-color:#fecaca;background:#fef2f2"><b>⚠ Facebook limitó tu app por exceso de consultas por hora</b><br><span style="font-size:13px">Mientras dure, el panel no pide fotos ni nombres y la app puede fallar al responder o conectar páginas. Se libera sola, aprox. a las <b>${new Date(D.limiteMeta.hasta).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</b> (puede tardar hasta 1 hora). No hace falta hacer nada.</span></div>`:'';
   const perr=(ADM&&D.perfilError&&D.sinPerfil)?`<details class="aviso avd" ${PERR_OPEN?'open':''} ontoggle="PERR_OPEN=this.open"><summary><b>No se pudo traer ${D.sinPerfil===1?'1 foto o nombre':D.sinPerfil+' fotos o nombres'} desde Facebook</b><em>Ver detalle</em></summary><div class="avb"><span>Meta respondió: <code>${esc(D.perfilError.msg)}</code>. Si Meta ya aprobó los permisos, este aviso es de ANTES: pulsa «Reparar ahora» y se borra solo si ya funciona. Si vuelve a salir, el acceso de la página es viejo: pulsa «Reconectar con Facebook» para generar uno nuevo. Mientras tanto el bot funciona igual.</span><div class="act" style="margin:8px 0 0"><button class="b" onclick="repararErrores(this)">🔧 Reparar ahora</button><button class="g" onclick="fbAbrir()">Reconectar con Facebook</button></div></div></details>`:'';
   const alm=D.almacen==='memoria'?`<div class="aviso"><b>⚠ Sin base de datos conectada.</b><span>Los datos se borran en cuanto Vercel reinicia el servidor. Conecta Supabase (o Upstash) siguiendo el README.</span></div>`:'';
-  document.body.classList.toggle('watab',tab==='whatsapp');
-  let h=(tab==='whatsapp'?'':(tab==='avisos'?alm+lim+perr:'')+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]}${({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]?' <span class="serif">'+({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]+'</span>':''}</h2><p>${meta[2]}</p></div>
+  document.body.classList.toggle('watab',tab==='whatsapp'||tab==='mensajes');
+  let h=((tab==='whatsapp'||tab==='mensajes')?'':(tab==='avisos'?alm+lim+perr:'')+`<div class="ph ${cls()}"><span class="big">${meta[1]}</span><div><h2>${meta[0]}${({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]?' <span class="serif">'+({ajustes:'y páginas',equipo:'de trabajo',producto:'del bot',cfgcom:'con IA',flujos:'automáticos',tablero:'de clientes'})[tab]+'</span>':''}</h2><p>${meta[2]}</p></div>
     <div class="r"><div class="pillbox"><span class="live" style="padding:0"><b></b></span>${hora(D.ahora)}<button id="rf" title="Actualizar" onclick="refrescar()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button></div></div></div>`);
   let pills='',b='';
   if(tab==='comentarios'){
@@ -2630,8 +2643,19 @@ function render(){
     const nAct=(mfP?1:0)+(mfC?1:0)+(mfF?1:0);
     setTimeout(histAuto,400);
     const barraTg=`<div class="fbar ${cls()} ${fbAb?'abierta':'cerrada'}"><button class="fbtog" onclick="fbAb=!fbAb;animar=false;render()">🏷 Filtros y etiquetas${nAct?` <b>${nAct}</b>`:''} <span>${fbAb?'▴':'▾'}</span></button>${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}${esAdm()?`<button class="g mini hbtn" ${HIST.run?'disabled':''} onclick="histTraer()" title="Trae de Messenger los nombres, fotos y todos los mensajes viejos">${HIST.run?'Trayendo…':'📥 Traer historial'}</button>`:''}${HIST.msg?`<span class="hmsg ${HIST.err?'err':''}">${esc(HIST.msg)}</span>`:''}</div></div>`;
-    b+=rgBarra('mensajes',V.length,Vr.length,'conversaciones')+barraTg+`<div class="inbox ${cls()} ${cur?'abierto':''}"><div class="ib-list">
-      <div class="ib-head"><div class="seg"><button class="${mf==='todo'?'on':''}" onclick="mf='todo';render()">Todo <i>${V.length}</i></button><button class="${mf==='espera'?'on':''}" onclick="mf='espera';render()">Esperan humano <i>${esperan}</i></button></div>
+    const hoyM=new Date().toDateString(),nHoyM=V.filter(v=>v.ms.some(m=>m.rol==='cliente'&&new Date(m.ts).toDateString()===hoyM)).length;
+    const fiM=(k,ic,t,n)=>`<button class="wfi ${mf===k?'on':''}" onclick="mf='${k}';render()"><span>${ic}</span><em>${t}</em><i>${n}</i></button>`;
+    const tgM=(tit,arr,tipo,selv)=>(arr.length||(tipo==='p'&&nPocultos))?`<div class="wnh">${tit}</div>${arr.map(x=>`<div class="wfw"><button class="wfi ${selv===x.id?'on':''}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')"><span style="color:${x.c}">●</span><em>${esc(x.txt)}</em><i>${x.n}</i></button>${tipo==='p'?`<button class="tgx" title="Ocultar este país" onclick="paisOcultar('${esc(x.id)}')">×</button>`:''}</div>`).join('')}${tipo==='p'&&nPocultos?`<button class="wfi lim" onclick="paisMostrar()"><span>👁</span><em>Mostrar ocultos</em><i>${nPocultos}</i></button>`:''}`:'';
+    const navM=`<aside class="wnav"><div class="wnt"><div class="wlogo s m"><svg viewBox="0 0 24 24"><path d="M12 3C6.9 3 3 6.8 3 11.6c0 2.6 1.2 4.9 3.1 6.4V21l2.9-1.6c.9.3 1.9.4 3 .4 5.1 0 9-3.8 9-8.6S17.1 3 12 3z"/><path d="M7.5 13.5l3.2-3.4 2.3 2.2 3.5-2.2-3.3 3.6-2.3-2.2z"/></svg></div><b>Messenger</b></div>
+      <div class="wks"><div><b>${nHoyM}</b><span>chats que llegaron hoy</span></div><div><b>${V.length}</b><span>conversaciones</span></div><div class="${esperan?'al':''}"><b>${esperan}</b><span>esperan a una persona</span></div><div><b>${(D.pedidos||[]).filter(p=>!esWA(p.psid)).length}</b><span>pedidos tomados</span></div></div>
+      <div class="wnh">Conversaciones</div>${fiM('todo','💬','Todos',V.length)}${fiM('espera','👤','Esperan a una persona',esperan)}
+      ${tgM('🌎 País',tgP,'p',mfP)}${tgM('📍 Etapa',tgC,'c',mfC)}${tgM('🏷 Etiquetas de Messenger',tgF,'f',mfF)}
+      ${(mfP||mfC||mfF)?`<button class="wfi lim" onclick="mfP='';mfC='';mfF='';animar=false;render()"><span>✕</span><em>Quitar filtros</em><i></i></button>`:''}
+      <div class="wnh">Etiquetas y datos</div><small class="wns">${esc(etqEstado())}</small>
+      ${esAdm()?`<button class="wfi" ${etqCarga?'disabled':''} onclick="etqSync()"><span>↻</span><em>${etqCarga?'Leyendo…':'Actualizar etiquetas'}</em><i></i></button><button class="wfi" ${HIST.run?'disabled':''} onclick="histTraer()" title="Trae de Messenger los nombres, fotos y todos los mensajes viejos"><span>📥</span><em>${HIST.run?'Trayendo…':'Traer historial'}</em><i></i></button>`:''}${HIST.msg?`<small class="wns ${HIST.err?'err':''}">${esc(HIST.msg)}</small>`:''}
+      <div class="wnh">Fechas</div>${rgBarra('mensajes',V.length,Vr.length,'conversaciones')}</aside>`;
+    b+=`<div class="wapp mapp">${navM}<div class="mmid"><div class="inbox ${cls()} ${cur?'abierto':''}"><div class="ib-list">
+      <div class="ib-head">
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre o celular…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
         </div>
       <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="chatAbrir('${esc(v.psid)}')">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}${banderaDe(v.psid)}</b><time>${hora(v.ult.ts)}</time></div>${telHTML(v.psid)}<div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div><div class="ib-t">${msgTags(v.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div><div class="rowbot" onclick="event.stopPropagation()"><label class="bsw sm ${D.pausas[v.psid]?'':'on'}" title="Bot solo en este chat"><input type="checkbox" ${D.pausas[v.psid]?'':'checked'} onchange="pausaDe('${esc(v.psid)}',this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[v.psid]?'Bot desactivado':'Bot activado'}</span></label></div></div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
@@ -2639,7 +2663,7 @@ function render(){
         <div class="chat" id="chat">${msgsHTML(cur)}</div>
         <div class="ib-prev" id="ibprev">${imgPrevHTML()}</div>
         <div class="act ib-send"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
-      :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
+      :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div></div>${waClienteHTML(cur,true)}</div>`;
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
   const pedKey=p=>p.psid+'|'+p.ts,pedEs=p=>((D.estadosPedido||{})[pedKey(p)]||{}).estado||'nuevo',ED=D.estadosDef||{};
@@ -2786,7 +2810,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
   const sc=$('#main').scrollTop;
   const stH=`<div class="stats">${stats.map(([id,ic,v],i)=>`<div class="stat ${cls()}" ${d(i)}><div class="ic">${ic}</div><b data-id="${id}" data-v="${v}">${prev[id]??0}</b><span>${stats[i][3]}</span></div>`).join('')}</div>`;
-  if(tab==='whatsapp')$('#main').innerHTML=b;else
+  if(tab==='whatsapp'||tab==='mensajes')$('#main').innerHTML=b;else
   $('#main').innerHTML=h+(['ajustes','equipo','producto','flujos','tablero','cfgcom','asistentes','comentarios','almacen','integraciones'].includes(tab)?'':stH)+pills+`<div class="panel ${cls()}"><h3>${meta[3]}<small>${meta[4]}</small></h3>${b}</div>`;
   if(tab==='flujos'&&document.getElementById('fxroot'))fxPintar();
   if(keep){const el=document.getElementById(keep);if(el){el.value=val;if(el.type!=='date')el.focus();if(keep==='msgx')msgAuto(el)}}
@@ -4855,7 +4879,7 @@ function glHeroDatos(){
 function glTira(){
   try{pbFab()}catch(e){}
   try{
-    var main=document.getElementById('main');if(!main||main.querySelector(':scope>.hero'))return;
+    var main=document.getElementById('main');if(!main||main.querySelector(':scope>.hero')||tab==='mensajes'||tab==='whatsapp')return;
     var d=glHeroDatos();if(!d)return;
     var h='<div class="hero'+(d.mini?' mini':'')+'"><div class="hero-t"><span class="hero-pill">'+esc(d.pill)+'</span><h2>'+d.h+'</h2><p>'+esc(d.p||'')+'</p>'+(d.b?'<button class="hero-b" onclick="'+d.b[1]+'">'+esc(d.b[0])+'</button>':'')+'</div>'+
       (d.pct!==undefined?'<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rt"/><circle cx="60" cy="60" r="50" class="rf" pathLength="100" style="stroke-dasharray:'+d.pct+' 100"/></svg><b>'+d.pct+'%</b><small>'+esc(d.lbl||'')+'</small></div>':'')+'</div>';
