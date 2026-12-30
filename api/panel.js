@@ -199,7 +199,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['instagram_estado', 'instagram_probar', 'wa_api_estado', 'wa_api_conectar', 'wa_api_probar', 'wa_api_desconectar', 'dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['capi_estado', 'capi_conectar', 'capi_desconectar', 'capi_probar', 'instagram_estado', 'instagram_probar', 'wa_api_estado', 'wa_api_conectar', 'wa_api_probar', 'wa_api_desconectar', 'dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -555,6 +555,16 @@ async function inner(req, res) {
           if (b.accion === 'instagram_estado') { const c = await ig.cuenta(); return res.status(200).json({ ok: true, conectado: !!c, cuenta: c }); }
           return res.status(200).json({ ok: true, ...(await ig.probar()) });
         } catch (e) { return res.status(200).json({ ok: false, conectado: false, error: e.message, explicacion: require('../lib/errores').explicar(e.message) }); }
+      }
+      // ---- API de Conversiones (eventos al Pixel, solo administrador): el token nunca vuelve al navegador ----
+      if (typeof b.accion === 'string' && b.accion.startsWith('capi_')) {
+        const capi = require('../lib/capi');
+        try {
+          if (b.accion === 'capi_estado') return res.status(200).json({ ok: true, ...(await capi.leer()) });
+          if (b.accion === 'capi_conectar') return res.status(200).json({ ok: true, ...(await capi.conectar({ token: b.token, pixel_id: b.pixel_id, test_code: b.test_code })) });
+          if (b.accion === 'capi_desconectar') return res.status(200).json({ ok: true, ...(await capi.desconectar()) });
+          if (b.accion === 'capi_probar') return res.status(200).json({ ok: true, ...(await capi.probar({ ctwa_clid: b.ctwa_clid })) });
+        } catch (e) { return res.status(400).json({ error: e.message }); }
       }
       // ---- WhatsApp API oficial de Meta (solo administrador): el token nunca vuelve al navegador ----
       if (typeof b.accion === 'string' && b.accion.startsWith('wa_api_')) {

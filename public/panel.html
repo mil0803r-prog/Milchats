@@ -2400,14 +2400,14 @@ function intgLista(){
    {id:'openai',n:'OpenAI',d:'Potencia tus asistentes con inteligencia artificial avanzada',on:!!(ia&&ia.tieneKey),det:ia&&ia.tieneKey?'Clave '+(ia.keyFin||''):'',ir:A('openai')},
    {id:'fb',n:'Facebook',d:'Conecta tus páginas de Facebook con tus bots: comentarios y Messenger',on:pgs.length>0,det:pgs.length?'📄 '+(((pgs.find(x=>x.id===D.paginaActual)||pgs[0])||{}).nombre||'Página conectada'):'',ir:A('fb')},
    {id:'wa',n:'WhatsApp API',d:'Integra WhatsApp Business (API oficial de Meta) con tus asistentes',on:wa,det:wa?(INTG.wa.numero||'Número conectado'):'',ir:A('wa')},
-   {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:false,pronto:1},
+   {id:'capi',n:'Meta Conversions API',d:'Optimiza tus campañas publicitarias con datos de conversión precisos',on:!!(INTG.capi&&INTG.capi.conectado),det:INTG.capi&&INTG.capi.conectado?'Pixel '+INTG.capi.pixel_id:'',ir:A('capi')},
    {id:'aud',n:'Audiencias de Meta',d:'Sincroniza y gestiona audiencias personalizadas para tus campañas',on:false,pronto:1},
    {id:'ig',n:'Instagram',d:'Responde comentarios y mensajes de Instagram con tus bots',on:!!(INTG.ig&&INTG.ig.conectado),det:INTG.ig&&INTG.ig.cuenta?'@'+(INTG.ig.cuenta.username||INTG.ig.cuenta.id):'',ir:A('ig')},
    {id:'tt',n:'TikTok',d:'Conecta tu cuenta de TikTok con tus bots',on:false,pronto:1}];
 }
 function intgHTML(){
   if(esAdm()&&!INTG.pidio){INTG.pidio=1;
-    api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r}).catch(()=>{}).then(()=>api('POST',{accion:'wa_api_estado'})).then(r=>{INTG.wa=r}).catch(()=>{}).then(()=>api('POST',{accion:'instagram_estado'})).then(r=>{INTG.ig=r}).catch(()=>{}).then(()=>{if(tab==='integraciones'){animar=false;render()}})}
+    api('POST',{accion:'dropi_estado'}).then(r=>{DR.cfg=r}).catch(()=>{}).then(()=>api('POST',{accion:'wa_api_estado'})).then(r=>{INTG.wa=r}).catch(()=>{}).then(()=>api('POST',{accion:'instagram_estado'})).then(r=>{INTG.ig=r}).catch(()=>{}).then(()=>api('POST',{accion:'capi_estado'})).then(r=>{INTG.capi=r}).catch(()=>{}).then(()=>{if(tab==='integraciones'){animar=false;render()}})}
   const L=intgLista();window.INTGL=L;
   return `<div class="intg">${L.map((x,i)=>`<div class="ig ${x.on?'on':''} ${INTG.abierta===x.id?'sel':''} ${cls()}" ${d(i)}>
     <span class="igs ${x.on?'ok':'no'}"><i></i>${x.on?'Conectado':x.pronto?'Próximamente':'Desconectado'}</span>
@@ -2448,6 +2448,17 @@ function intgPanel(){
       ${pr?`<div class="igp">${pr.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
       ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgIgProbar(this)">${pr?'Probar de nuevo':'Probar la conexión con Instagram'}</button><button class="g" onclick="fbLogin()">Reconectar con Facebook</button></div>
       <p class="help" style="font-size:11.5px">«Probar» hace las llamadas que Meta pide para la revisión de permisos: leer la cuenta, las publicaciones y los comentarios. Después de hacerlas, Meta tarda hasta 24 horas en mostrarlas como hechas.</p>`}
+  else if(id==='capi'){const c=INTG.capi||{},pr=INTG.capip;
+    h=c.conectado?`<p class="help">✓ Pixel <b>${esc(c.pixel_id)}</b>${c.nombre?' · '+esc(c.nombre):''} conectado · token <b>${esc(c.token_fin||'')}</b>${c.test_code?' · modo prueba <b>'+esc(c.test_code)+'</b>':''}</p>
+      ${pr?`<div class="igp">${pr.pasos.map(p=>`<div class="igpl ${p.ok?'ok':'no'}"><b>${p.ok?'✓':'✗'} ${esc(p.que)}</b><small>${esc(p.permiso)}</small>${p.ok?`<span>${esc(p.detalle||'')}</span>`:`<span>${esc(p.titulo||p.error)}</span><em>${esc(p.error)}</em>`}</div>`).join('')}</div>`:''}
+      ${err}<div class="bt"><button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgCapiProbar(this)">${pr?'Enviar otra prueba':'Enviar un evento de prueba'}</button>${c.desde_vercel?'':'<button class="g" onclick="intgCapiQuitar()">Desconectar</button>'}</div>
+      <p class="help" style="font-size:11.5px">«Enviar un evento de prueba» manda una compra de prueba al Pixel por WhatsApp. Es la llamada que Meta pide para <b>whatsapp_business_manage_events</b>. Míralo en Events Manager → tu Pixel → <b>Probar eventos</b>. Después de hacerla, Meta tarda hasta 24 horas en mostrarla como hecha.</p>`
+    :`<ol class="help"><li>En <b>Events Manager</b> abre tu Pixel → <b>Configuración</b> → <b>API de Conversiones</b> → <b>Generar token de acceso</b> y cópialo.</li><li>El <b>ID del Pixel</b> está en esa misma pantalla (solo números).</li><li>Si quieres ver los eventos al instante, copia también el <b>código de evento de prueba</b> (pestaña «Probar eventos»). Es opcional.</li></ol>
+      <label>ID DEL PIXEL</label><input class="t" id="icp" inputmode="numeric" autocomplete="off" placeholder="Solo números">
+      <label>TOKEN DE ACCESO DE LA API DE CONVERSIONES</label><input class="t" id="ict" type="password" autocomplete="off" placeholder="Pega aquí el token">
+      <label>CÓDIGO DE EVENTO DE PRUEBA (opcional)</label><input class="t" id="icc" autocomplete="off" placeholder="Ej: TEST12345">
+      <p class="help" style="font-size:11.5px">🔒 El token se guarda cifrado en tu servidor y no se vuelve a mostrar completo. Pégalo solo aquí.</p>
+      ${err}<button class="igb azul" style="width:auto;padding:10px 22px" onclick="intgCapi(this)">Conectar el Pixel</button>`}
   else if(id==='wa'){const w=INTG.wa||{};
     h=w.conectado?`<p class="help">✓ WhatsApp API conectada${w.desde_vercel?' con el token de Vercel':''}: <b>${esc(w.numero||'')}</b>${w.nombre?' · '+esc(w.nombre):''}${w.calidad?' · calidad '+esc(w.calidad):''} · token <b>${esc(w.token_fin||'')}</b></p>
       <p class="help">Identificador del número: <b>${esc(w.phone_id)}</b>${w.waba_id?' · cuenta: <b>'+esc(w.waba_id)+'</b>':''}</p>
@@ -2471,6 +2482,11 @@ function intgDropi(b){intgRun(b,async()=>{DR.cfg=await api('POST',{accion:'dropi
 function intgDropiQuitar(){if(!confirm('¿Desconectar Dropi? Dejarás de ver los pedidos.'))return;intgRun(null,async()=>{DR.cfg=await api('POST',{accion:'dropi_desconectar'});DR.items=[]},'Dropi desconectado')}
 function intgOpenai(b){const k=intgV('#iok');intgRun(b,async()=>{if(k)await api('POST',{accion:'guardar_ia',proveedores:{openai:{key:k}}});await cargar();const r=await api('POST',{accion:'probar_ia',proveedor:'openai'});if(!r.ok)throw new Error(r.error||'La clave no funcionó');toast('OpenAI funciona ✓ ('+r.ms+' ms)')})}
 function intgOpenaiQuitar(){if(!confirm('¿Quitar la clave guardada en el panel?'))return;intgRun(null,async()=>{await api('POST',{accion:'guardar_ia',proveedores:{openai:{borrarKey:true}}});await cargar()},'Clave eliminada')}
+function intgCapi(b){intgRun(b,async()=>{INTG.capi=await api('POST',{accion:'capi_conectar',token:intgV('#ict'),pixel_id:intgV('#icp'),test_code:intgV('#icc')})},'Pixel conectado ✓')}
+function intgCapiQuitar(){if(!confirm('¿Desconectar el Pixel?'))return;intgRun(null,async()=>{INTG.capi=await api('POST',{accion:'capi_desconectar'});INTG.capip=null},'Pixel desconectado')}
+async function intgCapiProbar(b){if(b){b.disabled=true;b.textContent='Enviando…'}
+  try{const r=await api('POST',{accion:'capi_probar'});INTG.capip=r}catch(e){if(e&&e.auth)throw e;INTG.capip={pasos:[{ok:false,que:'Enviar un evento de prueba',permiso:'whatsapp_business_manage_events',titulo:'No se pudo enviar',error:e.message||''}]}}
+  animar=false;render()}
 function intgWa(b){intgRun(b,async()=>{INTG.wa=await api('POST',{accion:'wa_api_conectar',token:intgV('#iwt'),phone_id:intgV('#iwp'),waba_id:intgV('#iww')})},'WhatsApp API conectada ✓')}
 function intgWaQuitar(){if(!confirm('¿Desconectar la WhatsApp API?'))return;intgRun(null,async()=>{INTG.wa=await api('POST',{accion:'wa_api_desconectar'})},'WhatsApp API desconectada')}
 
