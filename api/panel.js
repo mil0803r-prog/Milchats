@@ -221,7 +221,7 @@ async function inner(req, res) {
       if (b.accion === 'reanudar' && b.psid) { await require('../lib/pausa').reanudar(b.psid); return res.status(200).json({ ok: true }); }
 
       // ---- solo administradores ----
-      const soloAdmin = ['capi_estado', 'capi_conectar', 'capi_desconectar', 'capi_probar', 'instagram_estado', 'instagram_probar', 'wa_api_estado', 'wa_api_conectar', 'wa_api_probar', 'wa_api_quitar', 'wa_api_desconectar', 'dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
+      const soloAdmin = ['velocidad', 'capi_estado', 'capi_conectar', 'capi_desconectar', 'capi_probar', 'instagram_estado', 'instagram_probar', 'wa_api_estado', 'wa_api_conectar', 'wa_api_probar', 'wa_api_quitar', 'wa_api_desconectar', 'dropi_vincular', 'reparar_errores', 'historial_paso', 'guardar_respuestas', 'dropi_estado', 'dropi_conectar', 'dropi_desconectar', 'dropi_listar', 'dropi_detalle', 'dropi_plantillas', 'dropi_mejorar_plantilla', 'dropi_enviar_messenger', 'recoger_datos', 'arreglar_config', 'crear_flujo_defecto', 'agregar_pais', 'guardar_excepcion', 'guardar_whatsapp_pais', 'guardar_anuncios_ia', 'guardar_recordatorios', 'producto_a_flujo', 'mejorar_prompt_pais', 'guardar_imagenes_pais', 'llevar_a_flujo', 'mejorar_respuesta', 'guardar_faq', 'guardar_precio_pais', 'mejorar_precio', 'guardar_noti_paises', 'guardar_columnas', 'refrescar_perfiles', 'quitar_comentarios', 'guardar_flujos', 'guardar_producto', 'guardar_productos', 'borrar_producto', 'guardar_cfg_comentarios', 'generar_variaciones', 'subir_medio_url', 'probar_ubicacion', 'fb_login_url', 'fb_token', 'fb_candidatas', 'fb_conectar', 'pagina_quitar', 'pagina_renombrar', 'pagina_revisar', 'mejorar_instrucciones', 'masivo_comentarios', 'generar_flujo', 'transcribir_audio', 'guardar_ia', 'probar_ia', 'equipo_agregar', 'equipo_editar', 'equipo_eliminar', 'mcp_crear', 'mcp_permisos', 'mcp_revocar'];
       if (soloAdmin.includes(b.accion) && !admin) return res.status(403).json({ error: 'Solo el administrador puede hacer esto' });
 
       if (b.accion === 'mover_pais') {
@@ -588,9 +588,17 @@ async function inner(req, res) {
           if (b.accion === 'capi_probar') return res.status(200).json({ ok: true, ...(await capi.probar({ ctwa_clid: b.ctwa_clid })) });
         } catch (e) { return res.status(400).json({ error: e.message }); }
       }
+        if (b.accion === 'velocidad') {
+        // Cuanto tarda UNA consulta a la base de datos desde la funcion (la distancia entre las dos). La primera se aparta: trae la conexion fria.
+        const t = [];
+        for (let i = 0; i < 7; i++) { const a = Date.now(); await store.get('bot:apagado'); t.push(Date.now() - a); }
+        const pocas = t.slice(1), p0 = Date.now();
+        await Promise.all(Array.from({ length: 10 }, () => store.get('bot:apagado')));
+        return res.status(200).json({ ok: true, region: process.env.VERCEL_REGION || '', almacen: store.modo(), primera: t[0], ms: Math.round(pocas.reduce((x, y) => x + y, 0) / pocas.length), min: Math.min(...pocas), max: Math.max(...pocas), diez_juntas: Date.now() - p0 });
+      }
       // ---- WhatsApp API oficial de Meta (solo administrador): el token nunca vuelve al navegador ----
       if (typeof b.accion === 'string' && b.accion.startsWith('wa_api_')) {
-        if (b.accion === 'wa_api_estado') return res.status(200).json({ ok: true, ...(await waapi.leer()) });
+      if (b.accion === 'wa_api_estado') return res.status(200).json({ ok: true, ...(await waapi.leer()) });
         if (b.accion === 'wa_api_conectar') { try { return res.status(200).json({ ok: true, ...(await waapi.conectar({ token: b.token, phone_id: b.phone_id, waba_id: b.waba_id })) }); } catch (e) { return res.status(400).json({ error: e.message }); } }
         if (b.accion === 'wa_api_probar') { try { return res.status(200).json({ ok: true, ...(await waapi.probar({ telefono: b.telefono, phone_id: b.phone_id })) }); } catch (e) { return res.status(200).json({ ok: false, error: e.message }); } }
         if (b.accion === 'wa_api_quitar') { try { return res.status(200).json({ ok: true, ...(await waapi.quitarNumero(b.phone_id)) }); } catch (e) { return res.status(400).json({ error: e.message }); } }

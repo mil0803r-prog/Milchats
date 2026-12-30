@@ -1757,6 +1757,23 @@ const I={
 
 function toast(m,bad){const e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},bad?9000:3000)}
 
+// Velocidad: mide desde tu propio sitio cuanto tarda la base de datos y cuanto tarda cargar el panel
+let _velHTML='';
+function velHTML(){return `<div class="card ${cls()}"><div class="row"><div class="pname">⚡ Velocidad</div><div class="act" style="margin:0"><button class="g" id="velbtn" onclick="medirVel(this)">Medir velocidad</button></div></div>
+  <p class="hint" style="margin:8px 0 0">Mide cuánto tarda el servidor en hablar con la base de datos y cuánto tarda en cargar todo el panel.</p><div id="velout">${_velHTML}</div></div>`}
+async function medirVel(btn){
+  btn.disabled=true;btn.textContent='Midiendo…';
+  try{
+    const v=await api('POST',{accion:'velocidad'});
+    const t0=performance.now(),r=await api('GET'),seg=((performance.now()-t0)/1000).toFixed(1),kb=Math.round(JSON.stringify(r).length/1024);
+    const lejos=v.ms>100?'🔴 La base de datos está LEJOS de las funciones. Cambia la región de Vercel a la más cercana a tu base.':v.ms>40?'🟡 La base está algo lejos.':'🟢 La base está cerca: la distancia ya no es el problema.';
+    _velHTML=`<div class="hint" style="margin-top:12px;line-height:1.7">
+      <b>Funciones de Vercel en:</b> ${esc(v.region||'no se sabe')}<br>
+      <b>Base de datos:</b> ${esc(v.almacen)} · cada consulta tarda <b>${v.ms} ms</b> (entre ${v.min} y ${v.max}; la primera, ${v.primera})<br>
+      <b>Cargar todo al entrar:</b> ${seg} s · ${kb} KB<br><span>${lejos}</span></div>`;
+  }catch(e){_velHTML=`<div class="hint" style="margin-top:12px">No se pudo medir: ${esc(e.message)}</div>`}
+  const o=$('#velout');if(o)o.innerHTML=_velHTML;btn.disabled=false;btn.textContent='Medir de nuevo';
+}
 async function api(m,body){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),m==='GET'?25000:60000);
   let r;
@@ -2461,7 +2478,7 @@ function render(){
   }
   if(tab==='ajustes'&&D.ia){
     const ord=D.ia.orden,ids=Object.keys(D.ia.proveedores);
-    b+=pgsHTML()+mcpHTML()+ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
+    b+=velHTML()+pgsHTML()+mcpHTML()+ids.map((id,i)=>{const p=D.ia.proveedores[id],pos=ord.indexOf(id)+1;return `<div class="card ${cls()}" ${d(i)}>
       <div class="row"><div class="pname">${esc(p.nombre)} ${p.tieneKey?`<span class="chip ok">✓ clave ${esc(p.keyFin)} · ${p.fuente==='env'?'del servidor':'del panel'}</span>`:'<span class="chip no">sin clave</span>'}</div>
       <div class="act" style="margin:0">${p.saldoUrl?`<a class="g" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(p.saldoUrl)}" target="_blank" rel="noopener">Ver saldo ↗</a>`:''}<button class="g" onclick="probarIA('${id}',this)">Probar</button>${p.fuente==='panel'?`<button class="g" onclick="borrarKey('${id}')">Quitar clave</button>`:''}</div></div>
       <div class="prov" style="margin-top:12px">
