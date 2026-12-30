@@ -52,6 +52,15 @@ async function inner(req, res) {
     const admin = yo.rol === 'admin';
 
     if (req.method === 'GET') {
+      // Lecturas que no dependen de nada: se lanzan juntas al empezar (antes eran una espera detras de otra, y cada una cruza hasta la base de datos).
+      const pf = (p) => { p.catch(() => {}); return p; }; // evita avisos si una falla antes de usarse; el error igual llega al await
+      const dc = require('../lib/datoscliente');
+      const pre = {
+        ig: pf(require('../lib/instagram').ids().catch(() => [])), rec: pf(require('../lib/recordatorios').leer()),
+        imgs: pf(require('../lib/flujopais').leerImagenes().catch(() => ({}))), ad: pf(anuncios.estado().catch(() => null)),
+        etq: pf(require('../lib/etiquetasfb').leer()), cuentas: pf(dc.cuentas()),
+        ...(admin ? { aia: pf(require('../lib/anunciosia').leer()), fx: pf(require('../lib/flujoexec').cuentas()), px: pf(require('../lib/paisesextra').cargar().catch(() => [])), prods: pf(productosLib.leer()) } : {}),
+      };
       const [comentarios, mensajesRaw, pedidos, avisos] = await Promise.all([
         store.lista('log:comentarios', 500).then((c) => comentariosCfg.aplicarLikes(c)).then((c) => anuncios.aplicarPosts(c)), store.lista('log:mensajes', 1000),
         store.lista('log:pedidos', 200), store.lista('log:avisos', 100),
@@ -71,21 +80,23 @@ async function inner(req, res) {
       // "Visto" solo importa donde el ultimo mensaje del chat es nuestro (lo mas nuevo va primero): asi no se pide de mas
       const ultimo = {}; for (const m of mensajes) if (!(m.psid in ultimo)) ultimo[m.psid] = m.rol;
       const conVisto = psids.filter((p) => ultimo[p] && ultimo[p] !== 'cliente');
-      const humVis = await store.getMany([...psids.map((p) => `humano:${p}`), ...conVisto.map((p) => `visto:${p}`)]); // una sola consulta: pausas y "visto"
+      const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
+      // Pausas, "visto", perfiles y datos reconocidos no dependen entre si: se piden a la vez
+      const [humVis, previos, dm] = await Promise.all([
+        store.getMany([...psids.map((p) => `humano:${p}`), ...conVisto.map((p) => `visto:${p}`)]),
+        store.getMany(ids.map((p) => `perfil:${p}`)),
+        dc.mapas(ids, mensajes, pedidos),
+      ]);
       const hum = humVis.slice(0, psids.length), visto = humVis.slice(psids.length);
       psids.forEach((p, i) => { pausas[p] = !!hum[i]; });
       const vistos = {}; conVisto.forEach((p, i) => { const v = Number(visto[i]); if (v > 0) vistos[p] = v; }); // hasta que hora vio el cliente tus mensajes
-      const ids = [...new Set([...psids, ...comentarios.map((c) => c.autor_id).filter(Boolean)])].slice(0, 300);
       // Perfiles (nombre y foto): solo se LEEN aqui. Buscarlos en Facebook se hace aparte (POST refrescar_perfiles),
       // porque esperar a Meta aqui hacia que el panel tardara o ni abriera.
-      const previos = await store.getMany(ids.map((p) => `perfil:${p}`));
       const perfiles = {};
       ids.forEach((p, i) => { const v = previos[i]; if (v && (v.nombre || v.foto)) perfiles[p] = { nombre: v.nombre || '', foto: v.foto && !v.fotoMala ? fotoLib.url(p) : '' }; });
       // Contactos del historial: nombre y foto salen del indice (sin una consulta por persona)
       for (const v of viejos) if (!perfiles[v.psid] && (v._nm || v._f)) perfiles[v.psid] = { nombre: v._nm || '', foto: v._f ? fotoLib.url(v.psid) : '' };
       // Celular y nombre que el bot reconocio en el chat (si los interruptores estan encendidos). El nombre reconocido reemplaza al de Facebook solo aqui en el panel.
-      const dc = require('../lib/datoscliente');
-      const dm = await dc.mapas(ids, mensajes, pedidos);
       Object.keys(dm.nombres).forEach((p) => { perfiles[p] = { foto: '', ...(perfiles[p] || {}), nombre: dm.nombres[p], reconocido: true }; });
       const sinDatos = ids.filter((p) => !perfiles[p] || !perfiles[p].nombre || !perfiles[p].foto).length;
       // Todo lo que no depende de lo demas se lee a la vez (antes eran ~15 consultas una detras de otra).
@@ -99,21 +110,21 @@ async function inner(req, res) {
         admin ? limiteMeta.estado().catch(() => null) : null,
         notiPaises.leer().catch(() => ({ activos: notiPaises.DEFECTO })),
       ]);
-      const adEst = await anuncios.estado().catch(() => null);
-      const etqFb = await require('../lib/etiquetasfb').leer();
+      const adEst = await pre.ad;
+      const etqFb = await pre.etq;
       // Los clientes que una persona movio a la columna de ventas tambien salen en Pedidos.
       const pedidosTodos = [...pedidos, ...tablero.pedidosDelTablero(tb, pedidos, perfiles, dm.telefonos)];
-      const out = { igIds: await require('../lib/instagram').ids().catch(() => []), vistos, recordatorios: { ...(await require('../lib/recordatorios').leer()), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await require('../lib/flujopais').leerImagenes().catch(() => ({})), anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos: pedidosTodos, avisos, pausas, perfiles, telefonos: dm.telefonos, estadosPedido: await require('../lib/pedidoestado').mapa(pedidosTodos), estadosDef: require('../lib/pedidoestado').ESTADOS, datosCuentas: { ...(await dc.cuentas()), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
+      const out = { igIds: await pre.ig, vistos, recordatorios: { ...(await pre.rec), zonas: require('../lib/recordatorios').ZONAS, topeHoras: 23, topeMedios: require('../lib/recordatorios').MAX_MEDIOS, topeTexto: require('../lib/recordatorios').MAX_TEXTO }, imgPais: await pre.imgs, anuncios: adEst && adEst.error ? { ...adEst, explicacion: require('../lib/errores').explicar(adEst.error) } : adEst, notiPaises: notiP.activos, limiteMeta: lim ? { hasta: lim.hasta, codigo: lim.codigo } : null, version: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), tablero: tb, comentarios, mensajes, pedidos: pedidosTodos, avisos, pausas, perfiles, telefonos: dm.telefonos, estadosPedido: await require('../lib/pedidoestado').mapa(pedidosTodos), estadosDef: require('../lib/pedidoestado').ESTADOS, datosCuentas: { ...(await pre.cuentas), activos: dm.activos, conTel: Object.keys(dm.telefonos).length, conNombre: Object.keys(dm.nombres).length }, perfilError: admin && perr ? perr : null, sinPerfil: sinDatos, botActivo: !apagado, yo, almacen: store.modo(), ahora: ahora() };
       out.etiquetasFb = { ts: etqFb.ts || 0, mapa: etqFb.mapa || {}, error: etqFb.error || '', fuente: etqFb.fuente || '' };
       if (admin) {
-        let [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos;
+        let [fl, colsF, prod, iaEst, cfgC, cfgMeta, eq, llavesMcp, regMcp] = adminDatos; let ordenado = false;
         // Una sola carpeta por pais: si quedan carpetas sueltas (Libre, WhatsApp...) se juntan solas, sin tocar lo que esta apagado
         try {
           const fpO = require('../lib/flujopais');
-          if (fl && fpO.necesitaOrden(fl)) { await require('../lib/paisesextra').cargar().catch(() => []); await fpO.ordenarCarpetas('orden automatico'); fl = await require('../lib/flujos').leerTodo(); }
+          if (fl && fpO.necesitaOrden(fl)) { await pre.px; ordenado = true; await fpO.ordenarCarpetas('orden automatico'); fl = await require('../lib/flujos').leerTodo(); }
         } catch (e) { console.error('[carpetas] no se pudo ordenar:', e.message); }
-        out.anunciosIA = { ...(await require('../lib/anunciosia').leer()), topes: require('../lib/anunciosia').TOPES };
-        out.flujos = fl; out.waPais = require('../lib/flujopais').whatsappDe(fl && fl.flujos); out.flujoCuentas = await require('../lib/flujoexec').cuentas(); await require('../lib/paisesextra').cargar().catch(() => []); out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.personalizados(), ...ubicacion.extras().filter((x) => !ubicacion.personalizados().some((c) => c.id === x.id))]; out.paisesOtros = [...ubicacion.extras(), ...ubicacion.personalizados()].filter((x, i, a2) => a2.findIndex((y) => y.id === x.id) === i && !productosLib.PAISES.some((q) => q[0] === x.id)); out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await productosLib.leer()), topes: productosLib.TOPES, paises: productosLib.PAISES };
+        out.anunciosIA = { ...(await pre.aia), topes: require('../lib/anunciosia').TOPES };
+        out.flujos = fl; out.waPais = require('../lib/flujopais').whatsappDe(fl && fl.flujos); out.flujoCuentas = await pre.fx; await (ordenado ? require('../lib/paisesextra').cargar().catch(() => []) : pre.px); out.paisesFlujo = [...ubicacion.paisesBase(), ...ubicacion.personalizados(), ...ubicacion.extras().filter((x) => !ubicacion.personalizados().some((c) => c.id === x.id))]; out.paisesOtros = [...ubicacion.extras(), ...ubicacion.personalizados()].filter((x, i, a2) => a2.findIndex((y) => y.id === x.id) === i && !productosLib.PAISES.some((q) => q[0] === x.id)); out.columnasFlujo = colsF; out.producto = prod; out.ia = iaEst; out.productos = { ...(await pre.prods), topes: productosLib.TOPES, paises: productosLib.PAISES };
         out.cfgComentarios = { cfg: cfgC, meta: cfgMeta, recomendado: comentariosCfg.RECOMENDADO, plantillas: comentariosCfg.AGENTES_PLANTILLA, topes: comentariosCfg.TOPES, paises: comentariosCfg.PAISES, catalogo: ubicacion.catalogo(), extras: ubicacion.extras() };
         out.equipo = eq.map(auth.publico);
         out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, presets: apikeys.PRESETS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
