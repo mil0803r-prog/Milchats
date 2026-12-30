@@ -1731,10 +1731,22 @@ body.claro .wapp .wav svg{fill:#fff}
 .wapp .wvacio .wsec{font-size:13px;margin-top:22px;display:flex;gap:6px;justify-content:center;align-items:center}
 .wapp .wvacio button.wcon{margin-top:12px;border:0;background:var(--wg);color:#fff;font-size:14px;padding:9px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
 .wapp .wlvacio{padding:34px 22px;text-align:center;color:var(--wm);font-size:14px;line-height:20px}
-@media(min-width:901px){.wapp .wcomp{padding-right:128px}}
-@media(max-width:900px){.wapp.abierto .wcomp{padding-right:86px}}
 .wapp .wcomp{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 @media(max-width:900px){.wapp.abierto{position:fixed;inset:0;z-index:200;height:100vh;height:100dvh;margin:0;border-radius:0;border:0}.wapp{grid-template-columns:1fr;height:calc(100vh - 170px)}.wapp.abierto .wl{display:none}.wapp:not(.abierto) .wch{display:none}.wapp .wback{display:block}.wapp .wmsgs{padding:12px 4%}.wapp .wmsg{max-width:84%}}
+
+/* Notas dentro del chat y pestañas Responder / Nota */
+#app .ib-send{flex-wrap:nowrap;align-self:stretch;width:100%;box-sizing:border-box;margin-top:0}#app .ib-send textarea{flex:1 1 auto;min-width:0}#app .ib-send .b{flex:none}
+.nota{align-self:center;max-width:min(92%,640px);margin:10px auto;background:#fdf3d0;color:#4a3b06;border:1px solid #f0dc95;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.nota b{display:block;font-size:13.5px;margin-bottom:4px;color:#3b2f04}.nota p{margin:0 0 4px}
+.nota .nd{display:block;margin-top:4px;padding-top:6px;border-top:1px dashed #e2cb7c;color:#7a6a2c;font-size:11px;word-break:break-word}
+.nota time{display:block;text-align:right;color:#8a7a3a;font-size:10.5px;margin-top:4px}
+.nota.eq{background:#fff8dc;border-style:dashed}
+body:not(.claro) .nota{background:#3a3217;border-color:#6b5a1d;color:#f3e6b0}body:not(.claro) .nota b{color:#ffe9a0}body:not(.claro) .nota .nd{border-color:#6b5a1d;color:#cdb976}body:not(.claro) .nota time{color:#bda85c}
+.ib-tabs{display:flex;gap:18px;padding:0 16px;border-top:1px solid var(--bd,rgba(120,130,160,.22))}
+.ib-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 2px 7px;font-size:13px;font-weight:700;color:#64748b;cursor:pointer}
+.ib-tabs button.on{color:#2563eb;border-bottom-color:#2563eb}.ib-tabs button[data-m=n].on{color:#a16207;border-bottom-color:#eab308}
+.ib-send.nota{background:#fff7d6}.ib-send.nota textarea{background:#fffbea;border-color:#f0dc95}
+body:not(.claro) .ib-send.nota{background:#2b2511}body:not(.claro) .ib-send.nota textarea{background:#332b12;border-color:#6b5a1d;color:#f3e6b0}
 </style>
 
 </head>
@@ -2070,7 +2082,8 @@ async function pbAbrir(){PB.abierto=true;PB.mej=null;pbPintar();try{const r=awai
 function pbCerrar(){PB.abierto=false;pbPintar()}
 // Botón flotante (abajo a la derecha): abre y cierra la prueba sin tapar el panel
 function pbFab(){let f=document.getElementById('pbfab');if(!f){f=document.createElement('button');f.id='pbfab';f.type='button';f.onclick=pbToggle;document.body.appendChild(f)}
-  const ver=!!(KEY&&D);f.hidden=!ver;f.className=PB.abierto?'open':'';f.title=PB.abierto?'Cerrar la prueba':'Probar asistente: escribe como cliente y mira cómo responde tu bot';f.setAttribute('aria-label',f.title);f.innerHTML=PB.abierto?'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar</span>'}
+  const ver=!!(KEY&&D)&&(tab==='mensajes'||PB.abierto); // el botón de probar el asistente solo aparece en Messenger
+  f.hidden=!ver;f.className=PB.abierto?'open':'';f.title=PB.abierto?'Cerrar la prueba':'Probar asistente: escribe como cliente y mira cómo responde tu bot';f.setAttribute('aria-label',f.title);f.innerHTML=PB.abierto?'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Probar</span>'}
 // A que pantalla del panel lleva cada recomendacion (segun el "donde" que escribe la IA).
 function pbDestino(d){
   const t=String(d||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -2216,7 +2229,7 @@ const prevMsg=m=>m.media?({audio:'🎤 ',imagen:'📷 Foto',video:'🎥 Video',a
 function convs(){
   const m=new Map();
   [...D.mensajes].reverse().forEach(e=>{if(!m.has(e.psid))m.set(e.psid,[]);m.get(e.psid).push(e)});
-  return [...m.entries()].map(([psid,ms])=>({psid,ms,ult:ms[ms.length-1]})).sort((a,b)=>b.ult.ts<a.ult.ts?-1:1);
+  return [...m.entries()].map(([psid,ms])=>({psid,ms,ult:[...ms].reverse().find(x=>x.rol!=='nota')||ms[ms.length-1]})).sort((a,b)=>b.ult.ts<a.ult.ts?-1:1);
 }
 const ini=n=>(n||'?').trim().charAt(0).toUpperCase();
 const vacio=t=>`<div class="vacio">${I.empty}<div>${t}</div></div>`;
@@ -2515,7 +2528,8 @@ function render(){
       <div class="ib-chat">${cur?`<div class="ib-top"><button class="ib-back" onclick="chatVolver()" aria-label="Volver al historial">← Historial</button>${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}${banderaDe(cur.psid)}</b>${telHTML(cur.psid,1)}<small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div><label class="bsw ${D.pausas[cur.psid]?'':'on'}" title="Prende o apaga el bot solo en este chat"><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[cur.psid]?'Bot desactivado':'Bot activado'}</span></label></div>
         <div class="chat" id="chat">${msgsHTML(cur)}</div>
         <div class="ib-prev" id="ibprev">${imgPrevHTML()}</div>
-        <div class="act ib-send"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
+        <div class="ib-tabs"><button type="button" data-m="r" class="${NOTAM?'':'on'}" onclick="notaModo(false)">Responder</button><button type="button" data-m="n" class="${NOTAM?'on':''}" onclick="notaModo(true)">Nota</button></div>
+        <div class="act ib-send ${NOTAM?'nota':''}"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
       :`<div class="ib-empty"><svg viewBox="0 0 120 110"><path d="M18 8h84a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H62L38 104V82H18A12 12 0 0 1 6 70V20A12 12 0 0 1 18 8z" fill="#cfd6e2"/><circle cx="42" cy="44" r="7" fill="#fff"/><circle cx="78" cy="44" r="7" fill="#fff"/><path d="M44 60q16 14 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><p>Selecciona una conversación</p></div>`}</div></div>`;
   }
   const Pd=D.pedidos.filter(p=>rgOk('pedidos',p.ts));
@@ -2686,7 +2700,7 @@ async function toggleBot(){
 async function refrescar(){const r=$('#rf');r.classList.add('spin');try{await cargar()}catch(e){}setTimeout(()=>r&&r.classList.remove('spin'),800)}
 $('#q').addEventListener('input',()=>{if(D)render()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
-function ir(k){tab=k;animar=true;render()}
+function ir(k){tab=k;animar=true;if(k!=='mensajes'&&PB.abierto){PB.abierto=false;try{pbPintar()}catch(e){}}render();try{pbFab()}catch(e){}}
 
 
 // ===== Mis asistentes: el equipo de IA; la configuracion de comentarios vive dentro de la tarjeta de la mediadora =====
@@ -3565,6 +3579,7 @@ function msgKey(ev){
 // ---- Envio fluido: la burbuja aparece al instante con un circulito "Enviando…"; despues "✓ Enviado" y, cuando el cliente lo lee, "✓✓ Visto" ----
 let PEND=[],ENVQ=Promise.resolve();
 function enviar(){
+  if(NOTAM)return notaEnviar();
   const el=$('#msgx'),txt=((el||{}).value||'').trim();
   if(IMGS.some(x=>!x.url&&!x.err))return toast('Espera: la foto todavía se está subiendo',true);
   const ok=IMGS.filter(x=>x.url);
@@ -3589,12 +3604,19 @@ function pendYaEsta(p,ms){const t0=Date.parse(p.ts)-60000;return ms.some(m=>m.ro
 function pendEstadoHTML(p){return p.estado==='envio'?'<i class="spin"></i> Enviando…':p.estado==='ok'?'✓ Enviado':`<span class="er">⚠ No se envió${p.error?': '+esc(p.error):''}</span> <button onclick="pendReintentar('${p.id}')">Reintentar</button> <button onclick="pendQuitar('${p.id}')">Descartar</button>`}
 function pendPintar(p){const e=document.querySelector('#pend-'+p.id);if(!e){animar=false;return render()}e.className='msg humano pend '+p.estado;const v=e.querySelector('.vis');if(v)v.innerHTML=pendEstadoHTML(p)}
 function pendHTML(psid,ms){return PEND.filter(p=>p.psid===psid&&!pendYaEsta(p,ms)).map(p=>`<div class="msg humano pend ${p.estado}" id="pend-${p.id}"><small>Tú · ahora</small>${p.locales.map(u=>`<img class="mimg" src="${esc(u)}" alt="">`).join('')}${esc(p.texto)}<div class="vis">${pendEstadoHTML(p)}</div></div>`).join('')}
+// Nota dentro del chat (fondo amarillo): avisos del sistema ("No se pudo enviar…") y apuntes del equipo. No salen al cliente.
+function notaHTML(m){const p=String(m.texto||'').split('||'),eq=m.por&&m.por!=='Sistema';
+  return `<div class="nota ${eq?'eq':''}"><b>${esc(p[0]||'Nota')}</b>${p[1]?`<p>${esc(p[1]).replace(/\n/g,'<br>')}</p>`:''}${p[2]?`<small class="nd">${esc(p[2])}</small>`:''}<time>${eq?esc(m.por)+' · ':''}${hora(m.ts)}</time></div>`}
+let NOTAM=false;
+function notaModo(v){NOTAM=!!v;const el=$('#msgx');document.querySelectorAll('.ib-tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='n')===NOTAM));const bx=document.querySelector('.ib-send');if(bx)bx.classList.toggle('nota',NOTAM);if(el){el.placeholder=NOTAM?'Nota interna: solo la ve tu equipo, no se envía al cliente':'Escribir como humano (pausa el bot). Escribe / para mensajes guardados';el.focus()}}
+async function notaEnviar(){const el=$('#msgx'),t=((el||{}).value||'').trim();if(!t||!sel)return;
+  try{await api('POST',{accion:'nota_chat',psid:sel,texto:t});if(el){el.value='';msgAuto(el)}animar=false;await cargar();render();bajarChat()}catch(e){if(e&&e.auth)throw e;toast('No se pudo guardar la nota: '+e.message,true)}}
 // Burbujas del chat + "Enviado / Visto" debajo del ultimo mensaje nuestro (solo si el ultimo del chat es nuestro, como en Messenger)
 function msgsHTML(cur){
-  const ms=cur.ms,vt=(D.vistos||{})[cur.psid]||0,ultOut=ms.length&&ms[ms.length-1].rol!=='cliente';
+  const ms=cur.ms,vt=(D.vistos||{})[cur.psid]||0,rs=ms.filter(x=>x.rol!=='nota'),ultOut=rs.length&&rs[rs.length-1].rol!=='cliente';
   let seenI=-1,outI=-1;ms.forEach((m,i)=>{if(m.rol!=='cliente'){outI=i;if(vt&&Date.parse(m.ts)<=vt)seenI=i}});
   const mark=i=>!ultOut?'':i===seenI?`<div class="vis visto">✓✓ Visto</div>`:(i===outI&&outI>seenI?`<div class="vis">✓ Enviado</div>`:'');
-  return ms.map((m,i)=>`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${msgHTML(m)}${mark(i)}</div>`).join('')+pendHTML(cur.psid,ms)}
+  return ms.map((m,i)=>m.rol==='nota'?notaHTML(m):`<div class="msg ${m.rol}"><small>${m.rol==='humano'?esc(m.por||'Equipo'):{cliente:'Cliente',bot:'Bot'}[m.rol]} · ${hora(m.ts)}</small>${msgHTML(m)}${mark(i)}</div>`).join('')+pendHTML(cur.psid,ms)}
 const pausa=a=>accion({accion:a,psid:sel},a==='pausar'?'Bot desactivado en este chat':'Bot activado en este chat');
 const pausaDe=(psid,a)=>accion({accion:a,psid},a==='pausar'?'Bot desactivado en este chat':'Bot activado en este chat');
 

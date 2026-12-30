@@ -156,6 +156,13 @@ async function inner(req, res) {
         await store.push('log:comentarios', { comment_id: b.comment_id, accion: 'ocultar', oculto: true, manual: true, por: yo.nombre, ts: ahora() });
         return res.status(200).json({ ok: true });
       }
+      // Nota interna del chat: la ve el equipo (fondo amarillo), no sale al cliente y no apaga el bot
+      if (b.accion === 'nota_chat') {
+        const t = String(b.texto || '').trim().slice(0, 1500), psid = String(b.psid || '').slice(0, 60);
+        if (!psid || !t) return res.status(400).json({ error: 'Escribe la nota' });
+        await require('../lib/notas').poner(psid, { titulo: '📝 Nota del equipo', texto: t, por: yo.nombre });
+        return res.status(200).json({ ok: true });
+      }
       if (b.accion === 'enviar_mensaje' && b.psid && (texto || (Array.isArray(b.imagenes) && b.imagenes.length))) {
         // Fotos: solo las que el panel subio a nuestro almacenamiento (maximo 5 por envio), antes del texto
         const fotos = (Array.isArray(b.imagenes) ? b.imagenes : []).map(String).filter((u) => storage.esPropia(u)).slice(0, 5);
