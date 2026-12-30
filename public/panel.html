@@ -158,9 +158,15 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 @keyframes rp{to{transform:scale(1);opacity:0}}
 #login .gor{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#7d8bb3;font-size:12px}#login .gor:before,#login .gor:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
 /* boton oficial "Iniciar sesion con Google": fondo blanco, borde #747775, texto #1F1F1F, logo G a color (no se altera por las normas de marca) */
-#login .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:44px;margin-top:12px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font:500 14px/20px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.25px;text-decoration:none;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s}
-#login .gbtn:hover{background:#f6f7f9;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);transform:translateY(-1px)}
-#login .gbtn:active{background:#eceff3;transform:none}#login .gbtn svg{width:20px;height:20px;flex:none}
+#login .gbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:50px;margin-top:12px;padding:0 18px 0 10px;background:#fff;border:1px solid #747775;border-radius:999px;color:#1f1f1f;font:500 15px/20px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.2px;text-decoration:none;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(66,133,244,.18);transition:box-shadow .25s,transform .2s,border-color .2s}
+#login .gbtn .gl{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 1px rgba(116,119,117,.25)}
+#login .gbtn svg{width:20px;height:20px;flex:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+#login .gbtn:before{content:"";position:absolute;inset:0;background:#303030;opacity:0;transition:opacity .2s}
+#login .gbtn:after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-70%;background:linear-gradient(100deg,transparent,rgba(66,133,244,.16),transparent);transform:skewX(-20deg);animation:gshine 5s ease-in-out infinite}
+#login .gbtn:hover{border-color:#4285f4;box-shadow:0 2px 6px rgba(0,0,0,.3),0 12px 32px rgba(66,133,244,.4);transform:translateY(-2px)}
+#login .gbtn:hover:before{opacity:.06}#login .gbtn:hover svg{transform:rotate(-12deg) scale(1.12)}
+#login .gbtn:active{transform:none}#login .gbtn:active:before{opacity:.1}
+#login .gbtn span{position:relative;z-index:1}
 #login .lsw{margin:18px 0 0;text-align:center;font-size:13px;color:var(--tx2)}#login .lsw a{color:#a5b4fc;font-weight:600;cursor:pointer;text-decoration:none;position:relative}
 #login .lsw a:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s}#login .lsw a:hover:after{transform:scaleX(1)}
 #login .secure{color:#7d8bb3}
@@ -1668,7 +1674,7 @@ body:not(.claro) #pbm .pbc{background:rgba(15,24,42,.88);border-color:rgba(255,2
         <button type="button" id="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div></div>
       <button class="go" id="go" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-      <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Iniciar sesión con Google</span></a></div>
+      <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><span class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>Iniciar sesión con Google</span></a></div>
       <p id="err"></p>
       <p class="lsw">¿No tienes cuenta? <a onclick="loginModo('reg')">Crear cuenta</a></p>
       <div class="secure"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Conexión segura · sesión guardada en este equipo</div>
