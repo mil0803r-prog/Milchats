@@ -1759,6 +1759,15 @@ body.watab .wapp{grid-template-rows:minmax(0,1fr);grid-template-columns:218px mi
 @media(max-width:1360px){body.watab .wapp{grid-template-columns:minmax(270px,330px) minmax(0,1fr) 300px}.wapp .wnav{display:none}}
 @media(max-width:1060px){body.watab .wapp{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}.wapp .wcli{display:none}}
 @media(max-width:900px){body.watab #app .top{height:56px;justify-content:space-between}body.watab #app .top .topr{margin-left:auto}body.watab .wapp{grid-template-columns:1fr;height:auto}body.watab .wapp.abierto{height:100vh}}
+/* Menu de Messenger ordenado: cada fila con su alto, sin encimarse, bandera dibujada */
+.mapp .wnav{gap:3px;padding:16px 14px 24px}.mapp .wnav>*{flex:none}
+.mapp .wnav .wfi{min-height:38px;padding:9px 12px;line-height:1.25;align-items:center}
+.mapp .wnav .wfi em{white-space:normal;overflow-wrap:anywhere}
+.mapp .wnav .wnh{margin-top:6px;padding:14px 8px 6px}
+.mapp .wnav .wfi span{flex:none;width:24px;display:flex;align-items:center;justify-content:center}
+.mapp .wfl{width:24px!important}.fl{width:22px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.16);display:block}
+.flag .fl,.ib-row .fl,.wcn .fl{display:inline-block;vertical-align:-2px;margin-left:3px}
+.mapp .wfw .tgx{flex:none}.mapp .wnav .rgw{margin:4px 0 0}
 /* Messenger con el mismo esquema de 4 columnas: filtros y etiquetas | chats | conversacion | datos del cliente */
 .mapp .wlogo.s.m{background:#1877f2}.mapp .wfi.on{color:#1877f2}.mapp .wcpt{color:#1877f2}
 .mapp .wfw{display:flex;align-items:center}.mapp .wfw .wfi{flex:1;min-width:0}.mapp .wfw .tgx{border:0;background:none;color:var(--wm);cursor:pointer;font-size:15px;padding:4px 8px}.mapp .wfw .tgx:hover{color:#dc2626}
@@ -1767,8 +1776,8 @@ body.watab .wapp{grid-template-rows:minmax(0,1fr);grid-template-columns:218px mi
 #app .content[data-tab=mensajes] .mapp .rgw .rgt{position:static!important;margin:0 0 8px!important;right:auto!important;top:auto!important}#app .mapp .rgw{margin:0 4px}
 #app .mapp .ib-send{flex-wrap:nowrap;align-items:center;margin-top:0}#app .mapp .ib-send textarea{flex:1 1 auto;min-width:0}#app .mapp .ib-send .b{flex:none}
 .mapp .mmid{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--s1,var(--wl))}
-@media(min-width:901px){#app .mapp .inbox{flex:1;height:auto;min-height:0;margin:0;border:0;border-radius:0;grid-template-columns:330px minmax(0,1fr)}#app .mapp .ib-list{order:0;border-left:0;border-right:1px solid var(--bd)}}
-body.watab .wapp.mapp{grid-template-columns:218px minmax(0,1fr) 316px}
+@media(min-width:901px){#app .mapp .inbox{flex:1;height:auto;min-height:0;margin:0;border:0;border-radius:0;grid-template-columns:290px minmax(0,1fr)}#app .mapp .ib-list{order:0;border-left:0;border-right:1px solid var(--bd)}}
+body.watab .wapp.mapp{grid-template-columns:256px minmax(0,1fr) 316px}
 @media(max-width:1360px){body.watab .wapp.mapp{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:1060px){body.watab .wapp.mapp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){body.watab .wapp.mapp{display:block;overflow:visible}.mapp .wnav,.mapp .wcli{display:none}}
@@ -2509,7 +2518,7 @@ function waClienteHTML(cur,m){
       ${fila('Nombre',esc(p.nombre||''))}${fila('Celular',esc(p.telefono||''))}${fila('País',esc(p.pais||''))}${fila('Ciudad',esc(p.ciudad||''))}${fila('Dirección',esc(p.direccion||''))}
       <div class="wcpd">${hora(p.ts)}</div></div>`}).join(''):'<div class="wcv s">Este cliente todavía no tiene pedidos.</div>';
   return `<aside class="wcli"><div class="wcav">${m?avImg(cur.psid,'',''):WASVG.persona}</div><div class="wcn">${esc(m?nomCli(cur.psid):waNom(cur.psid))}${pa}</div><div class="wcnum">${esc(m?(tel(cur.psid)||'Messenger'):waNum(cur.psid))}</div>
-    <div class="wct">${tags.map(x=>`<span style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[cur.psid]?'<span style="--tc:#b45309">Espera a una persona</span>':''}</div>
+    <div class="wct">${tags.map(x=>`<span style="--tc:${x.c}">${tgIco(x.txt)}</span>`).join('')}${D.pausas[cur.psid]?'<span style="--tc:#b45309">Espera a una persona</span>':''}</div>
     <div class="wch2">Datos</div>
     ${fila('Asistente',D.pausas[cur.psid]?'Apagado en este chat':'Activo')}${fila('Mensajes del cliente',String(cl.length))}${fila('Primer mensaje',prim?esc(hora(prim.ts)):'')}${fila('Último mensaje',ult?esc(hora(ult.ts)):'')}
     <div class="wch2">Pedidos del cliente <i>${P.length}</i></div>${ped}</aside>`}
@@ -2645,7 +2654,7 @@ function render(){
     const barraTg=`<div class="fbar ${cls()} ${fbAb?'abierta':'cerrada'}"><button class="fbtog" onclick="fbAb=!fbAb;animar=false;render()">🏷 Filtros y etiquetas${nAct?` <b>${nAct}</b>`:''} <span>${fbAb?'▴':'▾'}</span></button>${grupo('🌎 País',tgP,'p',mfP)}${grupo('📍 Etapa',tgC,'c',mfC)}${grupo('🏷 Etiquetas de Messenger',tgF,'f',mfF)}${(mfP||mfC||mfF)?`<button class="tg lim" onclick="mfP='';mfC='';mfF='';animar=false;render()">✕ Quitar filtros</button>`:''}<div class="ib-etq"><small>${esc(etqEstado())}</small>${esAdm()?`<button class="g" ${etqCarga?'disabled':''} onclick="etqSync()">${etqCarga?'Leyendo…':'↻ Actualizar etiquetas'}</button>`:''}${esAdm()?`<button class="g mini hbtn" ${HIST.run?'disabled':''} onclick="histTraer()" title="Trae de Messenger los nombres, fotos y todos los mensajes viejos">${HIST.run?'Trayendo…':'📥 Traer historial'}</button>`:''}${HIST.msg?`<span class="hmsg ${HIST.err?'err':''}">${esc(HIST.msg)}</span>`:''}</div></div>`;
     const hoyM=new Date().toDateString(),nHoyM=V.filter(v=>v.ms.some(m=>m.rol==='cliente'&&new Date(m.ts).toDateString()===hoyM)).length;
     const fiM=(k,ic,t,n)=>`<button class="wfi ${mf===k?'on':''}" onclick="mf='${k}';render()"><span>${ic}</span><em>${t}</em><i>${n}</i></button>`;
-    const tgM=(tit,arr,tipo,selv)=>(arr.length||(tipo==='p'&&nPocultos))?`<div class="wnh">${tit}</div>${arr.map(x=>`<div class="wfw"><button class="wfi ${selv===x.id?'on':''}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')"><span style="color:${x.c}">●</span><em>${esc(x.txt)}</em><i>${x.n}</i></button>${tipo==='p'?`<button class="tgx" title="Ocultar este país" onclick="paisOcultar('${esc(x.id)}')">×</button>`:''}</div>`).join('')}${tipo==='p'&&nPocultos?`<button class="wfi lim" onclick="paisMostrar()"><span>👁</span><em>Mostrar ocultos</em><i>${nPocultos}</i></button>`:''}`:'';
+    const tgM=(tit,arr,tipo,selv)=>(arr.length||(tipo==='p'&&nPocultos))?`<div class="wnh">${tit}</div>${arr.map(x=>`<div class="wfw"><button class="wfi ${selv===x.id?'on':''}" onclick="msgFiltroSet('${tipo}','${esc(x.id)}')">${tipo==='p'?`<span class="wfl">${flagIcon([...String(x.txt||'')].slice(0,2).join(''))}</span>`:`<span style="color:${x.c}">●</span>`}<em>${tipo==='p'?esc(tgSoloTxt(x.txt)):esc(x.txt)}</em><i>${x.n}</i></button>${tipo==='p'?`<button class="tgx" title="Ocultar este país" onclick="paisOcultar('${esc(x.id)}')">×</button>`:''}</div>`).join('')}${tipo==='p'&&nPocultos?`<button class="wfi lim" onclick="paisMostrar()"><span>👁</span><em>Mostrar ocultos</em><i>${nPocultos}</i></button>`:''}`:'';
     const navM=`<aside class="wnav"><div class="wnt"><div class="wlogo s m"><svg viewBox="0 0 24 24"><path d="M12 3C6.9 3 3 6.8 3 11.6c0 2.6 1.2 4.9 3.1 6.4V21l2.9-1.6c.9.3 1.9.4 3 .4 5.1 0 9-3.8 9-8.6S17.1 3 12 3z"/><path d="M7.5 13.5l3.2-3.4 2.3 2.2 3.5-2.2-3.3 3.6-2.3-2.2z"/></svg></div><b>Messenger</b></div>
       <div class="wks"><div><b>${nHoyM}</b><span>chats que llegaron hoy</span></div><div><b>${V.length}</b><span>conversaciones</span></div><div class="${esperan?'al':''}"><b>${esperan}</b><span>esperan a una persona</span></div><div><b>${(D.pedidos||[]).filter(p=>!esWA(p.psid)).length}</b><span>pedidos tomados</span></div></div>
       <div class="wnh">Conversaciones</div>${fiM('todo','💬','Todos',V.length)}${fiM('espera','👤','Esperan a una persona',esperan)}
@@ -2658,8 +2667,8 @@ function render(){
       <div class="ib-head">
         <input class="t ib-q" id="mq" placeholder="🔍 Buscar por nombre o celular…" value="${esc(mq)}" oninput="msgBuscar(this.value)">
         </div>
-      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="chatAbrir('${esc(v.psid)}')">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}${banderaDe(v.psid)}</b><time>${hora(v.ult.ts)}</time></div>${telHTML(v.psid)}<div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div><div class="ib-t">${msgTags(v.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div><div class="rowbot" onclick="event.stopPropagation()"><label class="bsw sm ${D.pausas[v.psid]?'':'on'}" title="Bot solo en este chat"><input type="checkbox" ${D.pausas[v.psid]?'':'checked'} onchange="pausaDe('${esc(v.psid)}',this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[v.psid]?'Bot desactivado':'Bot activado'}</span></label></div></div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
-      <div class="ib-chat">${cur?`<div class="ib-top"><button class="ib-back" onclick="chatVolver()" aria-label="Volver al historial">← Historial</button>${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}${banderaDe(cur.psid)}</b>${telHTML(cur.psid,1)}<small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${esc(x.txt)}</span>`).join('')}</div></div><label class="bsw ${D.pausas[cur.psid]?'':'on'}" title="Prende o apaga el bot solo en este chat"><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[cur.psid]?'Bot desactivado':'Bot activado'}</span></label></div>
+      <div class="ib-rows">${Vf.length?Vf.map((v,i)=>`<div class="ib-row ${v.psid===sel?'on':''}" onclick="chatAbrir('${esc(v.psid)}')">${avImg(v.psid,'','<em class="ch"></em>')}<div><div class="r1"><b>${nom(v)}${banderaDe(v.psid)}</b><time>${hora(v.ult.ts)}</time></div>${telHTML(v.psid)}<div class="r2">${v.ult.rol==='bot'?'Bot: ':v.ult.rol==='humano'?'Tú: ':''}${esc(prevMsg(v.ult))}</div><div class="ib-t">${msgTags(v.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${tgIco(x.txt)}</span>`).join('')}${D.pausas[v.psid]?'<span class="pause">● Esperando humano</span>':''}</div><div class="rowbot" onclick="event.stopPropagation()"><label class="bsw sm ${D.pausas[v.psid]?'':'on'}" title="Bot solo en este chat"><input type="checkbox" ${D.pausas[v.psid]?'':'checked'} onchange="pausaDe('${esc(v.psid)}',this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[v.psid]?'Bot desactivado':'Bot activado'}</span></label></div></div></div>`).join(''):vacio('Sin conversaciones')}</div></div>
+      <div class="ib-chat">${cur?`<div class="ib-top"><button class="ib-back" onclick="chatVolver()" aria-label="Volver al historial">← Historial</button>${avImg(cur.psid,'','<em class="ch"></em>')}<div><b>${nom(cur)}${banderaDe(cur.psid)}</b>${telHTML(cur.psid,1)}<small>Messenger · MilStore</small><div class="ib-t" style="margin-top:4px">${msgTags(cur.psid).map(x=>`<span class="tg s" style="--tc:${x.c}">${tgIco(x.txt)}</span>`).join('')}</div></div><label class="bsw ${D.pausas[cur.psid]?'':'on'}" title="Prende o apaga el bot solo en este chat"><input type="checkbox" ${D.pausas[cur.psid]?'':'checked'} onchange="pausa(this.checked?'reanudar':'pausar')"><i></i><span>${D.pausas[cur.psid]?'Bot desactivado':'Bot activado'}</span></label></div>
         <div class="chat" id="chat">${msgsHTML(cur)}</div>
         <div class="ib-prev" id="ibprev">${imgPrevHTML()}</div>
         <div class="act ib-send"><div class="rspop" id="rspop" hidden></div><button class="ib-clip" type="button" title="Mensajes guardados (también escribiendo /)" onclick="rsAbrir()" style="font-size:18px">💬</button><label class="ib-clip" title="Enviar fotos: elige de tu galería o computador"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="file" accept="image/*" multiple hidden onchange="imgSel(this)"></label><textarea class="t" id="msgx" rows="1" placeholder="Escribir como humano (pausa el bot)..." oninput="msgAuto(this);rsInput(this)" onkeydown="msgKey(event)"></textarea><button class="b" onclick="enviar()">Enviar</button></div>`
@@ -3136,7 +3145,34 @@ const AV_P={};
 // ----- Messenger: buscador por nombre + etiquetas (pais y etapa del tablero) + filtros -----
 const TGC=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#4f46e5','#0d9488'];
 const tgColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return TGC[h%TGC.length]};
-function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);return pi&&pi.bandera?` <span class="flag" title="${esc(pi.nombre)}">${esc(pi.bandera)}</span>`:''}
+
+// Banderas dibujadas (SVG): en Windows el emoji de bandera se ve como dos letras. El codigo del pais sale del propio emoji.
+const FLAGS={co:'<rect width="24" height="8" fill="#FCD116"/><rect y="8" width="24" height="4" fill="#003893"/><rect y="12" width="24" height="4" fill="#CE1126"/>',
+ ec:'<rect width="24" height="8" fill="#FFDD00"/><rect y="8" width="24" height="4" fill="#034EA2"/><rect y="12" width="24" height="4" fill="#ED1C24"/><circle cx="12" cy="8" r="1.7" fill="#9a6b2f"/>',
+ mx:'<rect width="8" height="16" fill="#006847"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE1126"/><circle cx="12" cy="8" r="2" fill="#8c5a2b"/>',
+ pe:'<rect width="8" height="16" fill="#D91023"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#D91023"/>',
+ gt:'<rect width="8" height="16" fill="#4997D0"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#4997D0"/><circle cx="12" cy="8" r="1.8" fill="#6aa84f"/>',
+ cl:'<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#D52B1E"/><rect width="8" height="8" fill="#0039A6"/><circle cx="4" cy="4" r="1.6" fill="#fff"/>',
+ pa:'<rect width="24" height="16" fill="#fff"/><rect x="12" width="12" height="8" fill="#D21034"/><rect y="8" width="12" height="8" fill="#005293"/><circle cx="6" cy="4" r="1.5" fill="#005293"/><circle cx="18" cy="12" r="1.5" fill="#D21034"/>',
+ py:'<rect width="24" height="5.4" fill="#D52B1E"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#0038A8"/>',
+ ar:'<rect width="24" height="16" fill="#74ACDF"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><circle cx="12" cy="8" r="1.6" fill="#F6B40E"/>',
+ br:'<rect width="24" height="16" fill="#009C3B"/><path d="M12 2l9 6-9 6-9-6z" fill="#FFDF00"/><circle cx="12" cy="8" r="3.2" fill="#002776"/>',
+ bo:'<rect width="24" height="5.4" fill="#D52B1E"/><rect y="5.3" width="24" height="5.4" fill="#F9E300"/><rect y="10.6" width="24" height="5.4" fill="#007934"/>',
+ ve:'<rect width="24" height="5.4" fill="#FFCC00"/><rect y="5.3" width="24" height="5.4" fill="#00247D"/><rect y="10.6" width="24" height="5.4" fill="#CF142B"/>',
+ uy:'<rect width="24" height="16" fill="#fff"/><rect y="3.5" width="24" height="1.8" fill="#0038A8"/><rect y="7.1" width="24" height="1.8" fill="#0038A8"/><rect y="10.7" width="24" height="1.8" fill="#0038A8"/><rect width="9" height="8.9" fill="#fff"/><circle cx="4.5" cy="4.4" r="2" fill="#FCD116"/>',
+ cr:'<rect width="24" height="16" fill="#002B7F"/><rect y="2.7" width="24" height="10.6" fill="#fff"/><rect y="5.8" width="24" height="4.4" fill="#CE1126"/>',
+ sv:'<rect width="24" height="5.4" fill="#0F47AF"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#0F47AF"/>',
+ hn:'<rect width="24" height="5.4" fill="#0073CF"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#0073CF"/>',
+ es:'<rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/>',
+ us:'<rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect width="24" height="1.8"/><rect y="3.6" width="24" height="1.8"/><rect y="7.2" width="24" height="1.8"/><rect y="10.8" width="24" height="1.8"/><rect y="14.2" width="24" height="1.8"/></g><rect width="10" height="8.9" fill="#3C3B6E"/>'};
+const isRI=c=>c&&c.codePointAt(0)>=0x1F1E6&&c.codePointAt(0)<=0x1F1FF;
+function flagIcon(emo){const a=[...String(emo||'')];if(!(isRI(a[0])&&isRI(a[1])))return esc(emo||'');
+  const cod=String.fromCharCode(97+a[0].codePointAt(0)-0x1F1E6,97+a[1].codePointAt(0)-0x1F1E6);
+  return FLAGS[cod]?`<svg class="fl" viewBox="0 0 24 16" role="img" aria-label="${cod.toUpperCase()}">${FLAGS[cod]}</svg>`:esc(emo)}
+// "🇪🇨 Ecuador" -> bandera dibujada + nombre
+function tgIco(txt){const a=[...String(txt||'')];if(isRI(a[0])&&isRI(a[1]))return flagIcon(a[0]+a[1])+' '+esc(a.slice(2).join('').trim());return esc(txt)}
+function tgSoloTxt(txt){const a=[...String(txt||'')];return (isRI(a[0])&&isRI(a[1]))?a.slice(2).join('').trim():String(txt||'')}
+function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);return pi&&pi.bandera?` <span class="flag" title="${esc(pi.nombre)}">${flagIcon(pi.bandera)}</span>`:''}
 const HIST={run:false,msg:'',err:false,cargados:{},auto:false};
 // Al abrir Messenger, el administrador no tiene que pulsar nada: se completa solo el historial, los nombres, las fotos y las etiquetas
 function histAuto(){
