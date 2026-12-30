@@ -36,6 +36,13 @@ async function inner(req, res) {
       return res.status(200).json(r);
     }
 
+    // Antes de entrar: que opciones de acceso hay, y el cambio del codigo de Google por la sesion (un solo uso)
+    if (req.method === 'POST' && b.accion === 'login_opciones') return res.status(200).json({ google: require('../lib/google').configurado() });
+    if (req.method === 'POST' && b.accion === 'login_google') {
+      const r = await require('../lib/google').canjearCodigo(b.codigo);
+      return r ? res.status(200).json(r) : res.status(401).json({ error: 'El acceso con Google caducó. Vuelve a intentarlo.' });
+    }
+
     const yo = await auth.sesion(req);
     if (!yo) return res.status(401).json({ error: 'No autorizado' });
     const admin = yo.rol === 'admin';
@@ -740,7 +747,7 @@ module.exports = async function handler(req, res) {
   let pg = String((req.headers && req.headers['x-pagina']) || '').slice(0, 40);
   try {
     const b0 = req.body && typeof req.body === 'object' ? req.body : (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : {});
-    if (req.method === 'POST' && b0.accion === 'login') pg = '';
+    if (req.method === 'POST' && ['login', 'login_opciones', 'login_google'].includes(b0.accion)) pg = '';
   } catch { /* cuerpo no valido: lo resuelve el manejador */ }
   try { return await paginas.correr(pg, () => inner(req, res)); }
   catch (e) {
