@@ -1765,12 +1765,18 @@ async function medirVel(btn){
   btn.disabled=true;btn.textContent='Midiendo…';
   try{
     const v=await api('POST',{accion:'velocidad'});
-    const t0=performance.now(),r=await api('GET'),seg=((performance.now()-t0)/1000).toFixed(1),kb=Math.round(JSON.stringify(r).length/1024);
+    const t0=performance.now(),rr=await fetch('/api/panel',{headers:{authorization:'Bearer '+KEY,...(PG?{'x-pagina':PG}:{})}});
+    const t1=performance.now(),txt=await rr.text(),t2=performance.now();JSON.parse(txt);const t3=performance.now();
+    const sv={};(rr.headers.get('server-timing')||'').split(',').forEach(x=>{const m=x.trim().match(/^(\w+);dur=([\d.]+)/);if(m)sv[m[1]]=Math.round(+m[2])});
+    const seg=((t3-t0)/1000).toFixed(1),kb=Math.round(txt.length/1024),espera=Math.round(t1-t0),red=sv.total!=null?Math.max(0,espera-sv.total):null;
     const lejos=v.ms>100?'🔴 La base de datos está LEJOS de las funciones. Cambia la región de Vercel a la más cercana a tu base.':v.ms>40?'🟡 La base está algo lejos.':'🟢 La base está cerca: la distancia ya no es el problema.';
     _velHTML=`<div class="hint" style="margin-top:12px;line-height:1.7">
       <b>Funciones de Vercel en:</b> ${esc(v.region||'no se sabe')}<br>
       <b>Base de datos:</b> ${esc(v.almacen)} · cada consulta tarda <b>${v.ms} ms</b> (entre ${v.min} y ${v.max}; la primera, ${v.primera})<br>
-      <b>Cargar todo al entrar:</b> ${seg} s · ${kb} KB<br><span>${lejos}</span></div>`;
+      <b>Cargar todo al entrar:</b> ${seg} s · ${kb} KB<br>
+      · El servidor armó la respuesta en <b>${sv.total!=null?sv.total+' ms':'?'}</b>${sv.total!=null?` (leer listas ${sv.listas} · perfiles ${sv.perfiles} · tablero y datos ${sv.tablero} · el resto ${sv.total-sv.listas-sv.perfiles-sv.tablero})`:''}<br>
+      · Hasta la primera respuesta: ${espera} ms${red!=null?` (de los cuales ~${red} ms son viaje de red hasta ${esc(v.region||'el servidor')})`:''}<br>
+      · Descargar ${kb} KB: ${Math.round(t2-t1)} ms · procesarlos en tu navegador: ${Math.round(t3-t2)} ms<br><span>${lejos}</span></div>`;
   }catch(e){_velHTML=`<div class="hint" style="margin-top:12px">No se pudo medir: ${esc(e.message)}</div>`}
   const o=$('#velout');if(o)o.innerHTML=_velHTML;btn.disabled=false;btn.textContent='Medir de nuevo';
 }

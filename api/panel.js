@@ -52,6 +52,7 @@ async function inner(req, res) {
     const admin = yo.rol === 'admin';
 
     if (req.method === 'GET') {
+      const T = { s: Date.now() }; // tiempos por etapa: salen en la cabecera Server-Timing (el panel los muestra en Ajustes > Velocidad)
       // Lecturas que no dependen de nada: se lanzan juntas al empezar (antes eran una espera detras de otra, y cada una cruza hasta la base de datos).
       const pf = (p) => { p.catch(() => {}); return p; }; // evita avisos si una falla antes de usarse; el error igual llega al await
       const dc = require('../lib/datoscliente');
@@ -65,6 +66,7 @@ async function inner(req, res) {
         store.lista('log:comentarios', 500).then((c) => comentariosCfg.aplicarLikes(c)).then((c) => anuncios.aplicarPosts(c)), store.lista('log:mensajes', 1000),
         store.lista('log:pedidos', 200), store.lista('log:avisos', 100),
       ]);
+      T.listas = Date.now() - T.s;
       // Audios, fotos y archivos del cliente: se entregan con enlace firmado y la transcripcion como texto.
       const mensajes = mensajesRaw.map((m) => {
         if (m.rol === 'bot' || m.rol === 'humano') { const u = mediaLib.leerUrl(m.texto); return u ? { ...m, texto: u.texto, media: { tipo: u.tipo, url: u.url } } : m; }
@@ -90,6 +92,7 @@ async function inner(req, res) {
       const hum = humVis.slice(0, psids.length), visto = humVis.slice(psids.length);
       psids.forEach((p, i) => { pausas[p] = !!hum[i]; });
       const vistos = {}; conVisto.forEach((p, i) => { const v = Number(visto[i]); if (v > 0) vistos[p] = v; }); // hasta que hora vio el cliente tus mensajes
+      T.perfiles = Date.now() - T.s - T.listas;
       // Perfiles (nombre y foto): solo se LEEN aqui. Buscarlos en Facebook se hace aparte (POST refrescar_perfiles),
       // porque esperar a Meta aqui hacia que el panel tardara o ni abriera.
       const perfiles = {};
@@ -110,6 +113,7 @@ async function inner(req, res) {
         admin ? limiteMeta.estado().catch(() => null) : null,
         notiPaises.leer().catch(() => ({ activos: notiPaises.DEFECTO })),
       ]);
+      T.tablero = Date.now() - T.s - T.listas - T.perfiles;
       const adEst = await pre.ad;
       const etqFb = await pre.etq;
       // Los clientes que una persona movio a la columna de ventas tambien salen en Pedidos.
@@ -134,6 +138,8 @@ async function inner(req, res) {
       if (admin) {
         out.fb = { appId: process.env.META_APP_ID || '', listo: fb.listo(), faltan: [!process.env.META_APP_ID && 'META_APP_ID', !process.env.META_APP_SECRET && 'META_APP_SECRET'].filter(Boolean), redirect: `${origenDe(req)}/api/fb/callback`, bd: bd.ok, sql: bd.ok ? '' : store.SQL_PAGINAS, permisos: fb.PERMISOS, loginEmpresas: !!process.env.META_LOGIN_CONFIG_ID };
       }
+      T.total = Date.now() - T.s;
+      res.setHeader('Server-Timing', Object.entries(T).filter(([k]) => k !== 's').map(([k, v]) => `${k};dur=${v}`).join(', '));
       return res.status(200).json(out);
     }
 
