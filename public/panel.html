@@ -68,6 +68,8 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .lcard{position:relative;width:100%;max-width:380px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:20px;padding:32px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .lcard.err{animation:shake .5s}
 .lcard .brand{font-size:15px;margin-bottom:22px}
+.lcard .brand,.lcard h1{color:#f8fafc}
+.lcard label{color:#9fb0cc}
 .lcard .logo{width:38px;height:38px}
 .lcard h1{font-size:26px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
 .lcard h1 .serif{font-size:1.15em}
@@ -1665,7 +1667,7 @@ async function entrar(){
   go.classList.remove('load');
 }
 function salir(){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;$('#pw').value=''}
-$('#us').value=localStorage.getItem('pu')||''
+$('#us').value=localStorage.getItem('pu')||'';
 // Acceso con Google: boton solo si esta configurado; vuelta de Google con un codigo de un solo uso (el token nunca va en la direccion)
 (async()=>{const q=new URLSearchParams(location.search),c=q.get('gl'),e=q.get('g');
   if(c||e)history.replaceState(null,'',location.pathname);
