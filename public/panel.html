@@ -3173,7 +3173,24 @@ function flagIcon(emo){const a=[...String(emo||'')];if(!(isRI(a[0])&&isRI(a[1]))
 // "🇪🇨 Ecuador" -> bandera dibujada + nombre
 function tgIco(txt){const a=[...String(txt||'')];if(isRI(a[0])&&isRI(a[1]))return flagIcon(a[0]+a[1])+' '+esc(a.slice(2).join('').trim());return esc(txt)}
 function tgSoloTxt(txt){const a=[...String(txt||'')];return (isRI(a[0])&&isRI(a[1]))?a.slice(2).join('').trim():String(txt||'')}
-function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);return pi&&pi.bandera?` <span class="flag" title="${esc(pi.nombre)}">${flagIcon(pi.bandera)}</span>`:''}
+// Pais del cliente: 1) el que ya tiene en el tablero, 2) el prefijo de su celular, 3) lo que el escribio ("soy de Venezuela")
+const PAIS_COD2={'57':'CO','52':'MX','51':'PE','593':'EC','502':'GT','507':'PA','56':'CL','595':'PY','54':'AR','55':'BR','591':'BO','58':'VE','598':'UY','506':'CR','503':'SV','504':'HN','34':'ES','1':'US'};
+const PAIS_NOM2={CO:'Colombia',MX:'México',PE:'Perú',EC:'Ecuador',GT:'Guatemala',PA:'Panamá',CL:'Chile',PY:'Paraguay',AR:'Argentina',BR:'Brasil',BO:'Bolivia',VE:'Venezuela',UY:'Uruguay',CR:'Costa Rica',SV:'El Salvador',HN:'Honduras',ES:'España',US:'Estados Unidos'};
+const PAIS_TXT2=[['CO','colombia'],['MX','mexico'],['PE','peru'],['EC','ecuador'],['GT','guatemala'],['PA','panama'],['CL','chile'],['PY','paraguay'],['AR','argentina'],['BR','brasil'],['BO','bolivia'],['VE','venezuela'],['UY','uruguay'],['CR','costa rica'],['SV','el salvador'],['HN','honduras'],['ES','espana'],['US','estados unidos']];
+const emoCod=c=>String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65,0x1F1E6+c.charCodeAt(1)-65);
+const sinAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let _paisMap=null,_paisRef=null;
+function paisInferido(psid){
+  const t=tel(psid),d=String(t||'').replace(/[^\d]/g,'');
+  if(String(t||'').trim().startsWith('+')){for(const l of [3,2,1]){const c=PAIS_COD2[d.slice(0,l)];if(c)return c}}
+  else if(/^3\d{9}$/.test(d))return 'CO';
+  if(_paisRef!==D.mensajes){_paisRef=D.mensajes;_paisMap=new Map();
+    for(const m of (D.mensajes||[])){if(m.rol!=='cliente'||!m.texto||_paisMap.has(m.psid+'|x'))continue;
+      const tx=sinAcc(m.texto);for(const [c,n] of PAIS_TXT2){if(new RegExp('(^|[^a-z])'+n+'([^a-z]|$)').test(tx)){if(!_paisMap.has(m.psid))_paisMap.set(m.psid,c)}}}}
+  return _paisMap.get(psid)||''}
+function banderaDe(psid){const T=D.tablero||{},pid=(T.paisId||{})[psid],pi=pid&&(T.paises||[]).find(x=>x.id===pid);
+  if(pi&&pi.bandera)return ` <span class="flag" title="${esc(pi.nombre)}">${flagIcon(pi.bandera)}</span>`;
+  const c=paisInferido(psid);return c?` <span class="flag" title="${esc(PAIS_NOM2[c])}">${flagIcon(emoCod(c))}</span>`:''}
 const HIST={run:false,msg:'',err:false,cargados:{},auto:false};
 // Al abrir Messenger, el administrador no tiene que pulsar nada: se completa solo el historial, los nombres, las fotos y las etiquetas
 function histAuto(){
