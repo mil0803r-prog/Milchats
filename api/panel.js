@@ -33,14 +33,14 @@ async function inner(req, res) {
     const cap = require('../lib/captcha');
     const ipCli = String((req.headers && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'])) || '').split(',')[0].trim();
     if (req.method === 'POST' && b.accion === 'login') {
-      if (!(await cap.verificar(b.captcha, ipCli))) return res.status(400).json({ error: cap.MENSAJE });
+      const v = await cap.verificar(b.captcha, ipCli); if (!v.ok) return res.status(400).json({ error: cap.mensaje(v.codigo) });
       const r = await auth.login(b.usuario, b.password);
       if (r.error) return res.status(r.status).json({ error: r.error });
       return res.status(200).json(r);
     }
 
     if (req.method === 'POST' && b.accion === 'registro') {
-      if (!(await cap.verificar(b.captcha, ipCli))) return res.status(400).json({ error: cap.MENSAJE });
+      const v = await cap.verificar(b.captcha, ipCli); if (!v.ok) return res.status(400).json({ error: cap.mensaje(v.codigo) });
       try { return res.status(200).json(await auth.registrar({ nombre: b.nombre, email: b.email, password: b.password })); }
       catch (e) { return res.status(400).json({ error: e.message }); }
     }

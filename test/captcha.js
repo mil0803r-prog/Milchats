@@ -11,7 +11,7 @@ async function call(body) {
 (async () => {
   // 1) apagada (no hay clave): no pide nada ni verifica nada, y el login funciona
   assert.strictEqual(cap.activo(), false); assert.strictEqual(cap.sitekey(), '');
-  assert.strictEqual(await cap.verificar('', ''), true);
+  assert.strictEqual((await cap.verificar('', '')).ok, true);
   assert.strictEqual((await call({ accion: 'login_opciones' })).data.captcha, '', 'sin clave no se muestra la casilla');
   const ok = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' });
   assert.strictEqual(ok.status, 200, 'sin clave el login entra como siempre'); assert(ok.data.token);
@@ -25,7 +25,7 @@ async function call(body) {
   // sin marcar la casilla: no entra y ni siquiera llama a Cloudflare
   llamadas = [];
   let r = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123' });
-  assert.strictEqual(r.status, 400); assert(/casilla/i.test(r.data.error)); assert.strictEqual(llamadas.length, 0);
+  assert.strictEqual(r.status, 400); assert(/verificaci/i.test(r.data.error)); assert.strictEqual(llamadas.length, 0);
   // casilla marcada y Cloudflare la acepta: entra
   respuesta = { success: true };
   r = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123', captcha: 'token-bueno' });
@@ -35,9 +35,14 @@ async function call(body) {
   respuesta = { success: false, 'error-codes': ['invalid-input-response'] };
   r = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123', captcha: 'token-falso' });
   assert.strictEqual(r.status, 400, 'un token falso no entra'); assert(!r.data.token);
+  assert(r.data.error.includes('invalid-input-response'), 'el aviso dice el motivo real que da Cloudflare');
+  // clave secreta mal puesta en Vercel: NO te deja fuera del panel (se avisa en el registro del servidor)
+  respuesta = { success: false, 'error-codes': ['invalid-input-secret'] }; const antes0 = console.error; console.error = () => {};
+  r = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123', captcha: 'token-x' });
+  console.error = antes0; assert.strictEqual(r.status, 200, 'una clave secreta mala no bloquea el login'); assert(r.data.token);
   // crear cuenta tambien la pide
   r = await call({ accion: 'registro', nombre: 'X', email: 'x@example.com', password: 'abc12345' });
-  assert.strictEqual(r.status, 400); assert(/casilla/i.test(r.data.error));
+  assert.strictEqual(r.status, 400); assert(/verificaci/i.test(r.data.error));
   // Cloudflare caido: no te deja fuera
   respuesta = new Error('sin red'); const antes = console.error; console.error = () => {};
   r = await call({ accion: 'login', usuario: 'admin', password: 'clave-dueno-123', captcha: 'token-x' });
