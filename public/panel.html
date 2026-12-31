@@ -2753,11 +2753,11 @@ function render(){
         <div class="act" style="margin:0"><button class="g" onclick="genPass()" title="Generar contraseña">🎲</button><button class="b" onclick="addMiembro()">Agregar</button></div>
       </div>
       <div class="roles"><div><b>Agente:</b> atiende comentarios y chats, ve pedidos y avisos.</div><div><b>Admin:</b> todo lo anterior + maneja el equipo y la IA.</div></div>
-      <p class="help">Comparte la contraseña con la persona; no se puede volver a ver, solo cambiarla. Entran en la misma dirección del panel con su usuario.</p></div>`
+      <p class="help">Comparte la contraseña con la persona; no se puede volver a ver, solo cambiarla. Entran en la misma dirección del panel con su usuario. <b>Quien agregas aquí trabaja dentro de TU espacio</b> (ve tus chats y pedidos). Quien se registra solo recibe un espacio propio y vacío al aprobarlo.</p></div>`
     +(D.equipo.length?D.equipo.map((m,i)=>`<div class="card ${cls()}" ${d(i)}><div class="mem ${m.activo?'':'off'}"><span class="av">${esc(ini(m.nombre))}</span>
-      <div><div class="pname">${esc(m.nombre)} <span class="chip ${m.rol==='admin'?'adm':'age'}">${m.rol==='admin'?'Admin':'Agente'}</span>${m.pendiente?'<span class="chip off" style="background:#fef3c7;color:#92400e">Pendiente de aprobación</span>':m.activo?'':'<span class="chip off">Desactivado</span>'}</div>
+      <div><div class="pname">${esc(m.nombre)} <span class="chip ${m.rol==='admin'?'adm':'age'}">${m.rol==='admin'?'Admin':'Agente'}</span>${m.pendiente?'<span class="chip off" style="background:#fef3c7;color:#92400e">Pendiente · al aprobarla recibe su propio espacio, vacío</span>':m.activo?'':'<span class="chip off">Desactivado</span>'}${m.ajeno?'<span class="chip" style="background:#e0e7ff;color:#3730a3" title="Tiene su propio espacio, vacío: no ve nada tuyo">Espacio propio</span>':''}</div>
       <small>@${esc(m.usuario)}${m.email?' · '+esc(m.email):''} · ${m.ultimo?'último acceso '+hora(m.ultimo):'aún no ha entrado'}</small></div>
-      <div class="act" style="margin:0"><button class="g" onclick="correoMiembro('${esc(m.id)}','${esc(m.email||'')}')">Correo</button><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button><button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':m.pendiente?'Aprobar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
+      <div class="act" style="margin:0"><button class="g" onclick="correoMiembro('${esc(m.id)}','${esc(m.email||'')}')">Correo</button><button class="g" onclick="passMiembro('${esc(m.id)}')">Cambiar contraseña</button>${(D.espacio&&!D.espacio.propio&&!m.ajeno&&!m.pendiente&&m.activo)?`<button class="g" title="Lo saca de tu espacio y le da uno propio, vacío" onclick="darEspacio('${esc(m.id)}')">Dar espacio propio</button>`:''}<button class="g" onclick="toggleMiembro('${esc(m.id)}',${!m.activo})">${m.activo?'Desactivar':m.pendiente?'Aprobar':'Activar'}</button><button class="g" onclick="delMiembro('${esc(m.id)}')">Eliminar</button></div></div></div>`).join(''):vacio('Aún no has agregado a nadie'));
   }
   if(tab==='tablero'&&D.tablero){
     const T=D.tablero,um=new Map(),uc=new Map();
@@ -3551,7 +3551,7 @@ function irChat(id){
 const FB={abierto:false,paso:1,nonce:'',cand:null,persona:'',sel:{},cargando:false,error:'',res:null,tok:''};
 const PGR={};let _pn=false;
 const esAdm=()=>!!(D&&D.yo&&D.yo.rol==='admin');
-function pgNombre(){const p=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);return p?p.nombre:'MilStore'}
+function pgNombre(){const p=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);return p?p.nombre:(D&&D.espacio&&D.espacio.propio?'Sin página conectada':'MilStore')}
 function pgActualizar(){const n=$('#pgn');if(n)n.textContent=pgNombre();{const v=$('#pgav'),pg=((D&&D.paginas)||[]).find(x=>x.id===D.paginaActual);if(v)v.innerHTML=pg?pgAv(pg):pgAv({nombre:pgNombre()})}const b=$('#pgb');if(b)b.classList.toggle('multi',((D&&D.paginas)||[]).length>1)}
 const pgAv=p=>`<span class="av2">${p.foto?`<img src="${esc(p.foto)}" alt="" onerror="this.remove()">`:''}${esc((p.nombre||'?').trim()[0]||'?')}</span>`;
 function pgMenu(e){e.stopPropagation();const m=$('#pgm');if(!m.hidden){m.hidden=true;return}
@@ -3890,6 +3890,7 @@ function addMiembro(){const nombre=$('#eq-n').value.trim(),usuario=$('#eq-u').va
   api('POST',{accion:'equipo_agregar',nombre,usuario,password,rol,email}).then(async()=>{CRED={nombre,usuario,password};animar=true;toast('Miembro agregado ✓');await cargar()}).catch(e=>toast('No se pudo: '+e.message,true))}
 const copiarCred=()=>{navigator.clipboard.writeText(`Panel: ${location.origin}/panel\nUsuario: ${CRED.usuario}\nContraseña: ${CRED.password}`).then(()=>toast('Copiado ✓'))};
 const cerrarCred=()=>{CRED=null;render()};
+const darEspacio=id=>confirm('¿Darle un espacio propio, vacío? Dejará de ver tus chats, páginas y datos, y tendrá que conectar lo suyo desde cero.')&&accion({accion:'equipo_espacio_propio',id},'Espacio propio creado ✓');
 const toggleMiembro=(id,activo)=>accion({accion:'equipo_editar',id,activo},activo?'Miembro activado':'Miembro desactivado');
 const correoMiembro=(id,actual)=>{const c=prompt('Correo de esta persona (déjalo vacío para quitarlo):',actual||'');if(c===null)return;accion({accion:'equipo_editar',id,email:c.trim()},'Correo guardado ✓')};
 const passMiembro=id=>{const p=prompt('Nueva contraseña (mínimo 8 caracteres):');p&&accion({accion:'equipo_editar',id,password:p},'Contraseña cambiada ✓')};

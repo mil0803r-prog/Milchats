@@ -2,12 +2,14 @@
 const foto = require('../lib/foto');
 const media = require('../lib/media');
 const paginas = require('../lib/paginas');
+const ctx = require('../lib/ctx');
 
 module.exports = async (req, res) => {
   try {
     const id = String((req.query && req.query.id) || ''), pg = String((req.query && req.query.p) || '').slice(0, 40);
     if (!/^[a-f0-9]{16}$/.test(id) || !foto.verificarMedia(id, req.query && req.query.s, pg)) return res.status(403).end();
-    const m = await paginas.correr(pg, () => media.cargar(id));
+    const lugar = foto.separar(pg);
+    const m = await ctx.run({ ws: lugar.ws }, () => paginas.correr(lugar.pg, () => media.cargar(id)));
     if (!m) return res.status(404).end();
     const buf = Buffer.from(m.b64, 'base64');
     const seguro = /^(image\/(png|jpe?g|gif|webp)|audio\/|video\/|application\/pdf)/i.test(m.mime);

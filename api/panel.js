@@ -51,9 +51,11 @@ async function inner(req, res) {
       return r ? res.status(200).json(r) : res.status(401).json({ error: 'El acceso con Google caducó. Vuelve a intentarlo.' });
     }
 
-    const yo = await auth.sesion(req);
+    const yo = req._yo !== undefined ? req._yo : await auth.sesion(req);
     if (!yo) return res.status(401).json({ error: 'No autorizado' });
     const admin = yo.rol === 'admin';
+    // Lo que es de TODA la plataforma (llaves de la IA y de acceso externo) solo lo maneja el dueno; cada espacio usa la IA compartida
+    if (yo.ws && /^(mcp_|guardar_ia$)/.test(String(b.accion || ''))) return res.status(403).json({ error: 'Esto lo administra el dueño de la plataforma' });
 
     if (req.method === 'GET') {
       const T = { s: Date.now() }; // tiempos por etapa: salen en la cabecera Server-Timing (el panel los muestra en Ajustes > Velocidad)
@@ -111,7 +113,7 @@ async function inner(req, res) {
         tablero.calcular({ ids, mensajes: mensajes.filter((m) => !m._hist), comentarios, pedidos, pausas }),
         sinDatos ? store.get('perfil:error') : null,
         store.get('bot:apagado'),
-        admin ? Promise.all([flujos.leerTodo(), tablero.columnas(), ai.producto(), ai.estado(), comentariosCfg.leer(), comentariosCfg.meta(), auth.listar(), apikeys.listar(), apikeys.registro(60)]) : null,
+        admin ? Promise.all([flujos.leerTodo(), tablero.columnas(), ai.producto(), yo.ws ? { orden: [], proveedores: {}, compartida: true } : ai.estado(), comentariosCfg.leer(), comentariosCfg.meta(), auth.visibles(yo), yo.ws ? [] : apikeys.listar(), yo.ws ? [] : apikeys.registro(60)]) : null,
         paginas.resumen(),
         admin ? store.soportaPaginas() : null,
         admin ? limiteMeta.estado().catch(() => null) : null,
@@ -137,6 +139,7 @@ async function inner(req, res) {
         out.equipo = eq.map(auth.publico);
         out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, presets: apikeys.PRESETS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
       }
+      out.espacio = { propio: !!yo.ws, id: yo.ws || '' };
       out.paginas = resumenPag;
       out.paginaActual = ctx.pagina() || paginas.principalId();
       if (admin) {
@@ -289,7 +292,7 @@ async function inner(req, res) {
         const ok = [];
         await Promise.race([Promise.all(reintentar.slice(0, 14).map(async (p) => { const r = await bot.asegurarPerfil(p, nombres[p], true); if (r && !r.fallo && (r.nombre || r.foto)) ok.push(p); })), new Promise((r) => setTimeout(r, 9000))]);
         const err = await store.get('perfil:error');
-        const permisos = await require('../lib/permisostoken').revisar(meta.tokenActual ? meta.tokenActual() : (ctx.token() || process.env.PAGE_ACCESS_TOKEN));
+        const permisos = await require('../lib/permisostoken').revisar(meta.tokenActual ? meta.tokenActual() : (ctx.token() || (ctx.ws() ? '' : process.env.PAGE_ACCESS_TOKEN)));
         return res.status(200).json({ ok: true, permisos, revisados: Math.min(reintentar.length, 14), arreglados: ok.length, quedan: Math.max(0, reintentar.length - ok.length), error: err ? require('../lib/errores').explicar(err.msg) : undefined, detalle: err && err.msg });
       }
       if (b.accion === 'refrescar_perfiles') {
@@ -775,11 +778,15 @@ async function inner(req, res) {
       }
       if (['equipo_agregar', 'equipo_editar', 'equipo_eliminar'].includes(b.accion)) {
         try {
-          if (b.accion === 'equipo_agregar') await auth.agregar(b);
-          if (b.accion === 'equipo_editar') await auth.editar(b);
-          if (b.accion === 'equipo_eliminar') await auth.eliminar(b.id);
+          if (b.accion === 'equipo_agregar') await auth.agregar(b, yo);
+          if (b.accion === 'equipo_editar') await auth.editar(b, yo);
+          if (b.accion === 'equipo_eliminar') await auth.eliminar(b.id, yo);
         } catch (e) { return res.status(400).json({ error: e.message }); }
         return res.status(200).json({ ok: true });
+      }
+      if (b.accion === 'equipo_espacio_propio') {
+        try { await auth.darEspacioPropio(String(b.id || ''), yo); return res.status(200).json({ ok: true }); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
       }
       if (b.accion === 'mcp_crear') {
         try { return res.status(200).json({ ok: true, llave: await apikeys.crear({ nombre: b.nombre, permisos: b.permisos, dias: b.dias }, yo.nombre) }); }
@@ -810,7 +817,10 @@ module.exports = async function handler(req, res) {
     const b0 = req.body && typeof req.body === 'object' ? req.body : (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : {});
     if (req.method === 'POST' && ['login', 'login_opciones', 'login_google', 'registro'].includes(b0.accion)) pg = '';
   } catch { /* cuerpo no valido: lo resuelve el manejador */ }
-  try { return await paginas.correr(pg, () => inner(req, res)); }
+  let yo0 = null;
+  try { yo0 = await auth.sesion(req); } catch { /* sin sesion: lo resuelve el manejador */ }
+  req._yo = yo0;
+  try { return await ctx.run({ ws: yo0 && yo0.ws ? yo0.ws : '' }, () => paginas.correr(pg, () => inner(req, res))); }
   catch (e) {
     if (e && e.codigo === 'pagina') { res.setHeader('Cache-Control', 'no-store'); return res.status(400).json({ error: 'Esa pagina ya no esta conectada', paginaInvalida: true }); }
     console.error(e); return res.status(500).json({ error: 'Error interno' });

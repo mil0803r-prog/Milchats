@@ -3,13 +3,15 @@ const store = require('../lib/store');
 const meta = require('../lib/meta');
 const foto = require('../lib/foto');
 const paginas = require('../lib/paginas');
+const ctx = require('../lib/ctx');
 const limite = require('../lib/limite');
 
 module.exports = async (req, res) => {
   try {
     const id = String((req.query && req.query.id) || ''), pg = String((req.query && req.query.p) || '').slice(0, 40);
     if (!id || id.length > 64 || !foto.verificar(id, req.query && req.query.s, pg)) return res.status(403).end();
-    return await paginas.correr(pg, () => servir(id, res));
+    const lugar = foto.separar(pg);
+    return await ctx.run({ ws: lugar.ws }, () => paginas.correr(lugar.pg, () => servir(id, res)));
   } catch (e) { console.error('foto', e.message); return res.status(500).end(); }
 };
 
