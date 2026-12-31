@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
@@ -80,7 +81,7 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 .pw input:focus{box-shadow:0 0 0 4px rgba(96,165,250,.28);background:var(--s0)}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--t2);padding:8px;border-radius:8px}
 .pw button:hover{color:var(--okt)}
-.cfw{margin-top:16px;min-height:65px;border-radius:12px;overflow:hidden}.cfw[hidden]{display:none}
+.cfw{margin-top:10px;border-radius:12px;overflow:hidden}.cfw[hidden]{display:none}
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#1d4ed8,#2563eb);box-shadow:0 10px 26px rgba(37,99,235,.28);transition:.3s var(--ease)}
 .go:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(37,99,235,.42)}
 .go:hover svg{transform:translateX(4px)}.go svg{transition:.3s var(--ease)}
@@ -1980,7 +1981,7 @@ async function api(m,body){
 async function entrar(){
   const go=$('#go'),u=$('#us').value.trim(),pw=$('#pw').value;if(!u||!pw)return;go.classList.add('load');$('#err').textContent='';
   try{
-    if(CAP.on&&!CAP.l.tok){$('#err').textContent='Marca la casilla de verificación antes de entrar';go.classList.remove('load');return}
+    if(!(await capEsperar('l'))){$('#err').textContent='No se pudo verificar que eres humano. Actualiza la página (Ctrl+F5) e intenta de nuevo';go.classList.remove('load');return}
     const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw,captcha:CAP.l.tok})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error||'Error');e.msg=j.error;throw e}
@@ -1988,21 +1989,31 @@ async function entrar(){
   }catch(e){KEY='';capReset('l');$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load');
 }
-// Casilla "No soy un robot" de Cloudflare: solo aparece si el servidor la tiene activada
-const CAP={on:false,l:{id:null,tok:''},r:{id:null,tok:''}};
+// Casilla "No soy un robot" de Cloudflare: solo se activa si el servidor la tiene encendida.
+// Corre en segundo plano mientras escribes (no se ve el giro) y solo se muestra si Cloudflare necesita que hagas algo.
+const CAP={on:false,key:'',l:{id:null,tok:''},r:{id:null,tok:''}};
 function capReset(k){CAP[k].tok='';try{if(window.turnstile&&CAP[k].id!==null)turnstile.reset(CAP[k].id)}catch(x){}}
+function capPintar(k){
+  if(!CAP.on||CAP[k].id!==null||!window.turnstile)return;
+  CAP[k].id=turnstile.render(k==='l'?'#cfl':'#cfr',{sitekey:CAP.key,theme:'dark',size:'flexible',language:'es',appearance:'interaction-only',retry:'auto','refresh-expired':'auto',
+    callback:t=>{CAP[k].tok=t},'expired-callback':()=>{CAP[k].tok=''},'error-callback':()=>{CAP[k].tok=''}})}
 function capIniciar(sitekey){
-  CAP.on=true;$('#cfl').hidden=false;$('#cfr').hidden=false;
-  const pintar=()=>{[['l','#cfl'],['r','#cfr']].forEach(([k,sel])=>{if(CAP[k].id===null)CAP[k].id=turnstile.render(sel,{sitekey,theme:'dark',size:'flexible',language:'es',callback:t=>{CAP[k].tok=t},'expired-callback':()=>{CAP[k].tok=''},'error-callback':()=>{CAP[k].tok=''}})})};
-  if(window.turnstile)return pintar();
-  window.__cfLista=pintar;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__cfLista';s.async=true;s.defer=true;document.head.appendChild(s)}
+  if(CAP.on&&CAP.key===sitekey)return;
+  CAP.on=true;CAP.key=sitekey;$('#cfl').hidden=false;$('#cfr').hidden=false;
+  if(window.turnstile)return capPintar('l');
+  window.__cfLista=()=>capPintar('l');const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__cfLista';s.async=true;s.defer=true;document.head.appendChild(s)}
+function capApagar(){CAP.on=false;$('#cfl').hidden=true;$('#cfr').hidden=true}
+// Si todavia no termino de verificar al pulsar Entrar, espera hasta 10 s (casi nunca hace falta)
+async function capEsperar(k){if(!CAP.on)return true;for(let i=0;i<100&&!CAP[k].tok;i++)await new Promise(r=>setTimeout(r,100));return !!CAP[k].tok}
+// La segunda vez que entras ya se sabe que hay casilla: empieza a verificar sin esperar al servidor
+try{const ck=localStorage.getItem('capk');if(ck)capIniciar(ck)}catch(x){}
 function salir(){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;$('#pw').value=''}
 $('#us').value=localStorage.getItem('pu')||'';
 // Acceso con Google: boton solo si esta configurado; vuelta de Google con un codigo de un solo uso (el token nunca va en la direccion)
 (async()=>{const q=new URLSearchParams(location.search),c=q.get('gl'),e=q.get('g');
   if(c||e)history.replaceState(null,'',location.pathname);
   if(e){$('#err').textContent=q.get('m')||'No se pudo entrar con Google'}
-  try{const o=await (await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_opciones'})})).json();if(o.google)$('#gwrap').hidden=false;if(o.captcha)capIniciar(o.captcha)}catch(x){}
+  try{const o=await (await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_opciones'})})).json();if(o.google)$('#gwrap').hidden=false;if(o.captcha){try{localStorage.setItem('capk',o.captcha)}catch(x){}capIniciar(o.captcha)}else{try{localStorage.removeItem('capk')}catch(x){}if(CAP.on)capApagar()}}catch(x){}
   if(c){try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_google',codigo:c})}),j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No se pudo entrar con Google');
     KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',j.usuario||'');$('#login').hidden=true;await cargar();fbInit();pushRef()}catch(x){KEY='';$('#login').hidden=false;$('#err').textContent=x.message}}})();
@@ -2055,13 +2066,13 @@ function loginFX(){
       ctx.fillStyle='rgba(199,210,254,.85)';ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.283);ctx.fill()}
     requestAnimationFrame(tick)})();
 }
-function loginModo(m){$('#lcard').hidden=m!=='in';$('#rcard').hidden=m!=='reg';$('#err').textContent='';$('#rerr').textContent='';
+function loginModo(m){$('#lcard').hidden=m!=='in';$('#rcard').hidden=m!=='reg';setTimeout(()=>capPintar(m==='reg'?'r':'l'),0);$('#err').textContent='';$('#rerr').textContent='';
   if(m==='reg'){$('#rform').hidden=false;$('#rdone').hidden=true;setTimeout(()=>$('#rn').focus(),50)}else setTimeout(()=>$('#us').focus(),50)}
 async function registrarse(){
   const go=$('#rgo'),nombre=$('#rn').value.trim(),email=$('#re').value.trim(),password=$('#rp').value;
   if(!nombre||!email||!password){$('#rerr').textContent='Completa tu nombre, correo y contraseña';return}
-  if(CAP.on&&!CAP.r.tok){$('#rerr').textContent='Marca la casilla de verificación antes de crear la cuenta';return}
   go.classList.add('load');$('#rerr').textContent='';
+  if(!(await capEsperar('r'))){$('#rerr').textContent='No se pudo verificar que eres humano. Actualiza la página (Ctrl+F5) e intenta de nuevo';go.classList.remove('load');return}
   try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'registro',nombre,email,password,captcha:CAP.r.tok})}),j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No se pudo crear la cuenta');
     $('#rform').hidden=true;$('#rdone').hidden=false;$('#rn').value=$('#re').value=$('#rp').value='';$('#us').value=email}
