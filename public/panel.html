@@ -80,6 +80,7 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 .pw input:focus{box-shadow:0 0 0 4px rgba(96,165,250,.28);background:var(--s0)}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--t2);padding:8px;border-radius:8px}
 .pw button:hover{color:var(--okt)}
+.cfw{margin-top:16px;min-height:65px;border-radius:12px;overflow:hidden}.cfw[hidden]{display:none}
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#1d4ed8,#2563eb);box-shadow:0 10px 26px rgba(37,99,235,.28);transition:.3s var(--ease)}
 .go:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(37,99,235,.42)}
 .go:hover svg{transform:translateX(4px)}.go svg{transition:.3s var(--ease)}
@@ -1855,6 +1856,7 @@ body:not(.claro) .nota{background:#3a3217;border-color:#6b5a1d;color:#f3e6b0}bod
         <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••••" autofocus>
         <button type="button" id="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div></div>
+      <div class="cfw" id="cfl" hidden></div>
       <button class="go" id="go" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
       <div id="gwrap" hidden><div class="gor"><span>o</span></div><a class="gbtn" href="/api/google/login"><span class="gl"><img src="/google-g.png" alt="" width="22" height="22"></span><span>Iniciar sesión con Google</span></a></div>
       <p id="err"></p>
@@ -1872,6 +1874,7 @@ body:not(.claro) .nota{background:#3a3217;border-color:#6b5a1d;color:#f3e6b0}bod
         <div class="pw ic" style="margin-bottom:14px"><svg class="ii" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="re" type="email" autocomplete="email" placeholder="tu@correo.com" autocapitalize="none" spellcheck="false"></div>
         <label for="rp">CONTRASEÑA (mínimo 8)</label>
         <div class="pw ic"><svg class="ii" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="rp" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="200"></div>
+        <div class="cfw" id="cfr" hidden></div>
         <button class="go" id="rgo" type="submit"><span>Crear cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
         <p id="rerr" style="color:#fda4af;font-size:13px;min-height:18px;margin:10px 0 0;text-align:center"></p>
       </div>
@@ -1977,20 +1980,29 @@ async function api(m,body){
 async function entrar(){
   const go=$('#go'),u=$('#us').value.trim(),pw=$('#pw').value;if(!u||!pw)return;go.classList.add('load');$('#err').textContent='';
   try{
-    const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw})});
+    if(CAP.on&&!CAP.l.tok){$('#err').textContent='Marca la casilla de verificación antes de entrar';go.classList.remove('load');return}
+    const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login',usuario:u,password:pw,captcha:CAP.l.tok})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error||'Error');e.msg=j.error;throw e}
     KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',u);await cargar();fbInit();pushRef();
-  }catch(e){KEY='';$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
+  }catch(e){KEY='';capReset('l');$('#err').textContent=e.msg||'No se pudo conectar';const c=$('#lcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load');
 }
+// Casilla "No soy un robot" de Cloudflare: solo aparece si el servidor la tiene activada
+const CAP={on:false,l:{id:null,tok:''},r:{id:null,tok:''}};
+function capReset(k){CAP[k].tok='';try{if(window.turnstile&&CAP[k].id!==null)turnstile.reset(CAP[k].id)}catch(x){}}
+function capIniciar(sitekey){
+  CAP.on=true;$('#cfl').hidden=false;$('#cfr').hidden=false;
+  const pintar=()=>{[['l','#cfl'],['r','#cfr']].forEach(([k,sel])=>{if(CAP[k].id===null)CAP[k].id=turnstile.render(sel,{sitekey,theme:'dark',size:'flexible',language:'es',callback:t=>{CAP[k].tok=t},'expired-callback':()=>{CAP[k].tok=''},'error-callback':()=>{CAP[k].tok=''}})})};
+  if(window.turnstile)return pintar();
+  window.__cfLista=pintar;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__cfLista';s.async=true;s.defer=true;document.head.appendChild(s)}
 function salir(){localStorage.removeItem('pk');KEY='';$('#app').hidden=true;$('#login').hidden=false;$('#pw').value=''}
 $('#us').value=localStorage.getItem('pu')||'';
 // Acceso con Google: boton solo si esta configurado; vuelta de Google con un codigo de un solo uso (el token nunca va en la direccion)
 (async()=>{const q=new URLSearchParams(location.search),c=q.get('gl'),e=q.get('g');
   if(c||e)history.replaceState(null,'',location.pathname);
   if(e){$('#err').textContent=q.get('m')||'No se pudo entrar con Google'}
-  try{const o=await (await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_opciones'})})).json();if(o.google)$('#gwrap').hidden=false}catch(x){}
+  try{const o=await (await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_opciones'})})).json();if(o.google)$('#gwrap').hidden=false;if(o.captcha)capIniciar(o.captcha)}catch(x){}
   if(c){try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'login_google',codigo:c})}),j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No se pudo entrar con Google');
     KEY=j.token;localStorage.setItem('pk',KEY);localStorage.setItem('pu',j.usuario||'');$('#login').hidden=true;await cargar();fbInit();pushRef()}catch(x){KEY='';$('#login').hidden=false;$('#err').textContent=x.message}}})();
@@ -2048,11 +2060,12 @@ function loginModo(m){$('#lcard').hidden=m!=='in';$('#rcard').hidden=m!=='reg';$
 async function registrarse(){
   const go=$('#rgo'),nombre=$('#rn').value.trim(),email=$('#re').value.trim(),password=$('#rp').value;
   if(!nombre||!email||!password){$('#rerr').textContent='Completa tu nombre, correo y contraseña';return}
+  if(CAP.on&&!CAP.r.tok){$('#rerr').textContent='Marca la casilla de verificación antes de crear la cuenta';return}
   go.classList.add('load');$('#rerr').textContent='';
-  try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'registro',nombre,email,password})}),j=await r.json().catch(()=>({}));
+  try{const r=await fetch('/api/panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'registro',nombre,email,password,captcha:CAP.r.tok})}),j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No se pudo crear la cuenta');
     $('#rform').hidden=true;$('#rdone').hidden=false;$('#rn').value=$('#re').value=$('#rp').value='';$('#us').value=email}
-  catch(e){$('#rerr').textContent=e.message;const c=$('#rcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
+  catch(e){capReset('r');$('#rerr').textContent=e.message;const c=$('#rcard');c.classList.remove('err');void c.offsetWidth;c.classList.add('err')}
   go.classList.remove('load')}
 $('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
 

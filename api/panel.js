@@ -30,18 +30,22 @@ async function inner(req, res) {
     const b = req.method === 'POST' ? (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}) : {};
 
     // Login (unica accion sin sesion)
+    const cap = require('../lib/captcha');
+    const ipCli = String((req.headers && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'])) || '').split(',')[0].trim();
     if (req.method === 'POST' && b.accion === 'login') {
+      if (!(await cap.verificar(b.captcha, ipCli))) return res.status(400).json({ error: cap.MENSAJE });
       const r = await auth.login(b.usuario, b.password);
       if (r.error) return res.status(r.status).json({ error: r.error });
       return res.status(200).json(r);
     }
 
     if (req.method === 'POST' && b.accion === 'registro') {
+      if (!(await cap.verificar(b.captcha, ipCli))) return res.status(400).json({ error: cap.MENSAJE });
       try { return res.status(200).json(await auth.registrar({ nombre: b.nombre, email: b.email, password: b.password })); }
       catch (e) { return res.status(400).json({ error: e.message }); }
     }
     // Antes de entrar: que opciones de acceso hay, y el cambio del codigo de Google por la sesion (un solo uso)
-    if (req.method === 'POST' && b.accion === 'login_opciones') return res.status(200).json({ google: require('../lib/google').configurado() });
+    if (req.method === 'POST' && b.accion === 'login_opciones') return res.status(200).json({ google: require('../lib/google').configurado(), captcha: cap.sitekey() });
     if (req.method === 'POST' && b.accion === 'login_google') {
       const r = await require('../lib/google').canjearCodigo(b.codigo);
       return r ? res.status(200).json(r) : res.status(401).json({ error: 'El acceso con Google caducó. Vuelve a intentarlo.' });
