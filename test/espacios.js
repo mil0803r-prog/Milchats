@@ -141,6 +141,11 @@ async function call(token, body, metodo) {
   assert.strictEqual((await en(ana2.ws, () => push.lista())).length, 1);
   assert.strictEqual((await en(wsBeto, () => push.lista())).length, 0);
 
+  // ---- 9b) El dueno ve que correos entran como dueno (ADMIN_EMAILS); otras cuentas no lo ven ----
+  process.env.ADMIN_EMAILS = 'jefe@example.com';
+  assert.deepStrictEqual((await call(dueno, null, 'GET')).data.correosAdmin, ['jefe@example.com']);
+  assert.strictEqual((await call(tBeto, null, 'GET')).data.correosAdmin, undefined, 'otra cuenta no ve quien es dueno'); delete process.env.ADMIN_EMAILS;
+
   // ---- 10) Lo del dueno sigue igual: claves de siempre ----
   assert.strictEqual(await store.get('perfil:cliente1').then((x) => x.nombre), 'Cliente del dueno');
   assert((await store.get('equipo')).length >= 4, 'la lista de cuentas es de toda la plataforma');

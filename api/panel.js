@@ -140,6 +140,7 @@ async function inner(req, res) {
         out.mcp = { url: `${origenDe(req)}/api/mcp`, llaves: llavesMcp, registro: regMcp, permisos: apikeys.PERMISOS, presets: apikeys.PRESETS, orden: apikeys.ORDEN, max: apikeys.MAX_LLAVES };
       }
       out.espacio = { propio: !!yo.ws, id: yo.ws || '' };
+      if (!yo.ws && admin) out.correosAdmin = auth.correosAdmin(); // correos que entran como dueño (variable ADMIN_EMAILS): el dueño debe poder verlos
       out.paginas = resumenPag;
       out.paginaActual = ctx.pagina() || paginas.principalId();
       if (admin) {
