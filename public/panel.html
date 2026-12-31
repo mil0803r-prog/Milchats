@@ -81,7 +81,7 @@ label{display:block;font-size:11px;letter-spacing:.12em;color:var(--mut);margin-
 .pw input:focus{box-shadow:0 0 0 4px rgba(96,165,250,.28);background:var(--s0)}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--t2);padding:8px;border-radius:8px}
 .pw button:hover{color:var(--okt)}
-.cfw{margin-top:10px;border-radius:12px;overflow:hidden}.cfw[hidden]{display:none}
+.cfw{max-height:0;margin-top:0;opacity:0;border-radius:12px;overflow:hidden;transition:max-height .4s ease,margin .4s ease,opacity .35s ease}.cfw.on{max-height:90px;margin-top:12px;opacity:1}.cfw[hidden]{display:none}
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#1d4ed8,#2563eb);box-shadow:0 10px 26px rgba(37,99,235,.28);transition:.3s var(--ease)}
 .go:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(37,99,235,.42)}
 .go:hover svg{transform:translateX(4px)}.go svg{transition:.3s var(--ease)}
@@ -1990,18 +1990,24 @@ async function entrar(){
   go.classList.remove('load');
 }
 // Casilla "No soy un robot" de Cloudflare: solo se activa si el servidor la tiene encendida.
-// Corre en segundo plano mientras escribes (no se ve el giro) y solo se muestra si Cloudflare necesita que hagas algo.
+// Empieza a verificar desde que abres el login; aparece al llenar tus datos y ya viene con su check verde.
 const CAP={on:false,key:'',l:{id:null,tok:''},r:{id:null,tok:''}};
 function capReset(k){CAP[k].tok='';try{if(window.turnstile&&CAP[k].id!==null)turnstile.reset(CAP[k].id)}catch(x){}}
 function capPintar(k){
   if(!CAP.on||CAP[k].id!==null||!window.turnstile)return;
-  CAP[k].id=turnstile.render(k==='l'?'#cfl':'#cfr',{sitekey:CAP.key,theme:'dark',size:'flexible',language:'es',appearance:'interaction-only',retry:'auto','refresh-expired':'auto',
-    callback:t=>{CAP[k].tok=t},'expired-callback':()=>{CAP[k].tok=''},'error-callback':()=>{CAP[k].tok=''}})}
+  CAP[k].id=turnstile.render(k==='l'?'#cfl':'#cfr',{sitekey:CAP.key,theme:'dark',size:'flexible',language:'es',retry:'auto','refresh-expired':'auto',
+    callback:t=>{CAP[k].tok=t},'expired-callback':()=>{CAP[k].tok=''},'error-callback':()=>{CAP[k].tok='';capVer(k)},'before-interactive-callback':()=>capVer(k)})}
 function capIniciar(sitekey){
   if(CAP.on&&CAP.key===sitekey)return;
   CAP.on=true;CAP.key=sitekey;$('#cfl').hidden=false;$('#cfr').hidden=false;
   if(window.turnstile)return capPintar('l');
   window.__cfLista=()=>capPintar('l');const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__cfLista';s.async=true;s.defer=true;document.head.appendChild(s)}
+function capVer(k){const e=$(k==='l'?'#cfl':'#cfr');if(e)e.classList.add('on')}
+// La casilla aparece (y ya viene verificando) en cuanto llenas tus datos
+function capRevisar(){if(!CAP.on)return;
+  if($('#us').value.trim()&&$('#pw').value)capVer('l');
+  if($('#rn').value.trim()&&$('#re').value.trim()&&$('#rp').value)capVer('r')}
+setInterval(capRevisar,400);['#us','#pw','#rn','#re','#rp'].forEach(q=>{const e=$(q);if(e)e.addEventListener('input',capRevisar)});
 function capApagar(){CAP.on=false;$('#cfl').hidden=true;$('#cfr').hidden=true}
 // Si todavia no termino de verificar al pulsar Entrar, espera hasta 10 s (casi nunca hace falta)
 async function capEsperar(k){if(!CAP.on)return true;for(let i=0;i<100&&!CAP[k].tok;i++)await new Promise(r=>setTimeout(r,100));return !!CAP[k].tok}
